@@ -94,11 +94,44 @@ body[data-theme=future]{background:#0f172a;color:#e2e8f0;font-family:system-ui,s
 #achievements button{text-align:left;margin:0}
 #achievements button:disabled{opacity:.5;cursor:default}
 .row b{white-space:normal!important;overflow-wrap:anywhere} /* long titles wrap instead of being cut off */
+html,body{touch-action:pan-x pan-y}
+button{touch-action:manipulation}
+#swap{position:fixed;right:10px;bottom:90px;z-index:2;font-size:17px;padding:14px 16px}
+#chat{left:8px;bottom:90px;width:300px;max-width:calc(100vw - 40px);z-index:3}
+#themes{left:50%;transform:translateX(-50%);bottom:90px;z-index:3;display:flex;flex-direction:column;gap:4px;max-height:60vh;overflow:auto;width:260px}
+#themes button:disabled{opacity:.5}
+#msgs{height:200px;overflow:auto;font-size:13px;margin:6px 0;overflow-wrap:anywhere}
+#msgs b{cursor:pointer}
+.send{display:flex;gap:4px}
+#notice{position:fixed;inset:0;z-index:8;background:#0008;display:flex;align-items:center;justify-content:center}
+#notice .panel{position:static;max-width:280px;text-align:center}
+#chat[hidden],#themes[hidden],#notice[hidden]{display:none}
+@media (max-width:600px){#swap,#chat,#themes{bottom:150px}}
+/* unlockable themes share these rules and only change the colors */
+body[data-custom]{background:var(--bg);color:var(--text)}
+body[data-custom] :is(.panel,#join .card,button){background:var(--panel);color:var(--text);border-color:var(--edge)}
+body[data-custom] :is(button.on,button:active,.me){background:var(--accent);color:#fff}
+body[data-custom] :is(#join,#stats-page){background:var(--bg)}
+body[data-custom] :is(input,#rows,#bar){background:var(--bg);color:var(--text);border-color:var(--edge)}
+body[data-custom] :is(small,#score){color:var(--text)}
+body[data-custom] #fill{background:var(--accent)}
+.snow{position:fixed;top:-20px;z-index:1;pointer-events:none;color:#fff;opacity:.8;animation:fall linear infinite}
+@keyframes fall{to{transform:translateY(105vh) rotate(360deg)}}
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
 <div id="who" hidden></div>
+<button id="swap" title="Press Q">⛏️ DIG (Q)</button>
+<div id="chat" class="panel" hidden>
+  <div><button id="room-global" class="on">Global</button><button id="room-map">This map</button><button id="chat-close">✕</button></div>
+  <div id="msgs"></div><small id="chat-note">Be kind. Tap a name to hide that player.</small>
+  <div class="send"><input id="msg" maxlength="120" placeholder="Message" autocomplete="off"><button id="send">Send</button></div>
+</div>
+<div id="themes" class="panel" hidden></div>
+<div id="notice" hidden><div class="panel"><h3>Before you make an account</h3>
+  <p>Use your <b>first name or a nickname</b> as your username. <b>Do not use your school email</b>, and don't reuse your school password.</p>
+  <button id="notice-ok">Got it</button></div></div>
 <div id="emotes" class="panel" hidden></div>
 <div id="hud" class="panel">
   <div id="score">0</div><b id="rank"></b><div id="stats"></div>
@@ -107,7 +140,7 @@ body[data-theme=future]{background:#0f172a;color:#e2e8f0;font-family:system-ui,s
 </div>
 <div id="board" class="panel"></div>
 <div id="btns" class="panel">
-  <button id="flag" data-label="Mode" title="Switch between digging and flagging">⛏️ Dig</button><button id="out" data-label="Zoom out" title="Zoom out">−</button><button id="in" data-label="Zoom in" title="Zoom in">+</button><button id="fit" data-label="Whole map" title="See the entire board">🔭</button><button id="mute" data-label="Sound" title="Turn sound on or off"></button><button id="home" data-label="Start" title="Jump back to the green square">🎯</button><button id="top" data-label="Top 10" title="Show or hide top scores">🏆</button><button id="open-stats" data-label="Stats" title="All leaderboards">📊</button><button id="theme" data-label="Theme" title="Change colors">🎨</button><button id="emote" data-label="Emote" title="React to others">💬</button><button id="edit" data-label="Profile" title="Flag, map and account">👤</button>
+  <button id="flag" data-label="Mode" title="Switch between digging and flagging">⛏️ Dig</button><button id="out" data-label="Zoom out" title="Zoom out">−</button><button id="in" data-label="Zoom in" title="Zoom in">+</button><button id="fit" data-label="Whole map" title="See the entire board">🔭</button><button id="mute" data-label="Sound" title="Turn sound on or off"></button><button id="home" data-label="Start" title="Jump back to the green square">🎯</button><button id="top" data-label="Top 10" title="Show or hide top scores">🏆</button><button id="open-stats" data-label="Stats" title="All leaderboards">📊</button><button id="theme" data-label="Theme" title="Change colors">🎨</button><button id="emote" data-label="Emote" title="React to others">😀</button><button id="chat-btn" data-label="Chat" title="Global and map chat">💬</button><button id="edit" data-label="Profile" title="Flag, map and account">👤</button>
 </div>
 <div id="stats-page" hidden><div class="wrap">
   <h2>Leaderboards</h2>
@@ -175,12 +208,13 @@ const POINTS = { goodFlag: 5, badFlag: -10, mine: -50, tenthFlag: 25 };
 const COMBOS = [[25, 3], [10, 2], [5, 1.5]];
 // extra points for opening lots of squares in one move: [squares, bonus]
 const OPENINGS = [[100, 75], [25, 20]];
-const RANKS = [[25000, "Legend"], [10000, "Master"], [3000, "Expert"], [1000, "Scout"], [250, "Sweeper"], [-Infinity, "Rookie"]];
+const RANKS = [[250000, "Immortal"], [100000, "Titan"], [50000, "Mythic"], [25000, "Legend"], [10000, "Master"], [3000, "Expert"], [1000, "Scout"], [250, "Sweeper"], [-Infinity, "Rookie"]];
 const rankName = score => RANKS.find(([need]) => (score || 0) >= need)[1];
 // flag styles: a color and a type. A style number is type * 8 + color.
 const FLAG_COLORS = ["#ef4444", "#f97316", "#facc15", "#22c55e", "#06b6d4", "#3b82f6", "#a855f7", "#ec4899"];
 const FLAG_TYPES = ["Pennant", "Banner", "Swallowtail", "Wave", "Pirate", "Stripes", "Checkered", "Double", "Champion",
-  "Star", "Heart", "Bolt", "Diamond", "Target", "Moon", "Flame", "Rainbow", "Legend", "Sun"];
+  "Star", "Heart", "Bolt", "Diamond", "Target", "Moon", "Flame", "Rainbow", "Legend", "Sun",
+  "Snowflake", "Tree", "Sword", "Infinity", "Eye", "Trophy", "Galaxy", "Gold"];
 // one unlock rule per flag type, in the same order
 const UNLOCKS = [
   { how: "Free", ok: () => true },
@@ -202,6 +236,14 @@ const UNLOCKS = [
   { how: "10,000 points", ok: p => p.score >= 10000 },
   { how: "25,000 points", ok: p => p.score >= 25000 },
   { how: "Finish a daily", ok: p => p.daily >= 1 },
+  { how: "2,500 tiles", ok: p => p.tiles >= 2500 },
+  { how: "250 flags", ok: p => p.flags >= 250 },
+  { how: "35,000 points", ok: p => p.score >= 35000 },
+  { how: "50,000 points", ok: p => p.score >= 50000 },
+  { how: "25,000 tiles", ok: p => p.tiles >= 25000 },
+  { how: "1,000 flags", ok: p => p.flags >= 1000 },
+  { how: "100,000 points", ok: p => p.score >= 100000 },
+  { how: "250,000 points", ok: p => p.score >= 250000 },
 ];
 // ====================
 
@@ -451,6 +493,19 @@ const THEMES = {
     nums: ["", "#6ea8ff", "#6fd66f", "#ff6b6b", "#b39dff", "#ffab66", "#55d6d6", "#ffffff", "#aaaaaa"] },
   future: { label: "Futuristic", bg: "#0f172a", hidden: "#475569", open: "#e2e8f0", grid: "#0f172a", start: "#22c55e", pole: "#e2e8f0", round: true,
     nums: ["", "#2563eb", "#15803d", "#dc2626", "#6d28d9", "#b45309", "#0e7490", "#111827", "#6b7280"] },
+  // [label, points needed, covered, light, shade, open, panel, text, accent]
+  ...Object.fromEntries([
+    ["xmas", "🎄 Christmas", 0, "#b91c1c", "#ef4444", "#7f1d1d", "#f0fdf4", "#14532d", "#ffffff", "#dc2626"],
+    ["forest", "Forest", 5000, "#3f6212", "#65a30d", "#1a2e05", "#ecfccb", "#1c2b12", "#ecfccb", "#4d7c0f"],
+    ["ocean", "Ocean", 15000, "#0369a1", "#38bdf8", "#0c4a6e", "#e0f2fe", "#082f49", "#e0f2fe", "#0284c7"],
+    ["sunset", "Sunset", 35000, "#c2410c", "#fb923c", "#7c2d12", "#ffedd5", "#431407", "#ffedd5", "#db2777"],
+    ["matrix", "Matrix", 75000, "#052e16", "#16a34a", "#000000", "#d1fae5", "#000000", "#4ade80", "#15803d"],
+    ["gold", "Solid Gold", 150000, "#ca8a04", "#fde047", "#713f12", "#fef9c3", "#422006", "#fef9c3", "#a16207"],
+  ].map(([key, label, need, hidden, light, shade, open, panel, text, accent]) => [key, {
+    label, need, hidden, light, shade, open, grid: shade, bg: panel, start: "#22c55e", pole: "#000",
+    css: [panel, panel, text, light, accent],
+    nums: ["", "#1d4ed8", "#15803d", "#dc2626", "#6d28d9", "#92400e", "#0e7490", "#111827", "#4b5563"],
+  }])),
 };
 let themeName = load("msTheme", "classic");
 if (!Object.hasOwn(THEMES, themeName)) themeName = "classic";
@@ -515,6 +570,15 @@ function drawFlag(c, x, y, s, style) {
       circle(.61, .37, .11, "#fff");
       for (let i = 0; i < 8; i++) circle(.61 + .19 * Math.cos(i * .785), .37 + .19 * Math.sin(i * .785), .035, "#fff");
     }
+    const line = (...pts) => { c.strokeStyle = "#fff"; c.lineWidth = s * .045; c.beginPath(); pts.forEach((p, i) => i % 2 ? c.lineTo(...P(...p)) : c.moveTo(...P(...p))); c.stroke(); };
+    if (type === 19) line([.61,.17],[.61,.57], [.44,.27],[.78,.47], [.44,.47],[.78,.27]);
+    if (type === 20) { shape([[.61,.15],[.74,.34],[.48,.34]], "#fff"); shape([[.61,.27],[.80,.50],[.42,.50]], "#fff"); rect(.58,.50,.06,.08,"#fff"); }
+    if (type === 21) line([.46,.54],[.78,.18], [.46,.38],[.62,.54]);
+    if (type === 22) { circle(.50,.37,.11,"#fff"); circle(.72,.37,.11,"#fff"); circle(.50,.37,.055,color); circle(.72,.37,.055,color); }
+    if (type === 23) { shape([[.40,.37],[.61,.22],[.82,.37],[.61,.52]], "#fff"); circle(.61,.37,.08,"#111"); }
+    if (type === 24) { shape([[.46,.18],[.76,.18],[.70,.40],[.52,.40]], "#fff"); rect(.58,.40,.06,.12,"#fff"); rect(.50,.50,.22,.06,"#fff"); }
+    if (type === 25) { rect(.3,.12,.62,.50,"#1e1b4b"); [[.4,.2],[.8,.25],[.55,.45],[.72,.52],[.38,.5]].forEach(p => circle(...p,.025,"#fff")); circle(.62,.32,.09,color); }
+    if (type === 26) { rect(.3,.12,.62,.50,"#eab308"); rect(.34,.16,.54,.42,"#fde047"); circle(.61,.37,.13,color); }
     if (type === 17) shape([[.40, .52], [.40, .24], [.52, .36], [.61, .17], [.70, .36], [.82, .24], [.82, .52]], color);
   }
   if (type === 8) { // number one flag
@@ -592,6 +656,15 @@ const ACHIEVEMENTS = [
   { title: "Daily Hero", how: "Help finish a daily challenge", ok: p => p.daily >= 1 },
   { title: "Bomb Expert", how: "Place 250 correct flags", ok: p => p.flags >= 250 },
   { title: "Cartographer", how: "Open 10,000 tiles", ok: p => p.tiles >= 10000 },
+  { title: "High Roller", how: "Score 25,000", ok: p => p.score >= 25000 },
+  { title: "Flag Master", how: "Place 1,000 flags", ok: p => p.flags >= 1000 },
+  { title: "Demolitionist", how: "Hit 100 mines", ok: p => p.booms >= 100 },
+  { title: "Lightning", how: "Reach 500 TPM", ok: p => p.tpm >= 500 },
+  { title: "Land Baron", how: "Open 50,000 tiles", ok: p => p.tiles >= 50000 },
+  { title: "Mythic", how: "Score 50,000", ok: p => p.score >= 50000 },
+  { title: "Flag God", how: "Place 5,000 flags", ok: p => p.flags >= 5000 },
+  { title: "Titan", how: "Score 100,000", ok: p => p.score >= 100000 },
+  { title: "Immortal", how: "Score 250,000", ok: p => p.score >= 250000 },
 ];
 // chosenTitle: "" = newest achievement, "none" = show rank, or an earned title
 let chosenTitle = load("msTitle", "");
@@ -810,7 +883,7 @@ function hud() {
   if (!$("join").hidden) pickerLocks();
   const wait = waitLeft();
   $("score").textContent = (mine.score || 0).toLocaleString() + " pts";
-  $("rank").textContent = "Rank: " + rankName(mine.score);
+  $("rank").textContent = `Rank: ${rankName(mine.score)} · Level ${1 + Math.floor(Math.sqrt(Math.max(0, allStats().score) / 200))}`;
   $("stats").textContent = `${mine.flags || 0} flags` + (wait > 0 ? ` · 💥 wait ${wait}s` : "") +
     (mine.strikes ? ` · strikes ${mine.strikes}` : "");
   $("stats").prepend(flagIcon(myFlag(), 18), " ");
@@ -1030,29 +1103,47 @@ $("fit").onclick = () => { camX = camY = SIZE / 2; zoom = fitZoom(); draw(); };
 const muteLabel = () => $("mute").textContent = muted ? "🔇" : "🔊";
 $("mute").onclick = () => { muted = !muted; store("msMuted", muted); muteLabel(); sound("dig"); };
 muteLabel();
-cv.onwheel = e => setZoom(e.deltaY < 0 ? 1.15 : 1 / 1.15);
 $("in").onclick = () => setZoom(1.3);
 $("out").onclick = () => setZoom(1 / 1.3);
 $("home").onclick = () => { camX = camY = MID + .5; draw(); };
 $("top").onclick = () => $("board").hidden = !$("board").hidden;
-$("theme").onclick = () => {
-  const names = Object.keys(THEMES);
-  themeName = names[(names.indexOf(themeName) + 1) % names.length];
-  T = THEMES[themeName];
-  document.body.dataset.theme = themeName;
-  store("msTheme", themeName);
-  overview = null;
+function applyTheme(name) {
+  themeName = name; T = THEMES[name];
+  document.body.dataset.theme = name;
+  if (T.css) { document.body.dataset.custom = ""; ["bg", "panel", "text", "edge", "accent"].forEach((k, i) => document.body.style.setProperty("--" + k, T.css[i])); }
+  else delete document.body.dataset.custom;
   $("theme").textContent = "🎨";
-  $("theme").dataset.label = T.label;
+  $("theme").dataset.label = T.label.replace("🎄 ", "");
+  document.querySelectorAll(".snow").forEach(e => e.remove());
+  if (name === "xmas") for (let i = 0; i < 25; i++) {
+    const f = document.createElement("div");
+    f.className = "snow"; f.textContent = "❄";
+    f.style.cssText = `left:${Math.random() * 100}vw;font-size:${8 + Math.random() * 12}px;animation-duration:${7 + Math.random() * 9}s;animation-delay:-${Math.random() * 12}s`;
+    document.body.append(f);
+  }
+  overview = null;
   pickFlag(me.flag);
   draw();
+}
+$("theme").onclick = () => {
+  const score = allStats().score;
+  $("themes").hidden = !$("themes").hidden;
+  $("themes").replaceChildren(...Object.entries(THEMES).map(([name, t]) => {
+    const b = document.createElement("button"), need = t.need || 0;
+    b.disabled = score < need;
+    b.className = name === themeName ? "on" : "";
+    b.textContent = b.disabled ? `🔒 ${t.label}: ${need.toLocaleString()} points` : t.label;
+    b.onclick = () => { store("msTheme", name); applyTheme(name); $("themes").hidden = true; };
+    return b;
+  }));
 };
-$("theme").textContent = "🎨";
-  $("theme").dataset.label = T.label;
+applyTheme(themeName);
 $("flag").onclick = e => {
   flagMode = !flagMode;
   e.target.textContent = flagMode ? "🚩 Flag" : "⛏️ Dig";
   e.target.classList.toggle("on", flagMode);
+  $("swap").textContent = flagMode ? "🚩 FLAG (Q)" : "⛏️ DIG (Q)";
+  $("swap").classList.toggle("on", flagMode);
 };
 
 let flagPicked = false; // true once you choose a flag on this visit
@@ -1189,6 +1280,90 @@ onresize = () => {
   draw();
 };
 onresize();
+$("swap").onclick = () => $("flag").click();
+function zoomAt(f, x, y) { // zoom while keeping the point under the pointer still
+  const wx = camX + (x - innerWidth / 2) / zoom, wy = camY + (y - innerHeight / 2) / zoom;
+  setZoom(f);
+  camX = wx - (x - innerWidth / 2) / zoom; camY = wy - (y - innerHeight / 2) / zoom;
+}
+addEventListener("wheel", e => {
+  if (!e.ctrlKey && e.target !== cv) return; // let menus scroll
+  e.preventDefault();
+  zoomAt(Math.exp(-Math.max(-30, Math.min(30, e.deltaY)) * (e.ctrlKey ? .01 : .005)), e.clientX, e.clientY);
+}, { passive: false });
+for (const type of ["gesturestart", "gesturechange"]) addEventListener(type, e => e.preventDefault());
+addEventListener("keydown", e => {
+  if ((e.ctrlKey || e.metaKey) && ["+", "=", "-"].includes(e.key)) {
+    e.preventDefault();
+    return setZoom(e.key === "-" ? 1 / 1.3 : 1.3);
+  }
+  if (e.key.toLowerCase() === "q" && !e.ctrlKey && !e.metaKey && !e.repeat && e.target.tagName !== "INPUT") $("flag").click();
+});
+const fingers = new Map();
+let pinch = 0;
+const spread = () => { const [a, b] = [...fingers.values()]; return Math.hypot(a[0] - b[0], a[1] - b[1]) || 1; };
+cv.addEventListener("pointerdown", e => {
+  fingers.set(e.pointerId, [e.clientX, e.clientY]);
+  if (fingers.size === 2) { clearTimeout(timer); down = null; pinch = spread(); }
+});
+cv.addEventListener("pointermove", e => {
+  if (!fingers.has(e.pointerId)) return;
+  fingers.set(e.pointerId, [e.clientX, e.clientY]);
+  if (fingers.size !== 2) return;
+  const [a, b] = [...fingers.values()], d = spread();
+  zoomAt(d / pinch, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2);
+  pinch = d;
+});
+for (const type of ["pointerup", "pointercancel"]) addEventListener(type, e => fingers.delete(e.pointerId));
+
+// ===== chat =====
+// add any other words you want blocked to this list
+const BLOCKED = /\b(fuck\w*|shit\w*|bitch\w*|ass(hole)?|dick|pussy|cunt|slut|whore|kys)\b/gi;
+let room = "global", roomRef = null, lastChat = 0;
+const hiddenPlayers = new Set(load("msHidden", []));
+function note(text) { $("chat-note").textContent = text; }
+function openRoom(name) {
+  room = name;
+  $("room-global").classList.toggle("on", name === "global");
+  $("room-map").classList.toggle("on", name !== "global");
+  if (roomRef) roomRef.off();
+  $("msgs").replaceChildren();
+  if (!ref) return note("Chat needs the online game.");
+  roomRef = firebase.database().ref("chat/" + name).limitToLast(50);
+  roomRef.on("child_added", snap => {
+    const m = snap.val();
+    if (!m || hiddenPlayers.has(m.u)) return;
+    const row = document.createElement("div"), who = document.createElement("b");
+    who.textContent = String(m.n) + ": ";
+    who.onclick = () => {
+      if (m.u === myId || !confirm("Hide messages from " + m.n + "?")) return;
+      hiddenPlayers.add(m.u); store("msHidden", [...hiddenPlayers]); openRoom(room);
+    };
+    row.append(who, String(m.m).replace(BLOCKED, "***"));
+    $("msgs").append(row);
+    $("msgs").scrollTop = $("msgs").scrollHeight;
+  }, () => note("Chat is blocked: publish the new Firebase rules."));
+}
+function sendChat() {
+  const text = $("msg").value.trim().slice(0, 120);
+  if (!text || !ref) return;
+  if (!joined) return note("Join the game first.");
+  if (Date.now() - lastChat < 3000) return note("Slow down a little.");
+  if (/@|\d[\d\s().-]{6,}\d/.test(text)) return note("Don't share emails or phone numbers.");
+  lastChat = Date.now();
+  const user = firebase.auth().currentUser;
+  firebase.database().ref("chat/" + room).push({ u: user.uid, n: user.email.split("@")[0], m: text.replace(BLOCKED, "***"), t: firebase.database.ServerValue.TIMESTAMP })
+    .catch(() => note("Message not sent."));
+  $("msg").value = "";
+}
+$("chat-btn").onclick = () => { $("chat").hidden = !$("chat").hidden; if (!$("chat").hidden) openRoom(room); };
+$("chat-close").onclick = () => { $("chat").hidden = true; };
+$("room-global").onclick = () => openRoom("global");
+$("room-map").onclick = () => openRoom(MAP);
+$("send").onclick = sendChat;
+$("msg").onkeydown = e => { if (e.key === "Enter") sendChat(); };
+$("mode-new").addEventListener("click", () => { $("notice").hidden = false; });
+$("notice-ok").onclick = () => { $("notice").hidden = true; };
 </script>
 </body>
 </html>
