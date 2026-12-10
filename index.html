@@ -87,8 +87,12 @@ body[data-theme=future]{background:#0f172a;color:#e2e8f0;font-family:system-ui,s
 .cursor span{display:inline-block;margin-left:12px;padding:1px 6px;border-radius:4px;color:#000}
 #who{position:fixed;z-index:3;pointer-events:none;transform:translate(-50%,-140%);background:#111;color:#fff;padding:4px 9px;border-radius:6px;font-size:13px;white-space:nowrap}
 #who[hidden]{display:none}
-#emotes{bottom:150px;left:50%;transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;gap:4px;width:max-content;max-width:90vw;z-index:3}
+#emotes{bottom:150px;left:50%;transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;gap:4px;width:360px;max-width:92vw;max-height:45vh;overflow:auto;z-index:3}
+#emotes button{flex:1 0 30%}
 #emotes[hidden]{display:none}
+#achievements{display:flex;flex-direction:column;gap:4px}
+#achievements button{text-align:left;margin:0}
+#achievements button:disabled{opacity:.5;cursor:default}
 </style>
 </head>
 <body>
@@ -110,7 +114,8 @@ body[data-theme=future]{background:#0f172a;color:#e2e8f0;font-family:system-ui,s
   <div id="tabs"></div>
   <p id="totals"></p>
   <div id="rows"></div>
-  <h3>Your achievements</h3>
+  <h3>Your title</h3>
+  <p><small>Tap an unlocked title to wear it.</small></p>
   <div id="achievements"></div>
   <p><button id="close-stats">Back to game</button></p>
 </div></div>
@@ -237,7 +242,7 @@ for (let x = 0; x < SIZE; x++)
 // Islands: hidden starting points. Open a square nearby to discover one.
 const islands = [];
 const GAP = Math.max(24, Math.round(SIZE / 8)), SIGHT = 10, ISLAND_BONUS = 100;
-for (let gx = GAP / 2; gx < SIZE; gx += GAP)
+for (let gx = GAP / 2; MAP === "daily" && gx < SIZE; gx += GAP)
   for (let gy = GAP / 2; gy < SIZE; gy += GAP) {
     const cx = Math.floor(gx + ((gx * 7 + gy * 13 + SEED) % 11) - 5);
     const cy = Math.floor(gy + ((gx * 17 + gy * 3 + SEED) % 11) - 5);
@@ -374,7 +379,7 @@ function save(changes, points, flags, note = "") {
   if (ref) {
     const inc = firebase.database.ServerValue.increment;
     const up = { [`players/${myId}/score`]: inc(points), [`players/${myId}/flags`]: inc(flags), [`players/${myId}/booms`]: inc(booms),
-      [`players/${myId}/tiles`]: inc(tiles), [`players/${myId}/bad`]: inc(bad), [`players/${myId}/tpm`]: tpm, [`players/${myId}/title`]: myTitle(),
+      [`players/${myId}/tiles`]: inc(tiles), [`players/${myId}/bad`]: inc(bad), [`players/${myId}/tpm`]: tpm, [`players/${myId}/title`]: myTitle(), [`players/${myId}/chosen`]: chosenTitle,
       [`players/${myId}/streak`]: streak,
       [`players/${myId}/strikes`]: strikes, [`players/${myId}/good`]: good, [`players/${myId}/lock`]: lock,
       [`players/${myId}/name`]: me.name, [`players/${myId}/flag`]: myFlag() };
@@ -387,7 +392,7 @@ function save(changes, points, flags, note = "") {
     for (const k in changes) setLocal(k, changes[k]);
     const p = myStats();
     players[myId] = { name: me.name, flag: myFlag(), score: p.score + points, flags: p.flags + flags, booms: p.booms + booms,
-      title: myTitle(), tiles: p.tiles + tiles, bad: p.bad + bad, tpm, streak, strikes, good, lock };
+      title: myTitle(), chosen: chosenTitle, tiles: p.tiles + tiles, bad: p.bad + bad, tpm, streak, strikes, good, lock };
     store(BOARD + SEED, [...cells]);
     store(BOARD + SEED + "p", players);
     hud();
@@ -587,22 +592,45 @@ const ACHIEVEMENTS = [
   { title: "Bomb Expert", how: "Place 250 correct flags", ok: p => p.flags >= 250 },
   { title: "Cartographer", how: "Open 10,000 tiles", ok: p => p.tiles >= 10000 },
 ];
+// chosenTitle: "" = newest achievement, "none" = show rank, or an earned title
+let chosenTitle = load("msTitle", "");
 function myTitle() {
-  const p = allStats(), earned = ACHIEVEMENTS.filter(a => a.ok(p));
-  return earned.length ? earned[earned.length - 1].title : "";
+  const p = allStats(), earned = ACHIEVEMENTS.filter(a => a.ok(p)).map(a => a.title);
+  if (chosenTitle === "none") return "";
+  if (earned.includes(chosenTitle)) return chosenTitle;
+  return earned.length ? earned[earned.length - 1] : "";
 }
+function chooseTitle(value) {
+  chosenTitle = value;
+  store("msTitle", value);
+  if (joined) save({}, 0, 0); // update the leaderboard right away
+  showAchievements();
+}
+const titleButtons = [
+  { value: "", label: "✨ Newest title (automatic)" },
+  { value: "none", label: "No title (show my rank)" },
+  ...ACHIEVEMENTS.map(a => ({ value: a.title, a })),
+].map(option => {
+  const btn = document.createElement("button");
+  btn.onclick = () => chooseTitle(option.value);
+  $("achievements").append(btn);
+  return { ...option, btn };
+});
+// only updates the existing buttons, so clicks aren't lost when the page refreshes
 function showAchievements() {
   const p = allStats();
-  $("achievements").replaceChildren(...ACHIEVEMENTS.map(a => {
-    const row = document.createElement("div");
-    row.className = "row";
-    row.textContent = `${a.ok(p) ? "🏅" : "🔒"} ${a.title}: ${a.how}`;
-    return row;
-  }));
+  for (const { value, label, a, btn } of titleButtons) {
+    const open = !a || a.ok(p);
+    btn.disabled = !open;
+    btn.className = value === chosenTitle ? "on" : "";
+    btn.textContent = a ? `${open ? "🏅" : "🔒"} ${a.title}: ${a.how}` : label;
+  }
 }
 
 // ===== emotes =====
-const EMOTES = ["👍 Nice!", "😂 Oops", "👀 Look here", "🆘 Help"];
+const EMOTES = ["👋 Hi!", "👍 Nice!", "🎉 Let's go!", "🔥 On a roll", "😂 Oops", "💀 I'm cooked",
+  "👀 Look here", "🆘 Help", "🤝 Thanks", "🚩 Mine here", "✅ Safe here", "🤔 50/50...",
+  "🏝️ Island!", "➡️ Follow me", "😎 Too easy", "👋 Bye"];
 let emote = "", emoteAt = 0;
 function sendEmote(text) {
   $("emotes").hidden = true;
@@ -779,7 +807,7 @@ function hud() {
   const pct = 100 * cleared / safeTotal;
   $("fill").style.width = pct + "%";
   $("progress").textContent = (cleared === safeTotal ? "🎉 BOARD COMPLETE!" : `${pct.toFixed(3)}% cleared`) +
-    ` · 🏝️ ${islands.filter(i => i.found).length} found` +
+    (islands.length ? ` · 🏝️ ${islands.filter(i => i.found).length}/${islands.length} found` : "") +
     (ref ? "" : " · solo mode") + (msg ? " · " + msg : "");
 
   const list = Object.entries(players).filter(([, p]) => p.name);
@@ -1103,6 +1131,7 @@ $("play").onclick = async () => {
       const saved = (await ref.child("players/" + myId).get()).val();
       if (saved) {
         players[myId] = saved;
+        if (!chosenTitle && saved.chosen) chosenTitle = saved.chosen;
         name = saved.name || name;
         // a flag chosen on this device follows you between maps
         if (!flagPicked && !me.name) me.flag = Number(saved.flag) || 0;
