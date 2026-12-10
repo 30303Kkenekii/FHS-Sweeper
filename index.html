@@ -71,6 +71,17 @@ body[data-theme=future]{background:#0f172a;color:#e2e8f0;font-family:system-ui,s
 [data-theme=future] small{color:#94a3b8}
 [data-theme] #play{background:#2e7d32;color:#fff}
 [data-theme] #colors button.on{border:3px solid #fff}
+.pop{position:fixed;pointer-events:none;z-index:3;font:bold 20px "Courier New",monospace;white-space:nowrap;transform:translate(-50%,-50%);animation:rise 1s ease-out forwards;text-shadow:0 0 3px #000,0 0 3px #000}
+@keyframes rise{to{transform:translate(-50%,-260%);opacity:0}}
+#streak{height:10px;background:#fff;border:2px solid #808080;margin-top:6px}
+#streak-fill{height:100%;width:0;background:#f97316}
+#btns{display:flex;flex-wrap:wrap;justify-content:center;gap:4px}
+#btns button{min-width:68px;margin:0;padding:6px 6px 4px;font-size:17px;white-space:nowrap}
+#btns button::after{content:attr(data-label);display:block;font:11px Tahoma,Verdana,sans-serif;margin-top:3px}
+@media (max-width:600px){ /* phones: two tidy rows of five */
+  #btns{display:grid;grid-template-columns:repeat(5,1fr);width:calc(100% - 12px);max-width:none;box-sizing:border-box}
+  #btns button{min-width:0;padding:6px 0 4px}
+}
 </style>
 </head>
 <body>
@@ -78,10 +89,11 @@ body[data-theme=future]{background:#0f172a;color:#e2e8f0;font-family:system-ui,s
 <div id="hud" class="panel">
   <div id="score">0</div><div id="stats"></div>
   <div id="bar"><div id="fill"></div></div><small id="progress"></small>
+  <div id="streak"><div id="streak-fill"></div></div><small id="streak-text"></small>
 </div>
 <div id="board" class="panel"></div>
 <div id="btns" class="panel">
-  <button id="flag">⛏️ Dig</button><button id="out">−</button><button id="in">+</button><button id="home">🎯</button><button id="top">🏆</button><button id="open-stats">📊</button><button id="theme">🎨</button><button id="edit">👤</button>
+  <button id="flag" data-label="Mode" title="Switch between digging and flagging">⛏️ Dig</button><button id="out" data-label="Zoom out" title="Zoom out">−</button><button id="in" data-label="Zoom in" title="Zoom in">+</button><button id="fit" data-label="Whole map" title="See the entire board">🔭</button><button id="mute" data-label="Sound" title="Turn sound on or off"></button><button id="home" data-label="Start" title="Jump back to the green square">🎯</button><button id="top" data-label="Top 10" title="Show or hide top scores">🏆</button><button id="open-stats" data-label="Stats" title="All leaderboards">📊</button><button id="theme" data-label="Theme" title="Change colors">🎨</button><button id="edit" data-label="Profile" title="Flag, map and account">👤</button>
 </div>
 <div id="stats-page" hidden><div class="wrap">
   <h2>Leaderboards</h2>
@@ -134,7 +146,9 @@ const { size: SIZE, seed: SEED, board: BOARD } = MAPS[MAP];
 const DENSITY = 0.16;    // fraction of mines
 
 
-const COOLDOWN = 10;     // seconds locked out after hitting a mine
+const FIRST_WAIT = 3;    // seconds locked after a mistake; doubles with each strike
+const MAX_WAIT = 60;     // longest possible lockout
+const FORGIVE = 5;       // correct moves in a row that remove one strike
 const POINTS = { open: 1, goodFlag: 5, badFlag: -10, mine: -50 };
 // flag styles: a color and a type. A style number is type * 8 + color.
 const FLAG_COLORS = ["#ef4444", "#f97316", "#facc15", "#22c55e", "#06b6d4", "#3b82f6", "#a855f7", "#ec4899"];
@@ -160,6 +174,7 @@ const cells = new Map();
 let players = {}, cleared = 0, safeTotal = 0, lockedUntil = 0, flagMode = false, msg = "";
 let creating = false; // true on the "Create account" tab
 let queued = false; // must be declared before saved squares load
+let overview = null; // small picture of the whole board, used when zoomed out
 let zoom = 34, camX = MID + .5, camY = MID + .5, joined = false;
 
 function load(k, fallback) { try { return JSON.parse(localStorage.getItem(k)) ?? fallback; } catch (e) { return fallback; } }
@@ -191,6 +206,7 @@ function setLocal(k, v) {
   if (cells.get(k) === OPEN) cleared--;
   if (v) cells.set(k, v); else cells.delete(k);
   if (v === OPEN) cleared++;
+  if (overview) paint(k, v);
   draw();
 }
 
@@ -222,6 +238,39 @@ if (!ref) {
   players = load(BOARD + SEED + "p", {});
 }
 
+// ===== sounds and floating points =====
+const SHIELD = 25; // correct flags in a row needed for a free mine hit
+let muted = load("msMuted", false), audio = null, tapX = innerWidth / 2, tapY = innerHeight / 2;
+function sound(kind) {
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  if (muted || !Ctx) return;
+  audio = audio || new Ctx();
+  audio.resume();
+  // soft sine tones: start pitch, end pitch, length, volume
+  const [from, to, length, loud] = {
+    dig: [330, 290, .05, .035], flag: [520, 660, .08, .04],
+    wrong: [250, 200, .14, .045], mine: [150, 80, .25, .07],
+  }[kind];
+  const osc = audio.createOscillator(), vol = audio.createGain(), t = audio.currentTime;
+  osc.type = "sine";
+  osc.frequency.setValueAtTime(from, t);
+  osc.frequency.exponentialRampToValueAtTime(to, t + length);
+  vol.gain.setValueAtTime(.001, t);
+  vol.gain.linearRampToValueAtTime(loud, t + .01); // fade in so it doesn't click
+  vol.gain.exponentialRampToValueAtTime(.001, t + length);
+  osc.connect(vol).connect(audio.destination);
+  osc.start(t);
+  osc.stop(t + length);
+}
+function pop(text, color) {
+  const el = document.createElement("div");
+  el.className = "pop";
+  el.textContent = text;
+  el.style.cssText = `left:${tapX}px;top:${tapY}px;color:${color}`;
+  document.body.append(el);
+  setTimeout(() => el.remove(), 1000);
+}
+
 // changes = new cells, points = score change, flags = correct flags added
 function save(changes, points, flags) {
   const booms = Object.values(changes).filter(v => v === BOOM).length;
@@ -230,11 +279,33 @@ function save(changes, points, flags) {
   const now = Date.now();
   recent = recent.filter(r => now - r.time < 60000);
   recent.push({ time: now, tiles });
+  const before = myStats().streak;
+  let streak = before;
+  if (booms) streak = 0;
+  else if (flags) streak = Math.min(SHIELD, before + 1);
+  else if (bad && before < SHIELD) streak = 0; // an earned shield survives a wrong flag
+  if (Object.keys(changes).length) {
+    sound(booms ? "mine" : bad ? "wrong" : flags ? "flag" : "dig");
+    if (booms && before >= SHIELD) pop("🛡️ Shield saved you!", "#7dd3fc");
+    else if (points) pop((points > 0 ? "+" : "") + points, points > 0 ? "#4ade80" : "#f87171");
+    if (streak === SHIELD && before < SHIELD) setTimeout(() => pop("🛡️ SHIELD READY!", "#facc15"), 350);
+  }
+  // mistakes (mines and wrong flags) add strikes; correct moves remove them
+  let { strikes, good, lock } = myStats();
+  if (booms || bad) {
+    strikes = Math.min(6, strikes + 1);
+    good = 0;
+    lock = lockedUntil = now + Math.min(MAX_WAIT, FIRST_WAIT * 2 ** (strikes - 1)) * 1000;
+  } else if (Object.keys(changes).length && strikes && ++good >= FORGIVE) {
+    strikes--;
+    good = 0;
+  }
   const tpm = Math.max(myStats().tpm, recent.reduce((sum, r) => sum + r.tiles, 0));
   if (ref) {
     const inc = firebase.database.ServerValue.increment;
     const up = { [`players/${myId}/score`]: inc(points), [`players/${myId}/flags`]: inc(flags), [`players/${myId}/booms`]: inc(booms),
-      [`players/${myId}/tiles`]: inc(tiles), [`players/${myId}/bad`]: inc(bad), [`players/${myId}/tpm`]: tpm,
+      [`players/${myId}/tiles`]: inc(tiles), [`players/${myId}/bad`]: inc(bad), [`players/${myId}/tpm`]: tpm, [`players/${myId}/streak`]: streak,
+      [`players/${myId}/strikes`]: strikes, [`players/${myId}/good`]: good, [`players/${myId}/lock`]: lock,
       [`players/${myId}/name`]: me.name, [`players/${myId}/flag`]: myFlag() };
     for (const k in changes) up["cells/" + k] = changes[k];
     ref.update(up).catch(() => { msg = "Someone beat you to it"; setTimeout(() => { msg = ""; hud(); }, 2000); });
@@ -242,7 +313,7 @@ function save(changes, points, flags) {
     for (const k in changes) setLocal(k, changes[k]);
     const p = myStats();
     players[myId] = { name: me.name, flag: myFlag(), score: p.score + points, flags: p.flags + flags, booms: p.booms + booms,
-      tiles: p.tiles + tiles, bad: p.bad + bad, tpm };
+      tiles: p.tiles + tiles, bad: p.bad + bad, tpm, streak, strikes, good, lock };
     store(BOARD + SEED, [...cells]);
     store(BOARD + SEED + "p", players);
     hud();
@@ -258,8 +329,7 @@ function dig(starts) {
     n++;
     if (isMine(x, y)) {
       changes[k] = BOOM;
-      points += POINTS.mine;
-      lockedUntil = Date.now() + COOLDOWN * 1000;
+      if (myStats().streak < SHIELD) points += POINTS.mine; // shield blocks the penalty
       continue;
     }
     changes[k] = OPEN;
@@ -270,7 +340,7 @@ function dig(starts) {
 }
 
 function act(x, y, flag) {
-  if (!joined || !inside(x, y) || Date.now() < lockedUntil) return;
+  if (!joined || !inside(x, y) || waitLeft()) return;
   const k = x + "_" + y, v = cells.get(k);
   if (v === OPEN) {
     // click a number with all its mines marked to open the rest
@@ -354,7 +424,13 @@ function drawFlag(c, x, y, s, style) {
     shape([[.3, .40], [.82, .52], [.3, .64]], color);
   }
 }
-const myStats = () => ({ score: 0, flags: 0, booms: 0, tiles: 0, bad: 0, tpm: 0, ...players[myId] });
+const myStats = () => ({ score: 0, flags: 0, booms: 0, tiles: 0, bad: 0, tpm: 0, streak: 0, strikes: 0, good: 0, lock: 0, ...players[myId] });
+// seconds left on your lockout (saved with your account, so reloading doesn't skip it)
+function waitLeft() {
+  const saved = myStats().lock - Date.now();
+  const left = Math.max(lockedUntil - Date.now(), saved <= MAX_WAIT * 1000 ? saved : 0);
+  return Math.max(0, Math.ceil(left / 1000));
+}
 function isFirst() {
   const mine = myStats().score;
   return mine > 0 && Object.entries(players).every(([id, p]) => id === myId || !(p.score >= mine));
@@ -416,10 +492,14 @@ function hud() {
   if (!$("stats-page").hidden) showStats();
   const mine = myStats();
   if (!$("join").hidden) pickerLocks();
-  const wait = Math.ceil((lockedUntil - Date.now()) / 1000);
+  const wait = waitLeft();
   $("score").textContent = (mine.score || 0).toLocaleString() + " pts";
-  $("stats").textContent = `${mine.flags || 0} flags` + (wait > 0 ? ` · 💥 wait ${wait}s` : "");
+  $("stats").textContent = `${mine.flags || 0} flags` + (wait > 0 ? ` · 💥 wait ${wait}s` : "") +
+    (mine.strikes ? ` · strikes ${mine.strikes}` : "");
   $("stats").prepend(flagIcon(myFlag(), 18), " ");
+  const streak = Math.min(SHIELD, mine.streak);
+  $("streak-fill").style.width = 100 * streak / SHIELD + "%";
+  $("streak-text").textContent = streak >= SHIELD ? "🛡️ Shield ready" : `Flag streak ${streak} / ${SHIELD}`;
   const pct = 100 * cleared / safeTotal;
   $("fill").style.width = pct + "%";
   $("progress").textContent = (cleared === safeTotal ? "🎉 BOARD COMPLETE!" : `${pct.toFixed(3)}% cleared`) +
@@ -465,6 +545,27 @@ function tile(px, py, face) { // a covered square in the current theme
   g.beginPath(); g.moveTo(px, py); g.lineTo(px + zoom, py); g.lineTo(px, py + zoom); g.fill();
   g.fillStyle = face; g.fillRect(px + b, py + b, zoom - 2 * b, zoom - 2 * b);
 }
+function paint(k, v) {
+  const [x, y] = k.split("_").map(Number);
+  overview.fillStyle = v === OPEN ? T.open : v === BOOM ? "#ff0000" : v >= 10 ? FLAG_COLORS[(v - 10) % 8] :
+    (x === MID && y === MID) ? T.start : T.hidden;
+  overview.fillRect(x, y, 1, 1);
+}
+function drawOverview(left, top) {
+  if (!overview) {
+    const c = document.createElement("canvas");
+    c.width = c.height = SIZE;
+    overview = c.getContext("2d");
+    overview.fillStyle = T.hidden;
+    overview.fillRect(0, 0, SIZE, SIZE);
+    paint(MID + "_" + MID, cells.get(MID + "_" + MID));
+    cells.forEach((v, k) => paint(k, v));
+  }
+  g.imageSmoothingEnabled = zoom < 1;
+  g.drawImage(overview.canvas, -left * zoom, -top * zoom, SIZE * zoom, SIZE * zoom);
+  g.strokeStyle = "#6366f1"; g.lineWidth = 2; // outline of the whole board
+  g.strokeRect(-left * zoom, -top * zoom, SIZE * zoom, SIZE * zoom);
+}
 function drawMine(px, py) {
   const cx = px + zoom / 2, cy = py + zoom / 2;
   g.strokeStyle = g.fillStyle = "#000";
@@ -487,7 +588,9 @@ function draw() {
     g.textBaseline = "middle";
     g.font = `bold ${zoom * .7}px "Courier New", monospace`;
     const left = camX - cv.width / 2 / zoom, top = camY - cv.height / 2 / zoom;
-    for (let x = Math.floor(left); x < left + cv.width / zoom; x++)
+    const far = zoom < 10;
+    if (far) drawOverview(left, top);
+    for (let x = Math.floor(left); !far && x < left + cv.width / zoom; x++)
       for (let y = Math.floor(top); y < top + cv.height / zoom; y++) {
         if (!inside(x, y)) continue;
         const v = cells.get(x + "_" + y), px = (x - left) * zoom, py = (y - top) * zoom;
@@ -518,9 +621,10 @@ function cellAt(e) {
 cv.onpointerdown = e => {
   if (!e.isPrimary) return;
   cv.setPointerCapture(e.pointerId);
+  if (audio) audio.resume();
   down = { x: e.clientX, y: e.clientY, camX, camY, moved: false, used: false };
   if (e.pointerType === "touch")
-    timer = setTimeout(() => { down.used = true; act(...cellAt(e), true); }, 450);
+    timer = setTimeout(() => { down.used = true; tapX = e.clientX; tapY = e.clientY; tap(cellAt(e), true); }, 450);
 };
 cv.onpointermove = e => {
   if (!down || !e.isPrimary) return;
@@ -531,13 +635,25 @@ cv.onpointermove = e => {
 cv.onpointerup = e => {
   if (!down || !e.isPrimary) return;
   clearTimeout(timer);
-  if (!down.moved && !down.used) act(...cellAt(e), flagMode || e.button === 2);
+  tapX = e.clientX; tapY = e.clientY;
+  if (!down.moved && !down.used) tap(cellAt(e), flagMode || e.button === 2);
   down = null;
 };
 cv.onpointercancel = () => { clearTimeout(timer); down = null; };
 cv.oncontextmenu = e => e.preventDefault();
 
-function setZoom(f) { zoom = Math.max(14, Math.min(64, zoom * f)); draw(); }
+// zoomed out far, a tap zooms in on that spot instead of digging
+function tap([x, y], flag) {
+  if (zoom >= 12) return act(x, y, flag);
+  camX = x + .5; camY = y + .5; zoom = 32;
+  draw();
+}
+const fitZoom = () => Math.min(innerWidth, innerHeight) * .95 / SIZE;
+function setZoom(f) { zoom = Math.max(Math.min(14, fitZoom()), Math.min(64, zoom * f)); draw(); }
+$("fit").onclick = () => { camX = camY = SIZE / 2; zoom = fitZoom(); draw(); };
+const muteLabel = () => $("mute").textContent = muted ? "🔇" : "🔊";
+$("mute").onclick = () => { muted = !muted; store("msMuted", muted); muteLabel(); sound("dig"); };
+muteLabel();
 cv.onwheel = e => setZoom(e.deltaY < 0 ? 1.15 : 1 / 1.15);
 $("in").onclick = () => setZoom(1.3);
 $("out").onclick = () => setZoom(1 / 1.3);
@@ -549,11 +665,14 @@ $("theme").onclick = () => {
   T = THEMES[themeName];
   document.body.dataset.theme = themeName;
   store("msTheme", themeName);
-  $("theme").textContent = "🎨 " + T.label;
+  overview = null;
+  $("theme").textContent = "🎨";
+  $("theme").dataset.label = T.label;
   pickFlag(me.flag);
   draw();
 };
-$("theme").textContent = "🎨 " + T.label;
+$("theme").textContent = "🎨";
+  $("theme").dataset.label = T.label;
 $("flag").onclick = e => {
   flagMode = !flagMode;
   e.target.textContent = flagMode ? "🚩 Flag" : "⛏️ Dig";
