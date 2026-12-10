@@ -511,7 +511,7 @@ async function showWho(x, y, sx, sy) {
     if (whoShown !== k) return; // you've moved on to another square
   }
   const id = ref ? owners.get(k) : myId;
-  const name = id ? (players[id] && players[id].name) || "someone" : "unknown";
+  const name = id ? (players[id] && players[id].name) || "tester" : "tester";
   const did = v >= 10 ? "Flagged" : v === BOOM ? "💥 Blown up" : "Opened";
   $("who").textContent = `${did} by ${name}`;
   $("who").style.left = sx + "px";
