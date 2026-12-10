@@ -79,7 +79,7 @@ body[data-theme=future]{background:#0f172a;color:#e2e8f0;font-family:system-ui,s
 #btns button{min-width:68px;margin:0;padding:6px 6px 4px;font-size:17px;white-space:nowrap}
 #btns button::after{content:attr(data-label);display:block;font:11px Tahoma,Verdana,sans-serif;margin-top:3px}
 @media (max-width:600px){ /* phones: two tidy rows of five */
-  #btns{display:grid;grid-template-columns:repeat(5,1fr);width:calc(100% - 12px);max-width:none;box-sizing:border-box}
+  #btns{display:grid;grid-template-columns:repeat(6,1fr);width:calc(100% - 12px);max-width:none;box-sizing:border-box}
   #btns button{min-width:0;padding:6px 0 4px}
 }
 .cursor{position:fixed;left:0;top:0;z-index:2;pointer-events:none;font:bold 12px Tahoma,sans-serif;white-space:nowrap}
@@ -87,11 +87,14 @@ body[data-theme=future]{background:#0f172a;color:#e2e8f0;font-family:system-ui,s
 .cursor span{display:inline-block;margin-left:12px;padding:1px 6px;border-radius:4px;color:#000}
 #who{position:fixed;z-index:3;pointer-events:none;transform:translate(-50%,-140%);background:#111;color:#fff;padding:4px 9px;border-radius:6px;font-size:13px;white-space:nowrap}
 #who[hidden]{display:none}
+#emotes{bottom:150px;left:50%;transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;gap:4px;width:max-content;max-width:90vw;z-index:3}
+#emotes[hidden]{display:none}
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
 <div id="who" hidden></div>
+<div id="emotes" class="panel" hidden></div>
 <div id="hud" class="panel">
   <div id="score">0</div><b id="rank"></b><div id="stats"></div>
   <div id="bar"><div id="fill"></div></div><small id="progress"></small>
@@ -99,7 +102,7 @@ body[data-theme=future]{background:#0f172a;color:#e2e8f0;font-family:system-ui,s
 </div>
 <div id="board" class="panel"></div>
 <div id="btns" class="panel">
-  <button id="flag" data-label="Mode" title="Switch between digging and flagging">⛏️ Dig</button><button id="out" data-label="Zoom out" title="Zoom out">−</button><button id="in" data-label="Zoom in" title="Zoom in">+</button><button id="fit" data-label="Whole map" title="See the entire board">🔭</button><button id="mute" data-label="Sound" title="Turn sound on or off"></button><button id="home" data-label="Start" title="Jump back to the green square">🎯</button><button id="top" data-label="Top 10" title="Show or hide top scores">🏆</button><button id="open-stats" data-label="Stats" title="All leaderboards">📊</button><button id="theme" data-label="Theme" title="Change colors">🎨</button><button id="edit" data-label="Profile" title="Flag, map and account">👤</button>
+  <button id="flag" data-label="Mode" title="Switch between digging and flagging">⛏️ Dig</button><button id="out" data-label="Zoom out" title="Zoom out">−</button><button id="in" data-label="Zoom in" title="Zoom in">+</button><button id="fit" data-label="Whole map" title="See the entire board">🔭</button><button id="mute" data-label="Sound" title="Turn sound on or off"></button><button id="home" data-label="Start" title="Jump back to the green square">🎯</button><button id="top" data-label="Top 10" title="Show or hide top scores">🏆</button><button id="open-stats" data-label="Stats" title="All leaderboards">📊</button><button id="theme" data-label="Theme" title="Change colors">🎨</button><button id="emote" data-label="Emote" title="React to others">💬</button><button id="edit" data-label="Profile" title="Flag, map and account">👤</button>
 </div>
 <div id="stats-page" hidden><div class="wrap">
   <h2>Leaderboards</h2>
@@ -107,11 +110,13 @@ body[data-theme=future]{background:#0f172a;color:#e2e8f0;font-family:system-ui,s
   <div id="tabs"></div>
   <p id="totals"></p>
   <div id="rows"></div>
+  <h3>Your achievements</h3>
+  <div id="achievements"></div>
   <p><button id="close-stats">Back to game</button></p>
 </div></div>
 <div id="join"><div class="card">
   <h2>School Sweeper</h2>
-  <div id="maps"><button data-map="easy">Easy</button><button data-map="medium">Medium</button><button data-map="hard">Hard</button></div>
+  <div id="maps"><button data-map="easy">Easy</button><button data-map="medium">Medium</button><button data-map="hard">Hard</button><button data-map="daily">Daily</button></div>
   <div id="modes"><button id="mode-login" class="on">Log in</button><button id="mode-new">Create account</button></div>
   <input id="name" maxlength="16" placeholder="Username" autocomplete="username">
   <input id="pass" type="password" placeholder="Password (6+ characters)" autocomplete="current-password">
@@ -146,6 +151,10 @@ const MAPS = {
   medium: { size: 250, seed: 22222, board: "medium1" },
   hard:   { size: 500, seed: 30303, board: "board2" }, // your original map
 };
+// the daily challenge: a small shared board that changes every day
+const today = new Date();
+const DAY = [today.getFullYear(), today.getMonth() + 1, today.getDate()].map(n => String(n).padStart(2, "0")).join("-");
+MAPS.daily = { size: 60, seed: Number(DAY.replace(/-/g, "")), board: "daily/" + DAY };
 const asked = new URLSearchParams(location.search).get("map");
 const MAP = Object.hasOwn(MAPS, asked) ? asked : "hard";
 const { size: SIZE, seed: SEED, board: BOARD } = MAPS[MAP];
@@ -165,7 +174,7 @@ const rankName = score => RANKS.find(([need]) => (score || 0) >= need)[1];
 // flag styles: a color and a type. A style number is type * 8 + color.
 const FLAG_COLORS = ["#ef4444", "#f97316", "#facc15", "#22c55e", "#06b6d4", "#3b82f6", "#a855f7", "#ec4899"];
 const FLAG_TYPES = ["Pennant", "Banner", "Swallowtail", "Wave", "Pirate", "Stripes", "Checkered", "Double", "Champion",
-  "Star", "Heart", "Bolt", "Diamond", "Target", "Moon", "Flame", "Rainbow", "Legend"];
+  "Star", "Heart", "Bolt", "Diamond", "Target", "Moon", "Flame", "Rainbow", "Legend", "Sun"];
 // one unlock rule per flag type, in the same order
 const UNLOCKS = [
   { how: "Free", ok: () => true },
@@ -186,6 +195,7 @@ const UNLOCKS = [
   { how: "Hit 10 mines", ok: p => p.booms >= 10 },
   { how: "10,000 points", ok: p => p.score >= 10000 },
   { how: "25,000 points", ok: p => p.score >= 25000 },
+  { how: "Finish a daily", ok: p => p.daily >= 1 },
 ];
 // ====================
 
@@ -224,7 +234,36 @@ const count = (x, y) => around(x, y).filter(([a, b]) => isMine(a, b)).length;
 for (let x = 0; x < SIZE; x++)
   for (let y = 0; y < SIZE; y++) if (!isMine(x, y)) safeTotal++;
 
+// Islands: hidden starting points. Open a square nearby to discover one.
+const islands = [];
+const GAP = Math.max(24, Math.round(SIZE / 8)), SIGHT = 10, ISLAND_BONUS = 100;
+for (let gx = GAP / 2; gx < SIZE; gx += GAP)
+  for (let gy = GAP / 2; gy < SIZE; gy += GAP) {
+    const cx = Math.floor(gx + ((gx * 7 + gy * 13 + SEED) % 11) - 5);
+    const cy = Math.floor(gy + ((gx * 17 + gy * 3 + SEED) % 11) - 5);
+    if (Math.hypot(cx - MID, cy - MID) < 20) continue;
+    // pick a safe square (a blank one if possible) without moving any mines
+    let spot = null;
+    for (let dx = -4; dx <= 4; dx++)
+      for (let dy = -4; dy <= 4; dy++) {
+        const x = cx + dx, y = cy + dy;
+        if (!inside(x, y) || isMine(x, y)) continue;
+        if (!spot || (!count(x, y) && count(spot.x, spot.y))) spot = { x, y, key: x + "_" + y, found: false };
+      }
+    if (spot) islands.push(spot);
+  }
+const isBeacon = (x, y) => islands.some(i => i.found && i.x === x && i.y === y);
+function discover(k) {
+  const [x, y] = k.split("_").map(Number);
+  for (const i of islands)
+    if (!i.found && Math.max(Math.abs(i.x - x), Math.abs(i.y - y)) <= SIGHT) {
+      i.found = true;
+      overview = null;
+    }
+}
+
 function setLocal(k, v) {
+  if (v === OPEN) discover(k);
   if (cells.get(k) === OPEN) cleared--;
   if (v) cells.set(k, v); else cells.delete(k);
   if (v === OPEN) cleared++;
@@ -240,6 +279,7 @@ if (FIREBASE_CONFIG) {
     firebase.auth().onAuthStateChanged(user => {
       if (user) myId = user.uid;
       showLogin(user);
+      if (user) loadOthers();
       $("name").readOnly = !!user;
       if (user) $("name").value = user.email.split("@")[0];
     });
@@ -334,7 +374,8 @@ function save(changes, points, flags, note = "") {
   if (ref) {
     const inc = firebase.database.ServerValue.increment;
     const up = { [`players/${myId}/score`]: inc(points), [`players/${myId}/flags`]: inc(flags), [`players/${myId}/booms`]: inc(booms),
-      [`players/${myId}/tiles`]: inc(tiles), [`players/${myId}/bad`]: inc(bad), [`players/${myId}/tpm`]: tpm, [`players/${myId}/streak`]: streak,
+      [`players/${myId}/tiles`]: inc(tiles), [`players/${myId}/bad`]: inc(bad), [`players/${myId}/tpm`]: tpm, [`players/${myId}/title`]: myTitle(),
+      [`players/${myId}/streak`]: streak,
       [`players/${myId}/strikes`]: strikes, [`players/${myId}/good`]: good, [`players/${myId}/lock`]: lock,
       [`players/${myId}/name`]: me.name, [`players/${myId}/flag`]: myFlag() };
     const mine = {};
@@ -346,7 +387,7 @@ function save(changes, points, flags, note = "") {
     for (const k in changes) setLocal(k, changes[k]);
     const p = myStats();
     players[myId] = { name: me.name, flag: myFlag(), score: p.score + points, flags: p.flags + flags, booms: p.booms + booms,
-      tiles: p.tiles + tiles, bad: p.bad + bad, tpm, streak, strikes, good, lock };
+      title: myTitle(), tiles: p.tiles + tiles, bad: p.bad + bad, tpm, streak, strikes, good, lock };
     store(BOARD + SEED, [...cells]);
     store(BOARD + SEED + "p", players);
     hud();
@@ -373,7 +414,9 @@ function dig(starts) {
   const opened = Object.values(changes).filter(v => v === OPEN).length;
   const opening = OPENINGS.find(([need]) => opened >= need);
   if (opening) points += opening[1];
-  if (n) save(changes, points, 0, opening ? `+${opening[1]} big opening!` : "");
+  const reached = islands.some(i => changes[i.key] === OPEN);
+  if (reached) points += ISLAND_BONUS;
+  if (n) save(changes, points, 0, reached ? `Island! +${ISLAND_BONUS}` : opening ? `+${opening[1]} big opening!` : "");
 }
 
 function act(x, y, flag) {
@@ -387,8 +430,8 @@ function act(x, y, flag) {
     return;
   }
   if (v) return;
-  const touching = around(x, y).some(([a, b]) => cells.get(a + "_" + b) === OPEN);
-  if (!touching && !(x === MID && y === MID)) return;
+  const touching = around(x, y).some(([a, b]) => cells.has(a + "_" + b));
+  if (!touching && !(x === MID && y === MID) && !isBeacon(x, y)) return;
   if (!flag) dig([[x, y]]);
   else if (isMine(x, y)) save({ [k]: 10 + myFlag() }, POINTS.goodFlag, 1);
   else save({ [k]: OPEN }, POINTS.badFlag, 0); // wrong flag: square opens, you lose points
@@ -462,6 +505,10 @@ function drawFlag(c, x, y, s, style) {
     if (type === 14) { circle(.59, .37, .17, "#fff"); circle(.68, .33, .15, color); }
     if (type === 15) { circle(.61, .43, .13, "#fff"); shape([[.485, .40], [.60, .14], [.64, .30], [.71, .24], [.735, .40]], "#fff"); }
     if (type === 16) FLAG_COLORS.slice(0, 7).forEach((hue, i) => rect(.3, .12 + i * .071, .62, .075, hue));
+    if (type === 18) {
+      circle(.61, .37, .11, "#fff");
+      for (let i = 0; i < 8; i++) circle(.61 + .19 * Math.cos(i * .785), .37 + .19 * Math.sin(i * .785), .035, "#fff");
+    }
     if (type === 17) shape([[.40, .52], [.40, .24], [.52, .36], [.61, .17], [.70, .36], [.82, .24], [.82, .52]], color);
   }
   if (type === 8) { // number one flag
@@ -481,11 +528,34 @@ function waitLeft() {
   const left = Math.max(lockedUntil - Date.now(), saved <= MAX_WAIT * 1000 ? saved : 0);
   return Math.max(0, Math.ceil(left / 1000));
 }
-function isFirst() {
-  const mine = myStats().score;
-  return mine > 0 && Object.entries(players).every(([id, p]) => id === myId || !(p.score >= mine));
+function isFirst() { // top score on any map
+  return [players, ...Object.values(others)].some(list => {
+    const mine = (list[myId] && list[myId].score) || 0;
+    return mine > 0 && Object.entries(list).every(([id, p]) => id === myId || !(p.score >= mine));
+  });
 }
-const unlocked = type => !!UNLOCKS[type] && UNLOCKS[type].ok(myStats());
+const others = {}; // leaderboards of the other two maps
+async function loadOthers() {
+  for (const m of Object.values(MAPS)) {
+    if (m.board === BOARD || m === MAPS.daily) continue;
+    try {
+      others[m.board] = (ref ? (await firebase.database().ref(m.board + "/players").get()).val()
+        : load(m.board + m.seed + "p", {})) || {};
+    } catch (e) { console.error(e); }
+  }
+}
+// your totals across every map (best TPM is the highest of them)
+function allStats() {
+  const total = myStats();
+  for (const list of Object.values(others)) {
+    const p = list[myId] || {};
+    for (const key of ["score", "flags", "booms", "tiles"]) total[key] += p[key] || 0;
+    total.tpm = Math.max(total.tpm, p.tpm || 0);
+  }
+  total.daily = ref ? Math.max(myStats().daily || 0, ((others.board2 || {})[myId] || {}).daily || 0) : load("msDaily", 0);
+  return total;
+}
+const unlocked = type => !!UNLOCKS[type] && UNLOCKS[type].ok(allStats());
 // falls back to the pennant if your flag is locked (for example, you lost #1)
 const myFlag = () => unlocked(Math.floor(me.flag / 8)) ? me.flag : me.flag % 8;
 function flagIcon(style, size) {
@@ -494,6 +564,57 @@ function flagIcon(style, size) {
   el.style.cssText = `width:${size}px;height:${size}px;vertical-align:middle;`;
   drawFlag(el.getContext("2d"), 0, 0, size * 2, style);
   return el;
+}
+
+// ===== daily win =====
+let dailySaved = false;
+function checkDaily() {
+  if (MAP !== "daily" || dailySaved || !joined || cleared < safeTotal || !myStats().tiles) return;
+  dailySaved = true; // everyone who helped open squares gets credit
+  if (ref) firebase.database().ref("board2/players/" + myId + "/daily").set(1).then(loadOthers).catch(() => {});
+  else store("msDaily", 1);
+  pop("Daily challenge complete!", "#facc15");
+}
+
+// ===== achievements (the latest one you earn is your title) =====
+const ACHIEVEMENTS = [
+  { title: "Digger", how: "Open 100 tiles", ok: p => p.tiles >= 100 },
+  { title: "Boom Magnet", how: "Hit 5 mines", ok: p => p.booms >= 5 },
+  { title: "Flagger", how: "Place 25 correct flags", ok: p => p.flags >= 25 },
+  { title: "Speedster", how: "Reach 100 TPM", ok: p => p.tpm >= 100 },
+  { title: "Explorer", how: "Open 1,000 tiles", ok: p => p.tiles >= 1000 },
+  { title: "Daily Hero", how: "Help finish a daily challenge", ok: p => p.daily >= 1 },
+  { title: "Bomb Expert", how: "Place 250 correct flags", ok: p => p.flags >= 250 },
+  { title: "Cartographer", how: "Open 10,000 tiles", ok: p => p.tiles >= 10000 },
+];
+function myTitle() {
+  const p = allStats(), earned = ACHIEVEMENTS.filter(a => a.ok(p));
+  return earned.length ? earned[earned.length - 1].title : "";
+}
+function showAchievements() {
+  const p = allStats();
+  $("achievements").replaceChildren(...ACHIEVEMENTS.map(a => {
+    const row = document.createElement("div");
+    row.className = "row";
+    row.textContent = `${a.ok(p) ? "🏅" : "🔒"} ${a.title}: ${a.how}`;
+    return row;
+  }));
+}
+
+// ===== emotes =====
+const EMOTES = ["👍 Nice!", "😂 Oops", "👀 Look here", "🆘 Help"];
+let emote = "", emoteAt = 0;
+function sendEmote(text) {
+  $("emotes").hidden = true;
+  if (!joined || Date.now() - emoteAt < 2000) return; // no spamming
+  emote = text;
+  emoteAt = Date.now();
+  tapX = innerWidth / 2; tapY = innerHeight / 2;
+  pop(text, "#ffffff");
+  if (!ref) return;
+  if (!myPos) myPos = { x: camX, y: camY, t: 0 };
+  myPos.t = Date.now();
+  ref.child("cursors/" + myId).set({ ...myPos, e: emote, et: emoteAt }).catch(() => {});
 }
 
 // ===== who clicked what =====
@@ -525,15 +646,27 @@ const cursors = new Map(); // player id -> { x, y, el }
 let lastSent = 0, sendTimer = null, myPos = null;
 function sendCursor(sx, sy) {
   if (!ref || !joined) return;
-  myPos = { x: camX + (sx - innerWidth / 2) / zoom, y: camY + (sy - innerHeight / 2) / zoom };
+  myPos = { x: camX + (sx - innerWidth / 2) / zoom, y: camY + (sy - innerHeight / 2) / zoom, t: 0 };
   if (sendTimer) return;
   // at most about 8 updates a second
   sendTimer = setTimeout(() => {
     sendTimer = null;
     lastSent = Date.now();
+    myPos.t = lastSent;
     ref.child("cursors/" + myId).set(myPos).catch(() => {});
   }, Math.max(0, 120 - (Date.now() - lastSent)));
 }
+function dropMyCursor() {
+  clearTimeout(sendTimer);
+  sendTimer = null;
+  return ref && joined ? ref.child("cursors/" + myId).remove().catch(() => {}) : Promise.resolve();
+}
+addEventListener("pagehide", dropMyCursor);
+document.addEventListener("visibilitychange", () => { if (document.hidden) dropMyCursor(); });
+const IDLE = 20000; // hide a cursor that hasn't moved for this long
+setInterval(() => {
+  for (const [id, c] of cursors) if (Date.now() - c.seen > IDLE) removeCursor({ key: id });
+}, 2000);
 function placeCursors() {
   for (const [id, c] of cursors) {
     const sx = innerWidth / 2 + (c.x - camX) * zoom, sy = innerHeight / 2 + (c.y - camY) * zoom;
@@ -541,12 +674,14 @@ function placeCursors() {
     c.el.style.transform = `translate(${sx}px,${sy}px)`;
     c.el.querySelector("path").setAttribute("fill", color);
     c.el.lastChild.style.background = color;
-    c.el.lastChild.textContent = p.name || "player";
+    c.el.lastChild.textContent = (p.name || "player") + (c.e && Date.now() - c.heard < 4000 ? ": " + c.e : "");
   }
 }
 function setCursor(snap) {
   const id = snap.key, pos = snap.val();
   if (id === myId || !pos) return;
+  // skip old leftovers (generous, in case someone's clock is off)
+  if (!pos.t || Date.now() - pos.t > 120000) return removeCursor(snap);
   let c = cursors.get(id);
   if (!c) {
     const el = document.createElement("div");
@@ -557,6 +692,8 @@ function setCursor(snap) {
     cursors.set(id, c);
   }
   c.x = Number(pos.x); c.y = Number(pos.y);
+  c.seen = Date.now();
+  if (pos.et && pos.et !== c.et) { c.et = pos.et; c.e = EMOTES.includes(pos.e) ? pos.e : ""; c.heard = Date.now(); }
   placeCursors();
 }
 function removeCursor(snap) {
@@ -589,6 +726,7 @@ const BOARDS = [
   { name: "Accuracy", unit: "%", value: p => p.flags + p.bad >= 10 ? Math.round(100 * p.flags / (p.flags + p.bad)) : 0 },
 ];
 function showStats() {
+  showAchievements();
   const all = Object.entries(players).filter(([, p]) => p.name)
     .map(([id, p]) => [id, { score: 0, flags: 0, booms: 0, tiles: 0, bad: 0, tpm: 0, ...p }]);
   const { value, unit = "" } = BOARDS[board];
@@ -601,7 +739,7 @@ function showStats() {
     const name = document.createElement("b"), num = document.createElement("span");
     row.className = "row" + (id === myId ? " me" : "");
     place.append(`${i + 1}. `, flagIcon(Number(p.flag) || 0, 20));
-    name.textContent = `${p.name} · ${rankName(p.score)}`;
+    name.textContent = `${p.name} · ${p.title || rankName(p.score)}`;
     num.textContent = value(p).toLocaleString() + unit;
     row.append(place, name, num);
     return row;
@@ -615,6 +753,13 @@ BOARDS.forEach((b, i) => {
   $("tabs").append(btn);
 });
 $("map-name").textContent = MAP.toUpperCase() + " map";
+EMOTES.forEach(text => {
+  const btn = document.createElement("button");
+  btn.textContent = text;
+  btn.onclick = () => sendEmote(text);
+  $("emotes").append(btn);
+});
+$("emote").onclick = () => { $("emotes").hidden = !$("emotes").hidden; };
 $("open-stats").onclick = () => { $("stats-page").hidden = false; showStats(); };
 $("close-stats").onclick = () => { $("stats-page").hidden = true; };
 
@@ -634,6 +779,7 @@ function hud() {
   const pct = 100 * cleared / safeTotal;
   $("fill").style.width = pct + "%";
   $("progress").textContent = (cleared === safeTotal ? "🎉 BOARD COMPLETE!" : `${pct.toFixed(3)}% cleared`) +
+    ` · 🏝️ ${islands.filter(i => i.found).length} found` +
     (ref ? "" : " · solo mode") + (msg ? " · " + msg : "");
 
   const list = Object.entries(players).filter(([, p]) => p.name);
@@ -774,6 +920,14 @@ function draw() {
           if (n) { g.fillStyle = T.nums[n]; g.fillText(n, px + zoom / 2, py + zoom / 2 + 1); }
         }
       }
+    for (const i of islands) {
+      if (!i.found || cells.has(i.key)) continue;
+      const px = (i.x - left) * zoom, py = (i.y - top) * zoom, size = Math.max(zoom, 9);
+      g.fillStyle = "#facc15";
+      g.fillRect(px + (zoom - size) / 2, py + (zoom - size) / 2, size, size);
+      if (zoom >= 12) { g.fillStyle = "#000"; g.fillText("★", px + zoom / 2, py + zoom / 2); }
+    }
+    checkDaily();
     placeCursors();
     hud();
   });
@@ -950,7 +1104,8 @@ $("play").onclick = async () => {
       if (saved) {
         players[myId] = saved;
         name = saved.name || name;
-        if (!flagPicked) me.flag = Number(saved.flag) || 0;
+        // a flag chosen on this device follows you between maps
+        if (!flagPicked && !me.name) me.flag = Number(saved.flag) || 0;
       }
       $("pass").value = $("pass2").value = "";
     } catch (e) {
@@ -960,6 +1115,7 @@ $("play").onclick = async () => {
       $("play").disabled = false;
     }
   }
+  await loadOthers(); // needed before checking which flags you have
   me.name = name;
   store("msMe", me);
   joined = true;
@@ -976,7 +1132,11 @@ $("signout").onclick = async () => {
 };
 [...$("maps").children].forEach(btn => {
   btn.classList.toggle("on", btn.dataset.map === MAP);
-  btn.onclick = () => { location.search = "?map=" + btn.dataset.map; };
+  btn.onclick = async () => {
+    // remove your cursor from this map before leaving (don't wait more than a second)
+    await Promise.race([dropMyCursor(), new Promise(done => setTimeout(done, 1000))]);
+    location.search = "?map=" + btn.dataset.map;
+  };
 });
 
 $("board").hidden = innerWidth < 600;
