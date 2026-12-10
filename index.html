@@ -18,7 +18,7 @@ small{color:#333}
 .row{display:flex;gap:6px;padding:3px 0;align-items:center}
 .row b{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .me{background:#fff}
-#btns{bottom:8px;left:50%;transform:translateX(-50%);white-space:nowrap;padding:5px}
+#btns{bottom:8px;left:50%;transform:translateX(-50%);width:max-content;max-width:96vw;text-align:center;padding:5px}
 button{font:bold 14px Tahoma,Verdana,sans-serif;color:#111;padding:7px 10px;margin:0 1px;cursor:pointer}
 button:active,button.on{border-color:#808080 #fff #fff #808080;background:#d8d8d8}
 #join{position:fixed;inset:0;background:#c0c0c0ee;display:flex;align-items:flex-start;justify-content:center;overflow:auto;z-index:5;padding:20px 0}
@@ -40,6 +40,37 @@ input{width:100%;box-sizing:border-box;font-size:16px;padding:10px;border:3px so
 #rows{text-align:left;background:#e0e0e0;border:3px solid;border-color:#808080 #fff #fff #808080;padding:8px}
 #rows .row span{white-space:nowrap}
 #rows .row{padding:6px 4px;border-bottom:1px solid #aaa}
+#maps{margin-bottom:10px}
+#pass{margin-top:6px}
+#pass2{margin-top:6px}
+#modes{margin-bottom:8px}
+#modes[hidden],#pass[hidden],#pass2[hidden],#signout[hidden]{display:none}
+#error{color:#c00;margin:4px 0;font-size:13px}
+/* dark: the classic bevels in dark grey */
+body[data-theme=dark]{background:#222;color:#eee}
+[data-theme=dark] :is(.panel,#join .card,button){background:#333;color:#eee;border-color:#555 #111 #111 #555}
+[data-theme=dark] :is(button:active,button.on){background:#4a4a4a;border-color:#111 #555 #555 #111}
+[data-theme=dark] #join{background:#222e}
+[data-theme=dark] #stats-page{background:#222}
+[data-theme=dark] :is(input,#rows,.me,#bar){background:#1a1a1a;color:#eee;border-color:#111 #555 #555 #111}
+[data-theme=dark] small{color:#aaa}
+[data-theme=dark] #fill{background:#4f8cff}
+/* futuristic: the original navy and indigo look */
+body[data-theme=future]{background:#0f172a;color:#e2e8f0;font-family:system-ui,sans-serif}
+[data-theme=future] :is(.panel,#join .card){background:#1e293bf2;border:1px solid #334155;border-radius:14px;box-shadow:0 8px 24px #0006}
+[data-theme=future] button{background:#334155;color:#e2e8f0;border:0;border-radius:9px}
+[data-theme=future] :is(button:hover,button.on){background:#6366f1}
+[data-theme=future] #join{background:#0f172ad9}
+[data-theme=future] #stats-page{background:#0f172a}
+[data-theme=future] :is(input,#rows){background:#0f172a;color:#fff;border:1px solid #475569;border-radius:9px}
+[data-theme=future] .me{background:#6366f140}
+[data-theme=future] :is(#score,h2){font-family:system-ui,sans-serif}
+[data-theme=future] #score{color:#facc15;background:none}
+[data-theme=future] #bar{background:#334155;border:0}
+[data-theme=future] #fill{background:#22c55e}
+[data-theme=future] small{color:#94a3b8}
+[data-theme] #play{background:#2e7d32;color:#fff}
+[data-theme] #colors button.on{border:3px solid #fff}
 </style>
 </head>
 <body>
@@ -50,10 +81,11 @@ input{width:100%;box-sizing:border-box;font-size:16px;padding:10px;border:3px so
 </div>
 <div id="board" class="panel"></div>
 <div id="btns" class="panel">
-  <button id="flag">⛏️ Dig</button><button id="out">−</button><button id="in">+</button><button id="home">🎯</button><button id="top">🏆</button><button id="open-stats">📊</button><button id="edit">👤</button>
+  <button id="flag">⛏️ Dig</button><button id="out">−</button><button id="in">+</button><button id="home">🎯</button><button id="top">🏆</button><button id="open-stats">📊</button><button id="theme">🎨</button><button id="edit">👤</button>
 </div>
 <div id="stats-page" hidden><div class="wrap">
   <h2>Leaderboards</h2>
+  <p id="map-name"></p>
   <div id="tabs"></div>
   <p id="totals"></p>
   <div id="rows"></div>
@@ -61,15 +93,22 @@ input{width:100%;box-sizing:border-box;font-size:16px;padding:10px;border:3px so
 </div></div>
 <div id="join"><div class="card">
   <h2>School Sweeper</h2>
-  <input id="name" maxlength="16" placeholder="Your name">
+  <div id="maps"><button data-map="easy">Easy</button><button data-map="medium">Medium</button><button data-map="hard">Hard</button></div>
+  <div id="modes"><button id="mode-login" class="on">Log in</button><button id="mode-new">Create account</button></div>
+  <input id="name" maxlength="16" placeholder="Username" autocomplete="username">
+  <input id="pass" type="password" placeholder="Password (6+ characters)" autocomplete="current-password">
+  <input id="pass2" type="password" placeholder="Type password again" autocomplete="new-password" hidden>
+  <p id="error"></p>
   <div id="colors"></div>
   <div id="flags"></div>
-  <button id="play">Join Game</button>
+  <button id="play">Log in</button>
+  <button id="signout" hidden>Sign out</button>
   <p><small>+1 per square · +5 correct flag<br>−10 wrong flag · −50 mine</small></p>
 </div></div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script>
 // ===== SETTINGS =====
 // Paste your Firebase config here to share one board. Leave null for solo testing.
@@ -83,10 +122,18 @@ const FIREBASE_CONFIG = {
   appId: "1:1046052052827:web:8ffbbfba9543ca81f1847e",
   measurementId: "G-ED79B09GDQ"
 };
-const SIZE = 500;        // board is SIZE x SIZE
+// maps: add ?map=easy, ?map=medium or ?map=hard to the link
+const MAPS = {
+  easy:   { size: 100, seed: 11111, board: "easy1" },
+  medium: { size: 250, seed: 22222, board: "medium1" },
+  hard:   { size: 500, seed: 30303, board: "board2" }, // your original map
+};
+const asked = new URLSearchParams(location.search).get("map");
+const MAP = Object.hasOwn(MAPS, asked) ? asked : "hard";
+const { size: SIZE, seed: SEED, board: BOARD } = MAPS[MAP];
 const DENSITY = 0.16;    // fraction of mines
-const SEED = 30303;      // change for a new board (also change BOARD)
-const BOARD = "board2";
+
+
 const COOLDOWN = 10;     // seconds locked out after hitting a mine
 const POINTS = { open: 1, goodFlag: 5, badFlag: -10, mine: -50 };
 // flag styles: a color and a type. A style number is type * 8 + color.
@@ -111,13 +158,14 @@ const OPEN = 1, BOOM = 3, MID = SIZE >> 1;
 const $ = id => document.getElementById(id);
 const cells = new Map();
 let players = {}, cleared = 0, safeTotal = 0, lockedUntil = 0, flagMode = false, msg = "";
+let creating = false; // true on the "Create account" tab
 let queued = false; // must be declared before saved squares load
 let zoom = 34, camX = MID + .5, camY = MID + .5, joined = false;
 
 function load(k, fallback) { try { return JSON.parse(localStorage.getItem(k)) ?? fallback; } catch (e) { return fallback; } }
 function store(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
 
-const myId = load("msId", "p" + Math.random().toString(36).slice(2, 10));
+let myId = load("msId", "p" + Math.random().toString(36).slice(2, 10));
 store("msId", myId);
 const me = load("msMe", { name: "", flag: 0 });
 
@@ -151,6 +199,12 @@ if (FIREBASE_CONFIG) {
   try {
     firebase.initializeApp(FIREBASE_CONFIG);
     ref = firebase.database().ref(BOARD);
+    firebase.auth().onAuthStateChanged(user => {
+      if (user) myId = user.uid;
+      showLogin(user);
+      $("name").readOnly = !!user;
+      if (user) $("name").value = user.email.split("@")[0];
+    });
     const got = s => setLocal(s.key, s.val());
     const failed = e => { msg = "Database blocked: check your rules"; console.error(e); draw(); };
     ref.child("cells").on("child_added", got, failed);
@@ -233,6 +287,20 @@ function act(x, y, flag) {
   else save({ [k]: OPEN }, POINTS.badFlag, 0); // wrong flag: square opens, you lose points
 }
 
+// ===== themes (board colors; panel colors are in the CSS above) =====
+const THEMES = {
+  classic: { label: "Classic", bg: "#c0c0c0", hidden: "#c0c0c0", light: "#fff", shade: "#808080", open: "#e0e0e0", grid: "#808080", start: "#66cc66", pole: "#000",
+    nums: ["", "#0000ff", "#007b00", "#ff0000", "#00007b", "#7b0000", "#007b7b", "#000000", "#7b7b7b"] },
+  dark: { label: "Dark", bg: "#222", hidden: "#444", light: "#666", shade: "#1a1a1a", open: "#2b2b2b", grid: "#1a1a1a", start: "#2e7d32", pole: "#ddd",
+    nums: ["", "#6ea8ff", "#6fd66f", "#ff6b6b", "#b39dff", "#ffab66", "#55d6d6", "#ffffff", "#aaaaaa"] },
+  future: { label: "Futuristic", bg: "#0f172a", hidden: "#475569", open: "#e2e8f0", grid: "#0f172a", start: "#22c55e", pole: "#e2e8f0", round: true,
+    nums: ["", "#2563eb", "#15803d", "#dc2626", "#6d28d9", "#b45309", "#0e7490", "#111827", "#6b7280"] },
+};
+let themeName = load("msTheme", "classic");
+if (!Object.hasOwn(THEMES, themeName)) themeName = "classic";
+let T = THEMES[themeName];
+document.body.dataset.theme = themeName;
+
 function drawFlag(c, x, y, s, style) {
   const color = FLAG_COLORS[style % 8], type = Math.floor(style / 8);
   const P = (px, py) => [x + px * s, y + py * s];
@@ -244,8 +312,8 @@ function drawFlag(c, x, y, s, style) {
     c.fill();
   };
   const rect = (px, py, w, h, fill) => { c.fillStyle = fill; c.fillRect(...P(px, py), w * s, h * s); };
-  rect(.22, .12, .08, .74, "#0f172a");  // pole
-  rect(.12, .84, .30, .08, "#0f172a");  // base
+  rect(.22, .12, .08, .74, T.pole);  // pole
+  rect(.12, .84, .30, .08, T.pole);  // base
   if (type === 0) shape([[.3, .14], [.86, .33], [.3, .52]], color);
   if (type === 1) rect(.3, .14, .56, .38, color);
   if (type === 2) shape([[.3, .14], [.88, .14], [.68, .33], [.88, .52], [.3, .52]], color);
@@ -340,6 +408,7 @@ BOARDS.forEach((b, i) => {
   btn.onclick = () => { board = i; showStats(); };
   $("tabs").append(btn);
 });
+$("map-name").textContent = MAP.toUpperCase() + " map";
 $("open-stats").onclick = () => { $("stats-page").hidden = false; showStats(); };
 $("close-stats").onclick = () => { $("stats-page").hidden = true; };
 
@@ -381,11 +450,18 @@ function hud() {
 }
 
 const cv = $("c"), g = cv.getContext("2d");
-const colors = ["", "#0000ff", "#007b00", "#ff0000", "#00007b", "#7b0000", "#007b7b", "#000000", "#7b7b7b"];
-function tile(px, py, face) { // raised grey square
+function tile(px, py, face) { // a covered square in the current theme
+  if (T.round) {
+    g.fillStyle = face;
+    g.beginPath();
+    if (g.roundRect) g.roundRect(px + 1, py + 1, zoom - 2, zoom - 2, zoom * .18);
+    else g.rect(px + 1, py + 1, zoom - 2, zoom - 2);
+    g.fill();
+    return;
+  }
   const b = Math.max(2, zoom * .11);
-  g.fillStyle = "#808080"; g.fillRect(px, py, zoom, zoom);
-  g.fillStyle = "#fff";
+  g.fillStyle = T.shade; g.fillRect(px, py, zoom, zoom);
+  g.fillStyle = T.light;
   g.beginPath(); g.moveTo(px, py); g.lineTo(px + zoom, py); g.lineTo(px, py + zoom); g.fill();
   g.fillStyle = face; g.fillRect(px + b, py + b, zoom - 2 * b, zoom - 2 * b);
 }
@@ -405,7 +481,7 @@ function draw() {
   queued = true;
   requestAnimationFrame(() => {
     queued = false;
-    g.fillStyle = "#c0c0c0";
+    g.fillStyle = T.bg;
     g.fillRect(0, 0, cv.width, cv.height);
     g.textAlign = "center";
     g.textBaseline = "middle";
@@ -416,17 +492,17 @@ function draw() {
         if (!inside(x, y)) continue;
         const v = cells.get(x + "_" + y), px = (x - left) * zoom, py = (y - top) * zoom;
         if (!v || v >= 10) {
-          tile(px, py, (x === MID && y === MID && !v) ? "#6c6" : "#c0c0c0");
+          tile(px, py, (x === MID && y === MID && !v) ? T.start : T.hidden);
           if (v) drawFlag(g, px, py, zoom, v - 10);
           continue;
         }
-        g.fillStyle = "#808080"; g.fillRect(px, py, zoom, zoom);
-        g.fillStyle = v === BOOM ? "#f00" : "#e0e0e0";
+        g.fillStyle = T.grid; g.fillRect(px, py, zoom, zoom);
+        g.fillStyle = v === BOOM ? "#f00" : T.open;
         g.fillRect(px + 1, py + 1, zoom - 1, zoom - 1);
         if (v === BOOM) drawMine(px, py);
         else {
           const n = count(x, y);
-          if (n) { g.fillStyle = colors[n]; g.fillText(n, px + zoom / 2, py + zoom / 2 + 1); }
+          if (n) { g.fillStyle = T.nums[n]; g.fillText(n, px + zoom / 2, py + zoom / 2 + 1); }
         }
       }
     hud();
@@ -467,28 +543,40 @@ $("in").onclick = () => setZoom(1.3);
 $("out").onclick = () => setZoom(1 / 1.3);
 $("home").onclick = () => { camX = camY = MID + .5; draw(); };
 $("top").onclick = () => $("board").hidden = !$("board").hidden;
+$("theme").onclick = () => {
+  const names = Object.keys(THEMES);
+  themeName = names[(names.indexOf(themeName) + 1) % names.length];
+  T = THEMES[themeName];
+  document.body.dataset.theme = themeName;
+  store("msTheme", themeName);
+  $("theme").textContent = "🎨 " + T.label;
+  pickFlag(me.flag);
+  draw();
+};
+$("theme").textContent = "🎨 " + T.label;
 $("flag").onclick = e => {
   flagMode = !flagMode;
   e.target.textContent = flagMode ? "🚩 Flag" : "⛏️ Dig";
   e.target.classList.toggle("on", flagMode);
 };
 
+let flagPicked = false; // true once you choose a flag on this visit
 function pickFlag(style) {
   me.flag = style;
   const color = style % 8, type = Math.floor(style / 8);
   $("colors").replaceChildren(...FLAG_COLORS.map((hex, i) => {
     const btn = document.createElement("button");
-    btn.style.background = hex;
+    btn.style.setProperty("background", hex, "important");
     btn.className = i === color ? "on" : "";
     btn.setAttribute("aria-label", "color " + (i + 1));
-    btn.onclick = () => pickFlag(type * 8 + i);
+    btn.onclick = () => { flagPicked = true; pickFlag(type * 8 + i); };
     return btn;
   }));
   $("flags").replaceChildren(...FLAG_TYPES.map((name, i) => {
     const btn = document.createElement("button");
     const label = document.createElement("div");
     btn.append(flagIcon(i * 8 + color, 36), label);
-    btn.onclick = () => pickFlag(i * 8 + color);
+    btn.onclick = () => { flagPicked = true; pickFlag(i * 8 + color); };
     return btn;
   }));
   pickerLocks();
@@ -505,15 +593,90 @@ function pickerLocks() {
 pickFlag(me.flag);
 $("name").value = me.name;
 $("edit").onclick = () => { joined = false; $("join").hidden = false; pickFlag(me.flag); };
-$("play").onclick = () => {
-  const name = $("name").value.trim();
-  if (!name) return $("name").focus();
+function showLogin(user = ref && firebase.auth().currentUser) {
+  const loggedOut = !!ref && !user;
+  $("modes").hidden = !loggedOut;
+  $("pass").hidden = !loggedOut;
+  $("pass2").hidden = !loggedOut || !creating;
+  $("signout").hidden = !user;
+  $("play").textContent = !loggedOut ? "Join Game" : creating ? "Create account" : "Log in";
+}
+function setMode(isNew) {
+  creating = isNew;
+  $("mode-new").classList.toggle("on", isNew);
+  $("mode-login").classList.toggle("on", !isNew);
+  $("pass").autocomplete = isNew ? "new-password" : "current-password";
+  $("pass2").value = "";
+  $("error").textContent = "";
+  showLogin();
+}
+$("mode-login").onclick = () => setMode(false);
+$("mode-new").onclick = () => setMode(true);
+
+// Firebase needs an email, so each username gets a made-up one
+async function signIn(name, pass) {
+  const auth = firebase.auth(), email = name.toLowerCase() + "@sweeper.example";
+  if (pass.length < 6) throw new Error("Password needs at least 6 characters.");
+  if (creating && pass !== $("pass2").value) throw new Error("The passwords don't match.");
+  try {
+    if (creating) await auth.createUserWithEmailAndPassword(email, pass);
+    else await auth.signInWithEmailAndPassword(email, pass);
+  } catch (e) {
+    const messages = {
+      "auth/email-already-in-use": "That username is taken.",
+      "auth/invalid-credential": "Wrong username or password.",
+      "auth/user-not-found": "Wrong username or password.",
+      "auth/wrong-password": "Wrong username or password.",
+      "auth/too-many-requests": "Too many tries. Wait a bit and try again.",
+      "auth/operation-not-allowed": "Logins are off: enable Email/Password in Firebase.",
+    };
+    throw new Error(messages[e.code] || e.message);
+  }
+  return auth.currentUser;
+}
+$("play").onclick = async () => {
+  let name = $("name").value.trim();
+  $("error").textContent = "";
+  if (!/^[A-Za-z0-9_]{3,16}$/.test(name)) {
+    $("error").textContent = "Use 3-16 letters, numbers or _ (no spaces).";
+    return;
+  }
+  if (ref) {
+    $("play").disabled = true;
+    try {
+      const user = firebase.auth().currentUser || await signIn(name, $("pass").value);
+      myId = user.uid;
+      const saved = (await ref.child("players/" + myId).get()).val();
+      if (saved) {
+        players[myId] = saved;
+        name = saved.name || name;
+        if (!flagPicked) me.flag = Number(saved.flag) || 0;
+      }
+      $("pass").value = $("pass2").value = "";
+    } catch (e) {
+      $("error").textContent = e.message;
+      return;
+    } finally {
+      $("play").disabled = false;
+    }
+  }
   me.name = name;
   store("msMe", me);
   joined = true;
   $("join").hidden = true;
   save({}, 0, 0);
 };
+$("pass").onkeydown = $("pass2").onkeydown = e => { if (e.key === "Enter") $("play").click(); };
+showLogin();
+$("signout").onclick = async () => {
+  await firebase.auth().signOut();
+  store("msMe", { name: "", flag: 0 });
+  location.reload();
+};
+[...$("maps").children].forEach(btn => {
+  btn.classList.toggle("on", btn.dataset.map === MAP);
+  btn.onclick = () => { location.search = "?map=" + btn.dataset.map; };
+});
 
 $("board").hidden = innerWidth < 600;
 onresize = () => { cv.width = innerWidth; cv.height = innerHeight; draw(); };
