@@ -82,12 +82,18 @@ body[data-theme=future]{background:#0f172a;color:#e2e8f0;font-family:system-ui,s
   #btns{display:grid;grid-template-columns:repeat(5,1fr);width:calc(100% - 12px);max-width:none;box-sizing:border-box}
   #btns button{min-width:0;padding:6px 0 4px}
 }
+.cursor{position:fixed;left:0;top:0;z-index:2;pointer-events:none;font:bold 12px Tahoma,sans-serif;white-space:nowrap}
+.cursor svg{display:block}
+.cursor span{display:inline-block;margin-left:12px;padding:1px 6px;border-radius:4px;color:#000}
+#who{position:fixed;z-index:3;pointer-events:none;transform:translate(-50%,-140%);background:#111;color:#fff;padding:4px 9px;border-radius:6px;font-size:13px;white-space:nowrap}
+#who[hidden]{display:none}
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
+<div id="who" hidden></div>
 <div id="hud" class="panel">
-  <div id="score">0</div><div id="stats"></div>
+  <div id="score">0</div><b id="rank"></b><div id="stats"></div>
   <div id="bar"><div id="fill"></div></div><small id="progress"></small>
   <div id="streak"><div id="streak-fill"></div></div><small id="streak-text"></small>
 </div>
@@ -115,7 +121,7 @@ body[data-theme=future]{background:#0f172a;color:#e2e8f0;font-family:system-ui,s
   <div id="flags"></div>
   <button id="play">Log in</button>
   <button id="signout" hidden>Sign out</button>
-  <p><small>+1 per square · +5 correct flag<br>−10 wrong flag · −50 mine</small></p>
+  <p><small>Squares: points equal to the number (min 1)<br>Open 25+ at once: +20 · 100+: +75<br>Correct flag: +5, x1.5 / x2 / x3 at a 5 / 10 / 25 streak<br>Every 10th flag: +25<br>Wrong flag −10 · Mine −50</small></p>
 </div></div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
@@ -149,10 +155,17 @@ const DENSITY = 0.16;    // fraction of mines
 const FIRST_WAIT = 3;    // seconds locked after a mistake; doubles with each strike
 const MAX_WAIT = 60;     // longest possible lockout
 const FORGIVE = 5;       // correct moves in a row that remove one strike
-const POINTS = { open: 1, goodFlag: 5, badFlag: -10, mine: -50 };
+const POINTS = { goodFlag: 5, badFlag: -10, mine: -50, tenthFlag: 25 };
+// flag streak multipliers, biggest first: [flags in a row, multiplier]
+const COMBOS = [[25, 3], [10, 2], [5, 1.5]];
+// extra points for opening lots of squares in one move: [squares, bonus]
+const OPENINGS = [[100, 75], [25, 20]];
+const RANKS = [[25000, "Legend"], [10000, "Master"], [3000, "Expert"], [1000, "Scout"], [250, "Sweeper"], [-Infinity, "Rookie"]];
+const rankName = score => RANKS.find(([need]) => (score || 0) >= need)[1];
 // flag styles: a color and a type. A style number is type * 8 + color.
 const FLAG_COLORS = ["#ef4444", "#f97316", "#facc15", "#22c55e", "#06b6d4", "#3b82f6", "#a855f7", "#ec4899"];
-const FLAG_TYPES = ["Pennant", "Banner", "Swallowtail", "Wave", "Pirate", "Stripes", "Checkered", "Double", "Champion"];
+const FLAG_TYPES = ["Pennant", "Banner", "Swallowtail", "Wave", "Pirate", "Stripes", "Checkered", "Double", "Champion",
+  "Star", "Heart", "Bolt", "Diamond", "Target", "Moon", "Flame", "Rainbow", "Legend"];
 // one unlock rule per flag type, in the same order
 const UNLOCKS = [
   { how: "Free", ok: () => true },
@@ -164,6 +177,15 @@ const UNLOCKS = [
   { how: "1,000 points", ok: p => p.score >= 1000 },
   { how: "50 flags", ok: p => p.flags >= 50 },
   { how: "Be #1", ok: () => isFirst() },
+  { how: "500 points", ok: p => p.score >= 500 },
+  { how: "500 tiles", ok: p => p.tiles >= 500 },
+  { how: "100 TPM", ok: p => p.tpm >= 100 },
+  { how: "25 flags", ok: p => p.flags >= 25 },
+  { how: "100 flags", ok: p => p.flags >= 100 },
+  { how: "5,000 tiles", ok: p => p.tiles >= 5000 },
+  { how: "Hit 10 mines", ok: p => p.booms >= 10 },
+  { how: "10,000 points", ok: p => p.score >= 10000 },
+  { how: "25,000 points", ok: p => p.score >= 25000 },
 ];
 // ====================
 
@@ -272,7 +294,7 @@ function pop(text, color) {
 }
 
 // changes = new cells, points = score change, flags = correct flags added
-function save(changes, points, flags) {
+function save(changes, points, flags, note = "") {
   const booms = Object.values(changes).filter(v => v === BOOM).length;
   const bad = points === POINTS.badFlag ? 1 : 0; // a wrong flag's square doesn't count as discovered
   const tiles = bad ? 0 : Object.values(changes).filter(v => v === OPEN).length;
@@ -284,7 +306,15 @@ function save(changes, points, flags) {
   if (booms) streak = 0;
   else if (flags) streak = Math.min(SHIELD, before + 1);
   else if (bad && before < SHIELD) streak = 0; // an earned shield survives a wrong flag
+  if (flags) {
+    const combo = COMBOS.find(([need]) => streak >= need);
+    if (combo) { points = Math.round(points * combo[1]); note = `x${combo[1]} combo`; }
+    if ((myStats().flags + 1) % 10 === 0) { points += POINTS.tenthFlag; note = `+${POINTS.tenthFlag} flag milestone!`; }
+  }
+  const oldRank = rankName(myStats().score), newRank = rankName(myStats().score + points);
   if (Object.keys(changes).length) {
+    if (note) setTimeout(() => pop(note, "#facc15"), 200);
+    if (points > 0 && oldRank !== newRank) setTimeout(() => pop(`Rank up: ${newRank}!`, "#7dd3fc"), 600);
     sound(booms ? "mine" : bad ? "wrong" : flags ? "flag" : "dig");
     if (booms && before >= SHIELD) pop("🛡️ Shield saved you!", "#7dd3fc");
     else if (points) pop((points > 0 ? "+" : "") + points, points > 0 ? "#4ade80" : "#f87171");
@@ -307,7 +337,10 @@ function save(changes, points, flags) {
       [`players/${myId}/tiles`]: inc(tiles), [`players/${myId}/bad`]: inc(bad), [`players/${myId}/tpm`]: tpm, [`players/${myId}/streak`]: streak,
       [`players/${myId}/strikes`]: strikes, [`players/${myId}/good`]: good, [`players/${myId}/lock`]: lock,
       [`players/${myId}/name`]: me.name, [`players/${myId}/flag`]: myFlag() };
-    for (const k in changes) up["cells/" + k] = changes[k];
+    const mine = {};
+    for (const k in changes) { up["cells/" + k] = changes[k]; mine[k] = myId; owners.set(k, myId); }
+    // saved separately, so the game still works if the owner rules aren't published
+    if (Object.keys(mine).length) ref.child("owners").update(mine).catch(() => {});
     ref.update(up).catch(() => { msg = "Someone beat you to it"; setTimeout(() => { msg = ""; hud(); }, 2000); });
   } else {
     for (const k in changes) setLocal(k, changes[k]);
@@ -333,10 +366,14 @@ function dig(starts) {
       continue;
     }
     changes[k] = OPEN;
-    points += POINTS.open;
-    if (!count(x, y)) queue.push(...around(x, y));
+    const number = count(x, y);
+    points += Math.max(1, number); // harder numbers are worth more
+    if (!number) queue.push(...around(x, y));
   }
-  if (n) save(changes, points, 0);
+  const opened = Object.values(changes).filter(v => v === OPEN).length;
+  const opening = OPENINGS.find(([need]) => opened >= need);
+  if (opening) points += opening[1];
+  if (n) save(changes, points, 0, opening ? `+${opening[1]} big opening!` : "");
 }
 
 function act(x, y, flag) {
@@ -414,6 +451,19 @@ function drawFlag(c, x, y, s, style) {
   if (type === 6)
     for (let i = 0; i < 4; i++)
       for (let j = 0; j < 3; j++) rect(.3 + i * .14, .14 + j * .13, .14, .13, (i + j) % 2 ? "#fff" : color);
+  if (type >= 9) { // emblem flags: a colored cloth with a symbol on it
+    const circle = (px, py, r, fill) => { c.fillStyle = fill; c.beginPath(); c.arc(...P(px, py), r * s, 0, 7); c.fill(); };
+    rect(.3, .12, .62, .50, type === 17 ? "#111827" : color);
+    if (type === 9) shape([[.61, .17], [.66, .31], [.80, .31], [.69, .40], [.73, .55], [.61, .46], [.49, .55], [.53, .40], [.42, .31], [.56, .31]], "#fff");
+    if (type === 10) { circle(.53, .30, .09, "#fff"); circle(.69, .30, .09, "#fff"); shape([[.445, .33], [.775, .33], [.61, .54]], "#fff"); }
+    if (type === 11) shape([[.66, .14], [.45, .40], [.59, .40], [.52, .60], [.78, .31], [.63, .31]], "#fff");
+    if (type === 12) shape([[.61, .18], [.80, .37], [.61, .56], [.42, .37]], "#fff");
+    if (type === 13) { circle(.61, .37, .19, "#fff"); circle(.61, .37, .12, color); circle(.61, .37, .05, "#fff"); }
+    if (type === 14) { circle(.59, .37, .17, "#fff"); circle(.68, .33, .15, color); }
+    if (type === 15) { circle(.61, .43, .13, "#fff"); shape([[.485, .40], [.60, .14], [.64, .30], [.71, .24], [.735, .40]], "#fff"); }
+    if (type === 16) FLAG_COLORS.slice(0, 7).forEach((hue, i) => rect(.3, .12 + i * .071, .62, .075, hue));
+    if (type === 17) shape([[.40, .52], [.40, .24], [.52, .36], [.61, .17], [.70, .36], [.82, .24], [.82, .52]], color);
+  }
   if (type === 8) { // number one flag
     rect(.3, .12, .62, .50, "#facc15");
     rect(.34, .16, .54, .42, color);
@@ -446,6 +496,86 @@ function flagIcon(style, size) {
   return el;
 }
 
+// ===== who clicked what =====
+const owners = new Map(); // square -> player id, looked up only when you ask
+let whoShown = "";
+async function showWho(x, y, sx, sy) {
+  const k = x + "_" + y, v = cells.get(k);
+  whoShown = k;
+  if (!v) { $("who").hidden = true; return; }
+  if (ref && !owners.has(k)) {
+    try {
+      const id = (await ref.child("owners/" + k).get()).val();
+      if (id) owners.set(k, id);
+    } catch (e) { console.error(e); }
+    if (whoShown !== k) return; // you've moved on to another square
+  }
+  const id = ref ? owners.get(k) : myId;
+  const name = id ? (players[id] && players[id].name) || "someone" : "unknown";
+  const did = v >= 10 ? "Flagged" : v === BOOM ? "💥 Blown up" : "Opened";
+  $("who").textContent = `${did} by ${name}`;
+  $("who").style.left = sx + "px";
+  $("who").style.top = sy + "px";
+  $("who").hidden = false;
+}
+const hideWho = () => { whoShown = ""; $("who").hidden = true; };
+
+// ===== live cursors =====
+const cursors = new Map(); // player id -> { x, y, el }
+let lastSent = 0, sendTimer = null, myPos = null;
+function sendCursor(sx, sy) {
+  if (!ref || !joined) return;
+  myPos = { x: camX + (sx - innerWidth / 2) / zoom, y: camY + (sy - innerHeight / 2) / zoom };
+  if (sendTimer) return;
+  // at most about 8 updates a second
+  sendTimer = setTimeout(() => {
+    sendTimer = null;
+    lastSent = Date.now();
+    ref.child("cursors/" + myId).set(myPos).catch(() => {});
+  }, Math.max(0, 120 - (Date.now() - lastSent)));
+}
+function placeCursors() {
+  for (const [id, c] of cursors) {
+    const sx = innerWidth / 2 + (c.x - camX) * zoom, sy = innerHeight / 2 + (c.y - camY) * zoom;
+    const p = players[id] || {}, color = FLAG_COLORS[(Number(p.flag) || 0) % 8];
+    c.el.style.transform = `translate(${sx}px,${sy}px)`;
+    c.el.querySelector("path").setAttribute("fill", color);
+    c.el.lastChild.style.background = color;
+    c.el.lastChild.textContent = p.name || "player";
+  }
+}
+function setCursor(snap) {
+  const id = snap.key, pos = snap.val();
+  if (id === myId || !pos) return;
+  let c = cursors.get(id);
+  if (!c) {
+    const el = document.createElement("div");
+    el.className = "cursor";
+    el.innerHTML = '<svg width="16" height="20"><path d="M1 1L1 17L5 13L8 19L11 18L8 12L14 12Z" stroke="#000"/></svg><span></span>';
+    document.body.append(el);
+    c = { el };
+    cursors.set(id, c);
+  }
+  c.x = Number(pos.x); c.y = Number(pos.y);
+  placeCursors();
+}
+function removeCursor(snap) {
+  const c = cursors.get(snap.key);
+  if (c) c.el.remove();
+  cursors.delete(snap.key);
+}
+function startCursors() {
+  if (!ref) return;
+  const mine = ref.child("cursors/" + myId);
+  // remove my cursor when I leave, and re-arm that after a reconnect
+  firebase.database().ref(".info/connected").on("value", s => {
+    if (s.val()) mine.onDisconnect().remove();
+  });
+  ref.child("cursors").on("child_added", setCursor);
+  ref.child("cursors").on("child_changed", setCursor);
+  ref.child("cursors").on("child_removed", removeCursor);
+}
+
 // ===== leaderboards page =====
 let recent = [], board = 0;
 const BOARDS = [
@@ -471,7 +601,7 @@ function showStats() {
     const name = document.createElement("b"), num = document.createElement("span");
     row.className = "row" + (id === myId ? " me" : "");
     place.append(`${i + 1}. `, flagIcon(Number(p.flag) || 0, 20));
-    name.textContent = p.name;
+    name.textContent = `${p.name} · ${rankName(p.score)}`;
     num.textContent = value(p).toLocaleString() + unit;
     row.append(place, name, num);
     return row;
@@ -494,6 +624,7 @@ function hud() {
   if (!$("join").hidden) pickerLocks();
   const wait = waitLeft();
   $("score").textContent = (mine.score || 0).toLocaleString() + " pts";
+  $("rank").textContent = "Rank: " + rankName(mine.score);
   $("stats").textContent = `${mine.flags || 0} flags` + (wait > 0 ? ` · 💥 wait ${wait}s` : "") +
     (mine.strikes ? ` · strikes ${mine.strikes}` : "");
   $("stats").prepend(flagIcon(myFlag(), 18), " ");
@@ -545,23 +676,57 @@ function tile(px, py, face) { // a covered square in the current theme
   g.beginPath(); g.moveTo(px, py); g.lineTo(px + zoom, py); g.lineTo(px, py + zoom); g.fill();
   g.fillStyle = face; g.fillRect(px + b, py + b, zoom - 2 * b, zoom - 2 * b);
 }
+const DETAIL = SIZE <= 250 ? 16 : 8; // pixels per square in the zoomed-out picture
+function paintHidden(c, px, py, face) {
+  c.fillStyle = T.round ? T.grid : T.shade;
+  c.fillRect(px, py, DETAIL, DETAIL);
+  if (!T.round) {
+    c.fillStyle = T.light;
+    c.beginPath(); c.moveTo(px, py); c.lineTo(px + DETAIL, py); c.lineTo(px, py + DETAIL); c.fill();
+  }
+  const b = Math.max(1, DETAIL / 8);
+  c.fillStyle = face;
+  c.fillRect(px + b, py + b, DETAIL - 2 * b, DETAIL - 2 * b);
+}
 function paint(k, v) {
-  const [x, y] = k.split("_").map(Number);
-  overview.fillStyle = v === OPEN ? T.open : v === BOOM ? "#ff0000" : v >= 10 ? FLAG_COLORS[(v - 10) % 8] :
-    (x === MID && y === MID) ? T.start : T.hidden;
-  overview.fillRect(x, y, 1, 1);
+  const [x, y] = k.split("_").map(Number), px = x * DETAIL, py = y * DETAIL, c = overview;
+  if (!v || v >= 10) {
+    paintHidden(c, px, py, (x === MID && y === MID && !v) ? T.start : T.hidden);
+    if (v) {
+      c.fillStyle = FLAG_COLORS[(v - 10) % 8] + "99"; // tint so flags show from far away
+      c.fillRect(px, py, DETAIL, DETAIL);
+      drawFlag(c, px, py, DETAIL, v - 10);
+    }
+    return;
+  }
+  c.fillStyle = T.grid; c.fillRect(px, py, DETAIL, DETAIL);
+  c.fillStyle = v === BOOM ? "#f00" : T.open; c.fillRect(px + 1, py + 1, DETAIL - 1, DETAIL - 1);
+  if (v === BOOM) {
+    c.fillStyle = "#000";
+    c.beginPath(); c.arc(px + DETAIL / 2, py + DETAIL / 2, DETAIL * .28, 0, 7); c.fill();
+  } else {
+    const n = count(x, y);
+    if (!n) return;
+    c.font = `bold ${DETAIL * .85}px "Courier New", monospace`;
+    c.textAlign = "center"; c.textBaseline = "middle";
+    c.fillStyle = T.nums[n];
+    c.fillText(n, px + DETAIL / 2, py + DETAIL / 2 + 1);
+  }
 }
 function drawOverview(left, top) {
   if (!overview) {
-    const c = document.createElement("canvas");
-    c.width = c.height = SIZE;
-    overview = c.getContext("2d");
-    overview.fillStyle = T.hidden;
-    overview.fillRect(0, 0, SIZE, SIZE);
+    const canvas = document.createElement("canvas"), one = document.createElement("canvas");
+    canvas.width = canvas.height = SIZE * DETAIL;
+    one.width = one.height = DETAIL;
+    overview = canvas.getContext("2d");
+    paintHidden(one.getContext("2d"), 0, 0, T.hidden);
+    overview.fillStyle = overview.createPattern(one, "repeat");
+    overview.fillRect(0, 0, canvas.width, canvas.height);
     paint(MID + "_" + MID, cells.get(MID + "_" + MID));
     cells.forEach((v, k) => paint(k, v));
   }
-  g.imageSmoothingEnabled = zoom < 1;
+  g.imageSmoothingEnabled = true;
+  g.imageSmoothingQuality = "high";
   g.drawImage(overview.canvas, -left * zoom, -top * zoom, SIZE * zoom, SIZE * zoom);
   g.strokeStyle = "#6366f1"; g.lineWidth = 2; // outline of the whole board
   g.strokeRect(-left * zoom, -top * zoom, SIZE * zoom, SIZE * zoom);
@@ -582,16 +747,17 @@ function draw() {
   queued = true;
   requestAnimationFrame(() => {
     queued = false;
+    g.setTransform(devicePixelRatio || 1, 0, 0, devicePixelRatio || 1, 0, 0);
     g.fillStyle = T.bg;
     g.fillRect(0, 0, cv.width, cv.height);
     g.textAlign = "center";
     g.textBaseline = "middle";
     g.font = `bold ${zoom * .7}px "Courier New", monospace`;
-    const left = camX - cv.width / 2 / zoom, top = camY - cv.height / 2 / zoom;
+    const left = camX - innerWidth / 2 / zoom, top = camY - innerHeight / 2 / zoom;
     const far = zoom < 10;
     if (far) drawOverview(left, top);
-    for (let x = Math.floor(left); !far && x < left + cv.width / zoom; x++)
-      for (let y = Math.floor(top); y < top + cv.height / zoom; y++) {
+    for (let x = Math.floor(left); !far && x < left + innerWidth / zoom; x++)
+      for (let y = Math.floor(top); y < top + innerHeight / zoom; y++) {
         if (!inside(x, y)) continue;
         const v = cells.get(x + "_" + y), px = (x - left) * zoom, py = (y - top) * zoom;
         if (!v || v >= 10) {
@@ -608,6 +774,7 @@ function draw() {
           if (n) { g.fillStyle = T.nums[n]; g.fillText(n, px + zoom / 2, py + zoom / 2 + 1); }
         }
       }
+    placeCursors();
     hud();
   });
 }
@@ -615,19 +782,28 @@ setInterval(draw, 500);
 
 let down = null, timer = null;
 function cellAt(e) {
-  return [Math.floor(camX + (e.clientX - cv.width / 2) / zoom),
-          Math.floor(camY + (e.clientY - cv.height / 2) / zoom)];
+  return [Math.floor(camX + (e.clientX - innerWidth / 2) / zoom),
+          Math.floor(camY + (e.clientY - innerHeight / 2) / zoom)];
 }
 cv.onpointerdown = e => {
   if (!e.isPrimary) return;
   cv.setPointerCapture(e.pointerId);
+  hideWho();
+  sendCursor(e.clientX, e.clientY);
   if (audio) audio.resume();
   down = { x: e.clientX, y: e.clientY, camX, camY, moved: false, used: false };
   if (e.pointerType === "touch")
     timer = setTimeout(() => { down.used = true; tapX = e.clientX; tapY = e.clientY; tap(cellAt(e), true); }, 450);
 };
 cv.onpointermove = e => {
-  if (!down || !e.isPrimary) return;
+  if (!e.isPrimary) return;
+  sendCursor(e.clientX, e.clientY);
+  if (!down) { // mouse hovering
+    const [x, y] = cellAt(e), k = x + "_" + y;
+    if (zoom < 12 || !cells.has(k)) hideWho();
+    else if (k !== whoShown) showWho(x, y, e.clientX, e.clientY);
+    return;
+  }
   const dx = e.clientX - down.x, dy = e.clientY - down.y;
   if (Math.hypot(dx, dy) > 8) { down.moved = true; clearTimeout(timer); }
   if (down.moved) { camX = down.camX - dx / zoom; camY = down.camY - dy / zoom; draw(); }
@@ -636,10 +812,15 @@ cv.onpointerup = e => {
   if (!down || !e.isPrimary) return;
   clearTimeout(timer);
   tapX = e.clientX; tapY = e.clientY;
-  if (!down.moved && !down.used) tap(cellAt(e), flagMode || e.button === 2);
+  if (!down.moved && !down.used) {
+    const [x, y] = cellAt(e), existed = cells.has(x + "_" + y);
+    tap([x, y], flagMode || e.button === 2);
+    if (existed && zoom >= 12) showWho(x, y, e.clientX, e.clientY); // tapping shows who did it
+  }
   down = null;
 };
 cv.onpointercancel = () => { clearTimeout(timer); down = null; };
+cv.onpointerleave = hideWho;
 cv.oncontextmenu = e => e.preventDefault();
 
 // zoomed out far, a tap zooms in on that spot instead of digging
@@ -784,6 +965,7 @@ $("play").onclick = async () => {
   joined = true;
   $("join").hidden = true;
   save({}, 0, 0);
+  startCursors();
 };
 $("pass").onkeydown = $("pass2").onkeydown = e => { if (e.key === "Enter") $("play").click(); };
 showLogin();
@@ -798,7 +980,12 @@ $("signout").onclick = async () => {
 });
 
 $("board").hidden = innerWidth < 600;
-onresize = () => { cv.width = innerWidth; cv.height = innerHeight; draw(); };
+onresize = () => {
+  const dpr = devicePixelRatio || 1;
+  cv.width = innerWidth * dpr; cv.height = innerHeight * dpr;
+  cv.style.width = innerWidth + "px"; cv.style.height = innerHeight + "px";
+  draw();
+};
 onresize();
 </script>
 </body>
