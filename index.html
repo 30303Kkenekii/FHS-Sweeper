@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>School Minesweeper</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;font-family:Tahoma,Verdana,sans-serif;background:#c0c0c0;color:#111}
+canvas{display:block;touch-action:none}
+.panel,#join .card,button{background:#c0c0c0;border:3px solid;border-color:#fff #808080 #808080 #fff}
+.panel{position:fixed;padding:8px 12px;box-shadow:2px 2px 8px #0005}
+#hud{top:8px;left:8px;min-width:190px}
+#score{font:bold 26px "Courier New",monospace;color:#f00;background:#000;padding:2px 8px;margin-bottom:6px;text-align:right}
+#bar{height:10px;background:#fff;border:2px solid;border-color:#808080 #fff #fff #808080;margin:6px 0}
+#fill{height:100%;width:0;background:#000080}
+small{color:#333}
+#board{top:8px;right:8px;width:215px;font-size:14px;max-height:45vh;overflow:auto}
+.row{display:flex;gap:6px;padding:3px 0;align-items:center}
+.row b{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.me{background:#fff}
+#btns{bottom:8px;left:50%;transform:translateX(-50%);white-space:nowrap;padding:5px}
+button{font:bold 14px Tahoma,Verdana,sans-serif;color:#111;padding:7px 10px;margin:0 1px;cursor:pointer}
+button:active,button.on{border-color:#808080 #fff #fff #808080;background:#d8d8d8}
+#join{position:fixed;inset:0;background:#c0c0c0ee;display:flex;align-items:flex-start;justify-content:center;overflow:auto;z-index:5;padding:20px 0}
+#join[hidden],#board[hidden]{display:none}
+#join .card{padding:18px;width:300px;text-align:center;margin:auto}
+h2{font:bold 26px "Courier New",monospace;margin:0 0 12px}
+input{width:100%;box-sizing:border-box;font-size:16px;padding:10px;border:3px solid;border-color:#808080 #fff #fff #808080;background:#fff}
+#colors{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin-top:12px}
+#colors button{height:26px;margin:0;padding:0}
+#colors button.on{border-color:#000}
+#flags{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:10px 0}
+#flags button{margin:0;padding:5px 0;font-size:11px}
+#flags button:disabled{opacity:.45;cursor:default}
+#play{background:#2e7d32;color:#fff;padding:10px 30px}
+#stats-page{position:fixed;inset:0;background:#c0c0c0;overflow:auto;z-index:4;padding:14px}
+#stats-page[hidden]{display:none}
+#stats-page .wrap{max-width:520px;margin:0 auto;text-align:center}
+#tabs{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin-bottom:10px}
+#rows{text-align:left;background:#e0e0e0;border:3px solid;border-color:#808080 #fff #fff #808080;padding:8px}
+#rows .row span{white-space:nowrap}
+#rows .row{padding:6px 4px;border-bottom:1px solid #aaa}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hud" class="panel">
+  <div id="score">0</div><div id="stats"></div>
+  <div id="bar"><div id="fill"></div></div><small id="progress"></small>
+</div>
+<div id="board" class="panel"></div>
+<div id="btns" class="panel">
+  <button id="flag">⛏️ Dig</button><button id="out">−</button><button id="in">+</button><button id="home">🎯</button><button id="top">🏆</button><button id="open-stats">📊</button><button id="edit">👤</button>
+</div>
+<div id="stats-page" hidden><div class="wrap">
+  <h2>Leaderboards</h2>
+  <div id="tabs"></div>
+  <p id="totals"></p>
+  <div id="rows"></div>
+  <p><button id="close-stats">Back to game</button></p>
+</div></div>
+<div id="join"><div class="card">
+  <h2>School Sweeper</h2>
+  <input id="name" maxlength="16" placeholder="Your name">
+  <div id="colors"></div>
+  <div id="flags"></div>
+  <button id="play">Join Game</button>
+  <p><small>+1 per square · +5 correct flag<br>−10 wrong flag · −50 mine</small></p>
+</div></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
+<script>
+// ===== SETTINGS =====
+// Paste your Firebase config here to share one board. Leave null for solo testing.
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyAuseSiV3dTf8PhHyOgCa9OPLLz5ZekKeM",
+  authDomain: "infinite-minesweeper-fhs.firebaseapp.com",
+  databaseURL: "https://infinite-minesweeper-fhs-default-rtdb.firebaseio.com",
+  projectId: "infinite-minesweeper-fhs",
+  storageBucket: "infinite-minesweeper-fhs.firebasestorage.app",
+  messagingSenderId: "1046052052827",
+  appId: "1:1046052052827:web:8ffbbfba9543ca81f1847e",
+  measurementId: "G-ED79B09GDQ"
+};
+const SIZE = 500;        // board is SIZE x SIZE
+const DENSITY = 0.16;    // fraction of mines
+const SEED = 30303;      // change for a new board (also change BOARD)
+const BOARD = "board2";
+const COOLDOWN = 10;     // seconds locked out after hitting a mine
+const POINTS = { open: 1, goodFlag: 5, badFlag: -10, mine: -50 };
+// flag styles: a color and a type. A style number is type * 8 + color.
+const FLAG_COLORS = ["#ef4444", "#f97316", "#facc15", "#22c55e", "#06b6d4", "#3b82f6", "#a855f7", "#ec4899"];
+const FLAG_TYPES = ["Pennant", "Banner", "Swallowtail", "Wave", "Pirate", "Stripes", "Checkered", "Double", "Champion"];
+// one unlock rule per flag type, in the same order
+const UNLOCKS = [
+  { how: "Free", ok: () => true },
+  { how: "Free", ok: () => true },
+  { how: "Free", ok: () => true },
+  { how: "250 points", ok: p => p.score >= 250 },
+  { how: "Hit a mine", ok: p => p.booms >= 1 },
+  { how: "10 flags", ok: p => p.flags >= 10 },
+  { how: "1,000 points", ok: p => p.score >= 1000 },
+  { how: "50 flags", ok: p => p.flags >= 50 },
+  { how: "Be #1", ok: () => isFirst() },
+];
+// ====================
+
+// cell values: 1 = open, 3 = exploded mine, 10+ = correct flag (10 + flag style)
+const OPEN = 1, BOOM = 3, MID = SIZE >> 1;
+const $ = id => document.getElementById(id);
+const cells = new Map();
+let players = {}, cleared = 0, safeTotal = 0, lockedUntil = 0, flagMode = false, msg = "";
+let queued = false; // must be declared before saved squares load
+let zoom = 34, camX = MID + .5, camY = MID + .5, joined = false;
+
+function load(k, fallback) { try { return JSON.parse(localStorage.getItem(k)) ?? fallback; } catch (e) { return fallback; } }
+function store(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+
+const myId = load("msId", "p" + Math.random().toString(36).slice(2, 10));
+store("msId", myId);
+const me = load("msMe", { name: "", flag: 0 });
+
+const inside = (x, y) => x >= 0 && y >= 0 && x < SIZE && y < SIZE;
+function isMine(x, y) {
+  if (Math.abs(x - MID) < 4 && Math.abs(y - MID) < 4) return false;
+  let h = Math.imul(x, 374761393) ^ Math.imul(y, 668265263) ^ Math.imul(SEED, 1442695041);
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967296 < DENSITY;
+}
+function around(x, y) {
+  const out = [];
+  for (let dx = -1; dx <= 1; dx++)
+    for (let dy = -1; dy <= 1; dy++)
+      if ((dx || dy) && inside(x + dx, y + dy)) out.push([x + dx, y + dy]);
+  return out;
+}
+const count = (x, y) => around(x, y).filter(([a, b]) => isMine(a, b)).length;
+for (let x = 0; x < SIZE; x++)
+  for (let y = 0; y < SIZE; y++) if (!isMine(x, y)) safeTotal++;
+
+function setLocal(k, v) {
+  if (cells.get(k) === OPEN) cleared--;
+  if (v) cells.set(k, v); else cells.delete(k);
+  if (v === OPEN) cleared++;
+  draw();
+}
+
+let ref = null;
+if (FIREBASE_CONFIG) {
+  try {
+    firebase.initializeApp(FIREBASE_CONFIG);
+    ref = firebase.database().ref(BOARD);
+    const got = s => setLocal(s.key, s.val());
+    const failed = e => { msg = "Database blocked: check your rules"; console.error(e); draw(); };
+    ref.child("cells").on("child_added", got, failed);
+    ref.child("cells").on("child_changed", got);
+    ref.child("cells").on("child_removed", s => setLocal(s.key, null));
+    ref.child("players").on("value", s => { players = s.val() || {}; draw(); }, failed);
+  } catch (e) {
+    ref = null;
+    msg = "Firebase error: " + e.message;
+    console.error(e);
+  }
+}
+if (!ref) {
+  for (const [k, v] of load(BOARD + SEED, [])) setLocal(k, v);
+  players = load(BOARD + SEED + "p", {});
+}
+
+// changes = new cells, points = score change, flags = correct flags added
+function save(changes, points, flags) {
+  const booms = Object.values(changes).filter(v => v === BOOM).length;
+  const bad = points === POINTS.badFlag ? 1 : 0; // a wrong flag's square doesn't count as discovered
+  const tiles = bad ? 0 : Object.values(changes).filter(v => v === OPEN).length;
+  const now = Date.now();
+  recent = recent.filter(r => now - r.time < 60000);
+  recent.push({ time: now, tiles });
+  const tpm = Math.max(myStats().tpm, recent.reduce((sum, r) => sum + r.tiles, 0));
+  if (ref) {
+    const inc = firebase.database.ServerValue.increment;
+    const up = { [`players/${myId}/score`]: inc(points), [`players/${myId}/flags`]: inc(flags), [`players/${myId}/booms`]: inc(booms),
+      [`players/${myId}/tiles`]: inc(tiles), [`players/${myId}/bad`]: inc(bad), [`players/${myId}/tpm`]: tpm,
+      [`players/${myId}/name`]: me.name, [`players/${myId}/flag`]: myFlag() };
+    for (const k in changes) up["cells/" + k] = changes[k];
+    ref.update(up).catch(() => { msg = "Someone beat you to it"; setTimeout(() => { msg = ""; hud(); }, 2000); });
+  } else {
+    for (const k in changes) setLocal(k, changes[k]);
+    const p = myStats();
+    players[myId] = { name: me.name, flag: myFlag(), score: p.score + points, flags: p.flags + flags, booms: p.booms + booms,
+      tiles: p.tiles + tiles, bad: p.bad + bad, tpm };
+    store(BOARD + SEED, [...cells]);
+    store(BOARD + SEED + "p", players);
+    hud();
+  }
+}
+
+function dig(starts) {
+  const changes = {}, queue = [...starts];
+  let n = 0, points = 0;
+  while (queue.length && n < 1500) {
+    const [x, y] = queue.pop(), k = x + "_" + y;
+    if (cells.has(k) || changes[k]) continue;
+    n++;
+    if (isMine(x, y)) {
+      changes[k] = BOOM;
+      points += POINTS.mine;
+      lockedUntil = Date.now() + COOLDOWN * 1000;
+      continue;
+    }
+    changes[k] = OPEN;
+    points += POINTS.open;
+    if (!count(x, y)) queue.push(...around(x, y));
+  }
+  if (n) save(changes, points, 0);
+}
+
+function act(x, y, flag) {
+  if (!joined || !inside(x, y) || Date.now() < lockedUntil) return;
+  const k = x + "_" + y, v = cells.get(k);
+  if (v === OPEN) {
+    // click a number with all its mines marked to open the rest
+    const near = around(x, y);
+    const marked = near.filter(([a, b]) => { const c = cells.get(a + "_" + b); return c === BOOM || c >= 10; }).length;
+    if (marked === count(x, y)) dig(near);
+    return;
+  }
+  if (v) return;
+  const touching = around(x, y).some(([a, b]) => cells.get(a + "_" + b) === OPEN);
+  if (!touching && !(x === MID && y === MID)) return;
+  if (!flag) dig([[x, y]]);
+  else if (isMine(x, y)) save({ [k]: 10 + myFlag() }, POINTS.goodFlag, 1);
+  else save({ [k]: OPEN }, POINTS.badFlag, 0); // wrong flag: square opens, you lose points
+}
+
+function drawFlag(c, x, y, s, style) {
+  const color = FLAG_COLORS[style % 8], type = Math.floor(style / 8);
+  const P = (px, py) => [x + px * s, y + py * s];
+  const shape = (pts, fill) => {
+    c.beginPath();
+    pts.forEach((p, i) => i ? c.lineTo(...P(...p)) : c.moveTo(...P(...p)));
+    c.closePath();
+    c.fillStyle = fill;
+    c.fill();
+  };
+  const rect = (px, py, w, h, fill) => { c.fillStyle = fill; c.fillRect(...P(px, py), w * s, h * s); };
+  rect(.22, .12, .08, .74, "#0f172a");  // pole
+  rect(.12, .84, .30, .08, "#0f172a");  // base
+  if (type === 0) shape([[.3, .14], [.86, .33], [.3, .52]], color);
+  if (type === 1) rect(.3, .14, .56, .38, color);
+  if (type === 2) shape([[.3, .14], [.88, .14], [.68, .33], [.88, .52], [.3, .52]], color);
+  if (type === 3) {
+    c.beginPath();
+    c.moveTo(...P(.3, .16));
+    c.bezierCurveTo(...P(.5, .04), ...P(.66, .30), ...P(.88, .16));
+    c.lineTo(...P(.88, .50));
+    c.bezierCurveTo(...P(.66, .64), ...P(.5, .38), ...P(.3, .50));
+    c.fillStyle = color;
+    c.fill();
+  }
+  if (type === 4) {
+    rect(.3, .14, .58, .42, "#111827");
+    c.fillStyle = color;
+    c.beginPath();
+    c.arc(...P(.59, .30), .11 * s, 0, 7);
+    c.fill();
+    rect(.52, .36, .14, .10, color);
+    rect(.53, .27, .04, .05, "#111827");
+    rect(.61, .27, .04, .05, "#111827");
+  }
+  if (type === 5) {
+    rect(.3, .14, .56, .13, color);
+    rect(.3, .27, .56, .12, "#fff");
+    rect(.3, .39, .56, .13, color);
+  }
+  if (type === 6)
+    for (let i = 0; i < 4; i++)
+      for (let j = 0; j < 3; j++) rect(.3 + i * .14, .14 + j * .13, .14, .13, (i + j) % 2 ? "#fff" : color);
+  if (type === 8) { // number one flag
+    rect(.3, .12, .62, .50, "#facc15");
+    rect(.34, .16, .54, .42, color);
+    shape([[.52, .27], [.61, .19], [.68, .19], [.68, .48], [.75, .48], [.75, .55], [.50, .55], [.50, .48], [.58, .48], [.58, .30], [.52, .34]], "#fff");
+  }
+  if (type === 7) {
+    shape([[.3, .12], [.82, .24], [.3, .36]], color);
+    shape([[.3, .40], [.82, .52], [.3, .64]], color);
+  }
+}
+const myStats = () => ({ score: 0, flags: 0, booms: 0, tiles: 0, bad: 0, tpm: 0, ...players[myId] });
+function isFirst() {
+  const mine = myStats().score;
+  return mine > 0 && Object.entries(players).every(([id, p]) => id === myId || !(p.score >= mine));
+}
+const unlocked = type => !!UNLOCKS[type] && UNLOCKS[type].ok(myStats());
+// falls back to the pennant if your flag is locked (for example, you lost #1)
+const myFlag = () => unlocked(Math.floor(me.flag / 8)) ? me.flag : me.flag % 8;
+function flagIcon(style, size) {
+  const el = document.createElement("canvas");
+  el.width = el.height = size * 2;
+  el.style.cssText = `width:${size}px;height:${size}px;vertical-align:middle;`;
+  drawFlag(el.getContext("2d"), 0, 0, size * 2, style);
+  return el;
+}
+
+// ===== leaderboards page =====
+let recent = [], board = 0;
+const BOARDS = [
+  { name: "Score", value: p => p.score },
+  { name: "Tiles", value: p => p.tiles },
+  { name: "Best TPM", value: p => p.tpm },
+  { name: "Flags", value: p => p.flags },
+  { name: "Mines hit", value: p => p.booms },
+  { name: "Wrong flags", value: p => p.bad },
+  // accuracy needs at least 10 flag attempts so one lucky flag can't win
+  { name: "Accuracy", unit: "%", value: p => p.flags + p.bad >= 10 ? Math.round(100 * p.flags / (p.flags + p.bad)) : 0 },
+];
+function showStats() {
+  const all = Object.entries(players).filter(([, p]) => p.name)
+    .map(([id, p]) => [id, { score: 0, flags: 0, booms: 0, tiles: 0, bad: 0, tpm: 0, ...p }]);
+  const { value, unit = "" } = BOARDS[board];
+  const total = key => all.reduce((sum, [, p]) => sum + p[key], 0).toLocaleString();
+  $("totals").textContent = `${all.length} players · ${total("tiles")} tiles · ${total("flags")} flags · ${total("booms")} mines hit`;
+  [...$("tabs").children].forEach((b, i) => b.classList.toggle("on", i === board));
+  const ranked = all.filter(([, p]) => value(p) !== 0).sort((a, b) => value(b[1]) - value(a[1]));
+  $("rows").replaceChildren(...ranked.slice(0, 50).map(([id, p], i) => {
+    const row = document.createElement("div"), place = document.createElement("span");
+    const name = document.createElement("b"), num = document.createElement("span");
+    row.className = "row" + (id === myId ? " me" : "");
+    place.append(`${i + 1}. `, flagIcon(Number(p.flag) || 0, 20));
+    name.textContent = p.name;
+    num.textContent = value(p).toLocaleString() + unit;
+    row.append(place, name, num);
+    return row;
+  }));
+  if (!ranked.length) $("rows").textContent = "Nobody is on this board yet.";
+}
+BOARDS.forEach((b, i) => {
+  const btn = document.createElement("button");
+  btn.textContent = b.name;
+  btn.onclick = () => { board = i; showStats(); };
+  $("tabs").append(btn);
+});
+$("open-stats").onclick = () => { $("stats-page").hidden = false; showStats(); };
+$("close-stats").onclick = () => { $("stats-page").hidden = true; };
+
+function hud() {
+  if (!$("stats-page").hidden) showStats();
+  const mine = myStats();
+  if (!$("join").hidden) pickerLocks();
+  const wait = Math.ceil((lockedUntil - Date.now()) / 1000);
+  $("score").textContent = (mine.score || 0).toLocaleString() + " pts";
+  $("stats").textContent = `${mine.flags || 0} flags` + (wait > 0 ? ` · 💥 wait ${wait}s` : "");
+  $("stats").prepend(flagIcon(myFlag(), 18), " ");
+  const pct = 100 * cleared / safeTotal;
+  $("fill").style.width = pct + "%";
+  $("progress").textContent = (cleared === safeTotal ? "🎉 BOARD COMPLETE!" : `${pct.toFixed(3)}% cleared`) +
+    (ref ? "" : " · solo mode") + (msg ? " · " + msg : "");
+
+  const list = Object.entries(players).filter(([, p]) => p.name);
+  const topFlagger = [...list].sort((a, b) => b[1].flags - a[1].flags)[0];
+  const line = (left, name, right, id) => {
+    const row = document.createElement("div");
+    row.className = "row" + (id === myId ? " me" : "");
+    for (const [tag, text] of [["span", left], ["b", name], ["span", right]]) {
+      const el = document.createElement(tag);
+      el.append(text); // text is added as text, so names cannot inject HTML
+      row.append(el);
+    }
+    return row;
+  };
+  const box = $("board");
+  box.replaceChildren(line("🏆", "Top scores", ""));
+  list.sort((a, b) => b[1].score - a[1].score).slice(0, 10).forEach(([id, p], i) =>
+    {
+    const label = document.createElement("span");
+    label.append(`${i + 1}. `, flagIcon(Number(p.flag) || 0, 18));
+    box.append(line(label, p.name, p.score, id));
+  });
+  if (topFlagger && topFlagger[1].flags > 0)
+    box.append(line("🎖️ Most flags:", topFlagger[1].name, topFlagger[1].flags, topFlagger[0]));
+}
+
+const cv = $("c"), g = cv.getContext("2d");
+const colors = ["", "#0000ff", "#007b00", "#ff0000", "#00007b", "#7b0000", "#007b7b", "#000000", "#7b7b7b"];
+function tile(px, py, face) { // raised grey square
+  const b = Math.max(2, zoom * .11);
+  g.fillStyle = "#808080"; g.fillRect(px, py, zoom, zoom);
+  g.fillStyle = "#fff";
+  g.beginPath(); g.moveTo(px, py); g.lineTo(px + zoom, py); g.lineTo(px, py + zoom); g.fill();
+  g.fillStyle = face; g.fillRect(px + b, py + b, zoom - 2 * b, zoom - 2 * b);
+}
+function drawMine(px, py) {
+  const cx = px + zoom / 2, cy = py + zoom / 2;
+  g.strokeStyle = g.fillStyle = "#000";
+  g.lineWidth = Math.max(1, zoom * .07);
+  for (let i = 0; i < 4; i++) {
+    const a = i * Math.PI / 4, dx = Math.cos(a) * zoom * .36, dy = Math.sin(a) * zoom * .36;
+    g.beginPath(); g.moveTo(cx - dx, cy - dy); g.lineTo(cx + dx, cy + dy); g.stroke();
+  }
+  g.beginPath(); g.arc(cx, cy, zoom * .23, 0, 7); g.fill();
+  g.fillStyle = "#fff"; g.fillRect(cx - zoom * .12, cy - zoom * .12, zoom * .1, zoom * .1);
+}
+function draw() {
+  if (queued) return;
+  queued = true;
+  requestAnimationFrame(() => {
+    queued = false;
+    g.fillStyle = "#c0c0c0";
+    g.fillRect(0, 0, cv.width, cv.height);
+    g.textAlign = "center";
+    g.textBaseline = "middle";
+    g.font = `bold ${zoom * .7}px "Courier New", monospace`;
+    const left = camX - cv.width / 2 / zoom, top = camY - cv.height / 2 / zoom;
+    for (let x = Math.floor(left); x < left + cv.width / zoom; x++)
+      for (let y = Math.floor(top); y < top + cv.height / zoom; y++) {
+        if (!inside(x, y)) continue;
+        const v = cells.get(x + "_" + y), px = (x - left) * zoom, py = (y - top) * zoom;
+        if (!v || v >= 10) {
+          tile(px, py, (x === MID && y === MID && !v) ? "#6c6" : "#c0c0c0");
+          if (v) drawFlag(g, px, py, zoom, v - 10);
+          continue;
+        }
+        g.fillStyle = "#808080"; g.fillRect(px, py, zoom, zoom);
+        g.fillStyle = v === BOOM ? "#f00" : "#e0e0e0";
+        g.fillRect(px + 1, py + 1, zoom - 1, zoom - 1);
+        if (v === BOOM) drawMine(px, py);
+        else {
+          const n = count(x, y);
+          if (n) { g.fillStyle = colors[n]; g.fillText(n, px + zoom / 2, py + zoom / 2 + 1); }
+        }
+      }
+    hud();
+  });
+}
+setInterval(draw, 500);
+
+let down = null, timer = null;
+function cellAt(e) {
+  return [Math.floor(camX + (e.clientX - cv.width / 2) / zoom),
+          Math.floor(camY + (e.clientY - cv.height / 2) / zoom)];
+}
+cv.onpointerdown = e => {
+  if (!e.isPrimary) return;
+  cv.setPointerCapture(e.pointerId);
+  down = { x: e.clientX, y: e.clientY, camX, camY, moved: false, used: false };
+  if (e.pointerType === "touch")
+    timer = setTimeout(() => { down.used = true; act(...cellAt(e), true); }, 450);
+};
+cv.onpointermove = e => {
+  if (!down || !e.isPrimary) return;
+  const dx = e.clientX - down.x, dy = e.clientY - down.y;
+  if (Math.hypot(dx, dy) > 8) { down.moved = true; clearTimeout(timer); }
+  if (down.moved) { camX = down.camX - dx / zoom; camY = down.camY - dy / zoom; draw(); }
+};
+cv.onpointerup = e => {
+  if (!down || !e.isPrimary) return;
+  clearTimeout(timer);
+  if (!down.moved && !down.used) act(...cellAt(e), flagMode || e.button === 2);
+  down = null;
+};
+cv.onpointercancel = () => { clearTimeout(timer); down = null; };
+cv.oncontextmenu = e => e.preventDefault();
+
+function setZoom(f) { zoom = Math.max(14, Math.min(64, zoom * f)); draw(); }
+cv.onwheel = e => setZoom(e.deltaY < 0 ? 1.15 : 1 / 1.15);
+$("in").onclick = () => setZoom(1.3);
+$("out").onclick = () => setZoom(1 / 1.3);
+$("home").onclick = () => { camX = camY = MID + .5; draw(); };
+$("top").onclick = () => $("board").hidden = !$("board").hidden;
+$("flag").onclick = e => {
+  flagMode = !flagMode;
+  e.target.textContent = flagMode ? "🚩 Flag" : "⛏️ Dig";
+  e.target.classList.toggle("on", flagMode);
+};
+
+function pickFlag(style) {
+  me.flag = style;
+  const color = style % 8, type = Math.floor(style / 8);
+  $("colors").replaceChildren(...FLAG_COLORS.map((hex, i) => {
+    const btn = document.createElement("button");
+    btn.style.background = hex;
+    btn.className = i === color ? "on" : "";
+    btn.setAttribute("aria-label", "color " + (i + 1));
+    btn.onclick = () => pickFlag(type * 8 + i);
+    return btn;
+  }));
+  $("flags").replaceChildren(...FLAG_TYPES.map((name, i) => {
+    const btn = document.createElement("button");
+    const label = document.createElement("div");
+    btn.append(flagIcon(i * 8 + color, 36), label);
+    btn.onclick = () => pickFlag(i * 8 + color);
+    return btn;
+  }));
+  pickerLocks();
+}
+// updates which flags are locked without rebuilding the buttons
+function pickerLocks() {
+  [...$("flags").children].forEach((btn, i) => {
+    const open = unlocked(i);
+    btn.disabled = !open;
+    btn.className = i === Math.floor(myFlag() / 8) ? "on" : "";
+    btn.lastChild.textContent = open ? FLAG_TYPES[i] : "🔒 " + UNLOCKS[i].how;
+  });
+}
+pickFlag(me.flag);
+$("name").value = me.name;
+$("edit").onclick = () => { joined = false; $("join").hidden = false; pickFlag(me.flag); };
+$("play").onclick = () => {
+  const name = $("name").value.trim();
+  if (!name) return $("name").focus();
+  me.name = name;
+  store("msMe", me);
+  joined = true;
+  $("join").hidden = true;
+  save({}, 0, 0);
+};
+
+$("board").hidden = innerWidth < 600;
+onresize = () => { cv.width = innerWidth; cv.height = innerHeight; draw(); };
+onresize();
+</script>
+</body>
+</html>
