@@ -93,6 +93,7 @@ body[data-theme=future]{background:#0f172a;color:#e2e8f0;font-family:system-ui,s
 #achievements{display:flex;flex-direction:column;gap:4px}
 #achievements button{text-align:left;margin:0}
 #achievements button:disabled{opacity:.5;cursor:default}
+.row b{white-space:normal!important;overflow-wrap:anywhere} /* long titles wrap instead of being cut off */
 </style>
 </head>
 <body>
@@ -617,6 +618,17 @@ const titleButtons = [
   return { ...option, btn };
 });
 // only updates the existing buttons, so clicks aren't lost when the page refreshes
+// a player's name with their title, used everywhere names appear
+const withTitle = p => p.title ? `${p.name} [${p.title}]` : p.name;
+// keeps your saved title current, including one you earned on your latest move
+let titleSent = 0;
+function syncTitle() {
+  const me = players[myId], title = myTitle();
+  if (!joined || !me || (me.title || "") === title || Date.now() - titleSent < 3000) return;
+  titleSent = Date.now();
+  if (ref) ref.child("players/" + myId + "/title").set(title).catch(() => {});
+  else { me.title = title; store(BOARD + SEED + "p", players); }
+}
 function showAchievements() {
   const p = allStats();
   for (const { value, label, a, btn } of titleButtons) {
@@ -660,7 +672,7 @@ async function showWho(x, y, sx, sy) {
     if (whoShown !== k) return; // you've moved on to another square
   }
   const id = ref ? owners.get(k) : myId;
-  const name = id ? (players[id] && players[id].name) || "tester" : "tester";
+  const name = id && players[id] && players[id].name ? withTitle(players[id]) : "tester";
   const did = v >= 10 ? "Flagged" : v === BOOM ? "💥 Blown up" : "Opened";
   $("who").textContent = `${did} by ${name}`;
   $("who").style.left = sx + "px";
@@ -702,7 +714,7 @@ function placeCursors() {
     c.el.style.transform = `translate(${sx}px,${sy}px)`;
     c.el.querySelector("path").setAttribute("fill", color);
     c.el.lastChild.style.background = color;
-    c.el.lastChild.textContent = (p.name || "player") + (c.e && Date.now() - c.heard < 4000 ? ": " + c.e : "");
+    c.el.lastChild.textContent = (p.name ? withTitle(p) : "player") + (c.e && Date.now() - c.heard < 4000 ? ": " + c.e : "");
   }
 }
 function setCursor(snap) {
@@ -792,6 +804,7 @@ $("open-stats").onclick = () => { $("stats-page").hidden = false; showStats(); }
 $("close-stats").onclick = () => { $("stats-page").hidden = true; };
 
 function hud() {
+  syncTitle();
   if (!$("stats-page").hidden) showStats();
   const mine = myStats();
   if (!$("join").hidden) pickerLocks();
@@ -828,7 +841,7 @@ function hud() {
     {
     const label = document.createElement("span");
     label.append(`${i + 1}. `, flagIcon(Number(p.flag) || 0, 18));
-    box.append(line(label, p.name, p.score, id));
+    box.append(line(label, withTitle(p), p.score, id));
   });
   if (topFlagger && topFlagger[1].flags > 0)
     box.append(line("🎖️ Most flags:", topFlagger[1].name, topFlagger[1].flags, topFlagger[0]));
