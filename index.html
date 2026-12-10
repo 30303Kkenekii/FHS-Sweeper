@@ -117,6 +117,15 @@ body[data-custom] :is(small,#score){color:var(--text)}
 body[data-custom] #fill{background:var(--accent)}
 .snow{position:fixed;top:-20px;z-index:1;pointer-events:none;color:#fff;opacity:.8;animation:fall linear infinite}
 @keyframes fall{to{transform:translateY(105vh) rotate(360deg)}}
+.page{position:fixed;inset:0;background:#c0c0c0;overflow:auto;z-index:4;padding:14px}
+.page[hidden]{display:none}
+.page .wrap{max-width:520px;margin:0 auto;text-align:center}
+#people{text-align:left}
+#people .row{padding:7px 4px;border-bottom:1px solid #8886}
+[data-theme=dark] .page{background:#222}
+[data-theme=future] .page{background:#0f172a}
+body[data-custom] .page{background:var(--bg)}
+@media (max-width:600px){#btns{grid-template-columns:repeat(7,1fr)!important}#btns button::after{font-size:9px!important}}
 </style>
 </head>
 <body>
@@ -140,7 +149,7 @@ body[data-custom] #fill{background:var(--accent)}
 </div>
 <div id="board" class="panel"></div>
 <div id="btns" class="panel">
-  <button id="flag" data-label="Mode" title="Switch between digging and flagging">⛏️ Dig</button><button id="out" data-label="Zoom out" title="Zoom out">−</button><button id="in" data-label="Zoom in" title="Zoom in">+</button><button id="fit" data-label="Whole map" title="See the entire board">🔭</button><button id="mute" data-label="Sound" title="Turn sound on or off"></button><button id="home" data-label="Start" title="Jump back to the green square">🎯</button><button id="top" data-label="Top 10" title="Show or hide top scores">🏆</button><button id="open-stats" data-label="Stats" title="All leaderboards">📊</button><button id="theme" data-label="Theme" title="Change colors">🎨</button><button id="emote" data-label="Emote" title="React to others">😀</button><button id="chat-btn" data-label="Chat" title="Global and map chat">💬</button><button id="edit" data-label="Profile" title="Flag, map and account">👤</button>
+  <button id="flag" data-label="Mode" title="Switch between digging and flagging">⛏️ Dig</button><button id="out" data-label="Zoom out" title="Zoom out">−</button><button id="in" data-label="Zoom in" title="Zoom in">+</button><button id="fit" data-label="Whole map" title="See the entire board">🔭</button><button id="mute" data-label="Sound" title="Turn sound on or off"></button><button id="home" data-label="Start" title="Jump back to the green square">🎯</button><button id="top" data-label="Top 10" title="Show or hide top scores">🏆</button><button id="open-stats" data-label="Stats" title="All leaderboards">📊</button><button id="theme" data-label="Theme" title="Change colors">🎨</button><button id="emote" data-label="Emote" title="React to others">😀</button><button id="chat-btn" data-label="Chat" title="Global and map chat">💬</button><button id="list-btn" data-label="Players" title="Who is online">👥</button><button id="edit" data-label="Profile" title="Flag, map and account">👤</button>
 </div>
 <div id="stats-page" hidden><div class="wrap">
   <h2>Leaderboards</h2>
@@ -152,6 +161,11 @@ body[data-custom] #fill{background:var(--accent)}
   <p><small>Tap an unlocked title to wear it.</small></p>
   <div id="achievements"></div>
   <p><button id="close-stats">Back to game</button></p>
+</div></div>
+<div id="people-page" class="page" hidden><div class="wrap">
+  <h2>Players</h2><p id="people-count"></p>
+  <div id="people"></div>
+  <p><button id="people-close">Back to game</button></p>
 </div></div>
 <div id="join"><div class="card">
   <h2>School Sweeper</h2>
@@ -1255,10 +1269,12 @@ $("play").onclick = async () => {
   $("join").hidden = true;
   save({}, 0, 0);
   startCursors();
+  startPresence();
 };
 $("pass").onkeydown = $("pass2").onkeydown = e => { if (e.key === "Enter") $("play").click(); };
 showLogin();
 $("signout").onclick = async () => {
+  await leavePresence();
   await firebase.auth().signOut();
   store("msMe", { name: "", flag: 0 });
   location.reload();
@@ -1364,6 +1380,69 @@ $("send").onclick = sendChat;
 $("msg").onkeydown = e => { if (e.key === "Enter") sendChat(); };
 $("mode-new").addEventListener("click", () => { $("notice").hidden = false; });
 $("notice-ok").onclick = () => { $("notice").hidden = true; };
+
+
+// ===== player list =====
+// each open tab gets its own entry, so closing one doesn't show you as offline
+let myConn = null, presence = {}, timeOffset = 0, presenceStarted = false;
+function startPresence() {
+  if (!ref || presenceStarted) return;
+  presenceStarted = true;
+  const db = firebase.database(), mine = db.ref("presence/" + myId), now = firebase.database.ServerValue.TIMESTAMP;
+  db.ref(".info/serverTimeOffset").on("value", s => { timeOffset = s.val() || 0; });
+  db.ref(".info/connected").on("value", async s => {
+    if (!s.val()) return;
+    myConn = mine.child("tabs").push();
+    try {
+      await myConn.onDisconnect().remove();
+      await mine.child("last").onDisconnect().set(now);
+      await myConn.set({ map: MAP, since: now });
+      await mine.child("name").set(firebase.auth().currentUser.email.split("@")[0]);
+    } catch (e) { console.error(e); }
+  });
+  db.ref("presence").on("value", s => { presence = s.val() || {}; showPeople(); }, e => console.error(e));
+}
+async function leavePresence() {
+  if (!myConn) return;
+  try {
+    await myConn.remove();
+    await firebase.database().ref("presence/" + myId + "/last").set(firebase.database.ServerValue.TIMESTAMP);
+  } catch (e) { console.error(e); }
+}
+function ago(ms) {
+  const m = Math.max(0, Math.floor(ms / 60000));
+  if (m < 1) return "under a minute";
+  if (m < 60) return m + " min";
+  if (m < 1440) return Math.floor(m / 60) + " h " + (m % 60) + " min";
+  const d = Math.floor(m / 1440);
+  return d + (d === 1 ? " day" : " days");
+}
+function showPeople() {
+  if ($("people-page").hidden) return;
+  if (!ref) { $("people").textContent = "The player list needs the online game."; return; }
+  const all = new Map(); // id -> name, from leaderboards (past players) and presence
+  for (const list of [players, ...Object.values(others)])
+    for (const [id, p] of Object.entries(list)) if (p.name) all.set(id, { name: p.name });
+  for (const [id, p] of Object.entries(presence)) {
+    const tabs = Object.values(p.tabs || {}).sort((a, b) => b.since - a.since);
+    if (p.name || all.has(id)) all.set(id, { name: p.name || all.get(id).name, tab: tabs[0], last: p.last });
+  }
+  const now = Date.now() + timeOffset;
+  const rows = [...all.values()].sort((a, b) =>
+    !!b.tab - !!a.tab || (b.last || 0) - (a.last || 0) || a.name.localeCompare(b.name));
+  $("people-count").textContent = `${rows.filter(r => r.tab).length} online · ${rows.length} players`;
+  $("people").replaceChildren(...rows.map(p => {
+    const row = document.createElement("div"), name = document.createElement("b"), status = document.createElement("span");
+    row.className = "row";
+    name.textContent = (p.tab ? "🟢 " : "⚪ ") + p.name;
+    status.textContent = p.tab ? `${p.tab.map} · ${ago(now - p.tab.since)}` : p.last ? `off for ${ago(now - p.last)}` : "offline";
+    row.append(name, status);
+    return row;
+  }));
+}
+setInterval(showPeople, 5000);
+$("list-btn").onclick = async () => { $("people-page").hidden = false; showPeople(); await loadOthers(); showPeople(); };
+$("people-close").onclick = () => { $("people-page").hidden = true; };
 </script>
 </body>
 </html>
