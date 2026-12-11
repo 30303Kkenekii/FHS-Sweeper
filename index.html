@@ -121,11 +121,12 @@ body[data-custom] #fill{background:var(--accent)}
 .page[hidden]{display:none}
 .page .wrap{max-width:520px;margin:0 auto;text-align:center}
 #people{text-align:left}
-#people .row{padding:7px 4px;border-bottom:1px solid #8886}
+#people .row{flex-wrap:wrap;padding:7px 4px;border-bottom:1px solid #8886}
 [data-theme=dark] .page{background:#222}
 [data-theme=future] .page{background:#0f172a}
 body[data-custom] .page{background:var(--bg)}
 @media (max-width:600px){#btns{grid-template-columns:repeat(7,1fr)!important}#btns button::after{font-size:9px!important}}
+#pw-open[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -167,6 +168,12 @@ body[data-custom] .page{background:var(--bg)}
   <div id="people"></div>
   <p><button id="people-close">Back to game</button></p>
 </div></div>
+<div id="pw" class="page" hidden style="z-index:7"><div class="wrap" style="max-width:280px">
+  <h2>New password</h2>
+  <input id="pw-old" type="password" placeholder="Current password">
+  <input id="pw-new" type="password" placeholder="New password (6+)">
+  <p id="pw-msg"></p><button id="pw-save">Save</button><button id="pw-close">Close</button>
+</div></div>
 <div id="join"><div class="card">
   <h2>School Sweeper</h2>
   <div id="maps"><button data-map="easy">Easy</button><button data-map="medium">Medium</button><button data-map="hard">Hard</button><button data-map="daily">Daily</button></div>
@@ -179,6 +186,7 @@ body[data-custom] .page{background:var(--bg)}
   <div id="flags"></div>
   <button id="play">Log in</button>
   <button id="signout" hidden>Sign out</button>
+  <button id="pw-open" hidden>Change password</button>
   <p><small>Squares: points equal to the number (min 1)<br>Open 25+ at once: +20 · 100+: +75<br>Correct flag: +5, x1.5 / x2 / x3 at a 5 / 10 / 25 streak<br>Every 10th flag: +25<br>Wrong flag −10 · Mine −50</small></p>
 </div></div>
 
@@ -706,7 +714,7 @@ const titleButtons = [
 });
 // only updates the existing buttons, so clicks aren't lost when the page refreshes
 // a player's name with their title, used everywhere names appear
-const withTitle = p => p.title ? `${p.name} [${p.title}]` : p.name;
+const withTitle = (p, id) => nameOf(id, p.name) + (p.title ? ` [${p.title}]` : "");
 // keeps your saved title current, including one you earned on your latest move
 let titleSent = 0;
 function syncTitle() {
@@ -759,7 +767,7 @@ async function showWho(x, y, sx, sy) {
     if (whoShown !== k) return; // you've moved on to another square
   }
   const id = ref ? owners.get(k) : myId;
-  const name = id && players[id] && players[id].name ? withTitle(players[id]) : "tester";
+  const name = id && players[id] && players[id].name ? withTitle(players[id], id) : "tester";
   const did = v >= 10 ? "Flagged" : v === BOOM ? "💥 Blown up" : "Opened";
   $("who").textContent = `${did} by ${name}`;
   $("who").style.left = sx + "px";
@@ -801,7 +809,7 @@ function placeCursors() {
     c.el.style.transform = `translate(${sx}px,${sy}px)`;
     c.el.querySelector("path").setAttribute("fill", color);
     c.el.lastChild.style.background = color;
-    c.el.lastChild.textContent = (p.name ? withTitle(p) : "player") + (c.e && Date.now() - c.heard < 4000 ? ": " + c.e : "");
+    c.el.lastChild.textContent = (p.name ? withTitle(p, id) : "player") + (c.e && Date.now() - c.heard < 4000 ? ": " + c.e : "");
   }
 }
 function setCursor(snap) {
@@ -866,7 +874,7 @@ function showStats() {
     const name = document.createElement("b"), num = document.createElement("span");
     row.className = "row" + (id === myId ? " me" : "");
     place.append(`${i + 1}. `, flagIcon(Number(p.flag) || 0, 20));
-    name.textContent = `${p.name} · ${p.title || rankName(p.score)}`;
+    name.textContent = `${nameOf(id, p.name)} · ${p.title || rankName(p.score)}`;
     num.textContent = value(p).toLocaleString() + unit;
     row.append(place, name, num);
     return row;
@@ -928,10 +936,10 @@ function hud() {
     {
     const label = document.createElement("span");
     label.append(`${i + 1}. `, flagIcon(Number(p.flag) || 0, 18));
-    box.append(line(label, withTitle(p), p.score, id));
+    box.append(line(label, withTitle(p, id), p.score, id));
   });
   if (topFlagger && topFlagger[1].flags > 0)
-    box.append(line("🎖️ Most flags:", topFlagger[1].name, topFlagger[1].flags, topFlagger[0]));
+    box.append(line("🎖️ Most flags:", nameOf(topFlagger[0], topFlagger[1].name), topFlagger[1].flags, topFlagger[0]));
 }
 
 const cv = $("c"), g = cv.getContext("2d");
@@ -1199,6 +1207,7 @@ function showLogin(user = ref && firebase.auth().currentUser) {
   $("pass").hidden = !loggedOut;
   $("pass2").hidden = !loggedOut || !creating;
   $("signout").hidden = !user;
+  $("pw-open").hidden = !user;
   $("play").textContent = !loggedOut ? "Join Game" : creating ? "Create account" : "Log in";
 }
 function setMode(isNew) {
@@ -1217,6 +1226,7 @@ $("mode-new").onclick = () => setMode(true);
 async function signIn(name, pass) {
   const auth = firebase.auth(), email = name.toLowerCase() + "@sweeper.example";
   if (pass.length < 6) throw new Error("Password needs at least 6 characters.");
+  if (creating && /fuck|shit|bitch|cunt|dick|pussy|slut|whore|nigg|fag/i.test(name)) throw new Error("Pick a different username.");
   if (creating && pass !== $("pass2").value) throw new Error("The passwords don't match.");
   try {
     if (creating) await auth.createUserWithEmailAndPassword(email, pass);
@@ -1246,6 +1256,7 @@ $("play").onclick = async () => {
     try {
       const user = firebase.auth().currentUser || await signIn(name, $("pass").value);
       myId = user.uid;
+      if ((await firebase.database().ref("banned/" + myId).get()).val()) throw new Error("This account was removed by the admin.");
       const saved = (await ref.child("players/" + myId).get()).val();
       if (saved) {
         players[myId] = saved;
@@ -1350,15 +1361,23 @@ function openRoom(name) {
     const m = snap.val();
     if (!m || hiddenPlayers.has(m.u)) return;
     const row = document.createElement("div"), who = document.createElement("b");
-    who.textContent = String(m.n) + ": ";
+    who.textContent = nameOf(m.u, String(m.n)) + ": ";
     who.onclick = () => {
       if (m.u === myId || !confirm("Hide messages from " + m.n + "?")) return;
       hiddenPlayers.add(m.u); store("msHidden", [...hiddenPlayers]); openRoom(room);
     };
     row.append(who, String(m.m).replace(BLOCKED, "***"));
+    row.dataset.key = snap.key;
+    if (isAdmin()) {
+      const del = document.createElement("button");
+      del.textContent = "🗑"; del.style.cssText = "padding:0 4px;margin-left:6px";
+      del.onclick = () => firebase.database().ref(`chat/${room}/${snap.key}`).remove().catch(() => note("Couldn't delete. Check the rules."));
+      row.append(del);
+    }
     $("msgs").append(row);
     $("msgs").scrollTop = $("msgs").scrollHeight;
   }, () => note("Chat is blocked: publish the new Firebase rules."));
+  roomRef.on("child_removed", snap => $("msgs").querySelector(`[data-key="${snap.key}"]`)?.remove());
 }
 function sendChat() {
   const text = $("msg").value.trim().slice(0, 120);
@@ -1428,21 +1447,98 @@ function showPeople() {
     if (p.name || all.has(id)) all.set(id, { name: p.name || all.get(id).name, tab: tabs[0], last: p.last });
   }
   const now = Date.now() + timeOffset;
-  const rows = [...all.values()].sort((a, b) =>
+  const rows = [...all].filter(([id]) => !banned[id]).map(([id, p]) => ({ ...p, id })).sort((a, b) =>
     !!b.tab - !!a.tab || (b.last || 0) - (a.last || 0) || a.name.localeCompare(b.name));
   $("people-count").textContent = `${rows.filter(r => r.tab).length} online · ${rows.length} players`;
   $("people").replaceChildren(...rows.map(p => {
     const row = document.createElement("div"), name = document.createElement("b"), status = document.createElement("span");
     row.className = "row";
-    name.textContent = (p.tab ? "🟢 " : "⚪ ") + p.name;
+    name.textContent = (p.tab ? "🟢 " : "⚪ ") + nameOf(p.id, p.name);
     status.textContent = p.tab ? `${p.tab.map} · ${ago(now - p.tab.since)}` : p.last ? `off for ${ago(now - p.last)}` : "offline";
     row.append(name, status);
+    if (isAdmin() && p.id !== myId) row.append(...adminButtons(p));
     return row;
   }));
 }
 setInterval(showPeople, 5000);
 $("list-btn").onclick = async () => { $("people-page").hidden = false; showPeople(); await loadOthers(); showPeople(); };
 $("people-close").onclick = () => { $("people-page").hidden = true; };
+
+// ===== admin =====
+// The database rules enforce this; changing it here alone gives nobody any power.
+const ADMIN_EMAIL = "realfish@sweeper.example";
+let admins = {}, names = {}, banned = {};
+const isAdmin = () => !!ref && firebase.auth().currentUser?.email === ADMIN_EMAIL;
+const nameOf = (id, name) => (admins[id] ? "👑 [ADMIN] " : "") + (names[id] || name);
+if (ref) {
+  const db = firebase.database();
+  db.ref("admins").on("value", s => { admins = s.val() || {}; draw(); });
+  db.ref("names").on("value", s => { names = s.val() || {}; draw(); });
+  db.ref("banned").on("value", s => { banned = s.val() || {}; showPeople(); });
+  firebase.auth().onAuthStateChanged(() => { if (isAdmin()) db.ref("admins/" + myId).set(true).catch(e => console.error(e)); });
+}
+const ALL_BOARDS = Object.values(MAPS).map(m => m.board);
+const failed = e => alert("That didn't work. Check the Firebase rules.\n" + e.message);
+
+async function rename(p) {
+  const name = prompt(`New name to show for ${p.name} (blank = original):`);
+  if (name === null) return;
+  await firebase.database().ref("names/" + p.id).set(name.trim().slice(0, 16) || null);
+}
+async function removeAccount(p) {
+  if (!confirm(`Delete ${nameOf(p.id, p.name)}? Their stats are erased and the account is blocked.`)) return;
+  const up = { ["banned/" + p.id]: true, ["presence/" + p.id]: null };
+  for (const b of ALL_BOARDS) { up[`${b}/players/${p.id}`] = null; up[`${b}/cursors/${p.id}`] = null; }
+  await firebase.database().ref().update(up);
+  await loadOthers();
+}
+// for a forgotten password: they make a new account, you move their stats to it
+async function moveStats(p) {
+  const target = (prompt(`Move ${p.name}'s stats to which NEW username?`) || "").trim().toLowerCase();
+  if (!target) return;
+  const match = Object.entries(presence).find(([id, v]) => id !== p.id && !banned[id] && (v.name || "").toLowerCase() === target);
+  if (!match) return alert("No player by that name. Have them log in and join once first.");
+  if (!confirm(`Move everything from ${p.name} to ${match[1].name}? The old account will be blocked.`)) return;
+  const db = firebase.database(), up = {};
+  for (const b of ALL_BOARDS) {
+    const old = (await db.ref(`${b}/players/${p.id}`).get()).val();
+    if (!old) continue;
+    const now = (await db.ref(`${b}/players/${match[0]}`).get()).val() || {};
+    const merged = { ...old, ...now };
+    for (const k of ["score", "flags", "booms", "tiles", "bad"]) merged[k] = (old[k] || 0) + (now[k] || 0);
+    for (const k of ["tpm", "daily"]) if (old[k] || now[k]) merged[k] = Math.max(old[k] || 0, now[k] || 0);
+    merged.name = match[1].name;
+    up[`${b}/players/${match[0]}`] = merged;
+    up[`${b}/players/${p.id}`] = null;
+  }
+  up["banned/" + p.id] = true;
+  up["presence/" + p.id] = null;
+  await db.ref().update(up);
+  await loadOthers();
+  alert("Stats moved.");
+}
+function adminButtons(p) {
+  return [["Rename", rename], ["Move stats", moveStats], ["Delete", removeAccount]].map(([label, run]) => {
+    const b = document.createElement("button");
+    b.textContent = label;
+    b.style.cssText = "font-size:11px;padding:3px 6px";
+    b.onclick = () => run(p).catch(failed);
+    return b;
+  });
+}
+
+$("pw-open").onclick = () => { $("pw").hidden = false; $("pw-msg").textContent = ""; };
+$("pw-close").onclick = () => { $("pw").hidden = true; $("pw-old").value = $("pw-new").value = ""; };
+$("pw-save").onclick = async () => {
+  const user = firebase.auth().currentUser, next = $("pw-new").value;
+  if (next.length < 6) return $("pw-msg").textContent = "Use at least 6 characters.";
+  try {
+    await user.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(user.email, $("pw-old").value));
+    await user.updatePassword(next);
+    $("pw-old").value = $("pw-new").value = "";
+    $("pw-msg").textContent = "Password changed.";
+  } catch (e) { $("pw-msg").textContent = "Current password is wrong, or try again later."; }
+};
 </script>
 </body>
 </html>
