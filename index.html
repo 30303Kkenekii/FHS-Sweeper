@@ -140,7 +140,34 @@ body[data-custom] .page{background:var(--bg)}
 .wide #themes{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));max-height:none}
 .wide #achievements{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
 #theme{display:none}
+.wide #play{position:sticky;bottom:8px;z-index:1} /* Done stays reachable while scrolling */
 #map-head{font-weight:bold;margin:10px 0 4px}
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input{-webkit-user-select:text;user-select:text;font-size:16px!important}
+#msg{min-width:0;flex:1}
+@media (max-width:600px), (max-height:500px){
+  #hud{top:calc(6px + env(safe-area-inset-top,0px));left:6px;min-width:0;width:170px;padding:6px 8px}
+  #score{font-size:20px!important;margin-bottom:3px}
+  #hud.mini :is(#rank,#stats,#progress,#bar,#map-head){display:none}
+  #map-pick{margin:4px 0 0;font-size:13px}
+  #streak{margin-top:4px;height:7px}
+  #board{display:none}
+  /* pinch to zoom and the big swap button replace these */
+  #flag,#in,#out{display:none!important}
+  #btns{display:grid;grid-template-columns:repeat(6,1fr)!important;width:calc(100% - 8px);max-width:none;box-sizing:border-box;gap:2px;padding:3px;bottom:env(safe-area-inset-bottom,0px)}
+  #btns button{min-width:0;padding:8px 0 5px;font-size:18px}
+  #btns button::after{font-size:9px!important}
+  #swap{bottom:calc(76px + env(safe-area-inset-bottom,0px))!important;padding:16px 18px}
+  #chat{left:6px;right:6px;width:auto;max-width:none;bottom:calc(76px + env(safe-area-inset-bottom,0px))!important}
+  #msgs{height:30vh}
+  .page{padding:10px}
+  #join{padding:8px 0}
+  #join .card{padding:12px;max-width:96vw;box-sizing:border-box}
+  .wide #flags{grid-template-columns:repeat(3,1fr)!important}
+  .wide #themes,.wide #achievements{grid-template-columns:1fr 1fr!important}
+  .wide #achievements button{font-size:12px}
+}
+#find[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -163,7 +190,7 @@ body[data-custom] .page{background:var(--bg)}
 </div>
 <div id="board" class="panel"></div>
 <div id="btns" class="panel">
-  <button id="flag" data-label="Mode" title="Switch between digging and flagging">⛏️ Dig</button><button id="out" data-label="Zoom out" title="Zoom out">−</button><button id="in" data-label="Zoom in" title="Zoom in">+</button><button id="mute" data-label="Sound" title="Turn sound on or off"></button><button id="home" data-label="Start" title="Jump back to the green square">🎯</button><button id="open-stats" data-label="Leaderboard" title="All leaderboards">📊</button><button id="theme" data-label="Theme" title="Change colors">🎨</button><button id="chat-btn" data-label="Chat" title="Global and map chat">💬</button><button id="list-btn" data-label="Players" title="Who is online">👥</button><button id="edit" data-label="Account" title="Flags, themes, titles and password">👤</button>
+  <button id="flag" data-label="Mode" title="Switch between digging and flagging">⛏️ Dig</button><button id="out" data-label="Zoom out" title="Zoom out">−</button><button id="in" data-label="Zoom in" title="Zoom in">+</button><button id="mute" data-label="Sound" title="Turn sound on or off"></button><button id="home" data-label="Start" title="Jump back to the green square">🎯</button><button id="open-stats" data-label="Leaderboard" title="All leaderboards">📊</button><button id="theme" data-label="Theme" title="Change colors">🎨</button><button id="chat-btn" data-label="Chat" title="Global and map chat">💬</button><button id="list-btn" data-label="Players" title="Who is online">👥</button><button id="find" data-label="Find last" title="Show the last safe squares" hidden>🔍</button><button id="edit" data-label="Account" title="Flags, themes, titles and password">👤</button>
 </div>
 <div id="stats-page" hidden><div class="wrap">
   <h2>Leaderboards</h2>
@@ -179,7 +206,7 @@ body[data-custom] .page{background:var(--bg)}
 <div id="people-page" class="page" hidden><div class="wrap">
   <h2>Players</h2><p id="people-count"></p>
   <div id="people"></div>
-  <p><button id="people-close">Back to game</button></p>
+  <p><button id="words-btn" hidden>Edit blocked words</button> <button id="people-close">Back to game</button></p>
 </div></div>
 <div id="pw" class="page" hidden style="z-index:7"><div class="wrap" style="max-width:280px">
   <h2>New password</h2>
@@ -251,11 +278,16 @@ const COMBOS = [[25, 3], [10, 2], [5, 1.5]];
 const OPENINGS = [[100, 75], [25, 20]];
 const RANKS = [[250000, "Immortal"], [100000, "Titan"], [50000, "Mythic"], [25000, "Legend"], [10000, "Master"], [3000, "Expert"], [1000, "Scout"], [250, "Sweeper"], [-Infinity, "Rookie"]];
 const rankName = score => RANKS.find(([need]) => (score || 0) >= need)[1];
-// flag styles: a color and a type. A style number is type * 8 + color.
-const FLAG_COLORS = ["#ef4444", "#f97316", "#facc15", "#22c55e", "#06b6d4", "#3b82f6", "#a855f7", "#ec4899"];
+// flag styles: the first 8 colors are type * 8 + color; later colors are 1000 + (color - 8) * 100 + type
+const colorOf = st => st >= 1000 ? 8 + Math.floor((st - 1000) / 100) : st % 8;
+const typeOf = st => st >= 1000 ? st % 100 : Math.floor(st / 8);
+const makeStyle = (type, color) => color < 8 ? type * 8 + color : 1000 + (color - 8) * 100 + type;
+const FLAG_COLORS = ["#ef4444", "#f97316", "#facc15", "#22c55e", "#06b6d4", "#3b82f6", "#a855f7", "#ec4899",
+  "#ffffff", "#111111", "#92400e", "#a3e635", "#1e3a8a", "#7f1d1d", "#9ca3af", "#0d9488"];
 const FLAG_TYPES = ["Pennant", "Banner", "Swallowtail", "Wave", "Pirate", "Stripes", "Checkered", "Double", "Champion",
-  "Star", "Heart", "Bolt", "Diamond", "Target", "Moon", "Flame", "Rainbow", "Legend", "Sun",
-  "Snowflake", "Tree", "Sword", "Infinity", "Eye", "Trophy", "Galaxy", "Gold"];
+  "Star", "Heart", "Bolt", "Diamond", "Target", "Moon", "Flame", "Shield", "Legend", "Sun",
+  "Snowflake", "Tree", "Sword", "Infinity", "Eye", "Trophy", "Galaxy", "Gold",
+  "Smile", "Peace", "Music", "Rocket", "Cat", "Atom", "Clover"];
 // one unlock rule per flag type, in the same order
 const UNLOCKS = [
   { how: "Free", ok: () => true },
@@ -285,6 +317,13 @@ const UNLOCKS = [
   { how: "1,000 flags", ok: p => p.flags >= 1000 },
   { how: "100,000 earned", ok: p => p.earned >= 100000 },
   { how: "250,000 earned", ok: p => p.earned >= 250000 },
+  { how: "750 earned", ok: p => p.earned >= 750 },
+  { how: "1,500 tiles", ok: p => p.tiles >= 1500 },
+  { how: "7,500 earned", ok: p => p.earned >= 7500 },
+  { how: "10,000 tiles", ok: p => p.tiles >= 10000 },
+  { how: "500 flags", ok: p => p.flags >= 500 },
+  { how: "2,000 flags", ok: p => p.flags >= 2000 },
+  { how: "500,000 earned", ok: p => p.earned >= 500000 },
 ];
 // ====================
 
@@ -295,6 +334,8 @@ const cells = new Map();
 let players = {}, cleared = 0, safeTotal = 0, lockedUntil = 0, flagMode = false, msg = "";
 let creating = false; // true on the "Create account" tab
 let learners = {}; // players given learner mode
+let mutes = {}, finding = false, leftSet = new Set(); // chat mutes and the "find last squares" tool
+const bubbles = new Map(); // player id -> latest chat message
 let queued = false; // must be declared before saved squares load
 let overview = null; // small picture of the whole board, used when zoomed out
 let zoom = 34, camX = MID + .5, camY = MID + .5, joined = false;
@@ -527,7 +568,7 @@ function act(x, y, flag) {
   }
   if (v) return;
   const touching = around(x, y).some(([a, b]) => cells.has(a + "_" + b));
-  if (!touching && !(x === MID && y === MID) && !isBeacon(x, y)) return;
+  if (!touching && !(x === MID && y === MID) && !isBeacon(x, y) && !(finding && leftSet.has(k))) return;
   if (!flag) dig([[x, y]]);
   else if (isMine(x, y)) save({ [k]: 10 + myFlag() }, POINTS.goodFlag, 1);
   else save({ [k]: OPEN }, POINTS.badFlag, 0); // wrong flag: square opens, you lose points
@@ -561,7 +602,8 @@ let T = THEMES[themeName];
 document.body.dataset.theme = themeName;
 
 function drawFlag(c, x, y, s, style) {
-  const color = FLAG_COLORS[style % 8], type = Math.floor(style / 8);
+  const color = FLAG_COLORS[colorOf(style)], type = typeOf(style);
+  const ink = [2, 8, 11].includes(colorOf(style)) ? "#111" : "#fff"; // symbol color that shows up
   const P = (px, py) => [x + px * s, y + py * s];
   const shape = (pts, fill) => {
     c.beginPath();
@@ -606,28 +648,35 @@ function drawFlag(c, x, y, s, style) {
   if (type >= 9) { // emblem flags: a colored cloth with a symbol on it
     const circle = (px, py, r, fill) => { c.fillStyle = fill; c.beginPath(); c.arc(...P(px, py), r * s, 0, 7); c.fill(); };
     rect(.3, .12, .62, .50, type === 17 ? "#111827" : color);
-    if (type === 9) shape([[.61, .17], [.66, .31], [.80, .31], [.69, .40], [.73, .55], [.61, .46], [.49, .55], [.53, .40], [.42, .31], [.56, .31]], "#fff");
-    if (type === 10) { circle(.53, .30, .09, "#fff"); circle(.69, .30, .09, "#fff"); shape([[.445, .33], [.775, .33], [.61, .54]], "#fff"); }
-    if (type === 11) shape([[.66, .14], [.45, .40], [.59, .40], [.52, .60], [.78, .31], [.63, .31]], "#fff");
-    if (type === 12) shape([[.61, .18], [.80, .37], [.61, .56], [.42, .37]], "#fff");
-    if (type === 13) { circle(.61, .37, .19, "#fff"); circle(.61, .37, .12, color); circle(.61, .37, .05, "#fff"); }
-    if (type === 14) { circle(.59, .37, .17, "#fff"); circle(.68, .33, .15, color); }
-    if (type === 15) { circle(.61, .43, .13, "#fff"); shape([[.485, .40], [.60, .14], [.64, .30], [.71, .24], [.735, .40]], "#fff"); }
-    if (type === 16) FLAG_COLORS.slice(0, 7).forEach((hue, i) => rect(.3, .12 + i * .071, .62, .075, hue));
+    if (type === 9) shape([[.61, .17], [.66, .31], [.80, .31], [.69, .40], [.73, .55], [.61, .46], [.49, .55], [.53, .40], [.42, .31], [.56, .31]], ink);
+    if (type === 10) { circle(.53, .30, .09, ink); circle(.69, .30, .09, ink); shape([[.445, .33], [.775, .33], [.61, .54]], ink); }
+    if (type === 11) shape([[.66, .14], [.45, .40], [.59, .40], [.52, .60], [.78, .31], [.63, .31]], ink);
+    if (type === 12) shape([[.61, .18], [.80, .37], [.61, .56], [.42, .37]], ink);
+    if (type === 13) { circle(.61, .37, .19, ink); circle(.61, .37, .12, color); circle(.61, .37, .05, ink); }
+    if (type === 14) { circle(.59, .37, .17, ink); circle(.68, .33, .15, color); }
+    if (type === 15) { circle(.61, .43, .13, ink); shape([[.485, .40], [.60, .14], [.64, .30], [.71, .24], [.735, .40]], ink); }
+    if (type === 16) shape([[.46,.18],[.76,.18],[.76,.38],[.61,.56],[.46,.38]], ink);
     if (type === 18) {
-      circle(.61, .37, .11, "#fff");
-      for (let i = 0; i < 8; i++) circle(.61 + .19 * Math.cos(i * .785), .37 + .19 * Math.sin(i * .785), .035, "#fff");
+      circle(.61, .37, .11, ink);
+      for (let i = 0; i < 8; i++) circle(.61 + .19 * Math.cos(i * .785), .37 + .19 * Math.sin(i * .785), .035, ink);
     }
-    const line = (...pts) => { c.strokeStyle = "#fff"; c.lineWidth = s * .045; c.beginPath(); pts.forEach((p, i) => i % 2 ? c.lineTo(...P(...p)) : c.moveTo(...P(...p))); c.stroke(); };
-    if (type === 19) line([.61,.17],[.61,.57], [.44,.27],[.78,.47], [.44,.47],[.78,.27]);
-    if (type === 20) { shape([[.61,.15],[.74,.34],[.48,.34]], "#fff"); shape([[.61,.27],[.80,.50],[.42,.50]], "#fff"); rect(.58,.50,.06,.08,"#fff"); }
-    if (type === 21) line([.46,.54],[.78,.18], [.46,.38],[.62,.54]);
-    if (type === 22) { circle(.50,.37,.11,"#fff"); circle(.72,.37,.11,"#fff"); circle(.50,.37,.055,color); circle(.72,.37,.055,color); }
-    if (type === 23) { shape([[.40,.37],[.61,.22],[.82,.37],[.61,.52]], "#fff"); circle(.61,.37,.08,"#111"); }
-    if (type === 24) { shape([[.46,.18],[.76,.18],[.70,.40],[.52,.40]], "#fff"); rect(.58,.40,.06,.12,"#fff"); rect(.50,.50,.22,.06,"#fff"); }
-    if (type === 25) { rect(.3,.12,.62,.50,"#1e1b4b"); [[.4,.2],[.8,.25],[.55,.45],[.72,.52],[.38,.5]].forEach(p => circle(...p,.025,"#fff")); circle(.62,.32,.09,color); }
+    const stroke = (...pts) => { c.strokeStyle = ink; c.lineWidth = s * .045; c.beginPath(); pts.forEach((p, i) => i % 2 ? c.lineTo(...P(...p)) : c.moveTo(...P(...p))); c.stroke(); };
+    if (type === 19) stroke([.61,.17],[.61,.57], [.44,.27],[.78,.47], [.44,.47],[.78,.27]);
+    if (type === 20) { shape([[.61,.15],[.74,.34],[.48,.34]], ink); shape([[.61,.27],[.80,.50],[.42,.50]], ink); rect(.58,.50,.06,.08,ink); }
+    if (type === 21) stroke([.46,.54],[.78,.18], [.46,.38],[.62,.54]);
+    if (type === 22) { circle(.50,.37,.11,ink); circle(.72,.37,.11,ink); circle(.50,.37,.055,color); circle(.72,.37,.055,color); }
+    if (type === 23) { shape([[.40,.37],[.61,.22],[.82,.37],[.61,.52]], ink); circle(.61,.37,.08,"#111"); }
+    if (type === 24) { shape([[.46,.18],[.76,.18],[.70,.40],[.52,.40]], ink); rect(.58,.40,.06,.12,ink); rect(.50,.50,.22,.06,ink); }
+    if (type === 25) { rect(.3,.12,.62,.50,"#1e1b4b"); [[.4,.2],[.8,.25],[.55,.45],[.72,.52],[.38,.5]].forEach(p => circle(...p,.025,ink)); circle(.62,.32,.09,color); }
     if (type === 26) { rect(.3,.12,.62,.50,"#eab308"); rect(.34,.16,.54,.42,"#fde047"); circle(.61,.37,.13,color); }
     if (type === 17) shape([[.40, .52], [.40, .24], [.52, .36], [.61, .17], [.70, .36], [.82, .24], [.82, .52]], color);
+    if (type === 27) { circle(.61,.37,.18,ink); circle(.55,.32,.03,color); circle(.67,.32,.03,color); rect(.53,.42,.16,.04,color); }
+    if (type === 28) { circle(.61,.37,.19,ink); circle(.61,.37,.14,color); rect(.59,.18,.04,.38,ink); shape([[.61,.37],[.49,.50],[.46,.47]], ink); shape([[.61,.37],[.73,.50],[.76,.47]], ink); }
+    if (type === 29) { circle(.52,.49,.07,ink); circle(.72,.45,.07,ink); rect(.56,.20,.04,.29,ink); rect(.76,.17,.04,.29,ink); shape([[.56,.20],[.80,.17],[.80,.24],[.56,.27]], ink); }
+    if (type === 30) { shape([[.61,.13],[.72,.30],[.72,.48],[.50,.48],[.50,.30]], ink); shape([[.50,.40],[.40,.57],[.50,.52]], ink); shape([[.72,.40],[.82,.57],[.72,.52]], ink); circle(.61,.30,.05,color); }
+    if (type === 31) { circle(.61,.40,.15,ink); shape([[.46,.38],[.46,.17],[.60,.28]], ink); shape([[.76,.38],[.76,.17],[.62,.28]], ink); circle(.55,.38,.025,color); circle(.67,.38,.025,color); }
+    if (type === 32) { c.strokeStyle = ink; c.lineWidth = s * .03; for (let i = 0; i < 3; i++) { c.beginPath(); c.ellipse(...P(.61,.37), .24 * s, .08 * s, i * Math.PI / 3, 0, 7); c.stroke(); } circle(.61,.37,.05,ink); }
+    if (type === 33) { [[.53,.30],[.69,.30],[.53,.44],[.69,.44]].forEach(p => circle(...p,.085,ink)); rect(.59,.44,.04,.15,ink); }
   }
   if (type === 8) { // number one flag
     rect(.3, .12, .62, .50, "#facc15");
@@ -679,7 +728,7 @@ function allStats() { // lifetime totals across every map, dailies included
 }
 const unlocked = type => !!UNLOCKS[type] && UNLOCKS[type].ok(allStats());
 // falls back to the pennant if your flag is locked (for example, you lost #1)
-const myFlag = () => unlocked(Math.floor(me.flag / 8)) ? me.flag : me.flag % 8;
+const myFlag = () => unlocked(typeOf(me.flag)) ? me.flag : makeStyle(0, colorOf(me.flag));
 function flagIcon(style, size) {
   const el = document.createElement("canvas");
   el.width = el.height = size * 2;
@@ -770,24 +819,36 @@ const EMOTES = ["👋 Hi!", "👍 Nice!", "🎉 Let's go!", "🔥 On a roll", "�
   "🏝️ Island!", "➡️ Follow me", "😎 Too easy", "👋 Bye"];
 // ===== word filter =====
 // ANYWHERE words are caught even inside longer words; WHOLE words only on their own
-const ANYWHERE = ["fuck", "fuk", "fck", "shit", "bitch", "btch", "cunt", "nigg", "nigga", "faggot", "whore", "slut", "pussy", "porn", "penis", "vagina", "retard", "kys"];
-const WHOLE = ["ass", "asses", "asshole", "dick", "dik", "cock", "cum", "fag", "tit", "tits", "sex", "hoe"];
+const ANYWHERE = ["fuck", "fuk", "fck", "fuc", "phuck", "shit", "sht", "bitch", "btch", "biatch", "cunt", "nigg", "niga", "nibba", "faggot", "fagot",
+  "whore", "slut", "pussy", "porn", "penis", "vagina", "dildo", "jizz", "hentai", "blowjob", "boner", "horny", "retard", "bastard", "dumbass", "jackass",
+  "asshole", "dickhead", "motherf", "wank", "twat", "tranny", "hitler", "nazi", "rapist", "unalive", "killyour", "pedo", "molest"];
+const WHOLE = ["ass", "asses", "azz", "arse", "dick", "dik", "cock", "cok", "cum", "fag", "fk", "fu", "wtf", "stfu", "gtfo", "kys", "kms", "tit", "tits", "titty",
+  "sex", "sexy", "hoe", "thot", "boob", "boobs", "anal", "anus", "nude", "nudes", "rape", "milf", "dyke", "chink", "spic", "kike", "coon", "gook", "damn", "crap", "piss"];
+// words an admin adds from the Players page
+let extraWords = [];
 const pattern = word => [...word].map(c => c + "+").join(""); // also catches "fuuuck"
 const anywhere = new RegExp(ANYWHERE.map(pattern).join("|"));
-const whole = new RegExp("^(" + WHOLE.map(pattern).join("|") + ")$");
-const LEET = { "0": "o", "1": "i", "3": "e", "4": "a", "5": "s", "7": "t", "@": "a", "$": "s", "!": "i", "|": "i", "+": "t" };
+const whole = new RegExp("^(" + WHOLE.map(pattern).join("|") + ")(s|er|ers|ing|ed)?$");
+const strong = new RegExp(["fuck", "nigg", "faggot", "cunt", "motherf", "killyour"].map(pattern).join("|"));
+const LEET = { "0": "o", "1": "i", "3": "e", "4": "a", "5": "s", "6": "g", "7": "t", "8": "b", "9": "g", "@": "a", "$": "s", "!": "i", "|": "i", "+": "t", "(": "c", "€": "e", "£": "l",
+  // look-alike letters from other alphabets
+  "а": "a", "е": "e", "о": "o", "р": "p", "с": "c", "х": "x", "у": "y", "і": "i", "ѕ": "s", "υ": "u", "α": "a", "ο": "o" };
+// does this word match, treating * as any one letter ("f*ck", "sh*t")?
+const starred = w => w.includes("*") && [...ANYWHERE, ...WHOLE].some(bad => bad.length === w.length && w.replace(/\*/g, "").length > 1 && [...w].every((c, i) => c === "*" || c === bad[i]));
 function isBad(text) {
-  const plain = String(text).normalize("NFKD").replace(/[\u0300-\u036f\u200b-\u200f]/g, "").toLowerCase()
-    .replace(/[!|]+(?![a-z0-9])/g, " ").replace(/[0134578@$!|+]/g, c => LEET[c] || c);
+  const plain = String(text).normalize("NFKD").replace(/[\u0300-\u036f\u200b-\u200f\ufeff]/g, "").toLowerCase()
+    .replace(/[!|(]+(?![a-z0-9])/g, " ").replace(/[^a-z\s]/g, c => LEET[c] || c).replace(/vv/g, "w");
   const words = [];
-  let joining = false; // glue spaced-out letters back together: "f u c k"
-  for (const part of plain.split(/[^a-z*]+/).join(" ").replace(/\*/g, "").split(" ")) {
-    if (!part) continue;
+  let joining = false; // glue spaced-out letters back together: "f u c k", "fu ck"
+  const parts = plain.split(/[^a-z*]+/).filter(Boolean);
+  for (const part of parts) {
     const short = part.length <= 2;
     if (short && joining) words[words.length - 1] += part; else words.push(part);
     joining = short;
   }
-  return words.some(w => anywhere.test(w) || whole.test(w));
+  const all = [...words, ...words.map(w => w.replace(/v/g, "u")), ...parts];
+  return all.some(w => anywhere.test(w.replace(/\*/g, "")) || whole.test(w) || starred(w) || extraWords.includes(w)) ||
+    strong.test(parts.join("")) || extraWords.some(x => parts.join("").includes(x) && x.length > 3);
 }
 
 // ===== who clicked what =====
@@ -843,11 +904,11 @@ setInterval(() => {
 function placeCursors() {
   for (const [id, c] of cursors) {
     const sx = innerWidth / 2 + (c.x - camX) * zoom, sy = innerHeight / 2 + (c.y - camY) * zoom;
-    const p = players[id] || {}, color = FLAG_COLORS[(Number(p.flag) || 0) % 8];
+    const p = players[id] || {}, color = FLAG_COLORS[colorOf(Number(p.flag) || 0)];
     c.el.style.transform = `translate(${sx}px,${sy}px)`;
     c.el.querySelector("path").setAttribute("fill", color);
     c.el.lastChild.style.background = color;
-    c.el.lastChild.textContent = (p.name ? withTitle(p, id) : "player") + (c.e && Date.now() - c.heard < 4000 ? ": " + c.e : "");
+    c.el.lastChild.textContent = (p.name ? withTitle(p, id) : "player") + (c.say && Date.now() < c.until ? ": " + c.say : "");
   }
 }
 function setCursor(snap) {
@@ -865,8 +926,9 @@ function setCursor(snap) {
     cursors.set(id, c);
   }
   c.x = Number(pos.x); c.y = Number(pos.y);
+  const heard = bubbles.get(id); // a message that arrived before the cursor did
+  if (heard) { c.say = heard.say; c.until = heard.until; }
   c.seen = Date.now();
-  if (pos.et && pos.et !== c.et) { c.et = pos.et; c.e = EMOTES.includes(pos.e) ? pos.e : ""; c.heard = Date.now(); }
   placeCursors();
 }
 function removeCursor(snap) {
@@ -989,7 +1051,9 @@ function tile(px, py, face) { // a covered square in the current theme
   g.beginPath(); g.moveTo(px, py); g.lineTo(px + zoom, py); g.lineTo(px, py + zoom); g.fill();
   g.fillStyle = face; g.fillRect(px + b, py + b, zoom - 2 * b, zoom - 2 * b);
 }
-const DETAIL = SIZE <= 250 ? 16 : 8; // pixels per square in the zoomed-out picture
+// phones run out of memory on a huge picture, so they get a smaller one
+const PHONE = matchMedia("(pointer: coarse)").matches;
+const DETAIL = PHONE ? (SIZE <= 250 ? 8 : 4) : (SIZE <= 250 ? 16 : 8); // pixels per square in the zoomed-out picture
 function paintHidden(c, px, py, face) {
   c.fillStyle = T.round ? T.grid : T.shade;
   c.fillRect(px, py, DETAIL, DETAIL);
@@ -1006,7 +1070,7 @@ function paint(k, v) {
   if (!v || v >= 10) {
     paintHidden(c, px, py, (x === MID && y === MID && !v) ? T.start : T.hidden);
     if (v) {
-      c.fillStyle = FLAG_COLORS[(v - 10) % 8] + "99"; // tint so flags show from far away
+      c.fillStyle = FLAG_COLORS[colorOf(v - 10)] + "99"; // tint so flags show from far away
       c.fillRect(px, py, DETAIL, DETAIL);
       drawFlag(c, px, py, DETAIL, v - 10);
     }
@@ -1060,7 +1124,7 @@ function draw() {
   queued = true;
   requestAnimationFrame(() => {
     queued = false;
-    g.setTransform(devicePixelRatio || 1, 0, 0, devicePixelRatio || 1, 0, 0);
+    g.setTransform(Math.min(devicePixelRatio || 1, 2), 0, 0, Math.min(devicePixelRatio || 1, 2), 0, 0);
     g.fillStyle = T.bg;
     g.fillRect(0, 0, cv.width, cv.height);
     g.textAlign = "center";
@@ -1094,6 +1158,7 @@ function draw() {
       g.fillRect(px + (zoom - size) / 2, py + (zoom - size) / 2, size, size);
       if (zoom >= 12) { g.fillStyle = "#000"; g.fillText("★", px + zoom / 2, py + zoom / 2); }
     }
+    drawLeft(left, top);
     checkDaily();
     placeCursors();
     hud();
@@ -1114,7 +1179,7 @@ cv.onpointerdown = e => {
   if (audio) audio.resume();
   down = { x: e.clientX, y: e.clientY, camX, camY, moved: false, used: false };
   if (e.pointerType === "touch")
-    timer = setTimeout(() => { down.used = true; tapX = e.clientX; tapY = e.clientY; tap(cellAt(e), true); }, 450);
+    timer = setTimeout(() => { down.used = true; navigator.vibrate?.(30); tapX = e.clientX; tapY = e.clientY; tap(cellAt(e), true); }, 450);
 };
 cv.onpointermove = e => {
   if (!e.isPrimary) return;
@@ -1126,7 +1191,7 @@ cv.onpointermove = e => {
     return;
   }
   const dx = e.clientX - down.x, dy = e.clientY - down.y;
-  if (Math.hypot(dx, dy) > 8) { down.moved = true; clearTimeout(timer); }
+  if (Math.hypot(dx, dy) > (e.pointerType === "touch" ? 14 : 8)) { down.moved = true; clearTimeout(timer); }
   if (down.moved) { camX = down.camX - dx / zoom; camY = down.camY - dy / zoom; draw(); }
 };
 cv.onpointerup = e => {
@@ -1194,27 +1259,27 @@ $("flag").onclick = e => {
   flagMode = !flagMode;
   e.target.textContent = flagMode ? "🚩 Flag" : "⛏️ Dig";
   e.target.classList.toggle("on", flagMode);
-  $("swap").textContent = flagMode ? "🚩 FLAG (Q)" : "⛏️ DIG (Q)";
+  $("swap").textContent = (flagMode ? "🚩 FLAG" : "⛏️ DIG") + (PHONE ? "" : " (Q)");
   $("swap").classList.toggle("on", flagMode);
 };
 
 let flagPicked = false; // true once you choose a flag on this visit
 function pickFlag(style) {
   me.flag = style;
-  const color = style % 8, type = Math.floor(style / 8);
+  const color = colorOf(style), type = typeOf(style);
   $("colors").replaceChildren(...FLAG_COLORS.map((hex, i) => {
     const btn = document.createElement("button");
     btn.style.setProperty("background", hex, "important");
     btn.className = i === color ? "on" : "";
     btn.setAttribute("aria-label", "color " + (i + 1));
-    btn.onclick = () => { flagPicked = true; pickFlag(type * 8 + i); };
+    btn.onclick = () => { flagPicked = true; pickFlag(makeStyle(type, i)); };
     return btn;
   }));
   $("flags").replaceChildren(...FLAG_TYPES.map((name, i) => {
     const btn = document.createElement("button");
     const label = document.createElement("div");
-    btn.append(flagIcon(i * 8 + color, 36), label);
-    btn.onclick = () => { flagPicked = true; pickFlag(i * 8 + color); };
+    btn.append(flagIcon(makeStyle(i, color), 36), label);
+    btn.onclick = () => { flagPicked = true; pickFlag(makeStyle(i, color)); };
     return btn;
   }));
   pickerLocks();
@@ -1224,7 +1289,7 @@ function pickerLocks() {
   [...$("flags").children].forEach((btn, i) => {
     const open = unlocked(i);
     btn.disabled = !open;
-    btn.className = i === Math.floor(myFlag() / 8) ? "on" : "";
+    btn.className = i === typeOf(myFlag()) ? "on" : "";
     btn.lastChild.textContent = open ? FLAG_TYPES[i] : "🔒 " + UNLOCKS[i].how;
   });
 }
@@ -1331,13 +1396,14 @@ $("signout").onclick = async () => {
 
 $("board").hidden = innerWidth < 600;
 onresize = () => {
-  const dpr = devicePixelRatio || 1;
+  const dpr = Math.min(devicePixelRatio || 1, 2);
   cv.width = innerWidth * dpr; cv.height = innerHeight * dpr;
   cv.style.width = innerWidth + "px"; cv.style.height = innerHeight + "px";
   draw();
 };
 onresize();
 $("swap").onclick = () => $("flag").click();
+if (PHONE) $("swap").textContent = "⛏️ DIG";
 function zoomAt(f, x, y) { // zoom while keeping the point under the pointer still
   const wx = camX + (x - innerWidth / 2) / zoom, wy = camY + (y - innerHeight / 2) / zoom;
   setZoom(f);
@@ -1411,10 +1477,16 @@ function sendChat() {
   const text = $("msg").value.trim().slice(0, 120);
   if (!text || !ref) return;
   if (!joined) return note("Join the game first.");
+  const mutedFor = (mutes[myId] || 0) - Date.now();
+  if (mutedFor > 0) return note(`You're muted for ${Math.ceil(mutedFor / 60000)} more min.`);
   if (Date.now() - lastChat < 3000) return note("Slow down a little.");
   if (/@|\d[\d\s().-]{6,}\d/.test(text)) return note("Don't share emails or phone numbers.");
   if (isBad(text)) return note("That message isn't allowed.");
   lastChat = Date.now();
+  myPos = { ...(myPos || { x: camX, y: camY }), t: Date.now() };
+  ref.child("cursors/" + myId).set(myPos).catch(() => {});
+  tapX = innerWidth / 2; tapY = innerHeight / 2;
+  pop(text, "#fff");
   const user = firebase.auth().currentUser;
   firebase.database().ref("chat/" + room).push({ u: user.uid, n: user.email.split("@")[0], m: text, t: firebase.database.ServerValue.TIMESTAMP })
     .catch(() => note("Message not sent."));
@@ -1556,8 +1628,9 @@ async function moveStats(p) {
 function adminButtons(p) {
   const due = requests[p.id];
   const ask = due ? [Date.now() > due ? "⚠ OVERDUE: cancel ask" : "Cancel ask", cancelAsk] : ["Ask to rename", askRename];
+  const quiet = (mutes[p.id] || 0) > Date.now() ? ["Unmute", unmute] : ["Mute chat", mute];
   const learn = [learners[p.id] ? "🎓 Learner: on" : "🎓 Learner: off", toggleLearner];
-  return [ask, learn, ["Rename", rename], ["Move stats", moveStats], ["Delete", removeAccount]].map(([label, run]) => {
+  return [ask, quiet, learn, ["Rename", rename], ["Move stats", moveStats], ["Delete", removeAccount]].map(([label, run]) => {
     const b = document.createElement("button");
     b.textContent = label;
     b.style.cssText = "font-size:11px;padding:3px 6px";
@@ -1647,6 +1720,87 @@ try { auto = sessionStorage.getItem("msAuto") === "1"; sessionStorage.removeItem
 if (auto) {
   if (ref) { const stop = firebase.auth().onAuthStateChanged(user => { if (user) setTimeout(() => { stop(); $("play").click(); }); }); }
   else $("play").click();
+}
+
+// on small screens the score box starts small; tap it to see everything
+if (matchMedia("(max-width:600px), (max-height:500px)").matches) $("hud").classList.add("mini");
+$("hud").addEventListener("click", e => { if (e.target.id !== "map-pick") $("hud").classList.toggle("mini"); });
+
+// ===== find the last squares =====
+const LEFT_LIMIT = Math.max(30, Math.round(safeTotal * .005));
+let leftFor = -1;
+function updateLeft() {
+  const remaining = safeTotal - cleared;
+  const show = remaining > 0 && remaining <= LEFT_LIMIT;
+  $("find").hidden = !show;
+  if (!show) { finding = false; leftSet.clear(); leftFor = -1; return; }
+  $("find").dataset.label = remaining + " left";
+  if (leftFor === cleared) return;
+  leftFor = cleared;
+  leftSet = new Set();
+  for (let x = 0; x < SIZE; x++)
+    for (let y = 0; y < SIZE; y++) if (!cells.has(x + "_" + y) && !isMine(x, y)) leftSet.add(x + "_" + y);
+}
+const nearestLeft = () => [...leftSet].map(k => k.split("_").map(Number))
+  .sort((a, b) => Math.hypot(a[0] - camX, a[1] - camY) - Math.hypot(b[0] - camX, b[1] - camY))[0];
+function drawLeft(left, top) {
+  if (!finding || !leftSet.size) return;
+  const size = Math.max(zoom, 8);
+  g.strokeStyle = "#facc15"; g.lineWidth = 3;
+  for (const k of leftSet) {
+    const [x, y] = k.split("_").map(Number);
+    g.strokeRect((x - left) * zoom + (zoom - size) / 2, (y - top) * zoom + (zoom - size) / 2, size, size);
+  }
+  const [x, y] = nearestLeft(), dx = (x + .5 - camX) * zoom, dy = (y + .5 - camY) * zoom;
+  const fit = Math.min((innerWidth / 2 - 50) / Math.abs(dx), (innerHeight / 2 - 140) / Math.abs(dy));
+  if (fit >= 1) return; // already on screen
+  g.save();
+  g.translate(innerWidth / 2 + dx * fit, innerHeight / 2 + dy * fit);
+  g.rotate(Math.atan2(dy, dx));
+  g.beginPath(); g.moveTo(22, 0); g.lineTo(-14, -16); g.lineTo(-6, 0); g.lineTo(-14, 16); g.closePath();
+  g.fillStyle = "#facc15"; g.strokeStyle = "#000"; g.lineWidth = 2; g.fill(); g.stroke();
+  g.restore();
+}
+$("find").onclick = () => {
+  const again = finding;
+  finding = true;
+  if (again && leftSet.size) { // second tap jumps to the nearest one
+    const [x, y] = nearestLeft();
+    camX = x + .5; camY = y + .5; zoom = Math.max(zoom, 32);
+  }
+  draw();
+};
+setInterval(updateLeft, 1000);
+
+// ===== mutes, blocked words and speech bubbles =====
+async function mute(p) {
+  const minutes = Number(prompt(`Mute ${p.name} from chat for how many minutes?`, "10"));
+  if (minutes > 0) await firebase.database().ref("mutes/" + p.id).set(Date.now() + minutes * 60000);
+}
+const unmute = p => firebase.database().ref("mutes/" + p.id).remove();
+$("words-btn").onclick = async () => {
+  const text = prompt("Extra blocked words, separated by commas:", extraWords.join(", "));
+  if (text === null) return;
+  const list = text.toLowerCase().split(",").map(w => w.replace(/[^a-z]/g, "")).filter(Boolean);
+  await firebase.database().ref("words").set(list).catch(failed);
+};
+if (ref) {
+  const db = firebase.database();
+  db.ref("mutes").on("value", s => { mutes = s.val() || {}; showPeople(); });
+  db.ref("words").on("value", s => { extraWords = Object.values(s.val() || {}); });
+  firebase.auth().onAuthStateChanged(() => { $("words-btn").hidden = !isAdmin(); });
+  // show new messages next to the sender's cursor, even with chat closed
+  for (const name of ["global", MAP]) {
+    db.ref("chat/" + name).limitToLast(1).on("child_added", snap => {
+      const m = snap.val();
+      if (!m || m.u === myId || Date.now() + timeOffset - m.t > 8000 || hiddenPlayers.has(m.u) || isBad(m.m) || (mutes[m.u] || 0) > Date.now()) return;
+      const heard = { say: String(m.m).slice(0, 60), until: Date.now() + 6000 };
+      bubbles.set(m.u, heard);
+      const c = cursors.get(m.u);
+      if (c) { c.say = heard.say; c.until = heard.until; placeCursors(); }
+      setTimeout(() => { if (bubbles.get(m.u) === heard) bubbles.delete(m.u); placeCursors(); }, 6100);
+    });
+  }
 }
 </script>
 </body>
