@@ -159,7 +159,7 @@ input{-webkit-user-select:text;user-select:text;font-size:16px!important}
   #btns button::after{font-size:9px!important}
   #swap{bottom:calc(76px + env(safe-area-inset-bottom,0px))!important;padding:16px 18px}
   #chat{left:6px;right:6px;width:auto;max-width:none;bottom:calc(76px + env(safe-area-inset-bottom,0px))!important}
-  #msgs{height:30vh}
+
   .page{padding:10px}
   #join{padding:8px 0}
   #join .card{padding:12px;max-width:96vw;box-sizing:border-box}
@@ -168,6 +168,11 @@ input{-webkit-user-select:text;user-select:text;font-size:16px!important}
   .wide #achievements button{font-size:12px}
 }
 #find[hidden]{display:none!important}
+/* while chat is open it takes the left side of any screen, and the score box steps aside */
+body.chat-open #hud{display:none}
+body.chat-open #chat{left:8px;right:auto;top:8px;bottom:90px;width:min(380px,calc(100vw - 16px));max-width:none;display:flex;flex-direction:column;z-index:3}
+body.chat-open #chat #msgs{height:auto;flex:1;min-height:0}
+@media (max-width:600px){body.chat-open #chat{bottom:calc(76px + env(safe-area-inset-bottom,0px));left:6px;right:6px;width:auto}}
 </style>
 </head>
 <body>
@@ -1492,8 +1497,8 @@ function sendChat() {
     .catch(() => note("Message not sent."));
   $("msg").value = "";
 }
-$("chat-btn").onclick = () => { $("chat").hidden = !$("chat").hidden; if (!$("chat").hidden) openRoom(room); };
-$("chat-close").onclick = () => { $("chat").hidden = true; };
+$("chat-btn").onclick = () => { $("chat").hidden = !$("chat").hidden; document.body.classList.toggle("chat-open", !$("chat").hidden); if (!$("chat").hidden) openRoom(room); };
+$("chat-close").onclick = () => { $("chat").hidden = true; document.body.classList.remove("chat-open"); };
 $("room-global").onclick = () => openRoom("global");
 $("room-map").onclick = () => openRoom(MAP);
 $("send").onclick = sendChat;
