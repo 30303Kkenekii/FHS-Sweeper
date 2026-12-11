@@ -125,8 +125,22 @@ body[data-custom] #fill{background:var(--accent)}
 [data-theme=dark] .page{background:#222}
 [data-theme=future] .page{background:#0f172a}
 body[data-custom] .page{background:var(--bg)}
-@media (max-width:600px){#btns{grid-template-columns:repeat(7,1fr)!important}#btns button::after{font-size:9px!important}}
+@media (max-width:600px){#btns{grid-template-columns:repeat(5,1fr)!important}#btns button::after{font-size:9px!important}}
 #pw-open[hidden]{display:none}
+.cursor{z-index:1!important} /* names slide under the menus */
+.panel,#swap{z-index:3}
+#custom[hidden],#name[hidden],#maps[hidden]{display:none}
+#custom h3{margin:14px 0 6px}
+#themes{position:static!important;transform:none!important;width:auto!important;margin-top:6px}
+#theme::after{content:": " attr(data-label)}
+#map-pick{width:100%;font:bold 14px Tahoma,sans-serif;margin-bottom:6px;padding:4px}
+#join .card.wide{width:min(980px,96vw);box-sizing:border-box}
+.wide #colors{max-width:480px;margin:0 auto}
+.wide #flags{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}
+.wide #themes{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));max-height:none}
+.wide #achievements{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+#theme{display:none}
+#map-head{font-weight:bold;margin:10px 0 4px}
 </style>
 </head>
 <body>
@@ -142,7 +156,6 @@ body[data-custom] .page{background:var(--bg)}
 <div id="notice" hidden><div class="panel"><h3>Before you make an account</h3>
   <p>Use your <b>first name or a nickname</b> as your username. <b>Do not use your school email</b>, and don't reuse your school password.</p>
   <button id="notice-ok">Got it</button></div></div>
-<div id="emotes" class="panel" hidden></div>
 <div id="hud" class="panel">
   <div id="score">0</div><b id="rank"></b><div id="stats"></div>
   <div id="bar"><div id="fill"></div></div><small id="progress"></small>
@@ -150,7 +163,7 @@ body[data-custom] .page{background:var(--bg)}
 </div>
 <div id="board" class="panel"></div>
 <div id="btns" class="panel">
-  <button id="flag" data-label="Mode" title="Switch between digging and flagging">⛏️ Dig</button><button id="out" data-label="Zoom out" title="Zoom out">−</button><button id="in" data-label="Zoom in" title="Zoom in">+</button><button id="fit" data-label="Whole map" title="See the entire board">🔭</button><button id="mute" data-label="Sound" title="Turn sound on or off"></button><button id="home" data-label="Start" title="Jump back to the green square">🎯</button><button id="top" data-label="Top 10" title="Show or hide top scores">🏆</button><button id="open-stats" data-label="Stats" title="All leaderboards">📊</button><button id="theme" data-label="Theme" title="Change colors">🎨</button><button id="emote" data-label="Emote" title="React to others">😀</button><button id="chat-btn" data-label="Chat" title="Global and map chat">💬</button><button id="list-btn" data-label="Players" title="Who is online">👥</button><button id="edit" data-label="Profile" title="Flag, map and account">👤</button>
+  <button id="flag" data-label="Mode" title="Switch between digging and flagging">⛏️ Dig</button><button id="out" data-label="Zoom out" title="Zoom out">−</button><button id="in" data-label="Zoom in" title="Zoom in">+</button><button id="mute" data-label="Sound" title="Turn sound on or off"></button><button id="home" data-label="Start" title="Jump back to the green square">🎯</button><button id="open-stats" data-label="Leaderboard" title="All leaderboards">📊</button><button id="theme" data-label="Theme" title="Change colors">🎨</button><button id="chat-btn" data-label="Chat" title="Global and map chat">💬</button><button id="list-btn" data-label="Players" title="Who is online">👥</button><button id="edit" data-label="Account" title="Flags, themes, titles and password">👤</button>
 </div>
 <div id="stats-page" hidden><div class="wrap">
   <h2>Leaderboards</h2>
@@ -174,6 +187,12 @@ body[data-custom] .page{background:var(--bg)}
   <input id="pw-new" type="password" placeholder="New password (6+)">
   <p id="pw-msg"></p><button id="pw-save">Save</button><button id="pw-close">Close</button>
 </div></div>
+<div id="rename" class="page" hidden style="z-index:7"><div class="wrap" style="max-width:300px">
+  <h2>Change your name</h2><p id="rename-due"></p>
+  <input id="rename-name" maxlength="16" placeholder="New name">
+  <p id="rename-msg"></p><button id="rename-save">Save name</button>
+  <p><small>Your login username stays the same.</small></p>
+</div></div>
 <div id="join"><div class="card">
   <h2>School Sweeper</h2>
   <div id="maps"><button data-map="easy">Easy</button><button data-map="medium">Medium</button><button data-map="hard">Hard</button><button data-map="daily">Daily</button></div>
@@ -187,7 +206,7 @@ body[data-custom] .page{background:var(--bg)}
   <button id="play">Log in</button>
   <button id="signout" hidden>Sign out</button>
   <button id="pw-open" hidden>Change password</button>
-  <p><small>Squares: points equal to the number (min 1)<br>Open 25+ at once: +20 · 100+: +75<br>Correct flag: +5, x1.5 / x2 / x3 at a 5 / 10 / 25 streak<br>Every 10th flag: +25<br>Wrong flag −10 · Mine −50</small></p>
+  <p><small>Squares: points equal to the number (min 1)<br>Open 25+ at once: +20 · 100+: +75<br>Correct flag: +5, x1.5 / x2 / x3 at a 5 / 10 / 25 streak<br>Every 10th flag: +25<br>Wrong flag −5 · Mine −25</small></p>
 </div></div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
@@ -222,10 +241,10 @@ const { size: SIZE, seed: SEED, board: BOARD } = MAPS[MAP];
 const DENSITY = 0.16;    // fraction of mines
 
 
-const FIRST_WAIT = 3;    // seconds locked after a mistake; doubles with each strike
-const MAX_WAIT = 60;     // longest possible lockout
-const FORGIVE = 5;       // correct moves in a row that remove one strike
-const POINTS = { goodFlag: 5, badFlag: -10, mine: -50, tenthFlag: 25 };
+const FIRST_WAIT = 2;    // seconds locked after a mistake; doubles with each strike
+const MAX_WAIT = 30;     // longest possible lockout
+const FORGIVE = 3;       // correct moves in a row that remove one strike
+const POINTS = { goodFlag: 5, badFlag: -5, mine: -25, tenthFlag: 25 };
 // flag streak multipliers, biggest first: [flags in a row, multiplier]
 const COMBOS = [[25, 3], [10, 2], [5, 1.5]];
 // extra points for opening lots of squares in one move: [squares, bonus]
@@ -242,30 +261,30 @@ const UNLOCKS = [
   { how: "Free", ok: () => true },
   { how: "Free", ok: () => true },
   { how: "Free", ok: () => true },
-  { how: "250 points", ok: p => p.score >= 250 },
+  { how: "250 earned", ok: p => p.earned >= 250 },
   { how: "Hit a mine", ok: p => p.booms >= 1 },
   { how: "10 flags", ok: p => p.flags >= 10 },
-  { how: "1,000 points", ok: p => p.score >= 1000 },
+  { how: "1,000 earned", ok: p => p.earned >= 1000 },
   { how: "50 flags", ok: p => p.flags >= 50 },
   { how: "Be #1", ok: () => isFirst() },
-  { how: "500 points", ok: p => p.score >= 500 },
+  { how: "500 earned", ok: p => p.earned >= 500 },
   { how: "500 tiles", ok: p => p.tiles >= 500 },
   { how: "100 TPM", ok: p => p.tpm >= 100 },
   { how: "25 flags", ok: p => p.flags >= 25 },
   { how: "100 flags", ok: p => p.flags >= 100 },
   { how: "5,000 tiles", ok: p => p.tiles >= 5000 },
   { how: "Hit 10 mines", ok: p => p.booms >= 10 },
-  { how: "10,000 points", ok: p => p.score >= 10000 },
-  { how: "25,000 points", ok: p => p.score >= 25000 },
+  { how: "10,000 earned", ok: p => p.earned >= 10000 },
+  { how: "25,000 earned", ok: p => p.earned >= 25000 },
   { how: "Finish a daily", ok: p => p.daily >= 1 },
   { how: "2,500 tiles", ok: p => p.tiles >= 2500 },
   { how: "250 flags", ok: p => p.flags >= 250 },
-  { how: "35,000 points", ok: p => p.score >= 35000 },
-  { how: "50,000 points", ok: p => p.score >= 50000 },
+  { how: "35,000 earned", ok: p => p.earned >= 35000 },
+  { how: "50,000 earned", ok: p => p.earned >= 50000 },
   { how: "25,000 tiles", ok: p => p.tiles >= 25000 },
   { how: "1,000 flags", ok: p => p.flags >= 1000 },
-  { how: "100,000 points", ok: p => p.score >= 100000 },
-  { how: "250,000 points", ok: p => p.score >= 250000 },
+  { how: "100,000 earned", ok: p => p.earned >= 100000 },
+  { how: "250,000 earned", ok: p => p.earned >= 250000 },
 ];
 // ====================
 
@@ -275,6 +294,7 @@ const $ = id => document.getElementById(id);
 const cells = new Map();
 let players = {}, cleared = 0, safeTotal = 0, lockedUntil = 0, flagMode = false, msg = "";
 let creating = false; // true on the "Create account" tab
+let learners = {}; // players given learner mode
 let queued = false; // must be declared before saved squares load
 let overview = null; // small picture of the whole board, used when zoomed out
 let zoom = 34, camX = MID + .5, camY = MID + .5, joined = false;
@@ -435,16 +455,22 @@ function save(changes, points, flags, note = "") {
   if (booms || bad) {
     strikes = Math.min(6, strikes + 1);
     good = 0;
-    lock = lockedUntil = now + Math.min(MAX_WAIT, FIRST_WAIT * 2 ** (strikes - 1)) * 1000;
+    lock = lockedUntil = now + Math.min(learners[myId] ? 8 : MAX_WAIT, (learners[myId] ? 1 : FIRST_WAIT) * 2 ** (strikes - 1)) * 1000;
   } else if (Object.keys(changes).length && strikes && ++good >= FORGIVE) {
     strikes--;
     good = 0;
+  }
+  const gain = Math.max(0, points), earned = myStats().earned + gain;
+  if (MAP === "daily" && ref) { // daily boards reset, so keep lifetime totals on your account
+    const inc = firebase.database.ServerValue.increment;
+    firebase.database().ref(`board2/players/${myId}/lifetimeDaily`).update({ earned: inc(gain),
+      flags: inc(flags), booms: inc(booms), tiles: inc(tiles) }).then(loadOthers).catch(() => {});
   }
   const tpm = Math.max(myStats().tpm, recent.reduce((sum, r) => sum + r.tiles, 0));
   if (ref) {
     const inc = firebase.database.ServerValue.increment;
     const up = { [`players/${myId}/score`]: inc(points), [`players/${myId}/flags`]: inc(flags), [`players/${myId}/booms`]: inc(booms),
-      [`players/${myId}/tiles`]: inc(tiles), [`players/${myId}/bad`]: inc(bad), [`players/${myId}/tpm`]: tpm, [`players/${myId}/title`]: myTitle(), [`players/${myId}/chosen`]: chosenTitle,
+      [`players/${myId}/tiles`]: inc(tiles), [`players/${myId}/bad`]: inc(bad), [`players/${myId}/tpm`]: tpm, [`players/${myId}/title`]: myTitle(), [`players/${myId}/earned`]: earned, [`players/${myId}/chosen`]: chosenTitle,
       [`players/${myId}/streak`]: streak,
       [`players/${myId}/strikes`]: strikes, [`players/${myId}/good`]: good, [`players/${myId}/lock`]: lock,
       [`players/${myId}/name`]: me.name, [`players/${myId}/flag`]: myFlag() };
@@ -457,7 +483,7 @@ function save(changes, points, flags, note = "") {
     for (const k in changes) setLocal(k, changes[k]);
     const p = myStats();
     players[myId] = { name: me.name, flag: myFlag(), score: p.score + points, flags: p.flags + flags, booms: p.booms + booms,
-      title: myTitle(), chosen: chosenTitle, tiles: p.tiles + tiles, bad: p.bad + bad, tpm, streak, strikes, good, lock };
+      earned, title: myTitle(), chosen: chosenTitle, tiles: p.tiles + tiles, bad: p.bad + bad, tpm, streak, strikes, good, lock };
     store(BOARD + SEED, [...cells]);
     store(BOARD + SEED + "p", players);
     hud();
@@ -613,7 +639,8 @@ function drawFlag(c, x, y, s, style) {
     shape([[.3, .40], [.82, .52], [.3, .64]], color);
   }
 }
-const myStats = () => ({ score: 0, flags: 0, booms: 0, tiles: 0, bad: 0, tpm: 0, streak: 0, strikes: 0, good: 0, lock: 0, ...players[myId] });
+const myStats = () => ({ score: 0, flags: 0, booms: 0, tiles: 0, bad: 0, tpm: 0, streak: 0, strikes: 0, good: 0, lock: 0, ...players[myId],
+  earned: Math.max((players[myId] || {}).earned || 0, (players[myId] || {}).score || 0) });
 // seconds left on your lockout (saved with your account, so reloading doesn't skip it)
 function waitLeft() {
   const saved = myStats().lock - Date.now();
@@ -637,14 +664,17 @@ async function loadOthers() {
   }
 }
 // your totals across every map (best TPM is the highest of them)
-function allStats() {
-  const total = myStats();
+function allStats() { // lifetime totals across every map, dailies included
+  const keys = ["score", "earned", "flags", "booms", "tiles"], total = myStats();
+  if (MAP === "daily") for (const k of keys) total[k] = 0; // already in the lifetime daily totals
   for (const list of Object.values(others)) {
     const p = list[myId] || {};
-    for (const key of ["score", "flags", "booms", "tiles"]) total[key] += p[key] || 0;
+    for (const k of keys) total[k] += (k === "earned" ? Math.max(p.earned || 0, p.score || 0) : p[k]) || 0;
     total.tpm = Math.max(total.tpm, p.tpm || 0);
   }
-  total.daily = ref ? Math.max(myStats().daily || 0, ((others.board2 || {})[myId] || {}).daily || 0) : load("msDaily", 0);
+  const hard = (MAP === "hard" ? players[myId] : (others.board2 || {})[myId]) || {};
+  for (const [k, v] of Object.entries(hard.lifetimeDaily || {})) total[k] = (total[k] || 0) + v;
+  total.daily = ref ? hard.daily || 0 : load("msDaily", 0);
   return total;
 }
 const unlocked = type => !!UNLOCKS[type] && UNLOCKS[type].ok(allStats());
@@ -678,15 +708,15 @@ const ACHIEVEMENTS = [
   { title: "Daily Hero", how: "Help finish a daily challenge", ok: p => p.daily >= 1 },
   { title: "Bomb Expert", how: "Place 250 correct flags", ok: p => p.flags >= 250 },
   { title: "Cartographer", how: "Open 10,000 tiles", ok: p => p.tiles >= 10000 },
-  { title: "High Roller", how: "Score 25,000", ok: p => p.score >= 25000 },
+  { title: "High Roller", how: "Earn 25,000", ok: p => p.earned >= 25000 },
   { title: "Flag Master", how: "Place 1,000 flags", ok: p => p.flags >= 1000 },
   { title: "Demolitionist", how: "Hit 100 mines", ok: p => p.booms >= 100 },
   { title: "Lightning", how: "Reach 500 TPM", ok: p => p.tpm >= 500 },
   { title: "Land Baron", how: "Open 50,000 tiles", ok: p => p.tiles >= 50000 },
-  { title: "Mythic", how: "Score 50,000", ok: p => p.score >= 50000 },
+  { title: "Mythic", how: "Earn 50,000", ok: p => p.earned >= 50000 },
   { title: "Flag God", how: "Place 5,000 flags", ok: p => p.flags >= 5000 },
-  { title: "Titan", how: "Score 100,000", ok: p => p.score >= 100000 },
-  { title: "Immortal", how: "Score 250,000", ok: p => p.score >= 250000 },
+  { title: "Titan", how: "Earn 100,000", ok: p => p.earned >= 100000 },
+  { title: "Immortal", how: "Earn 250,000", ok: p => p.earned >= 250000 },
 ];
 // chosenTitle: "" = newest achievement, "none" = show rank, or an earned title
 let chosenTitle = load("msTitle", "");
@@ -738,18 +768,26 @@ function showAchievements() {
 const EMOTES = ["👋 Hi!", "👍 Nice!", "🎉 Let's go!", "🔥 On a roll", "😂 Oops", "💀 I'm cooked",
   "👀 Look here", "🆘 Help", "🤝 Thanks", "🚩 Mine here", "✅ Safe here", "🤔 50/50...",
   "🏝️ Island!", "➡️ Follow me", "😎 Too easy", "👋 Bye"];
-let emote = "", emoteAt = 0;
-function sendEmote(text) {
-  $("emotes").hidden = true;
-  if (!joined || Date.now() - emoteAt < 2000) return; // no spamming
-  emote = text;
-  emoteAt = Date.now();
-  tapX = innerWidth / 2; tapY = innerHeight / 2;
-  pop(text, "#ffffff");
-  if (!ref) return;
-  if (!myPos) myPos = { x: camX, y: camY, t: 0 };
-  myPos.t = Date.now();
-  ref.child("cursors/" + myId).set({ ...myPos, e: emote, et: emoteAt }).catch(() => {});
+// ===== word filter =====
+// ANYWHERE words are caught even inside longer words; WHOLE words only on their own
+const ANYWHERE = ["fuck", "fuk", "fck", "shit", "bitch", "btch", "cunt", "nigg", "nigga", "faggot", "whore", "slut", "pussy", "porn", "penis", "vagina", "retard", "kys"];
+const WHOLE = ["ass", "asses", "asshole", "dick", "dik", "cock", "cum", "fag", "tit", "tits", "sex", "hoe"];
+const pattern = word => [...word].map(c => c + "+").join(""); // also catches "fuuuck"
+const anywhere = new RegExp(ANYWHERE.map(pattern).join("|"));
+const whole = new RegExp("^(" + WHOLE.map(pattern).join("|") + ")$");
+const LEET = { "0": "o", "1": "i", "3": "e", "4": "a", "5": "s", "7": "t", "@": "a", "$": "s", "!": "i", "|": "i", "+": "t" };
+function isBad(text) {
+  const plain = String(text).normalize("NFKD").replace(/[\u0300-\u036f\u200b-\u200f]/g, "").toLowerCase()
+    .replace(/[!|]+(?![a-z0-9])/g, " ").replace(/[0134578@$!|+]/g, c => LEET[c] || c);
+  const words = [];
+  let joining = false; // glue spaced-out letters back together: "f u c k"
+  for (const part of plain.split(/[^a-z*]+/).join(" ").replace(/\*/g, "").split(" ")) {
+    if (!part) continue;
+    const short = part.length <= 2;
+    if (short && joining) words[words.length - 1] += part; else words.push(part);
+    joining = short;
+  }
+  return words.some(w => anywhere.test(w) || whole.test(w));
 }
 
 // ===== who clicked what =====
@@ -888,13 +926,6 @@ BOARDS.forEach((b, i) => {
   $("tabs").append(btn);
 });
 $("map-name").textContent = MAP.toUpperCase() + " map";
-EMOTES.forEach(text => {
-  const btn = document.createElement("button");
-  btn.textContent = text;
-  btn.onclick = () => sendEmote(text);
-  $("emotes").append(btn);
-});
-$("emote").onclick = () => { $("emotes").hidden = !$("emotes").hidden; };
 $("open-stats").onclick = () => { $("stats-page").hidden = false; showStats(); };
 $("close-stats").onclick = () => { $("stats-page").hidden = true; };
 
@@ -1121,14 +1152,12 @@ function tap([x, y], flag) {
 }
 const fitZoom = () => Math.min(innerWidth, innerHeight) * .95 / SIZE;
 function setZoom(f) { zoom = Math.max(Math.min(14, fitZoom()), Math.min(64, zoom * f)); draw(); }
-$("fit").onclick = () => { camX = camY = SIZE / 2; zoom = fitZoom(); draw(); };
 const muteLabel = () => $("mute").textContent = muted ? "🔇" : "🔊";
 $("mute").onclick = () => { muted = !muted; store("msMuted", muted); muteLabel(); sound("dig"); };
 muteLabel();
 $("in").onclick = () => setZoom(1.3);
 $("out").onclick = () => setZoom(1 / 1.3);
 $("home").onclick = () => { camX = camY = MID + .5; draw(); };
-$("top").onclick = () => $("board").hidden = !$("board").hidden;
 function applyTheme(name) {
   themeName = name; T = THEMES[name];
   document.body.dataset.theme = name;
@@ -1147,18 +1176,19 @@ function applyTheme(name) {
   pickFlag(me.flag);
   draw();
 }
-$("theme").onclick = () => {
-  const score = allStats().score;
-  $("themes").hidden = !$("themes").hidden;
+function showThemes() {
+  const score = allStats().earned;
+  $("themes").hidden = false;
   $("themes").replaceChildren(...Object.entries(THEMES).map(([name, t]) => {
     const b = document.createElement("button"), need = t.need || 0;
     b.disabled = score < need;
     b.className = name === themeName ? "on" : "";
-    b.textContent = b.disabled ? `🔒 ${t.label}: ${need.toLocaleString()} points` : t.label;
-    b.onclick = () => { store("msTheme", name); applyTheme(name); $("themes").hidden = true; };
+    b.textContent = b.disabled ? `🔒 ${t.label}: ${need.toLocaleString()} earned` : t.label;
+    b.onclick = () => { store("msTheme", name); applyTheme(name); showThemes(); };
     return b;
   }));
-};
+}
+$("theme").onclick = showThemes;
 applyTheme(themeName);
 $("flag").onclick = e => {
   flagMode = !flagMode;
@@ -1226,7 +1256,7 @@ $("mode-new").onclick = () => setMode(true);
 async function signIn(name, pass) {
   const auth = firebase.auth(), email = name.toLowerCase() + "@sweeper.example";
   if (pass.length < 6) throw new Error("Password needs at least 6 characters.");
-  if (creating && /fuck|shit|bitch|cunt|dick|pussy|slut|whore|nigg|fag/i.test(name)) throw new Error("Pick a different username.");
+  if (creating && (isBad(name) || isBad(name.replace(/_/g, " ")))) throw new Error("Pick a different username.");
   if (creating && pass !== $("pass2").value) throw new Error("The passwords don't match.");
   try {
     if (creating) await auth.createUserWithEmailAndPassword(email, pass);
@@ -1344,8 +1374,6 @@ cv.addEventListener("pointermove", e => {
 for (const type of ["pointerup", "pointercancel"]) addEventListener(type, e => fingers.delete(e.pointerId));
 
 // ===== chat =====
-// add any other words you want blocked to this list
-const BLOCKED = /\b(fuck\w*|shit\w*|bitch\w*|ass(hole)?|dick|pussy|cunt|slut|whore|kys)\b/gi;
 let room = "global", roomRef = null, lastChat = 0;
 const hiddenPlayers = new Set(load("msHidden", []));
 function note(text) { $("chat-note").textContent = text; }
@@ -1366,7 +1394,7 @@ function openRoom(name) {
       if (m.u === myId || !confirm("Hide messages from " + m.n + "?")) return;
       hiddenPlayers.add(m.u); store("msHidden", [...hiddenPlayers]); openRoom(room);
     };
-    row.append(who, String(m.m).replace(BLOCKED, "***"));
+    row.append(who, isBad(m.m) ? "(message removed)" : String(m.m));
     row.dataset.key = snap.key;
     if (isAdmin()) {
       const del = document.createElement("button");
@@ -1385,9 +1413,10 @@ function sendChat() {
   if (!joined) return note("Join the game first.");
   if (Date.now() - lastChat < 3000) return note("Slow down a little.");
   if (/@|\d[\d\s().-]{6,}\d/.test(text)) return note("Don't share emails or phone numbers.");
+  if (isBad(text)) return note("That message isn't allowed.");
   lastChat = Date.now();
   const user = firebase.auth().currentUser;
-  firebase.database().ref("chat/" + room).push({ u: user.uid, n: user.email.split("@")[0], m: text.replace(BLOCKED, "***"), t: firebase.database.ServerValue.TIMESTAMP })
+  firebase.database().ref("chat/" + room).push({ u: user.uid, n: user.email.split("@")[0], m: text, t: firebase.database.ServerValue.TIMESTAMP })
     .catch(() => note("Message not sent."));
   $("msg").value = "";
 }
@@ -1467,9 +1496,12 @@ $("people-close").onclick = () => { $("people-page").hidden = true; };
 // ===== admin =====
 // The database rules enforce this; changing it here alone gives nobody any power.
 const ADMIN_EMAIL = "realfish@sweeper.example";
-let admins = {}, names = {}, banned = {};
+let admins = {}, names = {}, banned = {}, requests = {};
 const isAdmin = () => !!ref && firebase.auth().currentUser?.email === ADMIN_EMAIL;
-const nameOf = (id, name) => (admins[id] ? "👑 [ADMIN] " : "") + (names[id] || name);
+const nameOf = (id, name) => {
+  const shown = names[id] || name;
+  return (admins[id] ? "👑 [ADMIN] " : "") + (learners[id] ? "🎓 " : "") + (isBad(shown) ? "Player" : shown);
+};
 if (ref) {
   const db = firebase.database();
   db.ref("admins").on("value", s => { admins = s.val() || {}; draw(); });
@@ -1505,9 +1537,13 @@ async function moveStats(p) {
     if (!old) continue;
     const now = (await db.ref(`${b}/players/${match[0]}`).get()).val() || {};
     const merged = { ...old, ...now };
-    for (const k of ["score", "flags", "booms", "tiles", "bad"]) merged[k] = (old[k] || 0) + (now[k] || 0);
+    for (const k of ["score", "earned", "flags", "booms", "tiles", "bad"]) merged[k] = (old[k] || 0) + (now[k] || 0);
     for (const k of ["tpm", "daily"]) if (old[k] || now[k]) merged[k] = Math.max(old[k] || 0, now[k] || 0);
     merged.name = match[1].name;
+    if (old.lifetimeDaily || now.lifetimeDaily) {
+      merged.lifetimeDaily = {};
+      for (const k of ["earned", "flags", "booms", "tiles"]) merged.lifetimeDaily[k] = (old.lifetimeDaily?.[k] || 0) + (now.lifetimeDaily?.[k] || 0);
+    }
     up[`${b}/players/${match[0]}`] = merged;
     up[`${b}/players/${p.id}`] = null;
   }
@@ -1518,7 +1554,10 @@ async function moveStats(p) {
   alert("Stats moved.");
 }
 function adminButtons(p) {
-  return [["Rename", rename], ["Move stats", moveStats], ["Delete", removeAccount]].map(([label, run]) => {
+  const due = requests[p.id];
+  const ask = due ? [Date.now() > due ? "⚠ OVERDUE: cancel ask" : "Cancel ask", cancelAsk] : ["Ask to rename", askRename];
+  const learn = [learners[p.id] ? "🎓 Learner: on" : "🎓 Learner: off", toggleLearner];
+  return [ask, learn, ["Rename", rename], ["Move stats", moveStats], ["Delete", removeAccount]].map(([label, run]) => {
     const b = document.createElement("button");
     b.textContent = label;
     b.style.cssText = "font-size:11px;padding:3px 6px";
@@ -1539,6 +1578,76 @@ $("pw-save").onclick = async () => {
     $("pw-msg").textContent = "Password changed.";
   } catch (e) { $("pw-msg").textContent = "Current password is wrong, or try again later."; }
 };
+
+// ===== rename requests and learner mode =====
+async function askRename(p) {
+  const days = Number(prompt(`How many days does ${p.name} get to pick a new name?`, "3"));
+  if (days > 0) await firebase.database().ref("requests/" + p.id).set(Date.now() + days * 86400000);
+}
+const cancelAsk = p => firebase.database().ref("requests/" + p.id).remove();
+const toggleLearner = p => firebase.database().ref("learners/" + p.id).set(learners[p.id] ? null : true);
+function showRequest() {
+  const due = requests[myId];
+  $("rename").hidden = !due || !joined;
+  if (due) $("rename-due").textContent = `Change your name by ${new Date(due).toLocaleDateString()} or your account will be deleted.`;
+}
+if (ref) {
+  firebase.database().ref("requests").on("value", s => { requests = s.val() || {}; showRequest(); showPeople(); });
+  firebase.database().ref("learners").on("value", s => { learners = s.val() || {}; draw(); showPeople(); });
+}
+$("rename-save").onclick = async () => {
+  const name = $("rename-name").value.trim();
+  if (!/^[A-Za-z0-9_]{3,16}$/.test(name) || isBad(name) || isBad(name.replace(/_/g, " ")))
+    return $("rename-msg").textContent = "Pick a clean name: 3-16 letters, numbers or _.";
+  try {
+    await firebase.database().ref("names/" + myId).set(name);
+    await firebase.database().ref("requests/" + myId).remove();
+    $("rename").hidden = true;
+  } catch (e) { $("rename-msg").textContent = "Couldn't save. Tell the admin."; }
+};
+
+// ===== map dropdown and account page =====
+$("streak-text").insertAdjacentHTML("afterend", '<div id="map-head">Map</div><select id="map-pick"><option value="easy">Easy map</option><option value="medium">Medium map</option><option value="hard">Hard map</option><option value="daily">Daily challenge</option></select>');
+$("map-pick").value = MAP;
+$("map-pick").onchange = () => {
+  try { sessionStorage.setItem("msAuto", "1"); } catch (e) {}
+  $("maps").querySelector(`[data-map="${$("map-pick").value}"]`).click();
+};
+const custom = document.createElement("div");
+custom.id = "custom";
+custom.innerHTML = "<h3>Flag</h3>";
+const heading = text => Object.assign(document.createElement("h3"), { textContent: text });
+custom.append($("colors"), $("flags"), heading("Theme"), $("theme"), $("themes"), heading("Title"), $("achievements"), heading("Account"), $("pw-open"));
+$("play").before(custom);
+$("maps").hidden = true;
+function cardMode() {
+  custom.hidden = !joined;
+  $("join").querySelector(".card").classList.toggle("wide", joined);
+  if (joined) showThemes();
+  $("name").hidden = joined;
+  $("join").querySelector("h2").textContent = joined ? "Account" : "School Sweeper";
+  if (joined) $("play").textContent = "Done";
+  showRequest();
+}
+const join = $("play").onclick;
+$("play").onclick = async () => {
+  if (joined) { $("join").hidden = true; save({}, 0, 0); return; }
+  await join();
+  cardMode();
+};
+$("edit").onclick = () => {
+  if (!joined) return;
+  $("join").hidden = false;
+  showLogin(); cardMode(); pickFlag(me.flag); showAchievements();
+};
+cardMode();
+// after switching maps, jump straight back in if you're already logged in
+let auto = false;
+try { auto = sessionStorage.getItem("msAuto") === "1"; sessionStorage.removeItem("msAuto"); } catch (e) {}
+if (auto) {
+  if (ref) { const stop = firebase.auth().onAuthStateChanged(user => { if (user) setTimeout(() => { stop(); $("play").click(); }); }); }
+  else $("play").click();
+}
 </script>
 </body>
 </html>
