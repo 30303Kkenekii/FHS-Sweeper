@@ -10,9 +10,9 @@ canvas{display:block;touch-action:none}
 .panel,#join .card,button{background:#c0c0c0;border:3px solid;border-color:#fff #808080 #808080 #fff}
 .panel{position:fixed;padding:8px 12px;box-shadow:2px 2px 8px #0005}
 #hud{top:8px;left:8px;min-width:190px}
-#score{font:bold 26px "Courier New",monospace;color:#f00;background:#000;padding:2px 8px;margin-bottom:6px;text-align:right}
+#score{font:bold 26px "Courier New",monospace;font-variant-numeric:tabular-nums;color:#f00;background:#000;padding:2px 8px;margin-bottom:6px;text-align:right;transform-origin:right center;text-shadow:0 0 8px color-mix(in srgb,currentColor 55%,transparent)}
 #bar{height:10px;background:#fff;border:2px solid;border-color:#808080 #fff #fff #808080;margin:6px 0}
-#fill{height:100%;width:0;background:#000080}
+#fill{height:100%;width:100%;transform:scaleX(0);transform-origin:left;transition:transform 300ms var(--ease-out);background:#000080}
 small{color:#333}
 #board{top:8px;right:8px;width:215px;font-size:14px;max-height:45vh;overflow:auto}
 .row{display:flex;gap:6px;padding:3px 0;align-items:center}
@@ -71,10 +71,13 @@ body[data-theme=future]{background:#0f172a;color:#e2e8f0;font-family:system-ui,s
 [data-theme=future] small{color:#94a3b8}
 [data-theme] #play{background:#2e7d32;color:#fff}
 [data-theme] #colors button.on{border:3px solid #fff}
-.pop{position:fixed;pointer-events:none;z-index:3;font:bold 20px "Courier New",monospace;white-space:nowrap;transform:translate(-50%,-50%);animation:rise 1s ease-out forwards;text-shadow:0 0 3px #000,0 0 3px #000}
-@keyframes rise{to{transform:translate(-50%,-260%);opacity:0}}
+.pop{position:fixed;pointer-events:none;z-index:3;font:bold 20px "Courier New",monospace;white-space:nowrap;transform:translate(-50%,-50%);animation:rise 750ms var(--ease-out) forwards;text-shadow:0 0 3px #000,0 0 3px #000}
+@keyframes rise{from{opacity:0;transform:translate(-50%,-30%) scale(.85)}18%{opacity:1;transform:translate(-50%,-85%) scale(1)}to{opacity:0;transform:translate(-50%,-190%) scale(1)}}
 #streak{height:10px;background:#fff;border:2px solid #808080;margin-top:6px}
-#streak-fill{height:100%;width:0;background:#f97316}
+#streak-fill{height:100%;width:100%;transform:scaleX(0);transform-origin:left;transition:transform 300ms var(--ease-out),background-color 200ms ease;background:#f97316}
+#streak.ready #streak-fill{background:#facc15}
+#streak.ready{animation:ready 700ms var(--ease-out)}
+@keyframes ready{from{box-shadow:0 0 0 0 #facc15aa}to{box-shadow:0 0 0 9px #facc1500}}
 #btns{display:flex;flex-wrap:wrap;justify-content:center;gap:4px}
 #btns button{min-width:68px;margin:0;padding:6px 6px 4px;font-size:17px;white-space:nowrap}
 #btns button::after{content:attr(data-label);display:block;font:11px Tahoma,Verdana,sans-serif;margin-top:3px}
@@ -173,6 +176,51 @@ body.chat-open #hud{display:none}
 body.chat-open #chat{left:8px;right:auto;top:8px;bottom:90px;width:min(380px,calc(100vw - 16px));max-width:none;display:flex;flex-direction:column;z-index:3}
 body.chat-open #chat #msgs{height:auto;flex:1;min-height:0}
 @media (max-width:600px){body.chat-open #chat{bottom:calc(76px + env(safe-area-inset-bottom,0px));left:6px;right:6px;width:auto}}
+/* ===== polish: shared curves, press feedback, panel entrances ===== */
+:root{--ease-out:cubic-bezier(.23,1,.32,1);--ease-in-out:cubic-bezier(.77,0,.175,1)}
+.panel{box-shadow:3px 3px 0 #0002,0 10px 28px #0003} /* a hard block shadow plus a soft one */
+button{transition:transform 120ms var(--ease-out),background-color 150ms ease}
+button:active:not(:disabled){transform:scale(.96)}
+@media (hover:hover) and (pointer:fine){button:not(:disabled):not(.on):hover{filter:brightness(1.07)}}
+@keyframes panel-in{from{opacity:0;transform:translateY(8px) scale(.98)}}
+@keyframes fade-in{from{opacity:0}}
+#chat:not([hidden]),#join:not([hidden]) .card,.page:not([hidden]) .wrap,#stats-page:not([hidden]) .wrap,#notice:not([hidden]) .panel{animation:panel-in 180ms var(--ease-out)}
+#who:not([hidden]),#hud,#btns,#msgs>div{animation:fade-in 200ms var(--ease-out) backwards}
+#msgs>div{animation-duration:150ms}
+@media (prefers-reduced-motion:reduce){ /* gentler, not gone: fades stay, movement goes */
+  @keyframes panel-in{from{opacity:0}}
+  @keyframes rise{from{opacity:1}to{opacity:0}}
+  @keyframes ready{from{box-shadow:0 0 0 0 #facc15aa}to{box-shadow:0 0 0 0 #facc1500}}
+  button:active:not(:disabled){transform:none}
+  #fill,#streak-fill{transition:none}
+  .snow{animation:none!important}
+}
+/* ===== polish round 2: theme crossfade, staggered toolbar, news page, particles ===== */
+button{transition:transform 120ms var(--ease-out),background-color 250ms ease,color 250ms ease,border-color 250ms ease}
+body,.panel,.page,#join .card{transition:background-color 250ms ease,color 250ms ease,border-color 250ms ease}
+@keyframes btn-in{from{opacity:0;transform:translateY(8px)}}
+#btns button{animation:btn-in 260ms var(--ease-out) backwards}
+#btns button:nth-child(2){animation-delay:30ms}#btns button:nth-child(3){animation-delay:60ms}#btns button:nth-child(4){animation-delay:90ms}
+#btns button:nth-child(5){animation-delay:120ms}#btns button:nth-child(6){animation-delay:150ms}#btns button:nth-child(7){animation-delay:180ms}
+#btns button:nth-child(8){animation-delay:210ms}#btns button:nth-child(9){animation-delay:240ms}#btns button:nth-child(n+10){animation-delay:270ms}
+@media (hover:hover) and (pointer:fine){#flags button:not(:disabled):hover,#colors button:hover{transform:translateY(-2px)}}
+#news-btn{position:relative}
+#news-btn.fresh::before{content:"";position:absolute;top:3px;right:6px;width:9px;height:9px;background:#ef4444;border:1px solid #fff;animation:badge 800ms var(--ease-out) 2}
+@keyframes badge{from{transform:scale(1.9)}to{transform:scale(1)}}
+#news-page .wrap{max-width:560px}
+#news-list{text-align:left}
+.entry{margin:10px 0;padding:10px 14px;background:rgba(127,127,127,.14);border:2px solid;border-color:rgba(255,255,255,.55) rgba(0,0,0,.35) rgba(0,0,0,.35) rgba(255,255,255,.55)}
+.entry h3{margin:0 0 6px}
+.entry ul{margin:0;padding-left:20px}.entry li{margin:4px 0;line-height:1.35}
+.entry .tag{display:inline-block;background:#ef4444;color:#fff;font:bold 11px Tahoma,sans-serif;padding:1px 5px;vertical-align:middle}
+#news-page:not([hidden]) .entry{animation:panel-in 260ms var(--ease-out) backwards;animation-delay:calc(var(--i) * 70ms + 60ms)}
+.snow.up{top:auto;bottom:-20px;animation-name:spark;animation-timing-function:ease-out}
+@keyframes spark{from{opacity:.9;transform:translateY(0)}to{opacity:0;transform:translateY(-105vh)}}
+@media (prefers-reduced-motion:reduce){
+  @keyframes btn-in{from{opacity:0}}
+  @keyframes badge{from{opacity:.4}}
+  .snow{display:none}
+}
 </style>
 </head>
 <body>
@@ -195,7 +243,7 @@ body.chat-open #chat #msgs{height:auto;flex:1;min-height:0}
 </div>
 <div id="board" class="panel"></div>
 <div id="btns" class="panel">
-  <button id="flag" data-label="Mode" title="Switch between digging and flagging">⛏️ Dig</button><button id="out" data-label="Zoom out" title="Zoom out">−</button><button id="in" data-label="Zoom in" title="Zoom in">+</button><button id="mute" data-label="Sound" title="Turn sound on or off"></button><button id="home" data-label="Start" title="Jump back to the green square">🎯</button><button id="open-stats" data-label="Leaderboard" title="All leaderboards">📊</button><button id="theme" data-label="Theme" title="Change colors">🎨</button><button id="chat-btn" data-label="Chat" title="Global and map chat">💬</button><button id="list-btn" data-label="Players" title="Who is online">👥</button><button id="find" data-label="Find last" title="Show the last safe squares" hidden>🔍</button><button id="edit" data-label="Account" title="Flags, themes, titles and password">👤</button>
+  <button id="flag" data-label="Mode" title="Switch between digging and flagging">⛏️ Dig</button><button id="out" data-label="Zoom out" title="Zoom out">−</button><button id="in" data-label="Zoom in" title="Zoom in">+</button><button id="mute" data-label="Sound" title="Turn sound on or off"></button><button id="home" data-label="Start" title="Jump back to the green square">🎯</button><button id="open-stats" data-label="Leaderboard" title="All leaderboards">📊</button><button id="theme" data-label="Theme" title="Change colors">🎨</button><button id="chat-btn" data-label="Chat" title="Global and map chat">💬</button><button id="list-btn" data-label="Players" title="Who is online">👥</button><button id="find" data-label="Find last" title="Show the last safe squares" hidden>🔍</button><button id="news-btn" data-label="News" title="What's new">📰</button><button id="edit" data-label="Account" title="Flags, themes, titles and password">👤</button>
 </div>
 <div id="stats-page" hidden><div class="wrap">
   <h2>Leaderboards</h2>
@@ -207,6 +255,11 @@ body.chat-open #chat #msgs{height:auto;flex:1;min-height:0}
   <p><small>Tap an unlocked title to wear it.</small></p>
   <div id="achievements"></div>
   <p><button id="close-stats">Back to game</button></p>
+</div></div>
+<div id="news-page" class="page" hidden><div class="wrap">
+  <h2>What's new</h2><p><small>Updates to School Sweeper, newest first.</small></p>
+  <div id="news-list"></div>
+  <p><button id="news-close">Back to game</button></p>
 </div></div>
 <div id="people-page" class="page" hidden><div class="wrap">
   <h2>Players</h2><p id="people-count"></p>
@@ -292,7 +345,8 @@ const FLAG_COLORS = ["#ef4444", "#f97316", "#facc15", "#22c55e", "#06b6d4", "#3b
 const FLAG_TYPES = ["Pennant", "Banner", "Swallowtail", "Wave", "Pirate", "Stripes", "Checkered", "Double", "Champion",
   "Star", "Heart", "Bolt", "Diamond", "Target", "Moon", "Flame", "Shield", "Legend", "Sun",
   "Snowflake", "Tree", "Sword", "Infinity", "Eye", "Trophy", "Galaxy", "Gold",
-  "Smile", "Peace", "Music", "Rocket", "Cat", "Atom", "Clover"];
+  "Smile", "Peace", "Music", "Rocket", "Cat", "Atom", "Clover",
+  "Gear", "Arrow", "Skull", "Leaf", "Anchor", "Key", "Hourglass", "Plus", "Castle", "Mountain", "Drop", "Hexagon"];
 // one unlock rule per flag type, in the same order
 const UNLOCKS = [
   { how: "Free", ok: () => true },
@@ -329,6 +383,18 @@ const UNLOCKS = [
   { how: "500 flags", ok: p => p.flags >= 500 },
   { how: "2,000 flags", ok: p => p.flags >= 2000 },
   { how: "500,000 earned", ok: p => p.earned >= 500000 },
+  { how: "Hit 25 mines", ok: p => p.booms >= 25 },
+  { how: "150 TPM", ok: p => p.tpm >= 150 },
+  { how: "Hit 50 mines", ok: p => p.booms >= 50 },
+  { how: "3,500 earned", ok: p => p.earned >= 3500 },
+  { how: "15,000 tiles", ok: p => p.tiles >= 15000 },
+  { how: "1,500 flags", ok: p => p.flags >= 1500 },
+  { how: "75,000 earned", ok: p => p.earned >= 75000 },
+  { how: "400 flags", ok: p => p.flags >= 400 },
+  { how: "Finish 3 dailies", ok: p => p.daily >= 3 },
+  { how: "50,000 tiles", ok: p => p.tiles >= 50000 },
+  { how: "2,000 earned", ok: p => p.earned >= 2000 },
+  { how: "150,000 earned", ok: p => p.earned >= 150000 },
 ];
 // ====================
 
@@ -341,6 +407,33 @@ let creating = false; // true on the "Create account" tab
 let learners = {}; // players given learner mode
 let mutes = {}, finding = false, leftSet = new Set(); // chat mutes and the "find last squares" tool
 const bubbles = new Map(); // player id -> latest chat message
+// ===== motion =====
+// Digging happens constantly, so tile motion is short and quiet. Rare moments (mines) get more.
+const REDUCE = matchMedia("(prefers-reduced-motion: reduce)");
+const FINE = matchMedia("(hover: hover) and (pointer: fine)");
+function bezier(x1, y1, x2, y2) { // a real cubic-bezier, so canvas motion matches the CSS curves
+  const cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx;
+  const cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by;
+  const X = t => ((ax * t + bx) * t + cx) * t, Y = t => ((ay * t + by) * t + cy) * t;
+  const dX = t => (3 * ax * t + 2 * bx) * t + cx;
+  return x => {
+    if (x <= 0) return 0;
+    if (x >= 1) return 1;
+    let t = x;
+    for (let i = 0; i < 6; i++) {
+      const err = X(t) - x, d = dX(t);
+      if (Math.abs(err) < 1e-5 || Math.abs(d) < 1e-6) break;
+      t -= err / d;
+    }
+    return Y(Math.min(1, Math.max(0, t)));
+  };
+}
+const easeOut = bezier(.23, 1, .32, 1), easeInOut = bezier(.77, 0, .175, 1);
+const anims = new Map();           // square -> { kind, t0, dur, delay }
+let ready = false;                 // false while the saved board loads, so it doesn't all animate
+setTimeout(() => { ready = true; }, 2500);
+let lastAct = null, lastFrame = 0, lastHud = 0, tween = null, hoverKey = "", pressKey = "";
+let glide = null, zoomGoal = null, hs = null, track = null; // drag glide, smooth wheel zoom, sliding hover block
 let queued = false; // must be declared before saved squares load
 let overview = null; // small picture of the whole board, used when zoomed out
 let zoom = 34, camX = MID + .5, camY = MID + .5, joined = false;
@@ -398,12 +491,40 @@ function discover(k) {
     }
 }
 
+function motion(k, v, prev) { // start a square's animation, only if you can see it
+  if (REDUCE.matches || zoom < 12 || anims.size > 400) return;
+  const [x, y] = k.split("_").map(Number);
+  const sx = innerWidth / 2 + (x - camX) * zoom, sy = innerHeight / 2 + (y - camY) * zoom;
+  if (sx < -zoom || sy < -zoom || sx > innerWidth || sy > innerHeight) return;
+  const t0 = performance.now();
+  if (v === OPEN && !prev) { // a quick ripple out from where you clicked
+    const mine = lastAct && t0 - lastAct.t < 500;
+    anims.set(k, { kind: "open", t0, dur: 150, delay: mine ? Math.min(140, Math.hypot(x - lastAct.x, y - lastAct.y) * 12) : 0 });
+  } else if (v >= 10 && !(prev >= 10)) anims.set(k, { kind: "flag", t0, dur: 170, delay: 0 });
+  else if (v === BOOM) anims.set(k, { kind: "boom", t0, dur: 450, delay: 0 });
+}
+function shake() { // your own mine hit nudges the board
+  if (REDUCE.matches) return;
+  cv.animate([{ transform: "translate(0,0)" }, { transform: "translate(-6px,2px)" }, { transform: "translate(5px,-2px)" },
+    { transform: "translate(-3px,1px)" }, { transform: "translate(0,0)" }], { duration: 280, easing: "cubic-bezier(.23,1,.32,1)" });
+}
+function flyTo(x, y, z, ms = 260) { // smooth camera move; any touch cancels it
+  if (REDUCE.matches) { camX = x; camY = y; zoom = z; tween = null; return draw(); }
+  glide = zoomGoal = null;
+  tween = { t0: performance.now(), ms, from: [camX, camY, zoom], to: [x, y, z] };
+  draw();
+}
+const diggable = (x, y) => inside(x, y) && (x === MID && y === MID || isBeacon(x, y) || (finding && leftSet.has(x + "_" + y)) ||
+  around(x, y).some(([a, b]) => cells.has(a + "_" + b)));
+
 function setLocal(k, v) {
+  const prev = cells.get(k);
   if (v === OPEN) discover(k);
   if (cells.get(k) === OPEN) cleared--;
   if (v) cells.set(k, v); else cells.delete(k);
   if (v === OPEN) cleared++;
   if (overview) paint(k, v);
+  if (ready) motion(k, v, prev);
   draw();
 }
 
@@ -460,18 +581,31 @@ function sound(kind) {
   osc.start(t);
   osc.stop(t + length);
 }
+function burst(x, y, colors, n = 16) { // a small spray of blocks, for the rare good moments
+  if (REDUCE.matches) return;
+  for (let i = 0; i < n; i++) {
+    const d = document.createElement("div"), a = Math.random() * 6.283, r = 36 + Math.random() * 64, sz = 5 + Math.random() * 5;
+    d.style.cssText = `position:fixed;left:${x}px;top:${y}px;width:${sz}px;height:${sz}px;background:${colors[i % colors.length]};border:1px solid #0007;pointer-events:none;z-index:9`;
+    document.body.append(d);
+    d.animate([{ transform: "translate(-50%,-50%)", opacity: 1 },
+      { transform: `translate(calc(-50% + ${Math.cos(a) * r}px),calc(-50% + ${Math.sin(a) * r + 26}px)) rotate(${Math.random() * 300}deg) scale(.6)`, opacity: 0 }],
+      { duration: 600 + Math.random() * 250, easing: "cubic-bezier(.23,1,.32,1)" }).onfinish = () => d.remove();
+  }
+}
+const burstAt = (id, colors, n) => { const r = $(id).getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height / 2, colors, n); };
 function pop(text, color) {
   const el = document.createElement("div");
   el.className = "pop";
   el.textContent = text;
   el.style.cssText = `left:${tapX}px;top:${tapY}px;color:${color}`;
   document.body.append(el);
-  setTimeout(() => el.remove(), 1000);
+  setTimeout(() => el.remove(), 800);
 }
 
 // changes = new cells, points = score change, flags = correct flags added
 function save(changes, points, flags, note = "") {
   const booms = Object.values(changes).filter(v => v === BOOM).length;
+  if (booms) shake();
   const bad = points === POINTS.badFlag ? 1 : 0; // a wrong flag's square doesn't count as discovered
   const tiles = bad ? 0 : Object.values(changes).filter(v => v === OPEN).length;
   const now = Date.now();
@@ -490,11 +624,11 @@ function save(changes, points, flags, note = "") {
   const oldRank = rankName(myStats().score), newRank = rankName(myStats().score + points);
   if (Object.keys(changes).length) {
     if (note) setTimeout(() => pop(note, "#facc15"), 200);
-    if (points > 0 && oldRank !== newRank) setTimeout(() => pop(`Rank up: ${newRank}!`, "#7dd3fc"), 600);
+    if (points > 0 && oldRank !== newRank) setTimeout(() => { pop(`Rank up: ${newRank}!`, "#7dd3fc"); burstAt("score", ["#7dd3fc", "#facc15", "#ffffff"], 20); }, 600);
     sound(booms ? "mine" : bad ? "wrong" : flags ? "flag" : "dig");
-    if (booms && before >= SHIELD) pop("🛡️ Shield saved you!", "#7dd3fc");
+    if (booms && before >= SHIELD) { pop("🛡️ Shield saved you!", "#7dd3fc"); burstAt("streak", ["#7dd3fc", "#ffffff"], 12); }
     else if (points) pop((points > 0 ? "+" : "") + points, points > 0 ? "#4ade80" : "#f87171");
-    if (streak === SHIELD && before < SHIELD) setTimeout(() => pop("🛡️ SHIELD READY!", "#facc15"), 350);
+    if (streak === SHIELD && before < SHIELD) setTimeout(() => { pop("🛡️ SHIELD READY!", "#facc15"); burstAt("streak", ["#facc15", "#f97316", "#ffffff"], 18); }, 350);
   }
   // mistakes (mines and wrong flags) add strikes; correct moves remove them
   let { strikes, good, lock } = myStats();
@@ -562,6 +696,7 @@ function dig(starts) {
 }
 
 function act(x, y, flag) {
+  lastAct = { x, y, t: performance.now() };
   if (!joined || !inside(x, y) || waitLeft()) return;
   const k = x + "_" + y, v = cells.get(k);
   if (v === OPEN) {
@@ -587,18 +722,25 @@ const THEMES = {
     nums: ["", "#6ea8ff", "#6fd66f", "#ff6b6b", "#b39dff", "#ffab66", "#55d6d6", "#ffffff", "#aaaaaa"] },
   future: { label: "Futuristic", bg: "#0f172a", hidden: "#475569", open: "#e2e8f0", grid: "#0f172a", start: "#22c55e", pole: "#e2e8f0", round: true,
     nums: ["", "#2563eb", "#15803d", "#dc2626", "#6d28d9", "#b45309", "#0e7490", "#111827", "#6b7280"] },
-  // [label, points needed, covered, light, shade, open, panel, text, accent]
+  // [key, label, points needed, covered, light, shade, open, panel, text, accent, dark?]
   ...Object.fromEntries([
     ["xmas", "🎄 Christmas", 0, "#b91c1c", "#ef4444", "#7f1d1d", "#f0fdf4", "#14532d", "#ffffff", "#dc2626"],
+    ["sakura", "🌸 Sakura", 2500, "#f472b6", "#fbcfe8", "#9d174d", "#fff1f2", "#831843", "#fff1f2", "#db2777"],
     ["forest", "Forest", 5000, "#3f6212", "#65a30d", "#1a2e05", "#ecfccb", "#1c2b12", "#ecfccb", "#4d7c0f"],
+    ["blueprint", "Blueprint", 7500, "#2563eb", "#60a5fa", "#1e3a8a", "#0f1f52", "#0b1740", "#dbeafe", "#2563eb", true],
+    ["desert", "Desert", 10000, "#d4a35f", "#f3d9a4", "#8a5a1f", "#fbf1dc", "#5c3d14", "#fbf1dc", "#c2410c"],
     ["ocean", "Ocean", 15000, "#0369a1", "#38bdf8", "#0c4a6e", "#e0f2fe", "#082f49", "#e0f2fe", "#0284c7"],
+    ["arctic", "❄️ Arctic", 25000, "#cbd5e1", "#f8fafc", "#64748b", "#f1f5f9", "#334155", "#f8fafc", "#0ea5e9"],
     ["sunset", "Sunset", 35000, "#c2410c", "#fb923c", "#7c2d12", "#ffedd5", "#431407", "#ffedd5", "#db2777"],
+    ["ember", "🔥 Ember", 50000, "#44403c", "#78716c", "#1c1917", "#292524", "#1c1917", "#fed7aa", "#ea580c", true],
     ["matrix", "Matrix", 75000, "#052e16", "#16a34a", "#000000", "#d1fae5", "#000000", "#4ade80", "#15803d"],
+    ["obsidian", "Obsidian", 100000, "#27272a", "#52525b", "#09090b", "#18181b", "#09090b", "#fde68a", "#d97706", true],
     ["gold", "Solid Gold", 150000, "#ca8a04", "#fde047", "#713f12", "#fef9c3", "#422006", "#fef9c3", "#a16207"],
-  ].map(([key, label, need, hidden, light, shade, open, panel, text, accent]) => [key, {
-    label, need, hidden, light, shade, open, grid: shade, bg: panel, start: "#22c55e", pole: "#000",
+  ].map(([key, label, need, hidden, light, shade, open, panel, text, accent, dark]) => [key, {
+    label, need, hidden, light, shade, open, grid: shade, bg: panel, start: "#22c55e", pole: dark ? "#e7e5e4" : "#000",
     css: [panel, panel, text, light, accent],
-    nums: ["", "#1d4ed8", "#15803d", "#dc2626", "#6d28d9", "#92400e", "#0e7490", "#111827", "#4b5563"],
+    nums: dark ? ["", "#6ea8ff", "#6fd66f", "#ff6b6b", "#b39dff", "#ffab66", "#55d6d6", "#ffffff", "#aaaaaa"]
+      : ["", "#1d4ed8", "#15803d", "#dc2626", "#6d28d9", "#92400e", "#0e7490", "#111827", "#4b5563"],
   }])),
 };
 let themeName = load("msTheme", "classic");
@@ -682,6 +824,18 @@ function drawFlag(c, x, y, s, style) {
     if (type === 31) { circle(.61,.40,.15,ink); shape([[.46,.38],[.46,.17],[.60,.28]], ink); shape([[.76,.38],[.76,.17],[.62,.28]], ink); circle(.55,.38,.025,color); circle(.67,.38,.025,color); }
     if (type === 32) { c.strokeStyle = ink; c.lineWidth = s * .03; for (let i = 0; i < 3; i++) { c.beginPath(); c.ellipse(...P(.61,.37), .24 * s, .08 * s, i * Math.PI / 3, 0, 7); c.stroke(); } circle(.61,.37,.05,ink); }
     if (type === 33) { [[.53,.30],[.69,.30],[.53,.44],[.69,.44]].forEach(p => circle(...p,.085,ink)); rect(.59,.44,.04,.15,ink); }
+    if (type === 34) { circle(.61,.37,.14,ink); for (let i = 0; i < 8; i++) circle(.61 + .17 * Math.cos(i * .785), .37 + .17 * Math.sin(i * .785), .04, ink); circle(.61,.37,.06,color); }
+    if (type === 35) shape([[.61,.15],[.79,.36],[.68,.36],[.68,.58],[.54,.58],[.54,.36],[.43,.36]], ink);
+    if (type === 36) { circle(.61,.32,.15,ink); rect(.54,.38,.14,.15,ink); circle(.55,.32,.04,color); circle(.67,.32,.04,color); rect(.595,.45,.02,.08,color); rect(.635,.45,.02,.08,color); }
+    if (type === 37) { shape([[.45,.52],[.48,.29],[.64,.16],[.80,.19],[.78,.38],[.62,.53]], ink); c.strokeStyle = color; c.lineWidth = s * .03; c.beginPath(); c.moveTo(...P(.50,.50)); c.lineTo(...P(.74,.26)); c.stroke(); }
+    if (type === 38) { circle(.61,.20,.04,ink); rect(.59,.22,.04,.34,ink); rect(.50,.29,.22,.04,ink); c.strokeStyle = ink; c.lineWidth = s * .045; c.beginPath(); c.arc(...P(.61,.40), .15 * s, 0, Math.PI); c.stroke(); }
+    if (type === 39) { circle(.49,.37,.10,ink); circle(.49,.37,.04,color); rect(.57,.35,.27,.05,ink); rect(.72,.40,.04,.09,ink); rect(.80,.40,.04,.07,ink); }
+    if (type === 40) { shape([[.47,.18],[.75,.18],[.61,.37]], ink); shape([[.61,.37],[.75,.56],[.47,.56]], ink); rect(.44,.15,.34,.035,ink); rect(.44,.56,.34,.035,ink); }
+    if (type === 41) { rect(.55,.17,.12,.40,ink); rect(.41,.31,.40,.12,ink); }
+    if (type === 42) { rect(.45,.30,.32,.26,ink); rect(.45,.22,.07,.09,ink); rect(.575,.22,.07,.09,ink); rect(.70,.22,.07,.09,ink); rect(.575,.43,.07,.13,color); }
+    if (type === 43) { shape([[.38,.56],[.56,.22],[.66,.40],[.72,.31],[.86,.56]], ink); shape([[.56,.22],[.51,.32],[.61,.32]], color); }
+    if (type === 44) { shape([[.61,.15],[.75,.38],[.47,.38]], ink); circle(.61,.41,.14,ink); circle(.56,.40,.03,color); }
+    if (type === 45) { shape([[.50,.19],[.72,.19],[.83,.37],[.72,.55],[.50,.55],[.39,.37]], ink); circle(.61,.37,.07,color); }
   }
   if (type === 8) { // number one flag
     rect(.3, .12, .62, .50, "#facc15");
@@ -906,15 +1060,23 @@ const IDLE = 20000; // hide a cursor that hasn't moved for this long
 setInterval(() => {
   for (const [id, c] of cursors) if (Date.now() - c.seen > IDLE) removeCursor({ key: id });
 }, 2000);
-function placeCursors() {
+function placeCursors(dt = 0) { // glide other players' cursors instead of jumping; returns true while any is still moving
+  let moving = false;
   for (const [id, c] of cursors) {
-    const sx = innerWidth / 2 + (c.x - camX) * zoom, sy = innerHeight / 2 + (c.y - camY) * zoom;
+    if (c.dx === undefined || REDUCE.matches) { c.dx = c.x; c.dy = c.y; }
+    else if (dt) {
+      const k = 1 - Math.exp(-dt / 70);
+      c.dx += (c.x - c.dx) * k; c.dy += (c.y - c.dy) * k;
+      if (Math.abs(c.x - c.dx) + Math.abs(c.y - c.dy) < .01) { c.dx = c.x; c.dy = c.y; } else moving = true;
+    }
+    const sx = innerWidth / 2 + (c.dx - camX) * zoom, sy = innerHeight / 2 + (c.dy - camY) * zoom;
     const p = players[id] || {}, color = FLAG_COLORS[colorOf(Number(p.flag) || 0)];
     c.el.style.transform = `translate(${sx}px,${sy}px)`;
     c.el.querySelector("path").setAttribute("fill", color);
     c.el.lastChild.style.background = color;
     c.el.lastChild.textContent = (p.name ? withTitle(p, id) : "player") + (c.say && Date.now() < c.until ? ": " + c.say : "");
   }
+  return moving;
 }
 function setCursor(snap) {
   const id = snap.key, pos = snap.val();
@@ -931,6 +1093,7 @@ function setCursor(snap) {
     cursors.set(id, c);
   }
   c.x = Number(pos.x); c.y = Number(pos.y);
+  draw();
   const heard = bubbles.get(id); // a message that arrived before the cursor did
   if (heard) { c.say = heard.say; c.until = heard.until; }
   c.seen = Date.now();
@@ -996,22 +1159,41 @@ $("map-name").textContent = MAP.toUpperCase() + " map";
 $("open-stats").onclick = () => { $("stats-page").hidden = false; showStats(); };
 $("close-stats").onclick = () => { $("stats-page").hidden = true; };
 
+// the score counts up to its new value, with a small bump on a real gain
+let scoreShown = null, scoreFrom = 0, scoreTo = 0, scoreT0 = 0, scoreRaf = 0;
+const scoreText = v => { $("score").textContent = Math.round(v).toLocaleString() + " pts"; };
+function showScore(n) {
+  if (scoreShown !== null && n === scoreTo) return;
+  if (scoreShown === null || REDUCE.matches || Math.abs(n - scoreShown) > 5000) { scoreShown = scoreTo = n; scoreText(n); return; }
+  if (n - scoreTo >= 5) $("score").animate([{ transform: "scale(1.06)" }, { transform: "scale(1)" }], { duration: 220, easing: "cubic-bezier(.23,1,.32,1)" });
+  scoreFrom = scoreShown; scoreTo = n; scoreT0 = performance.now();
+  cancelAnimationFrame(scoreRaf);
+  const step = t => {
+    const p = Math.min(1, (t - scoreT0) / 280);
+    scoreShown = scoreFrom + (scoreTo - scoreFrom) * easeOut(p);
+    scoreText(scoreShown);
+    if (p < 1) scoreRaf = requestAnimationFrame(step);
+  };
+  scoreRaf = requestAnimationFrame(step);
+}
+
 function hud() {
   syncTitle();
   if (!$("stats-page").hidden) showStats();
   const mine = myStats();
   if (!$("join").hidden) pickerLocks();
   const wait = waitLeft();
-  $("score").textContent = (mine.score || 0).toLocaleString() + " pts";
+  showScore(mine.score || 0);
   $("rank").textContent = `Rank: ${rankName(mine.score)} · Level ${1 + Math.floor(Math.sqrt(Math.max(0, allStats().score) / 200))}`;
   $("stats").textContent = `${mine.flags || 0} flags` + (wait > 0 ? ` · 💥 wait ${wait}s` : "") +
     (mine.strikes ? ` · strikes ${mine.strikes}` : "");
   $("stats").prepend(flagIcon(myFlag(), 18), " ");
   const streak = Math.min(SHIELD, mine.streak);
-  $("streak-fill").style.width = 100 * streak / SHIELD + "%";
+  $("streak-fill").style.transform = `scaleX(${streak / SHIELD})`;
+  $("streak").classList.toggle("ready", streak >= SHIELD);
   $("streak-text").textContent = streak >= SHIELD ? "🛡️ Shield ready" : `Flag streak ${streak} / ${SHIELD}`;
   const pct = 100 * cleared / safeTotal;
-  $("fill").style.width = pct + "%";
+  $("fill").style.transform = `scaleX(${Math.min(1, pct / 100)})`;
   $("progress").textContent = (cleared === safeTotal ? "🎉 BOARD COMPLETE!" : `${pct.toFixed(3)}% cleared`) +
     (islands.length ? ` · 🏝️ ${islands.filter(i => i.found).length}/${islands.length} found` : "") +
     (ref ? "" : " · solo mode") + (msg ? " · " + msg : "");
@@ -1041,7 +1223,13 @@ function hud() {
 }
 
 const cv = $("c"), g = cv.getContext("2d");
-function tile(px, py, face) { // a covered square in the current theme
+function tile(px, py, face, pressed) { // a covered square in the current theme
+  if (pressed) { // sunk in while the button is held, like the original
+    if (T.round) { const i = zoom * .06; g.fillStyle = face; g.fillRect(px + 1 + i, py + 1 + i, zoom - 2 - 2 * i, zoom - 2 - 2 * i); return; }
+    g.fillStyle = T.grid; g.fillRect(px, py, zoom, zoom);
+    g.fillStyle = face; g.fillRect(px + 1, py + 1, zoom - 1, zoom - 1);
+    return;
+  }
   if (T.round) {
     g.fillStyle = face;
     g.beginPath();
@@ -1129,6 +1317,25 @@ function draw() {
   queued = true;
   requestAnimationFrame(() => {
     queued = false;
+    const now = performance.now();
+    const dt = lastFrame ? Math.min(100, now - lastFrame) : 16;
+    lastFrame = now;
+    if (tween) {
+      const p = (now - tween.t0) / tween.ms, e = easeInOut(Math.min(1, p));
+      const [fx, fy, fz] = tween.from, [tx, ty, tz] = tween.to;
+      camX = fx + (tx - fx) * e; camY = fy + (ty - fy) * e; zoom = fz * Math.pow(tz / fz, e); // zoom in log space
+      if (p >= 1) tween = null;
+    }
+    if (glide) { // after a fast drag the board keeps coasting and slows down
+      camX -= glide.vx * dt / zoom; camY -= glide.vy * dt / zoom;
+      const k = Math.exp(-dt / 240); glide.vx *= k; glide.vy *= k;
+      if (Math.hypot(glide.vx, glide.vy) < .02) glide = null;
+    }
+    if (zoomGoal) { // the wheel eases toward its target, anchored on the pointer
+      const r = zoomGoal.z / zoom;
+      if (Math.abs(Math.log(r)) < .003) { zoomAt(r, zoomGoal.x, zoomGoal.y); zoomGoal = null; }
+      else zoomAt(Math.pow(r, 1 - Math.exp(-dt / 70)), zoomGoal.x, zoomGoal.y);
+    }
     g.setTransform(Math.min(devicePixelRatio || 1, 2), 0, 0, Math.min(devicePixelRatio || 1, 2), 0, 0);
     g.fillStyle = T.bg;
     g.fillRect(0, 0, cv.width, cv.height);
@@ -1141,21 +1348,68 @@ function draw() {
     for (let x = Math.floor(left); !far && x < left + innerWidth / zoom; x++)
       for (let y = Math.floor(top); y < top + innerHeight / zoom; y++) {
         if (!inside(x, y)) continue;
-        const v = cells.get(x + "_" + y), px = (x - left) * zoom, py = (y - top) * zoom;
-        if (!v || v >= 10) {
-          tile(px, py, (x === MID && y === MID && !v) ? T.start : T.hidden);
-          if (v) drawFlag(g, px, py, zoom, v - 10);
+        const key = x + "_" + y, v = cells.get(key), px = (x - left) * zoom, py = (y - top) * zoom;
+        const a = anims.size ? anims.get(key) : undefined;
+        const p = a ? (now - a.t0 - a.delay) / a.dur : 1;
+        if (!v || v >= 10 || (a && a.kind === "open" && p < 0)) { // covered (or waiting for its ripple turn)
+          const face = (x === MID && y === MID && !v) ? T.start : T.hidden;
+          tile(px, py, face, key === pressKey && !v);
+          if (v >= 10) {
+            if (a && a.kind === "flag" && p < 1) { // drops in: a little big and faint, settling to size
+              const e = easeOut(Math.max(0, p));
+              g.save(); g.globalAlpha = e; g.translate(px + zoom / 2, py + zoom / 2);
+              const sc = 1.35 - .35 * e; g.scale(sc, sc); g.translate(-zoom / 2, -zoom / 2);
+              drawFlag(g, 0, 0, zoom, v - 10);
+              g.restore();
+            } else drawFlag(g, px, py, zoom, v - 10);
+          }
           continue;
         }
         g.fillStyle = T.grid; g.fillRect(px, py, zoom, zoom);
         g.fillStyle = v === BOOM ? "#f00" : T.open;
         g.fillRect(px + 1, py + 1, zoom - 1, zoom - 1);
-        if (v === BOOM) drawMine(px, py);
-        else {
+        const edge = Math.max(1, zoom * .06); // a faint inner edge so opened squares sit below the surface
+        g.fillStyle = "rgba(0,0,0,.07)";
+        g.fillRect(px + 1, py + 1, zoom - 1, edge); g.fillRect(px + 1, py + 1, edge, zoom - 1);
+        if (v === BOOM) {
+          if (a && a.kind === "boom" && p < 1) {
+            const e = easeOut(Math.max(0, p));
+            g.save(); g.translate(px + zoom / 2, py + zoom / 2); const sc = 1 + .4 * (1 - e); g.scale(sc, sc);
+            g.translate(-zoom / 2, -zoom / 2); drawMine(0, 0); g.restore();
+            g.fillStyle = `rgba(255,255,255,${.7 * (1 - e)})`; g.fillRect(px, py, zoom, zoom);
+          } else drawMine(px, py);
+        } else {
           const n = count(x, y);
           if (n) { g.fillStyle = T.nums[n]; g.fillText(n, px + zoom / 2, py + zoom / 2 + 1); }
         }
+        if (a && a.kind === "open" && p < 1) { // the cover lifts away
+          const e = easeOut(p), cx = px + zoom / 2, cy = py + zoom / 2;
+          g.save(); g.globalAlpha = 1 - e; g.translate(cx, cy); const sc = 1 - .14 * e; g.scale(sc, sc); g.translate(-cx, -cy);
+          tile(px, py, T.hidden);
+          g.restore();
+        }
       }
+    let sliding = false;
+    if (hoverKey && hoverKey !== pressKey) { // one soft block that slides from square to square
+      const [hx, hy] = hoverKey.split("_").map(Number);
+      if (!hs || REDUCE.matches) hs = { x: hx, y: hy };
+      else {
+        const k = 1 - Math.exp(-dt / 45);
+        hs.x += (hx - hs.x) * k; hs.y += (hy - hs.y) * k;
+        if (Math.abs(hx - hs.x) + Math.abs(hy - hs.y) < .01) { hs.x = hx; hs.y = hy; } else sliding = true;
+      }
+      const hpx = (hs.x - left) * zoom, hpy = (hs.y - top) * zoom;
+      g.fillStyle = "rgba(255,255,255,.17)"; g.fillRect(hpx + 1, hpy + 1, zoom - 2, zoom - 2);
+      g.strokeStyle = "rgba(255,255,255,.55)"; g.lineWidth = 1; g.strokeRect(hpx + 1.5, hpy + 1.5, zoom - 3, zoom - 3);
+    } else hs = null;
+    if (!far) for (const [key, a] of anims) { // mines send out one soft ring
+      const p = (now - a.t0) / a.dur;
+      if (a.kind !== "boom" || p < 0 || p >= 1) continue;
+      const [bx, by] = key.split("_").map(Number), e = easeOut(p);
+      g.strokeStyle = `rgba(255,70,70,${.7 * (1 - e)})`; g.lineWidth = Math.max(2, zoom * .1 * (1 - e) + 1);
+      g.beginPath(); g.arc((bx - left + .5) * zoom, (by - top + .5) * zoom, zoom * (.6 + 1.6 * e), 0, 7); g.stroke();
+    }
+    for (const [key, a] of anims) if (now - a.t0 - a.delay >= a.dur) anims.delete(key);
     for (const i of islands) {
       if (!i.found || cells.has(i.key)) continue;
       const px = (i.x - left) * zoom, py = (i.y - top) * zoom, size = Math.max(zoom, 9);
@@ -1165,8 +1419,10 @@ function draw() {
     }
     drawLeft(left, top);
     checkDaily();
-    placeCursors();
-    hud();
+    const moving = placeCursors(dt);
+    if (now - lastHud > 120) { lastHud = now; hud(); } // the panels don't need rebuilding every frame
+    else setTimeout(draw, 130 - (now - lastHud));
+    if (anims.size || moving || tween || glide || zoomGoal || sliding) draw();
   });
 }
 setInterval(draw, 500);
@@ -1180,6 +1436,10 @@ cv.onpointerdown = e => {
   if (!e.isPrimary) return;
   cv.setPointerCapture(e.pointerId);
   hideWho();
+  tween = glide = zoomGoal = null; track = null;
+  const [dx0, dy0] = cellAt(e), dk = dx0 + "_" + dy0;
+  pressKey = e.pointerType === "mouse" && e.button === 0 && !flagMode && zoom >= 12 && !cells.has(dk) && diggable(dx0, dy0) ? dk : "";
+  if (pressKey) draw();
   sendCursor(e.clientX, e.clientY);
   if (audio) audio.resume();
   down = { x: e.clientX, y: e.clientY, camX, camY, moved: false, used: false };
@@ -1191,15 +1451,23 @@ cv.onpointermove = e => {
   sendCursor(e.clientX, e.clientY);
   if (!down) { // mouse hovering
     const [x, y] = cellAt(e), k = x + "_" + y;
+    const hk = FINE.matches && e.pointerType === "mouse" && zoom >= 12 && !cells.has(k) && diggable(x, y) ? k : "";
+    if (hk !== hoverKey) { hoverKey = hk; draw(); }
     if (zoom < 12 || !cells.has(k)) hideWho();
     else if (k !== whoShown) showWho(x, y, e.clientX, e.clientY);
     return;
   }
   const dx = e.clientX - down.x, dy = e.clientY - down.y;
-  if (Math.hypot(dx, dy) > (e.pointerType === "touch" ? 14 : 8)) { down.moved = true; clearTimeout(timer); }
-  if (down.moved) { camX = down.camX - dx / zoom; camY = down.camY - dy / zoom; draw(); }
+  if (Math.hypot(dx, dy) > (e.pointerType === "touch" ? 14 : 8)) { down.moved = true; clearTimeout(timer); if (pressKey) { pressKey = ""; draw(); } }
+  if (down.moved) {
+    const t = performance.now();
+    if (track) { const w = Math.max(1, t - track.t); track.vx = .7 * track.vx + .3 * (e.clientX - track.x) / w; track.vy = .7 * track.vy + .3 * (e.clientY - track.y) / w; track.x = e.clientX; track.y = e.clientY; track.t = t; }
+    else track = { x: e.clientX, y: e.clientY, t, vx: 0, vy: 0 };
+    camX = down.camX - dx / zoom; camY = down.camY - dy / zoom; draw();
+  }
 };
 cv.onpointerup = e => {
+  if (pressKey) { pressKey = ""; draw(); }
   if (!down || !e.isPrimary) return;
   clearTimeout(timer);
   tapX = e.clientX; tapY = e.clientY;
@@ -1208,40 +1476,48 @@ cv.onpointerup = e => {
     tap([x, y], flagMode || e.button === 2);
     if (existed && zoom >= 12) showWho(x, y, e.clientX, e.clientY); // tapping shows who did it
   }
+  if (down.moved && track && !REDUCE.matches && performance.now() - track.t < 90 && Math.hypot(track.vx, track.vy) > .15) {
+    glide = { vx: Math.max(-4, Math.min(4, track.vx)), vy: Math.max(-4, Math.min(4, track.vy)) };
+    draw();
+  }
+  track = null;
   down = null;
 };
-cv.onpointercancel = () => { clearTimeout(timer); down = null; };
-cv.onpointerleave = hideWho;
+cv.onpointercancel = () => { clearTimeout(timer); down = null; if (pressKey) { pressKey = ""; draw(); } };
+cv.onpointerleave = () => { hideWho(); if (hoverKey || pressKey) { hoverKey = pressKey = ""; draw(); } };
 cv.oncontextmenu = e => e.preventDefault();
 
 // zoomed out far, a tap zooms in on that spot instead of digging
 function tap([x, y], flag) {
   if (zoom >= 12) return act(x, y, flag);
-  camX = x + .5; camY = y + .5; zoom = 32;
-  draw();
+  flyTo(x + .5, y + .5, 32, 320);
 }
 const fitZoom = () => Math.min(innerWidth, innerHeight) * .95 / SIZE;
 function setZoom(f) { zoom = Math.max(Math.min(14, fitZoom()), Math.min(64, zoom * f)); draw(); }
 const muteLabel = () => $("mute").textContent = muted ? "🔇" : "🔊";
 $("mute").onclick = () => { muted = !muted; store("msMuted", muted); muteLabel(); sound("dig"); };
 muteLabel();
-$("in").onclick = () => setZoom(1.3);
-$("out").onclick = () => setZoom(1 / 1.3);
-$("home").onclick = () => { camX = camY = MID + .5; draw(); };
+const clampZoom = z => Math.max(Math.min(14, fitZoom()), Math.min(64, z));
+const aim = () => tween ? tween.to : [camX, camY, zoom]; // where the camera is headed, so quick taps stack up
+$("in").onclick = () => { const [x, y, z] = aim(); flyTo(x, y, clampZoom(z * 1.3), 180); };
+$("out").onclick = () => { const [x, y, z] = aim(); flyTo(x, y, clampZoom(z / 1.3), 180); };
+$("home").onclick = () => flyTo(MID + .5, MID + .5, aim()[2], 380);
 function applyTheme(name) {
   themeName = name; T = THEMES[name];
   document.body.dataset.theme = name;
   if (T.css) { document.body.dataset.custom = ""; ["bg", "panel", "text", "edge", "accent"].forEach((k, i) => document.body.style.setProperty("--" + k, T.css[i])); }
   else delete document.body.dataset.custom;
   $("theme").textContent = "🎨";
-  $("theme").dataset.label = T.label.replace("🎄 ", "");
+  $("theme").dataset.label = T.label.replace(/^\P{L}+/u, "");
   document.querySelectorAll(".snow").forEach(e => e.remove());
-  if (name === "xmas") for (let i = 0; i < 25; i++) {
+  const fx = { xmas: ["❄", 25], arctic: ["❄", 18], sakura: ["🌸", 16], ember: ["•", 22, "up"] }[name];
+  if (fx) for (let i = 0; i < fx[1]; i++) {
     const f = document.createElement("div");
-    f.className = "snow"; f.textContent = "❄";
-    f.style.cssText = `left:${Math.random() * 100}vw;font-size:${8 + Math.random() * 12}px;animation-duration:${7 + Math.random() * 9}s;animation-delay:-${Math.random() * 12}s`;
+    f.className = "snow" + (fx[2] ? " " + fx[2] : ""); f.textContent = fx[0];
+    f.style.cssText = `left:${Math.random() * 100}vw;font-size:${(fx[2] ? 14 : 8) + Math.random() * 12}px;animation-duration:${7 + Math.random() * 9}s;animation-delay:-${Math.random() * 12}s` + (fx[2] ? ";color:#fb923c" : "");
     document.body.append(f);
   }
+  if (ready && !REDUCE.matches) cv.animate([{ opacity: .45 }, { opacity: 1 }], { duration: 260, easing: "cubic-bezier(.23,1,.32,1)" });
   overview = null;
   pickFlag(me.flag);
   draw();
@@ -1415,9 +1691,13 @@ function zoomAt(f, x, y) { // zoom while keeping the point under the pointer sti
   camX = wx - (x - innerWidth / 2) / zoom; camY = wy - (y - innerHeight / 2) / zoom;
 }
 addEventListener("wheel", e => {
+  tween = glide = null;
   if (!e.ctrlKey && e.target !== cv) return; // let menus scroll
   e.preventDefault();
-  zoomAt(Math.exp(-Math.max(-30, Math.min(30, e.deltaY)) * (e.ctrlKey ? .01 : .005)), e.clientX, e.clientY);
+  const f = Math.exp(-Math.max(-30, Math.min(30, e.deltaY)) * (e.ctrlKey ? .01 : .005));
+  if (REDUCE.matches) return zoomAt(f, e.clientX, e.clientY);
+  zoomGoal = { z: clampZoom((zoomGoal ? zoomGoal.z : zoom) * f), x: e.clientX, y: e.clientY };
+  draw();
 }, { passive: false });
 for (const type of ["gesturestart", "gesturechange"]) addEventListener(type, e => e.preventDefault());
 addEventListener("keydown", e => {
@@ -1771,7 +2051,7 @@ $("find").onclick = () => {
   finding = true;
   if (again && leftSet.size) { // second tap jumps to the nearest one
     const [x, y] = nearestLeft();
-    camX = x + .5; camY = y + .5; zoom = Math.max(zoom, 32);
+    flyTo(x + .5, y + .5, Math.max(zoom, 32), 380);
   }
   draw();
 };
@@ -1807,6 +2087,51 @@ if (ref) {
     });
   }
 }
+
+// ===== news =====
+// To post an update: add an entry at the TOP of NEWS and change NEWS_VERSION to today's date.
+const NEWS_VERSION = "2026-12-14";
+const NEWS = [
+  { date: "Dec 14, 2026", title: "Smooth and shiny", items: [
+    "Squares now lift away when you dig, and big openings ripple out from where you clicked.",
+    "Flags drop in with a little settle. Hitting a mine now flashes, rings and shakes the board.",
+    "The board glides when you let go of a drag, wheel zoom eases in, and a hover block slides between squares.",
+    "Rank-ups and shields now throw out a spray of blocks.",
+    "12 new flags: Gear, Arrow, Skull, Leaf, Anchor, Key, Hourglass, Plus, Castle, Mountain, Drop and Hexagon.",
+    "6 new themes: Sakura, Blueprint, Desert, Arctic, Ember and Obsidian. Some have floating petals, snow or sparks.",
+    "New News page (this one!). It pops up when there is an update you have not seen.",
+    "If your device is set to reduce motion, the game tones its animations down."] },
+  { date: "Earlier", title: "Chat, mutes and phones", items: [
+    "Global and map chat, with words showing by each cursor. You can mute players for a while.",
+    "Phone layout, the Q key to swap dig and flag, and a 🔍 button that points at the last safe squares.",
+    "16 flag colors, 34 flag types, a better word filter and learner mode for friends."] },
+  { date: "Earlier", title: "Accounts and maps", items: [
+    "Accounts you can log into from any device, Easy, Medium, Hard and Daily maps.",
+    "Leaderboards, titles, ranks, a player list, themes you unlock with lifetime points, and islands on the daily."] },
+];
+function openNews() {
+  $("news-list").replaceChildren(...NEWS.map((n, i) => {
+    const d = document.createElement("div"), h = document.createElement("h3"), ul = document.createElement("ul");
+    d.className = "entry"; d.style.setProperty("--i", i);
+    h.textContent = n.title + " ";
+    const small = document.createElement("small"); small.textContent = n.date; h.append(small);
+    if (i === 0) { const t = document.createElement("span"); t.className = "tag"; t.textContent = "NEW"; h.append(" ", t); }
+    for (const text of n.items) { const li = document.createElement("li"); li.textContent = text; ul.append(li); }
+    d.append(h, ul);
+    return d;
+  }));
+  $("news-page").hidden = false;
+  $("news-page").scrollTop = 0;
+  store("msNews", NEWS_VERSION);
+  $("news-btn").classList.remove("fresh");
+}
+const newsUnseen = () => load("msNews", "") !== NEWS_VERSION;
+$("news-btn").classList.toggle("fresh", newsUnseen());
+$("news-btn").onclick = openNews;
+$("news-close").onclick = () => { $("news-page").hidden = true; };
+addEventListener("keydown", e => { if (e.key === "Escape" && !$("news-page").hidden) $("news-close").click(); });
+const joinThenNews = $("play").onclick;
+$("play").onclick = async () => { const was = joined; await joinThenNews(); if (!was && joined && newsUnseen()) setTimeout(openNews, 500); };
 </script>
 </body>
 </html>
