@@ -73,9 +73,10 @@ body[data-theme=future]{background:#0f172a;color:#e2e8f0;font-family:system-ui,s
 [data-theme] #colors button.on{border:3px solid #fff}
 .pop{position:fixed;pointer-events:none;z-index:3;font:bold 20px "Courier New",monospace;white-space:nowrap;transform:translate(-50%,-50%);animation:rise 750ms var(--ease-out) forwards;text-shadow:0 0 3px #000,0 0 3px #000}
 @keyframes rise{from{opacity:0;transform:translate(-50%,-30%) scale(.7)}15%{opacity:1;transform:translate(-50%,-100%) scale(1.25)}to{opacity:0;transform:translate(-50%,-260%) scale(1)}}
-#streak{height:10px;background:#fff;border:2px solid #808080;margin-top:6px}
+#streak{position:relative;height:10px;background:#fff;border:2px solid #808080;margin-top:6px}
 #streak-fill{height:100%;width:100%;transform:scaleX(0);transform-origin:left;transition:transform 300ms var(--ease-out),background-color 200ms ease;background:#f97316}
 #streak.ready #streak-fill{background:#facc15}
+#streak::after{content:"";position:absolute;left:24%;top:-2px;bottom:-2px;width:2px;background:#0009}
 #streak.ready{animation:ready 700ms var(--ease-out)}
 @keyframes ready{from{box-shadow:0 0 0 0 #facc15aa}to{box-shadow:0 0 0 9px #facc1500}}
 #btns{display:flex;flex-wrap:wrap;justify-content:center;gap:4px}
@@ -559,6 +560,7 @@ if (!ref) {
 
 // ===== sounds and floating points =====
 const SHIELD = 25; // correct flags in a row needed for a free mine hit
+const GRACE = 6;   // a flag streak this long means a mistake gives no strike or lockout (the streak is still lost)
 let muted = load("msMuted", false), audio = null, tapX = innerWidth / 2, tapY = innerHeight / 2;
 function sound(kind) {
   const Ctx = window.AudioContext || window.webkitAudioContext;
@@ -613,6 +615,7 @@ function save(changes, points, flags, note = "") {
   recent.push({ time: now, tiles });
   const before = myStats().streak;
   let streak = before;
+  const merciful = (booms || bad) && before >= GRACE;
   if (booms) streak = 0;
   else if (flags) streak = Math.min(SHIELD, before + 1);
   else if (bad && before < SHIELD) streak = 0; // an earned shield survives a wrong flag
@@ -632,7 +635,9 @@ function save(changes, points, flags, note = "") {
   }
   // mistakes (mines and wrong flags) add strikes; correct moves remove them
   let { strikes, good, lock } = myStats();
-  if (booms || bad) {
+  if (merciful) {
+    setTimeout(() => pop("🧯 Mercy! No strike", "#7dd3fc"), 300);
+  } else if (booms || bad) {
     strikes = Math.min(6, strikes + 1);
     good = 0;
     lock = lockedUntil = now + Math.min(learners[myId] ? 8 : MAX_WAIT, (learners[myId] ? 1 : FIRST_WAIT) * 2 ** (strikes - 1)) * 1000;
@@ -1191,7 +1196,7 @@ function hud() {
   const streak = Math.min(SHIELD, mine.streak);
   $("streak-fill").style.transform = `scaleX(${streak / SHIELD})`;
   $("streak").classList.toggle("ready", streak >= SHIELD);
-  $("streak-text").textContent = streak >= SHIELD ? "🛡️ Shield ready" : `Flag streak ${streak} / ${SHIELD}`;
+  $("streak-text").textContent = streak >= SHIELD ? "🛡️ Shield ready" : `Flag streak ${streak} / ${SHIELD}` + (streak >= GRACE ? " · 🧯 mercy on" : "");
   const pct = 100 * cleared / safeTotal;
   $("fill").style.transform = `scaleX(${Math.min(1, pct / 100)})`;
   $("progress").textContent = (cleared === safeTotal ? "🎉 BOARD COMPLETE!" : `${pct.toFixed(3)}% cleared`) +
@@ -2091,8 +2096,11 @@ if (ref) {
 
 // ===== news =====
 // To post an update: add an entry at the TOP of NEWS and change NEWS_VERSION to today's date.
-const NEWS_VERSION = "2026-12-14";
+const NEWS_VERSION = "2026-12-14-mercy";
 const NEWS = [
+  { date: "Dec 14, 2026", title: "Mercy", items: [
+    "With a flag streak of 6 or more, a mistake no longer gives you a strike or a lockout. It still costs you the points and wipes your flag streak.",
+    "Look for the 🧯 on the streak bar: the little line marks 6 flags."] },
   { date: "Dec 14, 2026", title: "Smooth and shiny", items: [
     "Squares now lift away when you dig, and big openings ripple out from where you clicked.",
     "Flags drop in with a little settle. Hitting a mine now flashes, rings and shakes the board.",
