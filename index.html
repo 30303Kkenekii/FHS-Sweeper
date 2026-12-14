@@ -222,6 +222,214 @@ body,.panel,.page,#join .card{transition:background-color 250ms ease,color 250ms
   @keyframes badge{from{opacity:.4}}
   .snow{display:none}
 }
+/* ===== RUSH ===== */
+body{--rc:#fbbf24;--g:0;--beat:1.4s}
+body[data-rush="1"]{--rc:#fbbf24}
+body[data-rush="2"]{--rc:#fb923c;--g:.1;--beat:1.4s}
+body[data-rush="3"]{--rc:#ef4444;--g:.17;--beat:1.1s}
+body[data-rush="4"]{--rc:#ff3d9a;--g:.24;--beat:.85s}
+body[data-rush="5"]{--rc:#22d3ee;--g:.32;--beat:.65s}
+body[data-rush="6"]{--rc:#ffffff;--g:.42;--beat:.5s}
+#rush-glow{position:fixed;inset:0;pointer-events:none;opacity:0;box-shadow:inset 0 0 80px 8px var(--rc);transition:opacity 500ms ease}
+body[data-rush]:not([data-rush="0"]):not([data-rush="1"]) #rush-glow{animation:glow-beat var(--beat) ease-in-out infinite}
+@keyframes glow-beat{0%,100%{opacity:calc(var(--g) * .5)}50%{opacity:var(--g)}}
+#rush{bottom:96px;left:50%;width:230px;margin-left:-115px;pointer-events:none;box-sizing:border-box;padding:6px 10px 7px;
+  opacity:0;transform:translateY(14px) scale(.96);transition:opacity 200ms ease,transform 280ms var(--ease-out),background-color 250ms ease,color 250ms ease,border-color 250ms ease}
+#rush.on{opacity:1;transform:none}
+#rush.on:not([data-tier="0"]):not([data-tier="1"]){box-shadow:3px 3px 0 color-mix(in srgb,var(--rc) 75%,#000)} /* a hard block shadow in the tier color */
+.r-top,.r-mid{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.r-top{font-size:13px}
+#r-name{font-size:12px;font-weight:bold;text-align:right}
+#r-name::before{content:"";display:inline-block;width:9px;height:9px;margin-right:6px;background:var(--rc);border:1px solid #000}
+#r-num{font:bold 26px "Courier New",monospace;font-variant-numeric:tabular-nums;color:var(--rc);background:#000;padding:2px 8px;min-width:58px;text-align:right;display:inline-block;transform-origin:right center;margin:4px 0}
+#r-mult{text-align:right;line-height:1.3;white-space:pre}
+.r-bar{position:relative;height:10px;background:#fff;border:2px solid;border-color:#808080 #fff #fff #808080;margin:2px 0 4px;overflow:hidden}
+#r-fill{position:absolute;inset:0;background:var(--rc);transform-origin:left;transform:scaleX(0)}
+.r-bar::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 9px,rgba(0,0,0,.3) 9px 10px)}
+#rush[data-tier="6"] #r-fill{background:linear-gradient(90deg,#ef4444,#f59e0b,#facc15,#22c55e,#22d3ee,#3b82f6,#ef4444);background-size:200% 100%;animation:r-slide 1s linear infinite}
+@keyframes r-slide{to{background-position:-200% 0}}
+[data-theme=dark] .r-bar{background:#1a1a1a;border-color:#111 #555 #555 #111}
+[data-theme=future] .r-bar{background:#334155;border:0}
+[data-theme=future] #r-num{background:none}
+body[data-custom] .r-bar{background:var(--bg);border-color:var(--edge)}
+#rush-banner{position:fixed;left:50%;top:22%;z-index:9;pointer-events:none;opacity:0;font:bold 40px "Courier New",monospace;white-space:nowrap;transform:translateX(-50%)}
+#rush-flash{position:fixed;inset:0;z-index:8;pointer-events:none;opacity:0;background:var(--rc)}
+@media (max-width:600px){#rush{bottom:156px;width:210px;margin-left:-105px}#r-num{font-size:28px}#rush-banner{font-size:30px}}
+@media (prefers-reduced-motion:reduce){
+  #rush,#rush *,#rush-glow{animation:none!important}
+  #rush-glow{opacity:var(--g)}
+}
+/* ===== ABILITY MAP ===== */
+#abhud{top:8px;left:50%;transform:translateX(-50%);width:236px;box-sizing:border-box;padding:6px 10px 8px;font-size:12px;text-align:center}
+#abhud[hidden]{display:none}
+.abh-top{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
+.abh-top b{font:bold 13px "Courier New",monospace;letter-spacing:.5px}
+.abh-row{display:flex;justify-content:space-between;gap:6px;margin:4px 0 3px}
+#abh-sp{font-weight:bold;color:#a16207}
+.abh-bar{position:relative;height:10px;background:#fff;border:2px solid;border-color:#808080 #fff #fff #808080;overflow:hidden}
+.abh-bar i{position:absolute;inset:0;background:linear-gradient(90deg,#22d3ee,#fb923c,#4ade80);transform-origin:left;transform:scaleX(0);transition:transform 320ms var(--ease-out)}
+.abh-bar::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 9px,rgba(0,0,0,.3) 9px 10px)}
+[data-theme=dark] .abh-bar{background:#1a1a1a;border-color:#111 #555 #555 #111}
+[data-theme=future] .abh-bar{background:#334155;border:0}
+body[data-custom] .abh-bar{background:var(--bg);border-color:var(--edge)}
+#abhud #abh-go{position:relative;width:100%;margin:7px 0 2px;padding:7px 4px;font:bold 13px Tahoma,Verdana,sans-serif;background:#facc15;color:#111;border-color:#fff #a16207 #a16207 #fff;animation:ab-throb 1.1s var(--ease-out) infinite}
+#abh-go[hidden]{display:none}
+#abh-go::after{content:"";position:absolute;inset:-3px;border:2px solid #facc15;pointer-events:none;animation:ab-ring 1.1s var(--ease-out) infinite}
+@keyframes ab-throb{0%,100%{transform:scale(1)}40%{transform:scale(1.04)}}
+@keyframes ab-ring{from{opacity:.9;transform:scale(1)}to{opacity:0;transform:scale(1.18,1.8)}}
+#abh-perks{min-height:0}
+.perk{display:inline-block;font:bold 11px Tahoma,Verdana,sans-serif;padding:1px 6px;margin:4px 2px 0;background:#000;color:#fde047;border:1px solid #fff6}
+#abhud small.cap{display:block;margin-top:4px;opacity:.75}
+#ab-btn{position:relative}
+#ab-btn.fresh::before{content:"";position:absolute;top:3px;right:6px;width:9px;height:9px;background:#facc15;border:1px solid #000;animation:badge 800ms var(--ease-out) 3}
+#ab-aura{position:fixed;left:-50%;top:-50%;width:200%;height:200%;pointer-events:none;z-index:0;opacity:.08;background:conic-gradient(from 0deg,#22d3ee,#a3e635,#fb923c,#f43f5e,#22d3ee);animation:ab-spin 60s linear infinite}
+@keyframes ab-spin{to{transform:rotate(360deg)}}
+#ab-intro{position:fixed;inset:0;z-index:10;pointer-events:none;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;opacity:0;overflow:hidden}
+#ab-intro b{font:bold 56px "Courier New",monospace;letter-spacing:6px;color:#fff;text-shadow:0 0 3px #000,4px 4px 0 #000,0 0 28px #22d3ee;white-space:nowrap}
+#ab-intro small{font:bold 14px "Courier New",monospace;color:#fff;background:#000c;padding:3px 10px;letter-spacing:1px}
+#ab-intro i{position:absolute;left:0;width:100%;height:46px;opacity:.85}
+@media (max-width:600px){#ab-intro b{font-size:34px;letter-spacing:3px}
+  #abhud{left:204px;top:6px;transform:none;width:calc(100% - 210px);padding:5px 6px 6px}
+  #abhud #abh-go{font-size:12px;padding:6px 2px}
+  .abh-top small,#abhud small.cap{display:none}
+  .abh-row{font-size:11px}
+  body.chat-open #abhud,body.chat-open #rush{display:none}}
+body.chat-open #abhud,body.chat-open #rush{display:none}
+/* the draft: three cards that flip in */
+#ab-draft{position:fixed;inset:0;z-index:7;background:radial-gradient(circle at 50% 40%,#0b1020ee,#000000f2);display:flex;align-items:center;justify-content:center;overflow:auto;padding:14px;box-sizing:border-box;perspective:1100px;color:#fff;animation:fade-in 220ms var(--ease-out)}
+#ab-draft[hidden]{display:none}
+.abd-wrap{text-align:center;max-width:980px;margin:auto}
+.abd-wrap h2{font:bold 30px "Courier New",monospace;margin:0 0 4px;letter-spacing:3px;text-shadow:3px 3px 0 #000,0 0 22px #facc15;animation:abd-title 560ms var(--ease-out) backwards}
+@keyframes abd-title{from{opacity:0;transform:translateY(-26px) scale(1.5)}}
+.abd-wrap p{margin:0 0 16px;opacity:.85;font-size:14px}
+#abd-cards{display:flex;flex-wrap:wrap;gap:14px;justify-content:center}
+#ab-draft .abc{position:relative;overflow:hidden;width:188px;min-height:240px;padding:14px 10px;box-sizing:border-box;text-align:center;color:#fff;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 38%,#0b1020),#0b1020 72%);border:3px solid var(--c);box-shadow:4px 4px 0 #000,0 0 24px color-mix(in srgb,var(--c) 50%,transparent);cursor:pointer;font:13px Tahoma,Verdana,sans-serif;animation:abc-in 560ms var(--ease-out) backwards;animation-delay:calc(var(--i) * 120ms + 120ms);transition:transform 160ms var(--ease-out),box-shadow 160ms var(--ease-out)}
+@keyframes abc-in{from{opacity:0;transform:translateY(70px) rotateY(80deg) scale(.86)}}
+#ab-draft .abc::before{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,#ffffff55,transparent);transform:translateX(0) skewX(-18deg);transition:transform 700ms var(--ease-out);pointer-events:none}
+#ab-draft .abc .tag{display:inline-block;font:bold 10px "Courier New",monospace;letter-spacing:1px;padding:2px 6px;background:var(--c);color:#000;margin-bottom:10px}
+#ab-draft .abc .ico{display:block;font-size:50px;line-height:1.1;margin:4px 0 6px;filter:drop-shadow(0 0 12px var(--c))}
+#ab-draft .abc h3{margin:0 0 8px;font:bold 17px "Courier New",monospace}
+#ab-draft .abc .fx{font-size:12.5px;line-height:1.35;opacity:.95}
+#ab-draft .abc .fx b{color:var(--c)}
+#ab-draft .abc .fl{display:block;margin-top:8px;font-size:11px;opacity:.6;font-style:italic}
+@media (hover:hover) and (pointer:fine){
+  #ab-draft .abc:hover{transform:translateY(-8px);box-shadow:4px 4px 0 #000,0 0 40px var(--c)}
+  #ab-draft .abc:hover::before{transform:translateX(560%) skewX(-18deg)}
+}
+#ab-draft .abc.picked{animation:abc-slam 560ms var(--ease-out) forwards;z-index:2}
+#ab-draft .abc.dropped{animation:abc-drop 300ms var(--ease-out) forwards}
+@keyframes abc-slam{0%{transform:none}30%{transform:scale(1.16) rotate(-2deg)}100%{transform:scale(1.08) translateY(-10px);opacity:0}}
+@keyframes abc-drop{to{opacity:0;transform:translateY(34px) scale(.92)}}
+#abd-later{margin-top:18px;padding:8px 18px;font-size:14px}
+@media (max-width:600px){
+  .abd-wrap h2{font-size:22px;letter-spacing:1px}
+  #abd-cards{gap:8px}
+  #ab-draft .abc{width:100%;min-height:0;display:grid;grid-template-columns:62px 1fr;column-gap:10px;align-items:center;text-align:left;padding:10px}
+  #ab-draft .abc .ico{grid-row:1/5;grid-column:1;font-size:40px;margin:0;text-align:center}
+  #ab-draft .abc>:not(.ico){grid-column:2}
+  #ab-draft .abc .tag{justify-self:start;margin-bottom:4px}
+  #ab-draft .abc h3{margin:0 0 4px;font-size:16px}
+  #ab-draft .abc .fl{margin-top:4px}
+}
+/* the tree page */
+#ab-page .wrap{max-width:1020px}
+#ab-page h2{margin:4px 0}
+.ab-top{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;margin:6px 0}
+#ab-sp{font:bold 20px "Courier New",monospace;background:#000;color:#fde047;padding:2px 12px}
+.ab-branches{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin:10px 0}
+.abb{flex:1 1 290px;max-width:330px;padding:8px;background:rgba(127,127,127,.14);border:2px solid;border-color:rgba(255,255,255,.55) rgba(0,0,0,.35) rgba(0,0,0,.35) rgba(255,255,255,.55);animation:panel-in 320ms var(--ease-out) backwards;animation-delay:calc(var(--i) * 90ms)}
+.abb h3{margin:0 0 4px;font:bold 14px "Courier New",monospace;letter-spacing:2px;text-align:left}
+.abb h3::before{content:"";display:inline-block;width:10px;height:10px;margin-right:7px;background:var(--c);border:1px solid #000}
+.abg{position:relative;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,96px)}
+.abg svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.abg line{stroke:rgba(0,0,0,.28);stroke-width:3;vector-effect:non-scaling-stroke}
+.abg line.lit{stroke:var(--c);stroke-dasharray:7 5;animation:ab-flow 900ms linear infinite}
+@keyframes ab-flow{to{stroke-dashoffset:-12}}
+.abn{position:relative;z-index:1;margin:6px;padding:2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:bold 11px Tahoma,Verdana,sans-serif;line-height:1.1;overflow:visible}
+.abn .ico{font-size:26px;line-height:1}
+.abn .nm{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pips{display:flex;gap:2px;margin-top:1px}
+.pips i{width:7px;height:7px;background:rgba(0,0,0,.25);border:1px solid rgba(0,0,0,.5)}
+.pips i.on{background:var(--c)}
+.abn.locked{opacity:.45;filter:grayscale(1)}
+.abn.ready::after{content:"";position:absolute;inset:-4px;border:2px solid var(--c);pointer-events:none;animation:ab-ring 1.6s var(--ease-out) infinite}
+.abn.own{box-shadow:inset 0 0 0 3px var(--c)}
+.abn.max{box-shadow:inset 0 0 0 3px #facc15,0 0 14px #facc15aa}
+.abn.sel{outline:3px solid #111;outline-offset:2px}
+[data-theme=dark] .abn.sel,body[data-custom] .abn.sel{outline-color:#fff}
+.abn.lvup .ico{animation:ab-spinpop 640ms var(--ease-out)}
+.abn.lvup::before{content:"";position:absolute;inset:-6px;border:3px solid var(--c);pointer-events:none;animation:ab-lvring 700ms var(--ease-out) forwards}
+@keyframes ab-spinpop{0%{transform:scale(1)}40%{transform:rotate(200deg) scale(1.6)}100%{transform:rotate(360deg) scale(1)}}
+@keyframes ab-lvring{from{opacity:1;transform:scale(.8)}to{opacity:0;transform:scale(1.9)}}
+.abn.lvup .pips i.on:last-child{animation:ab-pip 500ms var(--ease-out) 160ms backwards}
+@keyframes ab-pip{from{transform:scale(2.6);opacity:0}}
+#ab-detail{text-align:left;max-width:640px;margin:8px auto;padding:10px 14px;background:rgba(127,127,127,.14);border:2px solid;border-color:rgba(255,255,255,.55) rgba(0,0,0,.35) rgba(0,0,0,.35) rgba(255,255,255,.55);line-height:1.5}
+#ab-detail button{margin-top:6px;padding:6px 14px}
+#ab-active,#ab-rewards,#ab-pus{text-align:left;max-width:640px;margin:10px auto}
+.ab-sec{font:bold 13px "Courier New",monospace;letter-spacing:1px;margin:14px auto 4px;max-width:640px;text-align:left}
+.ab-rw{display:flex;justify-content:space-between;gap:8px;padding:5px 8px;margin:3px 0;background:rgba(127,127,127,.14)}
+.ab-rw.done{background:rgba(74,222,128,.25)}
+.ab-rw i{display:block;height:5px;margin-top:3px;background:rgba(0,0,0,.2)}
+.ab-rw i b{display:block;height:100%;background:#facc15}
+#ab-page small{opacity:.8}
+.pu-rise{position:fixed;z-index:9;pointer-events:none;font-size:48px;line-height:1;transform:translate(-50%,-50%);filter:drop-shadow(0 0 14px #fff)}
+.pu-label{position:fixed;z-index:9;pointer-events:none;font:bold 18px "Courier New",monospace;white-space:nowrap;text-shadow:0 0 3px #000,0 0 3px #000,3px 3px 0 #000;transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){
+  #ab-aura,.abg line.lit{animation:none!important}
+  #abh-go,#abh-go::after,.abn.ready::after{animation:none!important}
+  @keyframes abc-in{from{opacity:0}}
+  @keyframes abd-title{from{opacity:0}}
+  @keyframes abc-slam{to{opacity:0}}
+  @keyframes abc-drop{to{opacity:0}}
+  .abn.lvup .ico,.abn.lvup::before,.abn.lvup .pips i.on:last-child{animation:none!important}
+}
+/* ===== ACTIVE ABILITIES ===== */
+.skin{--sk:#9ca3af;position:relative;overflow:hidden}
+.skin.sk1{--sk:#9ca3af}.skin.sk2{--sk:#cd7f32}.skin.sk3{--sk:#e5e7eb}.skin.sk4{--sk:#facc15}.skin.sk5{--sk:#f43f5e}
+.skin>*{position:relative;z-index:1}
+.skin.sk3::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,#ffffff66,transparent);transform:skewX(-18deg);animation:sk-sheen 3.2s var(--ease-out) infinite;pointer-events:none}
+.skin.sk4{box-shadow:0 0 14px #facc15aa,3px 3px 0 #0006}
+.skin.sk4::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,#fff8,transparent);transform:skewX(-18deg);animation:sk-sheen 2.2s var(--ease-out) infinite;pointer-events:none}
+.skin.sk5::before{content:"";position:absolute;left:-60%;top:-60%;width:220%;height:220%;background:conic-gradient(#f43f5e,#facc15,#4ade80,#22d3ee,#fb923c,#f43f5e);opacity:.5;animation:ab-spin 3s linear infinite;z-index:0}
+@keyframes sk-sheen{0%{transform:translateX(0) skewX(-18deg)}60%,100%{transform:translateX(520%) skewX(-18deg)}}
+#abar{position:fixed;left:8px;bottom:96px;z-index:3;display:flex;gap:6px}
+#abar[hidden]{display:none}
+#abar .slot{width:60px;height:60px;padding:0;font-size:29px;line-height:1;background:linear-gradient(160deg,color-mix(in srgb,var(--sk) 38%,#1f2937),#0b1020);color:#fff;border:3px solid var(--sk);box-shadow:3px 3px 0 #0006;cursor:pointer}
+#abar .slot .ic{display:block;filter:drop-shadow(0 0 5px var(--sk))}
+#abar .slot kbd{position:absolute;top:1px;left:4px;font:bold 10px "Courier New",monospace;opacity:.85;z-index:2}
+#abar .slot .cd{position:absolute;inset:0;background:#000b;transform-origin:bottom;transform:scaleY(0);z-index:2;pointer-events:none}
+#abar .slot .cdt{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:bold 18px "Courier New",monospace;z-index:3}
+#abar .slot.aim{outline:3px solid #fff;outline-offset:2px;animation:ab-throb .8s var(--ease-out) infinite}
+#abar .slot.empty{opacity:.5;font-size:12px}
+body.aiming canvas{cursor:crosshair}
+body.chat-open #abar{display:none}
+@media (max-width:600px){#abar{left:6px;bottom:156px}#abar .slot{width:52px;height:52px;font-size:25px}}
+#ab-actives{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:6px auto;max-width:1000px}
+.actc{width:310px;max-width:100%;box-sizing:border-box;padding:10px;display:grid;grid-template-columns:64px 1fr;column-gap:12px;row-gap:3px;text-align:left;color:#fff;background:linear-gradient(160deg,color-mix(in srgb,var(--sk) 34%,#111827),#0b1020 75%);border:3px solid var(--sk);box-shadow:3px 3px 0 #0006;animation:panel-in 320ms var(--ease-out) backwards;animation-delay:calc(var(--i) * 60ms)}
+.actc .ic{grid-row:1/4;font-size:44px;text-align:center;align-self:center;filter:drop-shadow(0 0 8px var(--sk))}
+.actc h4{margin:0;font:bold 15px "Courier New",monospace}
+.actc .sn{font:bold 10px "Courier New",monospace;letter-spacing:1px;background:var(--sk);color:#000;padding:1px 5px;margin-left:6px;vertical-align:middle}
+.actc .fxs{font-size:12px;line-height:1.35;opacity:.95;grid-column:2}
+.actc .btns{grid-column:1/3;display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+.actc .btns button{padding:5px 10px;font-size:13px;color:#111}
+.actc.eq{outline:3px solid #fff;outline-offset:2px}
+.actc.skup{animation:act-flip 760ms var(--ease-out)}
+@keyframes act-flip{0%{transform:none}40%{transform:rotateY(180deg) scale(1.12)}100%{transform:rotateY(360deg) scale(1)}}
+#act-eq{font-weight:normal;opacity:.8}
+@media (prefers-reduced-motion:reduce){.skin::before,.skin::after,#abar .slot.aim{animation:none!important}.actc.skup{animation:none}}
+#fxsvg{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:8}
+.drone{position:fixed;left:0;top:0;z-index:2;pointer-events:none;font-size:28px;line-height:1;filter:drop-shadow(0 0 8px var(--sk,#fff)) drop-shadow(0 6px 3px #0005);will-change:transform}
+.drone.d5{animation:drone-hue 2.2s linear infinite}
+@keyframes drone-hue{to{filter:hue-rotate(360deg) drop-shadow(0 0 8px #fff)}}
+@media (prefers-reduced-motion:reduce){.drone.d5{animation:none}}
+#prog .big{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+#prog .big div{flex:1;min-width:130px;padding:6px 10px;background:rgba(127,127,127,.16)}
+#prog .big b{display:block;font-size:22px}
+#prog .big small{opacity:.75}
+#prog .pr{display:flex;justify-content:space-between;gap:10px;padding:4px 8px;margin:3px 0;background:rgba(127,127,127,.14);font-size:13px}
+#prog .pr i{display:block;height:6px;margin-top:3px;background:rgba(0,0,0,.22)}
+#prog .pr i b{display:block;height:100%;background:#facc15;transition:width .5s cubic-bezier(.23,1,.32,1)}
+#prog .pr em{font-style:normal;opacity:.8;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -244,8 +452,43 @@ body,.panel,.page,#join .card{transition:background-color 250ms ease,color 250ms
 </div>
 <div id="board" class="panel"></div>
 <div id="btns" class="panel">
-  <button id="flag" data-label="Mode" title="Switch between digging and flagging">⛏️ Dig</button><button id="out" data-label="Zoom out" title="Zoom out">−</button><button id="in" data-label="Zoom in" title="Zoom in">+</button><button id="mute" data-label="Sound" title="Turn sound on or off"></button><button id="home" data-label="Start" title="Jump back to the green square">🎯</button><button id="open-stats" data-label="Leaderboard" title="All leaderboards">📊</button><button id="theme" data-label="Theme" title="Change colors">🎨</button><button id="chat-btn" data-label="Chat" title="Global and map chat">💬</button><button id="list-btn" data-label="Players" title="Who is online">👥</button><button id="find" data-label="Find last" title="Show the last safe squares" hidden>🔍</button><button id="news-btn" data-label="News" title="What's new">📰</button><button id="edit" data-label="Account" title="Flags, themes, titles and password">👤</button>
+  <button id="flag" data-label="Mode" title="Switch between digging and flagging">⛏️ Dig</button><button id="out" data-label="Zoom out" title="Zoom out">−</button><button id="in" data-label="Zoom in" title="Zoom in">+</button><button id="mute" data-label="Sound" title="Turn sound on or off"></button><button id="home" data-label="Start" title="Jump back to the green square">🎯</button><button id="open-stats" data-label="Leaderboard" title="All leaderboards">📊</button><button id="theme" data-label="Theme" title="Change colors">🎨</button><button id="chat-btn" data-label="Chat" title="Global and map chat">💬</button><button id="list-btn" data-label="Players" title="Who is online">👥</button><button id="find" data-label="Find last" title="Show the last safe squares" hidden>🔍</button><button id="news-btn" data-label="News" title="What's new">📰</button><button id="ab-btn" data-label="Abilities" title="Your ability trees" hidden>🌳</button><button id="edit" data-label="Account" title="Flags, themes, titles and password">👤</button>
 </div>
+<div id="rush-glow" aria-hidden="true"></div>
+<div id="rush" class="panel" data-tier="0" aria-hidden="true">
+  <div class="r-top"><b>Rush</b><span id="r-name"></span></div>
+  <div class="r-mid"><b id="r-num">0</b><small id="r-mult"></small></div>
+  <div class="r-bar"><i id="r-fill"></i></div>
+  <small id="r-drain"></small>
+</div>
+<div id="rush-banner" aria-hidden="true"></div><div id="rush-flash" aria-hidden="true"></div>
+<div id="ab-aura" aria-hidden="true" hidden></div>
+<div id="abhud" class="panel" hidden>
+  <div class="abh-top"><b>ABILITY MAP</b><small id="abh-reset"></small></div>
+  <div class="abh-row"><span id="abh-flags"></span><span id="abh-sp"></span></div>
+  <div class="abh-bar"><i id="abh-fill"></i></div>
+  <button id="abh-go" hidden>⚡ CHOOSE ABILITY</button>
+  <div id="abh-perks"></div>
+  <small class="cap">Counts ⅛ toward your total score</small>
+</div>
+<div id="ab-draft" hidden role="dialog" aria-label="Choose an ability"><div class="abd-wrap">
+  <h2 id="abd-title">CHOOSE AN ABILITY</h2><p id="abd-sub"></p>
+  <div id="abd-cards"></div>
+  <button id="abd-later">Later</button>
+</div></div>
+<div id="ab-page" class="page" hidden><div class="wrap">
+  <h2>🌳 Ability Trees</h2>
+  <div class="ab-top"><span id="ab-sp"></span><small id="ab-info"></small><button id="ab-draft-go" hidden>⚡ Choose ability</button></div>
+  <div id="ab-branches" class="ab-branches"></div>
+  <div id="ab-detail"></div>
+  <div class="ab-sec">ACTIVE ABILITIES <span id="act-eq"></span></div><small>Equip a few, use them with the buttons or the number keys. Upgrades cost 2 skill points and change their skin.</small><div id="ab-actives"></div>
+  <div class="ab-sec">YOUR ABILITIES</div><div id="ab-active"></div>
+  <div class="ab-sec">REWARDS (ability-map points earned, all weeks)</div><div id="ab-rewards"></div>
+  <div class="ab-sec">POWER-UPS HIDDEN ON THE MAP</div><div id="ab-pus"></div>
+  <p><button id="ab-close">Back to game</button></p>
+</div></div>
+<div id="abar" hidden></div><svg id="fxsvg" aria-hidden="true"></svg>
+<div id="ab-intro" aria-hidden="true"></div>
 <div id="stats-page" hidden><div class="wrap">
   <h2>Leaderboards</h2>
   <p id="map-name"></p>
@@ -281,7 +524,7 @@ body,.panel,.page,#join .card{transition:background-color 250ms ease,color 250ms
 </div></div>
 <div id="join"><div class="card">
   <h2>School Sweeper</h2>
-  <div id="maps"><button data-map="easy">Easy</button><button data-map="medium">Medium</button><button data-map="hard">Hard</button><button data-map="daily">Daily</button></div>
+  <div id="maps"><button data-map="easy">Easy</button><button data-map="medium">Medium</button><button data-map="hard">Hard</button><button data-map="daily">Daily</button><button data-map="ability">Ability</button></div>
   <div id="modes"><button id="mode-login" class="on">Log in</button><button id="mode-new">Create account</button></div>
   <input id="name" maxlength="16" placeholder="Username" autocomplete="username">
   <input id="pass" type="password" placeholder="Password (6+ characters)" autocomplete="current-password">
@@ -321,9 +564,88 @@ const MAPS = {
 const today = new Date();
 const DAY = [today.getFullYear(), today.getMonth() + 1, today.getDate()].map(n => String(n).padStart(2, "0")).join("-");
 MAPS.daily = { size: 60, seed: Number(DAY.replace(/-/g, "")), board: "daily/" + DAY };
+// the ability map: a 500x500 board with its own abilities and power-ups that wipes every Monday
+function weekId(d) { // ISO week (weeks start on Monday)
+  const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())), day = t.getUTCDay() || 7;
+  t.setUTCDate(t.getUTCDate() + 4 - day);
+  const y = t.getUTCFullYear(), w = Math.ceil(((t - Date.UTC(y, 0, 1)) / 864e5 + 1) / 7);
+  return y + "-W" + String(w).padStart(2, "0");
+}
+const WEEK = weekId(today);
+MAPS.ability = { size: 500, seed: Number(WEEK.replace("-W", "")) * 7 + 13, board: "ability/" + WEEK };
 const asked = new URLSearchParams(location.search).get("map");
 const MAP = Object.hasOwn(MAPS, asked) ? asked : "hard";
 const { size: SIZE, seed: SEED, board: BOARD } = MAPS[MAP];
+const AB_ON = MAP === "ability";
+// ===== ability map data =====
+const AB_BRANCHES = { dig: ["DIG", "#22d3ee"], flag: ["FLAG", "#fb923c"], tech: ["TECH", "#4ade80"], chain: ["CHAIN", "#f472b6"], tempo: ["TEMPO", "#fde047"], arsenal: ["ARSENAL", "#2dd4bf"] };
+// id, branch, name, icon, max level, needs [ability, level], row, column, what a level does, flavour
+const ABILITIES = [
+  ["eye", "dig", "Sharp Eye", "👁️", 5, null, 0, 1, l => `+${12 * l}% points from digging`, "Numbers are worth more."],
+  ["chain", "dig", "Chain Reaction", "💥", 5, ["eye", 1], 1, 0, l => `+${30 * l}% big-opening bonus`, "Openings pay out."],
+  ["defuse", "dig", "Defuser", "🛠️", 5, ["eye", 2], 1, 2, l => `${8 * l}% chance a mine you dig gets flagged for you`, "Some mines never go off."],
+  ["lucky", "dig", "Lucky Strike", "🍀", 5, ["chain", 1], 2, 0, l => `${6 * l}% chance a dig scores double`, "Fortune favours the clicker."],
+  ["armor", "dig", "Armor Plating", "🦺", 5, ["defuse", 2], 2, 2, l => `-${15 * l}% mine penalty`, "Mines hurt less."],
+  ["flagger", "flag", "Steady Hands", "🚩", 5, null, 0, 1, l => `+${12 * l}% points from flags`, "Every flag counts for more."],
+  ["combo", "flag", "Combo Master", "🔥", 5, ["flagger", 1], 1, 0, l => `combo bonuses start ${l} flag${l > 1 ? "s" : ""} sooner`, "Chains catch fire faster."],
+  ["bounty", "flag", "Bounty Hunter", "🎯", 5, ["flagger", 2], 1, 2, l => `+${15 * l} on every 10th flag`, "Milestones pay more."],
+  ["forgive", "flag", "Forgiveness", "🕊️", 5, ["combo", 1], 2, 0, l => `-${20 * l}% wrong-flag penalty`, "A wrong flag stings less."],
+  ["bastion", "flag", "Bastion", "🏰", 5, ["bounty", 2], 2, 2, l => `shield after ${25 - 3 * l} flags in a row`, "Your shield comes sooner."],
+  ["scholar", "tech", "Scholar", "📚", 4, null, 0, 1, l => `${3 + (l >> 1)} choices in every draft`, "More options each time."],
+  ["prospector", "tech", "Prospector", "⛏️", 5, ["scholar", 1], 1, 0, l => `power-ups ${25 * l}% stronger, ${10 * l}% chance of a bonus skill point`, "Treasure pays better."],
+  ["overclock", "tech", "Overclock", "⚡", 5, ["scholar", 2], 1, 2, l => `Rush holds ${(0.4 * l).toFixed(1)}s longer and drains ${10 * l}% slower`, "Keep the fire going."],
+  ["reflex", "tech", "Reflex", "🧠", 5, ["overclock", 1], 2, 1, l => `-${15 * l}% lockout time`, "Back in the game sooner."],
+  ["afterburner", "tech", "Afterburner", "🚀", 5, ["overclock", 2], 2, 2, l => `+${10 * l}% Rush multiplier`, "Rush hits harder."],
+  ["spark", "chain", "Chain Lightning", "⛓️", 5, null, 0, 1, l => `${10 * l}% chance a correct flag zaps ${1 + l} nearby squares`, "Flags crackle."],
+  ["link", "chain", "Flag Link", "🔗", 3, ["spark", 1], 1, 0, l => `flagging a mine also flags up to ${l} mine${l > 1 ? "s" : ""} touching it`, "Neighbours join in."],
+  ["aftershock", "chain", "Aftershock", "💢", 5, ["spark", 2], 1, 2, l => `${12 * l}% chance a correct flag also opens a safe square`, "Every flag shakes the ground."],
+  ["resonance", "chain", "Resonance", "🎼", 5, ["link", 1], 2, 0, l => `flags are worth +${2 * l}% for each flag in your streak (up to 15)`, "A long streak rings louder."],
+  ["overload", "chain", "Overload", "🌩️", 5, ["aftershock", 2], 2, 2, l => `every 10th flag unleashes a ${3 + 2 * l}-strike lightning storm`, "Milestones shock the board."],
+  ["quick", "tempo", "Quickfire", "💨", 5, null, 0, 1, l => `+${8 * l}% points when you act within 1.2s of your last move`, "Speed pays."],
+  ["widedig", "tempo", "Wide Dig", "🕳️", 3, ["quick", 1], 1, 0, l => `every dig also opens ${l} extra safe square${l > 1 ? "s" : ""} next to it`, "Clicks go further."],
+  ["momentum", "tempo", "Momentum", "🏎️", 5, ["quick", 2], 1, 2, l => `each quick move in a row adds +${l}% points (up to 15 in a row)`, "Don't stop now."],
+  ["rushfuel", "tempo", "Rush Fuel", "⛽", 3, ["widedig", 1], 2, 0, l => `+${(l + 1) >> 1} Rush on every move`, "Feed the fire."],
+  ["adrenaline", "tempo", "Adrenaline", "💉", 4, ["momentum", 2], 2, 2, l => `every quick move cuts your cooldowns by ${(0.15 * l).toFixed(2)}s`, "Moving fast recharges you."],
+  ["slot", "arsenal", "Quick Slot", "🎒", 2, null, 0, 1, l => `${3 + l} active abilities equipped at once`, "A bigger loadout."],
+  ["cool", "arsenal", "Cooldown Mastery", "🧊", 4, ["slot", 1], 1, 0, l => `-${8 * l}% active cooldowns`, "Ready sooner."],
+  ["power", "arsenal", "Overcharge", "🔋", 5, ["slot", 1], 1, 2, l => `+${l >> 1} level on all actives (first at level 2, second at level 4)`, "Everything hits harder."],
+  ["recharge", "arsenal", "Recharge", "♻️", 4, ["cool", 1], 2, 0, l => `${5 * l}% chance an active ability refunds its cooldown`, "Sometimes it's free."],
+  ["bay", "arsenal", "Drone Bay", "🏗️", 3, ["power", 1], 2, 2, l => `${(l + 1) >> 1} extra drone${((l + 1) >> 1) > 1 ? "s" : ""} and +${15 * l}% drone time`, "A bigger swarm."],
+].map(([id, br, name, icon, max, req, r, c, fx, flavor]) => ({ id, br, name, icon, max, req, r, c, fx, flavor }));
+const ABIL = Object.fromEntries(ABILITIES.map(a => [a.id, a]));
+// your abilities this week (saved in your player record on this week's board)
+let abState = { abil: {}, sp: 0, dUsed: 0 };
+const lv = id => AB_ON ? abState.abil[id] || 0 : 0;
+let abReady = false, freePass = false, warpNext = false;
+const perk = { charm: false, od: 0, aegis: 0, frenzy: 0, frenzyN: 0 };
+const abSession = { earned: 0, score: 0, flags: 0, booms: 0, tiles: 0 }; // writes the leaderboard data has not echoed back yet
+// power-ups hidden under safe squares: [name, icon, color, text]
+const PU = [
+  ["Gem Cache", "💎", "#22d3ee"], ["Ability Orb", "🔮", "#facc15"], ["Lucky Charm", "🍀", "#4ade80"],
+  ["Time Warp", "⏳", "#7dd3fc"], ["Overdrive", "🚀", "#fb923c"],
+];
+const PU_RATE = 1 / 260;
+function puHash(x, y) {
+  let h = Math.imul(x + 7, 2246822519) ^ Math.imul(y + 13, 3266489917) ^ Math.imul(SEED, 668265263);
+  h = Math.imul(h ^ (h >>> 15), 2654435761); h ^= h >>> 13; h = Math.imul(h, 1274126177);
+  return (h ^ (h >>> 16)) >>> 0;
+}
+function puAt(x, y) { // 0 = nothing hidden here, otherwise 1 to 5 (a power-up type + 1)
+  if (!AB_ON) return 0;
+  const r = puHash(x, y) / 4294967296;
+  if (r >= PU_RATE) return 0;
+  const u = r / PU_RATE;
+  return u < .36 ? 1 : u < .56 ? 2 : u < .72 ? 3 : u < .88 ? 4 : 5;
+}
+const AB_REWARDS = [
+  [1000, "Comet flag + the “Ability Seeker” title"],
+  [5000, "Solar Flare theme + Phoenix flag"],
+  [15000, "Nova flag + the “Tech Lord” title"],
+  [40000, "Supernova theme + the “Grandmaster” title"],
+  [100000, "Vortex flag + the “Ascended” title"],
+];
+const shield = () => SHIELD - 3 * lv("bastion"); // flags in a row for a shield (25 off the ability map)
+let abLoadTimer = 0;
 const DENSITY = 0.16;    // fraction of mines
 
 
@@ -347,7 +669,8 @@ const FLAG_TYPES = ["Pennant", "Banner", "Swallowtail", "Wave", "Pirate", "Strip
   "Star", "Heart", "Bolt", "Diamond", "Target", "Moon", "Flame", "Shield", "Legend", "Sun",
   "Snowflake", "Tree", "Sword", "Infinity", "Eye", "Trophy", "Galaxy", "Gold",
   "Smile", "Peace", "Music", "Rocket", "Cat", "Atom", "Clover",
-  "Gear", "Arrow", "Skull", "Leaf", "Anchor", "Key", "Hourglass", "Plus", "Castle", "Mountain", "Drop", "Hexagon"];
+  "Gear", "Arrow", "Skull", "Leaf", "Anchor", "Key", "Hourglass", "Plus", "Castle", "Mountain", "Drop", "Hexagon",
+  "Comet", "Phoenix", "Nova", "Vortex"];
 // one unlock rule per flag type, in the same order
 const UNLOCKS = [
   { how: "Free", ok: () => true },
@@ -396,6 +719,10 @@ const UNLOCKS = [
   { how: "50,000 tiles", ok: p => p.tiles >= 50000 },
   { how: "2,000 earned", ok: p => p.earned >= 2000 },
   { how: "150,000 earned", ok: p => p.earned >= 150000 },
+  { how: "1,000 ability-map points", ok: p => p.abil >= 1000 },
+  { how: "5,000 ability-map points", ok: p => p.abil >= 5000 },
+  { how: "15,000 ability-map points", ok: p => p.abil >= 15000 },
+  { how: "100,000 ability-map points", ok: p => p.abil >= 100000 },
 ];
 // ====================
 
@@ -546,7 +873,7 @@ if (FIREBASE_CONFIG) {
     ref.child("cells").on("child_added", got, failed);
     ref.child("cells").on("child_changed", got);
     ref.child("cells").on("child_removed", s => setLocal(s.key, null));
-    ref.child("players").on("value", s => { players = s.val() || {}; draw(); }, failed);
+    ref.child("players").on("value", s => { players = s.val() || {}; abSync(); draw(); }, failed);
   } catch (e) {
     ref = null;
     msg = "Firebase error: " + e.message;
@@ -556,6 +883,7 @@ if (FIREBASE_CONFIG) {
 if (!ref) {
   for (const [k, v] of load(BOARD + SEED, [])) setLocal(k, v);
   players = load(BOARD + SEED + "p", {});
+  abSync();
 }
 
 // ===== sounds and floating points =====
@@ -571,6 +899,7 @@ function sound(kind) {
   const [from, to, length, loud] = {
     dig: [330, 290, .05, .035], flag: [520, 660, .08, .04],
     wrong: [250, 200, .14, .045], mine: [150, 80, .25, .07],
+    tier: [330, 880, .3, .06], lost: [320, 80, .45, .07], pick: [440, 990, .26, .06], found: [600, 1250, .32, .06],
   }[kind];
   const osc = audio.createOscillator(), vol = audio.createGain(), t = audio.currentTime;
   osc.type = "sine";
@@ -604,48 +933,785 @@ function pop(text, color) {
   setTimeout(() => el.remove(), 800);
 }
 
+// ===== ability map: Rush, drafts, the tree and power-ups =====
+const EASE = "cubic-bezier(.23,1,.32,1)";
+const abEl = (tag, cls = "", text = "") => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+const od = () => performance.now() < perk.od ? 3 : 1; // Overdrive triples your points
+
+// Rush: every correct move adds to it. After a short hold it drains, and the higher it is the faster it drains.
+const RUSH_BASE = .8, RUSH_ACCEL = .07; // drain per second, and extra drain per point
+const rushHold = () => 1 + .4 * lv("overclock");
+const rushBase = () => RUSH_BASE * (1 - .1 * lv("overclock"));
+// [streak needed, name, color, points x, mine penalty x]
+const RUSH_TIERS = [
+  [0, "", "#9ca3af", 1, 1], [5, "HEATING UP", "#fbbf24", 1.1, 1.25], [12, "ON FIRE", "#fb923c", 1.25, 1.5],
+  [25, "BLAZING", "#ef4444", 1.5, 2], [40, "INFERNO", "#ff3d9a", 1.8, 2.75], [60, "SUPERNOVA", "#22d3ee", 2.2, 3.5], [90, "GODSPEED", "#ffffff", 3, 5],
+];
+let rush = { h: 0, t: 0, peak: 0 }, rushRaf = 0, rushTier = 0;
+const rushShown = {};
+const tierOf = h => RUSH_TIERS.reduce((t, [need], i) => h >= need ? i : t, 0);
+function rushAt(now = performance.now()) { // the streak right now, after any draining
+  if (!AB_ON || rush.h <= 0) return 0;
+  if (abHold) now = abHoldAt; // frozen while a menu is open
+  const idle = (now - rush.t) / 1000 - rushHold();
+  if (idle <= 0) return rush.h;
+  const c = rushBase() / RUSH_ACCEL; // closed form of: dh/dt = -(base + accel * h)
+  return Math.max(0, (rush.h + c) * Math.exp(-RUSH_ACCEL * idle) - c);
+}
+function rushMult() { // [points x, mine penalty x] at this moment
+  if (!AB_ON) return [1, 1];
+  const t = tierOf(rushAt()), [, , , pm, mm] = RUSH_TIERS[t];
+  return [t ? Math.round(pm * (1 + .1 * lv("afterburner")) * 100) / 100 : 1, mm];
+}
+const rushKick = () => { if (!rushRaf) rushRaf = requestAnimationFrame(rushTick); };
+function rushText(id, v) { if (rushShown[id] !== v) { rushShown[id] = v; $(id).textContent = v; } }
+function rushTick() {
+  rushRaf = 0;
+  const now = performance.now(), h = rushAt(now), t = tierOf(h), w = $("rush");
+  if (t !== rushTier) { rushTier = t; document.body.dataset.rush = t; } // it drained down a tier
+  w.classList.toggle("on", h >= 3);
+  if (w.dataset.tier != t) w.dataset.tier = t;
+  const [lo, name] = RUSH_TIERS[t], [pm, mm] = rushMult(), hi = (RUSH_TIERS[t + 1] || [lo + 30])[0];
+  $("r-fill").style.transform = `scaleX(${Math.max(0, Math.min(1, (h - lo) / (hi - lo)))})`;
+  rushText("r-num", Math.floor(h));
+  rushText("r-name", name || "WARMING UP");
+  rushText("r-mult", `PTS ×${pm}\nMINES ×${mm}`);
+  const idle = (now - rush.t) / 1000 - rushHold();
+  rushText("r-drain", h <= 0 ? "" : abHold ? "⏸ PAUSED" : idle <= 0 ? "▶ HOLD IT" : `▼ −${(rushBase() + RUSH_ACCEL * h).toFixed(1)}/s`);
+  if (h > 0) rushRaf = requestAnimationFrame(rushTick);
+}
+function rushAnnounce(text, color, size) { // the big word that slams in for a moment
+  const b = $("rush-banner");
+  b.textContent = text;
+  b.style.cssText = `font-size:${size}px;color:${color};text-shadow:0 0 3px #000,0 0 3px #000,3px 3px 0 #000`;
+  b.getAnimations().forEach(a => a.cancel());
+  b.animate(REDUCE.matches ? [{ opacity: 0 }, { opacity: 1, offset: .2 }, { opacity: 1, offset: .7 }, { opacity: 0 }] : [
+    { opacity: 0, transform: "translate(-50%,14px) scale(.6)" },
+    { opacity: 1, transform: "translate(-50%,0) scale(1.2)", offset: .16 },
+    { opacity: 1, transform: "translate(-50%,0) scale(1)", offset: .3 },
+    { opacity: 1, transform: "translate(-50%,-8px) scale(1)", offset: .72 },
+    { opacity: 0, transform: "translate(-50%,-30px) scale(1.04)" }], { duration: 1200, easing: EASE });
+}
+function rushUp(to) { // the rare, loud moment: a new tier
+  const [, name, col] = RUSH_TIERS[to];
+  rushAnnounce(name + "!", col, 28 + to * 4);
+  sound("tier");
+  burstAt("rush", [col, "#ffffff", col], 8 + to * 4);
+  if (to >= 3 && !REDUCE.matches) $("rush-flash").animate([{ opacity: 0 }, { opacity: .18 + to * .04, offset: .2 }, { opacity: 0 }], { duration: 480, easing: EASE });
+  if (to >= 5) shake();
+  navigator.vibrate?.(to >= 4 ? [20, 40, 30] : 15);
+}
+function rushAdd(n) {
+  if (!AB_ON) return;
+  const now = performance.now(), was = tierOf(rushAt(now)), h = rushAt(now) + n, to = tierOf(h);
+  rush = { h, t: now, peak: Math.max(rush.peak, h) };
+  rushTier = to; document.body.dataset.rush = to;
+  if (to > was) rushUp(to);
+  if (h >= 3 && !REDUCE.matches) $("r-num").animate([{ transform: `scale(${1.15 + to * .07})` }, { transform: "scale(1)" }], { duration: 170, easing: EASE });
+  if (to >= 2) burst(tapX, tapY, [RUSH_TIERS[to][2], "#ffffff"], 2 + to);
+  rushKick();
+}
+function rushBreak() { // any mistake takes the whole Rush
+  if (!AB_ON) return;
+  const h = rushAt(), t = tierOf(h);
+  rush = { h: 0, t: performance.now(), peak: rush.peak };
+  if (h >= 12) {
+    rushAnnounce("RUSH LOST", "#f87171", 34);
+    sound("lost");
+    burstAt("rush", [RUSH_TIERS[t][2], "#6b7280", "#f87171"], 14);
+    if (!REDUCE.matches) $("rush").animate([{ transform: "translateX(0)" }, { transform: "translateX(-9px)" }, { transform: "translateX(8px)" }, { transform: "translateX(-4px)" }, { transform: "translateX(0)" }], { duration: 300, easing: EASE });
+  }
+  rushKick();
+}
+// menus pause the Rush, so choosing an ability never costs you your streak
+let abHold = 0, abHoldAt = 0;
+const abPause = () => { if (!abHold++) abHoldAt = performance.now(); };
+const abResume = () => { if (abHold && !--abHold && rush.h > 0) rush.t += performance.now() - abHoldAt; };
+
+// ----- saving your abilities -----
+function abSync() { // take your abilities from the saved player record
+  if (!AB_ON) return;
+  const a = (players[myId] || {}).ab;
+  if (a) abState = { abil: { ...(a.abil || {}) }, sp: a.sp | 0, dUsed: a.dUsed | 0, act: { ...(a.act || {}) }, ...(typeof a.eq === "string" ? { eq: a.eq } : {}) };
+  abReady = true;
+}
+function abCommit() {
+  players[myId] = { ...(players[myId] || {}), ab: abState };
+  if (ref) ref.child(`players/${myId}/ab`).set(abState).catch(() => {});
+  else store(BOARD + SEED + "p", players);
+  hud();
+}
+const abPending = () => AB_ON ? Math.max(0, Math.floor(myStats().flags / 10) - abState.dUsed) : 0;
+function resetIn() { // time until Monday 00:00
+  const d = new Date(), dow = (d.getDay() + 6) % 7, next = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 7 - dow);
+  const ms = next - d, days = Math.floor(ms / 864e5), h = Math.floor(ms % 864e5 / 36e5), m = Math.floor(ms % 36e5 / 6e4);
+  return days ? `${days}d ${h}h` : `${h}h ${m}m`;
+}
+
+// ----- the small panel at the top -----
+const abShown = {};
+function abText(id, v) { if (abShown[id] !== v) { abShown[id] = v; $(id).textContent = v; } }
+let abAnnounced = null;
+function abHud() {
+  if (!AB_ON) return;
+  const flags = myStats().flags, pend = abPending(), into = flags % 10, now = performance.now();
+  abText("abh-reset", "resets in " + resetIn());
+  abBarSync();
+  abText("abh-flags", pend ? `${pend} draft${pend > 1 ? "s" : ""} ready!` : `${into} / 10 flags to a draft`);
+  abText("abh-sp", abState.sp ? `✦ ${abState.sp} point${abState.sp > 1 ? "s" : ""}` : "");
+  $("abh-fill").style.transform = `scaleX(${pend ? 1 : into / 10})`;
+  $("abh-go").hidden = !pend;
+  abText("abh-go", `⚡ CHOOSE ABILITY${pend > 1 ? " ×" + pend : ""}`);
+  $("ab-btn").classList.toggle("fresh", pend > 0 || abState.sp > 0);
+  const chips = [perk.charm ? "🍀 Next mine is free" : "", now < perk.od ? `🚀 ×3 points ${Math.ceil((perk.od - now) / 1000)}s` : "", now < perk.aegis ? `🛡️ Aegis ${Math.ceil((perk.aegis - now) / 1000)}s` : "", now < perk.frenzy ? `💨 Frenzy ${Math.ceil((perk.frenzy - now) / 1000)}s` : ""].filter(Boolean).join("|");
+  if (abShown.perks !== chips) {
+    abShown.perks = chips;
+    $("abh-perks").replaceChildren(...chips.split("|").filter(Boolean).map(t => abEl("span", "perk", t)));
+  }
+  if (joined && abReady) { // a new draft pops up when you reach 10, 20, 30... flags
+    if (abAnnounced === null) abAnnounced = pend;
+    else if (pend > abAnnounced) { abAnnounced = pend; abMilestone(); }
+    else abAnnounced = pend;
+  }
+}
+function abMilestone() {
+  pop("⚡ ABILITY DRAFT!", "#facc15");
+  burstAt("abhud", ["#22d3ee", "#fb923c", "#4ade80", "#ffffff"], 14);
+  setTimeout(abOpenDraft, 900);
+}
+
+// ----- the draft: pick 1 of 3 (new ability or an upgrade) -----
+const abRng = seed => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const abHash = s => { let h = 2166136261; for (const ch of s) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); return h >>> 0; };
+const abUnlockable = a => !a.req || lv(a.req[0]) >= a.req[1];
+function abMakeOffer() { // the same every time you reopen the same draft
+  const rnd = abRng(abHash(WEEK + myId + abState.dUsed));
+  const pool = ABILITIES.filter(a => lv(a.id) < a.max && (lv(a.id) > 0 || abUnlockable(a))).map(a => ({ id: a.id, kind: lv(a.id) ? "up" : "new" }));
+  for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+  const n = 3 + (lv("scholar") >> 1), out = pool.slice(0, n);
+  if (out.length && !out.some(c => c.kind === "new")) { // always offer something new when there is something new
+    const fresh = pool.find(c => c.kind === "new");
+    if (fresh) out[out.length - 1] = fresh;
+  }
+  if (!out.length) out.push({ kind: "sp" });
+  return out;
+}
+let abBusy = false;
+function abCard(c, i) {
+  const b = abEl("button", "abc");
+  b.style.setProperty("--i", i);
+  if (c.kind === "sp") {
+    b.style.setProperty("--c", "#facc15");
+    b.append(abEl("span", "tag", "BONUS"), abEl("span", "ico", "✦"), abEl("h3", "", "Skill point"),
+      abEl("div", "fx", "Everything is maxed out, so take a free skill point."));
+  } else {
+    const a = ABIL[c.id], l = lv(a.id), fx = abEl("div", "fx");
+    b.style.setProperty("--c", AB_BRANCHES[a.br][1]);
+    if (c.kind === "up") { fx.append(abEl("b", "", a.fx(l)), " → ", abEl("b", "", a.fx(l + 1))); }
+    else fx.append(abEl("b", "", a.fx(1)));
+    b.append(abEl("span", "tag", c.kind === "up" ? `UPGRADE · LV ${l} → ${l + 1}` : "NEW ABILITY"), abEl("span", "ico", a.icon),
+      abEl("h3", "", a.name), fx, abEl("span", "fl", a.flavor));
+  }
+  b.onclick = () => abChoose(c, b);
+  return b;
+}
+function abOpenDraft() {
+  if (!AB_ON || !abPending() || !$("ab-draft").hidden || abBusy) return;
+  abPause();
+  $("abd-sub").textContent = `${abState.dUsed + 1 > 1 ? "Draft #" + (abState.dUsed + 1) + " · " : ""}pick one. New abilities start at level 1, upgrades make one stronger.`;
+  $("abd-cards").replaceChildren(...abMakeOffer().map(abCard));
+  $("ab-draft").hidden = false;
+  sound("tier");
+}
+function abChoose(c, node) {
+  if (abBusy) return;
+  abBusy = true;
+  const r = node.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2, col = node.style.getPropertyValue("--c");
+  [...$("abd-cards").children].forEach(n => n.classList.add(n === node ? "picked" : "dropped"));
+  if (c.kind === "sp") abState.sp++; else abState.abil[c.id] = lv(c.id) + 1;
+  abState.dUsed++;
+  abCommit();
+  sound("pick");
+  abShock(cx, cy, col);
+  burst(cx, cy, [col, "#ffffff", "#facc15"], 34);
+  setTimeout(() => burst(cx, cy, [col, "#ffffff"], 18), 160);
+  navigator.vibrate?.([15, 30, 25]);
+  setTimeout(() => {
+    $("ab-draft").hidden = true; abBusy = false; abResume(); hud();
+    if (c.kind !== "sp") rushAnnounce(`${ABIL[c.id].name.toUpperCase()} LV ${lv(c.id)}`, col, 26);
+    if (abPending()) setTimeout(abOpenDraft, 450);
+    else if (!$("ab-page").hidden) abRenderTree();
+  }, REDUCE.matches ? 200 : 780);
+}
+function abShock(x, y, color, big = 1) { // rings that blast out across the screen
+  if (REDUCE.matches) return;
+  for (let i = 0; i < 3; i++) {
+    const d = abEl("div");
+    d.style.cssText = `position:fixed;left:${x}px;top:${y}px;width:120px;height:120px;margin:-60px 0 0 -60px;border:${2 - i * .5}px solid ${color};border-radius:50%;pointer-events:none;z-index:9;opacity:0`;
+    document.body.append(d);
+    d.animate([{ opacity: .95, transform: "scale(.1)" }, { opacity: 0, transform: `scale(${(9 + i * 3) * big})` }],
+      { duration: 900 + i * 160, delay: i * 90, easing: EASE, fill: "backwards" }).onfinish = () => d.remove();
+  }
+}
+function screenFlash(color, alpha) {
+  if (REDUCE.matches) return;
+  const d = abEl("div");
+  d.style.cssText = `position:fixed;inset:0;background:${color};pointer-events:none;z-index:8;opacity:0`;
+  document.body.append(d);
+  d.animate([{ opacity: 0 }, { opacity: alpha, offset: .2 }, { opacity: 0 }], { duration: 520, easing: EASE }).onfinish = () => d.remove();
+}
+
+// ----- the tree page -----
+let abSel = null;
+const SVGNS = "http://www.w3.org/2000/svg";
+function abOpenTree() {
+  if (!AB_ON || !$("ab-page").hidden) return;
+  abPause(); abRenderTree();
+  $("ab-page").hidden = false; $("ab-page").scrollTop = 0;
+}
+function abCloseTree() { if ($("ab-page").hidden) return; $("ab-page").hidden = true; abResume(); }
+function abNode(a) {
+  const l = lv(a.id), unl = abUnlockable(a);
+  const b = abEl("button", "abn " + (l >= a.max ? "max" : l ? "own" : unl ? "ready" : "locked") + (abSel === a.id ? " sel" : ""));
+  b.style.gridRow = a.r + 1; b.style.gridColumn = a.c + 1; b.dataset.id = a.id;
+  b.setAttribute("aria-label", `${a.name}, level ${l} of ${a.max}`);
+  const pips = abEl("span", "pips");
+  for (let i = 0; i < a.max; i++) pips.append(abEl("i", i < l ? "on" : ""));
+  b.append(abEl("span", "ico", a.icon), abEl("span", "nm", a.name), pips);
+  b.onclick = () => { abSel = a.id; abRenderTree(); };
+  return b;
+}
+function abRenderTree() {
+  const stats = allStats();
+  $("ab-sp").textContent = `✦ ${abState.sp} skill point${abState.sp === 1 ? "" : "s"}`;
+  $("ab-info").textContent = `Resets in ${resetIn()} · ${abState.dUsed} draft${abState.dUsed === 1 ? "" : "s"} used`;
+  $("ab-draft-go").hidden = !abPending();
+  const box = $("ab-branches");
+  box.replaceChildren(...Object.entries(AB_BRANCHES).map(([br, [label, color]], i) => {
+    const sec = abEl("div", "abb"), grid = abEl("div", "abg"), svg = document.createElementNS(SVGNS, "svg");
+    sec.style.setProperty("--c", color); sec.style.setProperty("--i", i);
+    svg.setAttribute("viewBox", "0 0 3 3"); svg.setAttribute("preserveAspectRatio", "none");
+    for (const a of ABILITIES.filter(a => a.br === br && a.req)) {
+      const p = ABIL[a.req[0]], line = document.createElementNS(SVGNS, "line");
+      line.setAttribute("x1", p.c + .5); line.setAttribute("y1", p.r + .5); line.setAttribute("x2", a.c + .5); line.setAttribute("y2", a.r + .5);
+      if (lv(p.id) >= a.req[1]) line.setAttribute("class", "lit");
+      svg.append(line);
+    }
+    grid.append(svg, ...ABILITIES.filter(a => a.br === br).map(abNode));
+    sec.append(abEl("h3", "", label + " TREE"), grid);
+    return sec;
+  }));
+  // details of the selected ability
+  const d = $("ab-detail"), a = ABIL[abSel];
+  if (!a) d.replaceChildren(abEl("span", "", "Tap an ability to see what it does. Spend skill points to learn or upgrade it. You get a point from every 25 flags and from Ability Orbs."));
+  else {
+    const l = lv(a.id), unl = abUnlockable(a), can = abState.sp > 0 && unl && l < a.max;
+    const go = abEl("button", "", l >= a.max ? "★ Maxed out" : `${l ? "Upgrade" : "Learn"} · 1 skill point`);
+    go.disabled = !can; go.onclick = () => abSpend(a.id);
+    d.replaceChildren(abEl("b", "", `${a.icon} ${a.name}`), abEl("small", "", ` · ${AB_BRANCHES[a.br][0]} · level ${l} of ${a.max}`),
+      abEl("div", "", l ? "Now: " + a.fx(l) : "Not learned yet"),
+      l < a.max ? abEl("div", "", "Next: " + a.fx(l + 1)) : abEl("div", "", "Fully upgraded."),
+      ...(unl ? [] : [abEl("div", "", `🔒 Needs ${ABIL[a.req[0]].name} level ${a.req[1]}`)]), go);
+  }
+  abRenderActives();
+  // everything you have
+  const mine = ABILITIES.filter(a => lv(a.id));
+  $("ab-active").replaceChildren(...(mine.length ? mine.map(a => {
+    const row = abEl("div", "ab-rw"); row.style.borderLeft = `4px solid ${AB_BRANCHES[a.br][1]}`;
+    row.append(abEl("span", "", `${a.icon} ${a.name} · Lv ${lv(a.id)}`), abEl("small", "", a.fx(lv(a.id))));
+    return row;
+  }) : [abEl("small", "", "None yet. Place 10 flags to get your first draft.")]));
+  // rewards
+  const earned = stats.abil || 0;
+  $("ab-rewards").replaceChildren(...AB_REWARDS.map(([need, text]) => {
+    const row = abEl("div", "ab-rw" + (earned >= need ? " done" : "")), left = abEl("div");
+    left.append(abEl("span", "", `${earned >= need ? "✅" : "🔒"} ${need.toLocaleString()} · ${text}`));
+    const bar = abEl("i"), fill = abEl("b"); fill.style.width = Math.min(100, 100 * earned / need) + "%"; bar.append(fill);
+    left.append(bar); left.style.flex = "1";
+    row.append(left);
+    return row;
+  }));
+  $("ab-rewards").append(abEl("small", "", `You have ${earned.toLocaleString()} ability-map points so far. ⅛ of them also counts toward your total score.`));
+  $("ab-pus").replaceChildren(...[["💎 Gem Cache", "bonus points"], ["🔮 Ability Orb", "+1 skill point"], ["🍀 Lucky Charm", "your next mine is free"],
+    ["⏳ Time Warp", "clears your strikes and lockout"], ["🚀 Overdrive", "triple points for 15 seconds"]].map(([n, t]) => {
+    const row = abEl("div", "ab-rw"); row.append(abEl("span", "", n), abEl("small", "", t)); return row;
+  }), abEl("small", "", "They hide under safe squares across the map. Open squares to find them, and look for the little icon."));
+}
+function abSpend(id) {
+  const a = ABIL[id];
+  if (!(abState.sp > 0 && abUnlockable(a) && lv(id) < a.max)) return;
+  abState.sp--; abState.abil[id] = lv(id) + 1;
+  abCommit(); sound("pick"); abRenderTree();
+  const n = document.querySelector(`.abn[data-id="${id}"]`);
+  if (!n) return;
+  n.classList.add("lvup");
+  const r = n.getBoundingClientRect(), col = AB_BRANCHES[a.br][1];
+  abShock(r.left + r.width / 2, r.top + r.height / 2, col, .7);
+  burst(r.left + r.width / 2, r.top + r.height / 2, [col, "#ffffff", "#facc15"], 22);
+  if (lv(id) >= a.max) { burst(r.left + r.width / 2, r.top + r.height / 2, ["#facc15", "#ffffff"], 26); sound("tier"); }
+}
+
+// ----- power-ups -----
+function puFound(f) {
+  const [name, icon, color] = PU[f.t];
+  const sx = innerWidth / 2 + (f.x + .5 - camX) * zoom, sy = innerHeight / 2 + (f.y + .5 - camY) * zoom;
+  const px = Math.min(innerWidth - 50, Math.max(50, sx)), py = Math.min(innerHeight - 130, Math.max(110, sy));
+  sound("found");
+  abShock(px, py, color, .65);
+  burst(px, py, [color, "#ffffff", "#facc15"], 24);
+  screenFlash(color, .16);
+  const text = [`+${f.gain} points`, "+1 skill point", "Next mine is free", "Strikes cleared", `×3 points for ${f.secs}s`][f.t] + (f.extra ? " · +1 bonus point!" : "");
+  const ic = abEl("div", "pu-rise", icon), lab = abEl("div", "pu-label", `${name}: ${text}`);
+  ic.style.left = px + "px"; ic.style.top = py + "px"; lab.style.left = px + "px"; lab.style.top = py + 34 + "px"; lab.style.color = color;
+  document.body.append(ic, lab);
+  if (REDUCE.matches) { ic.animate([{ opacity: 1 }, { opacity: 1, offset: .7 }, { opacity: 0 }], { duration: 1500 }).onfinish = () => ic.remove(); lab.animate([{ opacity: 1 }, { opacity: 1, offset: .7 }, { opacity: 0 }], { duration: 1500 }).onfinish = () => lab.remove(); return; }
+  ic.animate([{ opacity: 0, transform: "translate(-50%,-50%) scale(.3) rotate(-90deg)" }, { opacity: 1, transform: "translate(-50%,-70%) scale(1.7) rotate(8deg)", offset: .25 },
+    { opacity: 1, transform: "translate(-50%,-110%) scale(1.2)", offset: .7 }, { opacity: 0, transform: "translate(-50%,-170%) scale(1)" }], { duration: 1500, easing: EASE }).onfinish = () => ic.remove();
+  lab.animate([{ opacity: 0, transform: "translate(-50%,16px) scale(.7)" }, { opacity: 1, transform: "translate(-50%,0) scale(1.1)", offset: .2 },
+    { opacity: 1, transform: "translate(-50%,-6px) scale(1)", offset: .75 }, { opacity: 0, transform: "translate(-50%,-30px)" }], { duration: 1700, easing: EASE }).onfinish = () => lab.remove();
+}
+function abIntro() { // the title that slams in when you arrive
+  const box = $("ab-intro");
+  box.replaceChildren();
+  if (!REDUCE.matches) [["#22d3ee", 22], ["#fb923c", 50], ["#4ade80", 78]].forEach(([col, top], i) => {
+    const bar = abEl("i"); bar.style.background = col; bar.style.top = `calc(${top}% - 23px)`;
+    box.append(bar);
+    bar.animate([{ transform: "translateX(-105%)" }, { transform: "translateX(105%)" }], { duration: 900, delay: i * 120, easing: "cubic-bezier(.77,0,.175,1)" });
+  });
+  const title = abEl("b");
+  [..."ABILITY MAP"].forEach((ch, i) => {
+    const s = abEl("span", "", ch === " " ? " " : ch); s.style.display = "inline-block"; title.append(s);
+    if (!REDUCE.matches) s.animate([{ opacity: 0, transform: "translateY(-80px) scale(2.4) rotate(-14deg)" }, { opacity: 1, transform: "none" }], { duration: 560, delay: 250 + i * 45, easing: EASE, fill: "backwards" });
+  });
+  box.append(title, abEl("small", "", `3 trees · 15 abilities · hidden power-ups · resets in ${resetIn()}`));
+  box.animate([{ opacity: 1 }, { opacity: 1, offset: .78 }, { opacity: 0 }], { duration: 2600 });
+}
+
+// ===== active abilities: pick up to 3, use them with the buttons or the 1 2 3 keys =====
+const SKINS = ["Basic", "Bronze", "Silver", "Gold", "Prismatic"], SKIN_COL = ["#9ca3af", "#cd7f32", "#e5e7eb", "#facc15", "#f43f5e"];
+const RAINBOW = ["#f43f5e", "#facc15", "#4ade80", "#22d3ee", "#fb923c"];
+const skinCols = l => l >= 5 ? RAINBOW : [SKIN_COL[l - 1], "#ffffff"];
+// id, name, icons by level, targeted?, cooldown seconds, what it does at a level
+const ACTIVES = [
+  ["bomb", "Bomb", ["💣", "💣", "🧨", "☄️", "🌋"], true, l => 44 - 4 * l, l => `Blast a radius-${[2, 2.5, 3, 3.5, 4.5][l - 1]} circle: safe squares open and mines get flagged for you.`],
+  ["laser", "Laser", ["🔦", "🔦", "💡", "🔆", "🌟"], true, l => 32 - 2 * l, l => `Clear a cross through any square, ${[4, 6, 8, 10, 13][l - 1]} squares each way. Mines on the line get flagged.`],
+  ["scan", "Scanner", ["📡", "📡", "🛰️", "🔭", "🪐"], true, l => 24 - 2 * l, l => `Show every hidden mine within ${6 + 2 * l} squares for ${5 + l} seconds.`],
+  ["sweep", "Sweep", ["🧹", "🧹", "🪄", "✨", "🌠"], false, l => 44 - 4 * l, l => `Flag the ${[3, 4, 5, 6, 8][l - 1]} closest mines on the edge of what you have opened.`],
+  ["aegis", "Aegis", ["🛡️", "🛡️", "🔰", "⚜️", "💠"], false, l => 65 - 5 * l, l => `Mines can't hurt you for ${6 + 2 * l} seconds: no penalty, no strike, no lost streak.`],
+  ["surge", "Surge", ["⏱️", "⏱️", "⚡", "🔥", "☀️"], false, l => 54 - 4 * l, l => `Rush jumps +${8 + 4 * l} and holds still for ${2 + l} seconds.`],
+  ["drone", "Drone Swarm", ["🚁", "🚁", "🛸", "👾", "🌌"], false, l => 64 - 4 * l, l => `Launch ${[1, 1, 2, 2, 3][l - 1]} drone${l > 2 ? "s" : ""} for ${10 + 4 * l}s. They fly to the edge of your cleared area and dig safe squares or flag mines for you.`],
+  ["storm", "Chain Lightning", ["⚡", "⚡", "🌩️", "⛈️", "🌀"], true, l => 37 - 3 * l, l => `Strike a square and arc through ${[4, 6, 8, 10, 14][l - 1]} nearby unopened squares: safe ones open, mines get flagged.`],
+  ["jackpot", "Jackpot", ["🎰", "🎰", "💰", "👑", "💎"], false, l => 86 - 6 * l, l => `Spin for a random prize${l >= 3 ? ` (${l >= 5 ? 3 : 2} spins)` : ""}: bonus points, skill points, a charm, Overdrive or a Time Warp.`],
+  ["rewind", "Rewind", ["⏪", "⏪", "🔄", "⏳", "🕰️"], false, l => 68 - 4 * l, l => `Clears your strikes and lockout and gives a Lucky Charm${l >= 2 ? `, plus ${(l - 1) * 3}s of Aegis` : ""}.`],
+  ["beacon", "Beacon", ["🧭", "🧭", "📍", "🗼", "🎆"], false, l => 28 - 2 * l, l => `Marks the safe squares on the edge of your cleared area within ${5 + 2 * l} squares for ${6 + l} seconds.`],
+  ["frenzy", "Frenzy", ["💨", "💨", "🔥", "🌪️", "💫"], false, l => 58 - 4 * l, l => `For ${6 + 2 * l}s every dig opens ${2 + (l >> 1)} extra squares and scores +30%.`],
+].map(([id, name, icons, target, cd, fx]) => ({ id, name, icons, target, cd, fx }));
+const ACT = Object.fromEntries(ACTIVES.map(a => [a.id, a]));
+const actLv = id => (abState.act || {})[id] || 1;
+const effLv = l => Math.min(5, l + (lv("power") >> 1)); // Overcharge makes actives work a level higher
+const slots = () => 3 + lv("slot");
+const eqList = () => (typeof abState.eq === "string" ? abState.eq : "bomb,scan,sweep").split(",").filter(id => ACT[id]).slice(0, slots());
+const cd = {}, cdTotal = {};
+let aimId = null, scan = null, beacon = null, barRaf = 0, barSig = "";
+const aegisOn = () => performance.now() < perk.aegis;
+
+function areaCells(id, x, y, l = effLv(actLv(id))) {
+  const out = [];
+  if (id === "laser") { const n = [4, 6, 8, 10, 13][l - 1]; for (let i = -n; i <= n; i++) { out.push([x + i, y]); if (i) out.push([x, y + i]); } }
+  else { const r = id === "bomb" ? [2, 2.5, 3, 3.5, 4.5][l - 1] : 6 + 2 * l, k = Math.ceil(r); for (let dx = -k; dx <= k; dx++) for (let dy = -k; dy <= k; dy++) if (Math.hypot(dx, dy) <= r) out.push([x + dx, y + dy]); }
+  return out.filter(([a, b]) => inside(a, b));
+}
+const cellScreen = (x, y) => [innerWidth / 2 + (x + .5 - camX) * zoom, innerHeight / 2 + (y + .5 - camY) * zoom];
+
+function slotEl(id, i) {
+  const A = ACT[id], l = actLv(id), b = abEl("button", `slot skin sk${l}`);
+  b.dataset.id = id; b.title = `${A.name} · ${SKINS[l - 1]} level ${l} · ${A.cd(l)}s cooldown`;
+  b.append(abEl("span", "ic", A.icons[l - 1]), abEl("kbd", "", String(i + 1)), abEl("i", "cd"), abEl("b", "cdt"));
+  b.onclick = () => useActive(id);
+  return b;
+}
+function abBarSync() {
+  const eq = eqList(), sig = eq.map(id => id + actLv(id)).join();
+  if (sig === barSig) return;
+  barSig = sig;
+  $("abar").replaceChildren(...eq.map(slotEl), ...(eq.length ? [] : [abEl("button", "slot skin sk1 empty", "No active ability equipped")]));
+  if (aimId && !eq.includes(aimId)) setAim(null);
+  abBarKick();
+}
+function abBarKick() { if (!barRaf) barRaf = requestAnimationFrame(barTick); }
+function barTick() {
+  barRaf = 0;
+  const now = performance.now();
+  let busy = false;
+  for (const s of $("abar").children) {
+    const id = s.dataset.id;
+    if (!id) continue;
+    const left = (cd[id] || 0) - now, ready = left <= 0;
+    s.querySelector(".cd").style.transform = `scaleY(${ready ? 0 : Math.min(1, left / (cdTotal[id] || 1))})`;
+    const txt = ready ? "" : String(Math.ceil(left / 1000)), t = s.querySelector(".cdt");
+    if (t.textContent !== txt) t.textContent = txt;
+    if (ready && s._cooling) { s._cooling = false; if (!REDUCE.matches) s.animate([{ transform: "scale(1.25)" }, { transform: "scale(1)" }], { duration: 300, easing: EASE }); }
+    if (!ready) { s._cooling = true; busy = true; }
+  }
+  if (scan) { if (now < scan.until) busy = true; else scan = null; draw(); }
+  if (beacon) { if (now < beacon.until) busy = true; else beacon = null; draw(); }
+  if (busy) barRaf = requestAnimationFrame(barTick);
+}
+function setAim(id) {
+  aimId = id;
+  document.body.classList.toggle("aiming", !!id);
+  for (const s of $("abar").children) s.classList.toggle("aim", s.dataset.id === id);
+  if (id) pop(`${ACT[id].name}: pick a square`, SKIN_COL[actLv(id) - 1]);
+  draw();
+}
+function useActive(id) {
+  if (!AB_ON || !joined || !$("ab-draft").hidden || !$("ab-page").hidden || !eqList().includes(id)) return;
+  const slot = [...$("abar").children].find(s => s.dataset.id === id);
+  if ((cd[id] || 0) > performance.now()) { if (slot && !REDUCE.matches) slot.animate([{ transform: "translateX(-4px)" }, { transform: "translateX(4px)" }, { transform: "translateX(0)" }], { duration: 160, easing: EASE }); return; }
+  if (waitLeft()) return;
+  if (ACT[id].target) return setAim(aimId === id ? null : id);
+  runActive(id);
+}
+function runActive(id, x, y) {
+  const A = ACT[id], l = actLv(id), el = effLv(l), now = performance.now(), cols = skinCols(l), main = SKIN_COL[l - 1];
+  const [pm] = rushMult(), mult = pm * od(), ms = A.cd(l) * 1000 * (1 - .08 * lv("cool"));
+  let sx = innerWidth / 2, sy = innerHeight / 2;
+  if (A.target) [sx, sy] = cellScreen(x, y);
+  if (id === "bomb" || id === "laser") {
+    const changes = {};
+    let pts = 0, flagged = 0, opened = 0;
+    for (const [cx, cy] of areaCells(id, x, y, el)) {
+      const k = cx + "_" + cy;
+      if (cells.has(k) || changes[k]) continue;
+      if (isMine(cx, cy)) { changes[k] = 10 + myFlag(); pts += POINTS.goodFlag; flagged++; }
+      else { changes[k] = OPEN; pts += Math.max(1, count(cx, cy)); opened++; }
+    }
+    if (!Object.keys(changes).length) return pop("Nothing left to clear there", "#9ca3af");
+    save(changes, Math.round(pts * mult), 0, `${A.icons[l - 1]} ${opened} opened · ${flagged} flagged`);
+    if (id === "bomb") { shake(); abShock(sx, sy, main, .9 + l * .2); screenFlash(main, .1 + l * .04); burst(sx, sy, cols, 20 + l * 8); setTimeout(() => burst(sx, sy, cols, 14 + l * 4), 120); }
+    else { abShock(sx, sy, main, .6 + l * .1); burst(sx, sy, cols, 18 + l * 5); if (l >= 4) screenFlash(main, .12); }
+  } else if (id === "scan") {
+    scan = { x, y, r: 6 + 2 * el, until: now + (5 + el) * 1000, l };
+    abShock(sx, sy, main, 1 + l * .25); burst(sx, sy, cols, 12 + l * 3);
+  } else if (id === "sweep") {
+    const ref = lastAct ? [lastAct.x, lastAct.y] : [Math.round(camX), Math.round(camY)], found = [];
+    for (let dx = -40; dx <= 40; dx++) for (let dy = -40; dy <= 40; dy++) {
+      const px = ref[0] + dx, py = ref[1] + dy, k = px + "_" + py;
+      if (!inside(px, py) || cells.has(k) || !isMine(px, py)) continue;
+      if (around(px, py).some(([a, b]) => cells.has(a + "_" + b))) found.push([px, py, dx * dx + dy * dy]);
+    }
+    found.sort((a, b) => a[2] - b[2]);
+    const pick = found.slice(0, [3, 4, 5, 6, 8][el - 1]);
+    if (!pick.length) return pop("No mines on the edge nearby", "#9ca3af");
+    const changes = {};
+    for (const [px, py] of pick) changes[px + "_" + py] = 10 + myFlag();
+    save(changes, Math.round(POINTS.goodFlag * pick.length * mult), 0, `${A.icons[l - 1]} ${pick.length} mines flagged`);
+    pick.forEach(([px, py], i) => setTimeout(() => { const [fx, fy] = cellScreen(px, py); burst(fx, fy, cols, 8); abShock(fx, fy, main, .25); }, i * 90));
+  } else if (id === "aegis") {
+    perk.aegis = now + (6 + 2 * el) * 1000;
+    abShock(sx, sy, main, 1.6); burst(sx, sy, cols, 20 + l * 4); screenFlash(main, .1);
+    rushAnnounce(`AEGIS · ${6 + 2 * el}s`, main, 28);
+  } else if (id === "surge") {
+    rushAdd(8 + 4 * el);
+    rush.t = now + (2 + el) * 1000; // holds still for a moment
+    abShock(sx, sy, main, 1.3); burst(sx, sy, cols, 22 + l * 4); screenFlash(main, .12);
+    rushAnnounce("SURGE!", main, 34);
+  } else if (id === "drone") {
+    launchDrones(l, el);
+    abShock(sx, sy, main, 1.2); burst(sx, sy, cols, 16 + l * 4);
+    rushAnnounce(`DRONES AWAY`, main, 28);
+  } else if (id === "storm") {
+    if (!chainZap(x, y, [4, 6, 8, 10, 14][el - 1], main, true, l)) return pop("Nothing to strike there", "#9ca3af");
+    shake(); abShock(sx, sy, main, .8 + l * .2); screenFlash(main, .08 + l * .03);
+  } else if (id === "jackpot") {
+    const spins = el >= 5 ? 3 : el >= 3 ? 2 : 1, pros = 1 + .25 * lv("prospector");
+    let gain = 0;
+    for (let i = 0; i < spins; i++) {
+      const r = Math.random(), f = { x: Math.round(camX) + (i - (spins - 1) / 2) * 3, y: Math.round(camY) - 1 };
+      if (r < .1 + .03 * el) { f.t = 1; abState.sp++; }
+      else if (r < .24 + .03 * el) { f.t = 2; perk.charm = true; }
+      else if (r < .34 + .03 * el) { f.t = 3; warpNext = true; }
+      else if (r < .46 + .03 * el) { f.t = 4; f.secs = 10 + 3 * el; perk.od = Math.max(now, perk.od) + f.secs * 1000; }
+      else { f.t = 0; f.gain = Math.round((25 + Math.random() * 45) * el * pros); gain += f.gain; }
+      setTimeout(() => puFound(f), 250 + i * 500);
+    }
+    abCommit();
+    save({}, gain, 0, `🎰 jackpot!`);
+    burst(sx, sy, cols, 26); abShock(sx, sy, main, 1.1);
+  } else if (id === "rewind") {
+    warpNext = true; perk.charm = true;
+    if (el >= 2) perk.aegis = Math.max(now, perk.aegis) + (el - 1) * 3000;
+    save({}, 0, 0);
+    abShock(sx, sy, main, 1.4); burst(sx, sy, cols, 22); screenFlash(main, .1);
+    rushAnnounce("REWIND", main, 32);
+  } else if (id === "beacon") {
+    const cx = lastAct ? lastAct.x : Math.round(camX), cy = lastAct ? lastAct.y : Math.round(camY);
+    beacon = { x: cx, y: cy, r: 5 + 2 * el, until: now + (6 + el) * 1000, l };
+    abShock(sx, sy, main, 1.2); burst(sx, sy, cols, 14);
+  } else if (id === "frenzy") {
+    perk.frenzy = now + (6 + 2 * el) * 1000; perk.frenzyN = 2 + (el >> 1);
+    abShock(sx, sy, main, 1.4); burst(sx, sy, cols, 24 + l * 3); screenFlash(main, .12);
+    rushAnnounce("FRENZY!", main, 34);
+  }
+  cd[id] = now + ms; cdTotal[id] = ms;
+  if (Math.random() < .05 * lv("recharge")) { cd[id] = 0; setTimeout(() => pop("♻️ Recharged!", "#2dd4bf"), 300); }
+  sound(l >= 4 ? "tier" : "found");
+  navigator.vibrate?.(id === "bomb" ? [30, 30, 40] : 15);
+  if (aimId) setAim(null);
+  abBarKick(); hud();
+}
+
+function abEquip(id) {
+  let list = eqList();
+  if (list.includes(id)) list = list.filter(x => x !== id);
+  else { list.push(id); if (list.length > slots()) list.shift(); } // a full bar swaps out the oldest
+  abState.eq = list.join(",");
+  abCommit(); sound("pick"); abRenderTree();
+}
+function abUpgradeActive(id) {
+  const l = actLv(id);
+  if (l >= 5 || abState.sp < 2) return;
+  abState.sp -= 2; abState.act = { ...(abState.act || {}), [id]: l + 1 };
+  abCommit(); abRenderTree();
+  const card = document.querySelector(`.actc[data-id="${id}"]`);
+  if (card) {
+    card.classList.add("skup");
+    const r = card.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    abShock(cx, cy, SKIN_COL[l], 1); burst(cx, cy, skinCols(l + 1), 30); sound("tier");
+    screenFlash(SKIN_COL[l], .14);
+    rushAnnounce(`${ACT[id].name.toUpperCase()} → ${SKINS[l].toUpperCase()}`, SKIN_COL[l], 30);
+  }
+}
+function abRenderActives() {
+  const eq = eqList();
+  $("act-eq").textContent = `${eq.length} / ${slots()} equipped`;
+  $("ab-actives").replaceChildren(...ACTIVES.map((A, i) => {
+    const l = actLv(A.id), card = abEl("div", `actc skin sk${l}` + (eq.includes(A.id) ? " eq" : ""));
+    card.dataset.id = A.id; card.style.setProperty("--i", i);
+    const head = abEl("h4", "", A.name + " ");
+    head.append(abEl("span", "sn", `${SKINS[l - 1].toUpperCase()} · LV ${l}`));
+    const fx = abEl("div", "fxs", A.fx(l) + ` Cooldown ${A.cd(l)}s.`);
+    const next = abEl("div", "fxs", l < 5 ? `Next (${SKINS[l]}): ${A.fx(l + 1).replace(/^[A-Z]/, c => c)} Cooldown ${A.cd(l + 1)}s.` : "★ Prismatic: fully upgraded.");
+    next.style.opacity = ".7";
+    const eqb = abEl("button", "", eq.includes(A.id) ? "Unequip" : "Equip"), up = abEl("button", "", l >= 5 ? "Maxed" : "Upgrade · 2 points");
+    eqb.onclick = () => abEquip(A.id);
+    up.disabled = l >= 5 || abState.sp < 2; up.onclick = () => abUpgradeActive(A.id);
+    card.append(abEl("span", "ic", A.icons[l - 1]), head, fx, next, (() => { const d = abEl("div", "btns"); d.append(eqb, up); return d; })());
+    return card;
+  }));
+}
+addEventListener("keydown", e => {
+  if (!AB_ON || e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+  if (e.key === "Escape" && aimId) return setAim(null);
+  if (/^[1-5]$/.test(e.key)) { const id = eqList()[+e.key - 1]; if (id) useActive(id); }
+});
+// ===== more abilities: tempo, chain lightning, linked flags and drones =====
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const frenzyOn = () => performance.now() < perk.frenzy;
+let fxScale = 1; // drones score half, so they help without playing the game for you
+const extraMult = (res = 0) => Math.min(1.5, 1 + tempo.x + (frenzyOn() ? .3 : 0) + res); // Tempo, Frenzy and Resonance add up and stop at x1.5
+const bonusMult = () => rushMult()[0] * od();
+// a square you could reach: unopened and touching something opened (or about to be)
+const isFront = (x, y, extra) => inside(x, y) && !cells.has(x + "_" + y) && !(extra && extra[x + "_" + y]) &&
+  ((x === MID && y === MID) || around(x, y).some(([a, b]) => cells.has(a + "_" + b) || (extra && extra[a + "_" + b])));
+const tempo = { last: 0, stack: 0, x: 0 };
+function tempoStep() { // Quickfire, Momentum and Adrenaline: moves in quick succession
+  const now = performance.now(), fast = tempo.last && now - tempo.last < 1200;
+  tempo.stack = fast ? Math.min(15, tempo.stack + 1) : 0; tempo.last = now;
+  tempo.x = fast ? .08 * lv("quick") + .01 * lv("momentum") * tempo.stack : 0;
+  if (fast && lv("adrenaline")) { const s = .15 * lv("adrenaline") * 1000; for (const id in cd) if (cd[id] > now) cd[id] -= s; abBarKick(); }
+  if (tempo.x >= .1 && tempo.stack && tempo.stack % 5 === 0) pop(`🏎️ Tempo +${Math.round(tempo.x * 100)}%`, "#fde047");
+}
+function bolt(pts, col, w = 3) { // a crackling line on the screen
+  const out = [];
+  pts.forEach((p, i) => {
+    out.push(p);
+    if (i < pts.length - 1) { const [a, b] = p, [c, d] = pts[i + 1]; for (let s = 1; s < 3; s++) { const t = s / 3, j = (Math.random() - .5) * Math.min(34, Math.hypot(c - a, d - b) * .4); out.push([a + (c - a) * t + j, b + (d - b) * t - j]); } }
+  });
+  const pl = document.createElementNS(SVGNS, "polyline");
+  pl.setAttribute("points", out.map(p => p.map(Math.round).join(",")).join(" "));
+  pl.setAttribute("fill", "none"); pl.setAttribute("stroke", col); pl.setAttribute("stroke-width", w); pl.setAttribute("stroke-linejoin", "round");
+  pl.style.filter = `drop-shadow(0 0 6px ${col})`;
+  $("fxsvg").append(pl);
+  pl.animate([{ opacity: 1 }, { opacity: 1, offset: .3 }, { opacity: 0 }], { duration: REDUCE.matches ? 200 : 520, easing: EASE }).onfinish = () => pl.remove();
+}
+function chainZap(x, y, n, col = "#f472b6", startHere = false, skin = 1) { // arcs through nearby unopened squares
+  const changes = {}, path = [[x, y]];
+  let cx = x, cy = y, pts = 0, nf = 0, no = 0;
+  for (let i = 0; i < n; i++) {
+    let t = null;
+    if (i === 0 && startHere && isFront(x, y, changes)) t = [x, y];
+    else {
+      let best = 1e9;
+      for (let dx = -7; dx <= 7; dx++) for (let dy = -7; dy <= 7; dy++) {
+        const d = dx * dx + dy * dy;
+        if (d < best && isFront(cx + dx, cy + dy, changes)) { best = d; t = [cx + dx, cy + dy]; }
+      }
+    }
+    if (!t) break;
+    const [tx, ty] = t, k = tx + "_" + ty;
+    if (isMine(tx, ty)) { changes[k] = 10 + myFlag(); pts += POINTS.goodFlag; nf++; }
+    else { changes[k] = OPEN; pts += Math.max(1, count(tx, ty)); no++; }
+    path.push(t); cx = tx; cy = ty;
+  }
+  if (!nf && !no) return false;
+  save(changes, Math.round(pts * bonusMult()), 0, `⚡ ${no} opened · ${nf} flagged`);
+  const sp = path.map(([a, b]) => cellScreen(a, b));
+  bolt(sp, col, 2 + skin * .5);
+  sp.slice(1).forEach(([px, py], i) => setTimeout(() => burst(px, py, [col, "#ffffff"], 5), i * 45));
+  sound("found");
+  return true;
+}
+function afterFlag(x, y) { // passives that fire when you flag a mine
+  const mult = bonusMult(), link = lv("link");
+  if (link) {
+    const near = shuffle(around(x, y).filter(([a, b]) => inside(a, b) && !cells.has(a + "_" + b) && isMine(a, b))).slice(0, link);
+    if (near.length) {
+      const changes = {};
+      for (const [a, b] of near) changes[a + "_" + b] = 10 + myFlag();
+      save(changes, Math.round(POINTS.goodFlag * near.length * mult), 0, `🔗 ${near.length} linked flag${near.length > 1 ? "s" : ""}`);
+      const o = cellScreen(x, y);
+      for (const [a, b] of near) { const p = cellScreen(a, b); bolt([o, p], "#f472b6", 2); burst(p[0], p[1], ["#f472b6", "#ffffff"], 6); }
+    }
+  }
+  const spark = lv("spark");
+  if (spark && Math.random() < .1 * spark) chainZap(x, y, 1 + spark, "#f472b6");
+  const after = lv("aftershock");
+  if (after && Math.random() < .12 * after) {
+    let t = null, best = 1e9;
+    for (let dx = -8; dx <= 8; dx++) for (let dy = -8; dy <= 8; dy++) {
+      const d = dx * dx + dy * dy;
+      if (d < best && isFront(x + dx, y + dy) && !isMine(x + dx, y + dy)) { best = d; t = [x + dx, y + dy]; }
+    }
+    if (t) { const [px, py] = cellScreen(...t), o = cellScreen(x, y); abShock(o[0], o[1], "#f472b6", .5); bolt([o, [px, py]], "#f472b6", 2); dig([t]); }
+  }
+  const ov = lv("overload");
+  if (ov && myStats().flags % 10 === 0) { chainZap(x, y, 3 + 2 * ov, "#fde047", false, 3); shake(); screenFlash("#fde047", .1); }
+}
+// ----- drones -----
+const drones = [];
+let droneRaf = 0;
+function launchDrones(l, el) {
+  const n = Math.min(5, [1, 1, 2, 2, 3][el - 1] + ((lv("bay") + 1) >> 1)), dur = (10 + 4 * el) * 1000 * (1 + .15 * lv("bay")), now = performance.now();
+  const ox = lastAct ? lastAct.x : Math.round(camX), oy = lastAct ? lastAct.y : Math.round(camY);
+  for (let i = 0; i < n; i++) {
+    const e = abEl("div", "drone d" + l, ACT.drone.icons[l - 1]);
+    e.style.setProperty("--sk", SKIN_COL[l - 1]);
+    document.body.append(e);
+    drones.push({ x: ox + i - n / 2, y: oy - 2, tx: ox, ty: oy, until: now + dur, next: now + 500 + i * 300, hit: 0, goal: null, el: e, l, rate: 1400 - 120 * el });
+  }
+  droneRaf || (droneRaf = requestAnimationFrame(droneTick));
+}
+function droneTick() {
+  droneRaf = 0;
+  const now = performance.now();
+  for (let i = drones.length - 1; i >= 0; i--) {
+    const d = drones[i];
+    if (now > d.until) { const [px, py] = cellScreen(d.x, d.y); burst(px, py, skinCols(d.l), 8); d.el.remove(); drones.splice(i, 1); continue; }
+    d.x += (d.tx - d.x) * .12; d.y += (d.ty - d.y) * .12;
+    const [sx, sy] = cellScreen(d.x, d.y);
+    d.el.style.transform = `translate(${sx}px,${sy + Math.sin(now / 180 + i) * 4}px) translate(-50%,-50%)`;
+    if (d.hit && now >= d.hit) { d.hit = 0; droneStrike(d); }
+    else if (!d.hit && now >= d.next && !waitLeft()) droneSeek(d, now);
+  }
+  if (drones.length) droneRaf = requestAnimationFrame(droneTick);
+}
+function droneSeek(d, now) { // pick the nearest square on the edge of your cleared area
+  let best = null, bd = 1e9;
+  for (let dx = -14; dx <= 14; dx++) for (let dy = -14; dy <= 14; dy++) {
+    const px = Math.round(d.x) + dx, py = Math.round(d.y) + dy, dd = dx * dx + dy * dy;
+    if (dd < bd && isFront(px, py) && !drones.some(o => o !== d && o.goal === px + "_" + py)) { bd = dd; best = [px, py]; }
+  }
+  d.next = now + d.rate;
+  if (!best) { if (lastAct) { d.tx = lastAct.x; d.ty = lastAct.y - 1; } return; }
+  d.tx = best[0]; d.ty = best[1]; d.goal = best.join("_"); d.hit = now + Math.min(450, 150 + Math.sqrt(bd) * 40);
+}
+function droneStrike(d) {
+  const x = d.tx, y = d.ty;
+  d.goal = null;
+  if (!inside(x, y) || cells.has(x + "_" + y)) return;
+  const a = cellScreen(d.x, d.y), b = cellScreen(x, y);
+  bolt([a, b], SKIN_COL[d.l - 1], 2);
+  burst(b[0], b[1], skinCols(d.l), 6);
+  fxScale = .5;
+  try {
+    if (isMine(x, y)) save({ [x + "_" + y]: 10 + myFlag() }, Math.round(POINTS.goodFlag * bonusMult()), 0, "🚁 flagged a mine");
+    else dig([[x, y]]);
+  } finally { fxScale = 1; }
+}
+if (AB_ON) setInterval(abHud, 500); // keeps the power-up timers ticking
+
 // changes = new cells, points = score change, flags = correct flags added
-function save(changes, points, flags, note = "") {
+function save(changes, points, flags, note = "", wrongFlag = false) {
+  const free = freePass; freePass = false; // a Lucky Charm made the mine in this click harmless
+  if (fxScale !== 1 && points > 0) points = Math.round(points * fxScale);
   const booms = Object.values(changes).filter(v => v === BOOM).length;
   if (booms) shake();
-  const bad = points === POINTS.badFlag ? 1 : 0; // a wrong flag's square doesn't count as discovered
+  const bad = wrongFlag ? 1 : 0; // a wrong flag's square doesn't count as discovered
   const tiles = bad ? 0 : Object.values(changes).filter(v => v === OPEN).length;
   const now = Date.now();
   recent = recent.filter(r => now - r.time < 60000);
   recent.push({ time: now, tiles });
   const before = myStats().streak;
   let streak = before;
-  const merciful = (booms || bad) && before >= GRACE;
-  if (booms) streak = 0;
-  else if (flags) streak = Math.min(SHIELD, before + 1);
-  else if (bad && before < SHIELD) streak = 0; // an earned shield survives a wrong flag
+  const merciful = (booms || bad) && (before >= GRACE || free);
+  if (booms) { if (!free) streak = 0; }
+  else if (flags) streak = Math.min(shield(), before + 1);
+  else if (bad && before < shield()) streak = 0; // an earned shield survives a wrong flag
   if (flags) {
-    const combo = COMBOS.find(([need]) => streak >= need);
+    const combo = COMBOS.find(([need]) => streak >= Math.max(2, need - lv("combo")));
+    if (AB_ON) points = Math.round(points * (1 + .12 * lv("flagger")));
     if (combo) { points = Math.round(points * combo[1]); note = `x${combo[1]} combo`; }
-    if ((myStats().flags + 1) % 10 === 0) { points += POINTS.tenthFlag; note = `+${POINTS.tenthFlag} flag milestone!`; }
-  }
+    if ((myStats().flags + 1) % 10 === 0) { points += POINTS.tenthFlag + 15 * lv("bounty"); note = `+${POINTS.tenthFlag + 15 * lv("bounty")} flag milestone!`; }
+    if (AB_ON) {
+      const [pm] = rushMult();
+      points = Math.round(points * pm * od() * extraMult(.02 * lv("resonance") * Math.min(streak, 15)));
+      if ((myStats().flags + 1) % 25 === 0) { abState.sp++; abCommit(); setTimeout(() => { pop("✦ +1 skill point", "#fde047"); burstAt("abhud", ["#fde047", "#ffffff"], 10); }, 500); }
+    }
+  } else if (bad && AB_ON) points = Math.round(points * (1 - .2 * lv("forgive")));
   const oldRank = rankName(myStats().score), newRank = rankName(myStats().score + points);
   if (Object.keys(changes).length) {
     if (note) setTimeout(() => pop(note, "#facc15"), 200);
     if (points > 0 && oldRank !== newRank) setTimeout(() => { pop(`Rank up: ${newRank}!`, "#7dd3fc"); burstAt("score", ["#7dd3fc", "#facc15", "#ffffff"], 20); }, 600);
     sound(booms ? "mine" : bad ? "wrong" : flags ? "flag" : "dig");
-    if (booms && before >= SHIELD) { pop("🛡️ Shield saved you!", "#7dd3fc"); burstAt("streak", ["#7dd3fc", "#ffffff"], 12); }
+    if (booms && before >= shield()) { pop("🛡️ Shield saved you!", "#7dd3fc"); burstAt("streak", ["#7dd3fc", "#ffffff"], 12); }
     else if (points) pop((points > 0 ? "+" : "") + points, points > 0 ? "#4ade80" : "#f87171");
-    if (streak === SHIELD && before < SHIELD) setTimeout(() => { pop("🛡️ SHIELD READY!", "#facc15"); burstAt("streak", ["#facc15", "#f97316", "#ffffff"], 18); }, 350);
+    if (streak === shield() && before < shield()) setTimeout(() => { pop("🛡️ SHIELD READY!", "#facc15"); burstAt("streak", ["#facc15", "#f97316", "#ffffff"], 18); }, 350);
   }
   // mistakes (mines and wrong flags) add strikes; correct moves remove them
   let { strikes, good, lock } = myStats();
   if (merciful) {
-    setTimeout(() => pop("🧯 Mercy! No strike", "#7dd3fc"), 300);
+    setTimeout(() => pop(free ? "🍀 Charm saved you!" : "🧯 Mercy! No strike", free ? "#4ade80" : "#7dd3fc"), 300);
   } else if (booms || bad) {
     strikes = Math.min(6, strikes + 1);
     good = 0;
-    lock = lockedUntil = now + Math.min(learners[myId] ? 8 : MAX_WAIT, (learners[myId] ? 1 : FIRST_WAIT) * 2 ** (strikes - 1)) * 1000;
+    lock = lockedUntil = now + Math.min(learners[myId] ? 8 : MAX_WAIT, (learners[myId] ? 1 : FIRST_WAIT) * 2 ** (strikes - 1)) * 1000 * (1 - .15 * lv("reflex"));
   } else if (Object.keys(changes).length && strikes && ++good >= FORGIVE) {
     strikes--;
     good = 0;
   }
+  if (warpNext) { // Time Warp: a clean slate
+    warpNext = false; strikes = 0; good = 0; lock = lockedUntil = 0;
+  }
+  if (AB_ON && joined) { // Rush grows with every correct move and breaks on a mistake
+    if (booms || bad) { if (!free) rushBreak(); }
+    else if (flags) rushAdd(2 + ((lv("rushfuel") + 1) >> 1));
+    else if (tiles) rushAdd(1 + Math.min(4, Math.floor(tiles / 10)) + ((lv("rushfuel") + 1) >> 1));
+  }
   const gain = Math.max(0, points), earned = myStats().earned + gain;
+  if (AB_ON && (points || flags || booms || tiles)) { // weeks reset, so keep lifetime totals on your account (an eighth of the score counts)
+    if (ref) {
+      const inc = firebase.database.ServerValue.increment;
+      firebase.database().ref(`board2/players/${myId}/lifetimeAbility`).update({ earned: inc(gain), score: inc(points),
+        flags: inc(flags), booms: inc(booms), tiles: inc(tiles) }).catch(() => {});
+      for (const [k, v] of Object.entries({ earned: gain, score: points, flags, booms, tiles })) abSession[k] += v;
+      clearTimeout(abLoadTimer); abLoadTimer = setTimeout(async () => { const s = { ...abSession }; await loadOthers(); for (const k in s) abSession[k] -= s[k]; }, 12000);
+    } else {
+      const la = load("msLA", {});
+      for (const [k, v] of Object.entries({ earned: gain, score: points, flags, booms, tiles })) la[k] = (la[k] || 0) + v;
+      store("msLA", la);
+    }
+  }
   if (MAP === "daily" && ref) { // daily boards reset, so keep lifetime totals on your account
     const inc = firebase.database.ServerValue.increment;
     firebase.database().ref(`board2/players/${myId}/lifetimeDaily`).update({ earned: inc(gain),
@@ -668,7 +1734,7 @@ function save(changes, points, flags, note = "") {
     for (const k in changes) setLocal(k, changes[k]);
     const p = myStats();
     players[myId] = { name: me.name, flag: myFlag(), score: p.score + points, flags: p.flags + flags, booms: p.booms + booms,
-      earned, title: myTitle(), chosen: chosenTitle, tiles: p.tiles + tiles, bad: p.bad + bad, tpm, streak, strikes, good, lock };
+      earned, title: myTitle(), chosen: chosenTitle, tiles: p.tiles + tiles, bad: p.bad + bad, tpm, streak, strikes, good, lock, ...(AB_ON ? { ab: abState } : {}) };
     store(BOARD + SEED, [...cells]);
     store(BOARD + SEED + "p", players);
     hud();
@@ -676,33 +1742,70 @@ function save(changes, points, flags, note = "") {
 }
 
 function dig(starts) {
-  const changes = {}, queue = [...starts];
-  let n = 0, points = 0;
+  if (AB_ON && starts.length === 1) { // Wide Dig and Frenzy: a click also opens a few safe neighbours
+    const extra = lv("widedig") + (frenzyOn() ? perk.frenzyN : 0);
+    if (extra) { const [sx, sy] = starts[0]; starts = [...starts, ...shuffle(around(sx, sy).filter(([a, b]) => inside(a, b) && !cells.has(a + "_" + b) && !isMine(a, b))).slice(0, extra)]; }
+  }
+  const changes = {}, queue = [...starts], found = [];
+  let n = 0, pos = 0, neg = 0;
   while (queue.length && n < 1500) {
     const [x, y] = queue.pop(), k = x + "_" + y;
     if (cells.has(k) || changes[k]) continue;
     n++;
     if (isMine(x, y)) {
+      if (AB_ON && Math.random() < .08 * lv("defuse")) { changes[k] = 10 + myFlag(); pos += POINTS.goodFlag; continue; } // Defuser: flagged for you
       changes[k] = BOOM;
-      if (myStats().streak < SHIELD) points += POINTS.mine; // shield blocks the penalty
+      if (AB_ON && aegisOn()) freePass = true; // Aegis: mines can't hurt you
+      else if (AB_ON && perk.charm) { perk.charm = false; freePass = true; } // Lucky Charm: this one is free
+      else if (!freePass && myStats().streak < shield()) neg -= POINTS.mine; // a shield blocks the penalty
       continue;
     }
     changes[k] = OPEN;
     const number = count(x, y);
-    points += Math.max(1, number); // harder numbers are worth more
+    pos += Math.max(1, number); // harder numbers are worth more
     if (!number) queue.push(...around(x, y));
+    const pu = puAt(x, y);
+    if (pu) found.push({ t: pu - 1, x, y });
   }
   const opened = Object.values(changes).filter(v => v === OPEN).length;
   const opening = OPENINGS.find(([need]) => opened >= need);
-  if (opening) points += opening[1];
+  let bonus = 0;
+  if (AB_ON) {
+    pos = Math.round(pos * (1 + .12 * lv("eye")));
+    if (opening) pos += Math.round(opening[1] * (1 + .3 * lv("chain")));
+  } else if (opening) pos += opening[1];
   const reached = islands.some(i => changes[i.key] === OPEN);
-  if (reached) points += ISLAND_BONUS;
-  if (n) save(changes, points, 0, reached ? `Island! +${ISLAND_BONUS}` : opening ? `+${opening[1]} big opening!` : "");
+  if (reached) pos += ISLAND_BONUS;
+  let note = reached ? `Island! +${ISLAND_BONUS}` : opening ? `+${opening[1]} big opening!` : "";
+  if (AB_ON) {
+    if (pos > 0 && Math.random() < .06 * lv("lucky")) { pos *= 2; note = "🍀 LUCKY ×2!"; }
+    const [pm, mm] = rushMult();
+    pos = Math.round(pos * pm * od() * extraMult());
+    neg = Math.round(neg * mm * (1 - .15 * lv("armor")));
+    const pros = lv("prospector");
+    for (const f of found) { // power-ups under the squares you just opened
+      if (f.t === 0) { f.gain = Math.round((40 + puHash(f.y, f.x) % 81) * (1 + .25 * pros)); bonus += f.gain; }
+      else if (f.t === 1) abState.sp++;
+      else if (f.t === 2) perk.charm = true;
+      else if (f.t === 3) warpNext = true;
+      else { f.secs = 15 + 3 * pros; perk.od = Math.max(performance.now(), perk.od) + f.secs * 1000; }
+      if (pros && Math.random() < .1 * pros) { abState.sp++; f.extra = true; }
+    }
+    if (found.length) abCommit();
+  }
+  if (n) save(changes, pos - neg + bonus, 0, note);
+  for (const f of found) puFound(f);
 }
 
 function act(x, y, flag) {
   lastAct = { x, y, t: performance.now() };
+  if (aimId) { // an active ability is waiting for a target
+    if (!joined || !inside(x, y) || waitLeft()) return;
+    if (ACT[aimId].target && aimId !== "scan" && !diggable(x, y)) return pop("Aim next to opened squares", "#9ca3af");
+    const id = aimId; setAim(null); runActive(id, x, y); return;
+  }
   if (!joined || !inside(x, y) || waitLeft()) return;
+  if (AB_ON) tempoStep();
   const k = x + "_" + y, v = cells.get(k);
   if (v === OPEN) {
     // click a number with all its mines marked to open the rest
@@ -715,8 +1818,8 @@ function act(x, y, flag) {
   const touching = around(x, y).some(([a, b]) => cells.has(a + "_" + b));
   if (!touching && !(x === MID && y === MID) && !isBeacon(x, y) && !(finding && leftSet.has(k))) return;
   if (!flag) dig([[x, y]]);
-  else if (isMine(x, y)) save({ [k]: 10 + myFlag() }, POINTS.goodFlag, 1);
-  else save({ [k]: OPEN }, POINTS.badFlag, 0); // wrong flag: square opens, you lose points
+  else if (isMine(x, y)) { save({ [k]: 10 + myFlag() }, POINTS.goodFlag, 1); if (AB_ON) afterFlag(x, y); }
+  else save({ [k]: OPEN }, POINTS.badFlag, 0, "", true); // wrong flag: square opens, you lose points
 }
 
 // ===== themes (board colors; panel colors are in the CSS above) =====
@@ -741,8 +1844,10 @@ const THEMES = {
     ["matrix", "Matrix", 75000, "#052e16", "#16a34a", "#000000", "#d1fae5", "#000000", "#4ade80", "#15803d"],
     ["obsidian", "Obsidian", 100000, "#27272a", "#52525b", "#09090b", "#18181b", "#09090b", "#fde68a", "#d97706", true],
     ["gold", "Solid Gold", 150000, "#ca8a04", "#fde047", "#713f12", "#fef9c3", "#422006", "#fef9c3", "#a16207"],
-  ].map(([key, label, need, hidden, light, shade, open, panel, text, accent, dark]) => [key, {
-    label, need, hidden, light, shade, open, grid: shade, bg: panel, start: "#22c55e", pole: dark ? "#e7e5e4" : "#000",
+    ["solarflare", "☀️ Solar Flare", 0, "#d97706", "#fde68a", "#78350f", "#fffbeb", "#7c2d12", "#fffbeb", "#ea580c", false, 5000],
+    ["supernova", "✨ Supernova", 0, "#1e293b", "#475569", "#020617", "#0b1020", "#020617", "#e0f2fe", "#22d3ee", true, 40000],
+  ].map(([key, label, need, hidden, light, shade, open, panel, text, accent, dark, abil]) => [key, {
+    label, need, abil: abil || 0, hidden, light, shade, open, grid: shade, bg: panel, start: "#22c55e", pole: dark ? "#e7e5e4" : "#000",
     css: [panel, panel, text, light, accent],
     nums: dark ? ["", "#6ea8ff", "#6fd66f", "#ff6b6b", "#b39dff", "#ffab66", "#55d6d6", "#ffffff", "#aaaaaa"]
       : ["", "#1d4ed8", "#15803d", "#dc2626", "#6d28d9", "#92400e", "#0e7490", "#111827", "#4b5563"],
@@ -840,6 +1945,10 @@ function drawFlag(c, x, y, s, style) {
     if (type === 42) { rect(.45,.30,.32,.26,ink); rect(.45,.22,.07,.09,ink); rect(.575,.22,.07,.09,ink); rect(.70,.22,.07,.09,ink); rect(.575,.43,.07,.13,color); }
     if (type === 43) { shape([[.38,.56],[.56,.22],[.66,.40],[.72,.31],[.86,.56]], ink); shape([[.56,.22],[.51,.32],[.61,.32]], color); }
     if (type === 44) { shape([[.61,.15],[.75,.38],[.47,.38]], ink); circle(.61,.41,.14,ink); circle(.56,.40,.03,color); }
+    if (type === 46) { circle(.68,.27,.09,ink); shape([[.63,.21],[.38,.50],[.57,.34]], ink); shape([[.74,.31],[.50,.57],[.67,.40]], ink); }
+    if (type === 47) { shape([[.61,.16],[.47,.30],[.33,.26],[.40,.44],[.54,.46],[.61,.58],[.68,.46],[.82,.44],[.89,.26],[.75,.30]], ink); circle(.61,.30,.04,color); }
+    if (type === 48) { const pts = []; for (let i = 0; i < 16; i++) { const r = i % 2 ? .09 : .21, a = i * Math.PI / 8 - Math.PI / 2; pts.push([.61 + r * Math.cos(a), .37 + r * Math.sin(a)]); } shape(pts, ink); }
+    if (type === 49) { c.strokeStyle = ink; c.lineWidth = s * .04; c.beginPath(); for (let i = 0; i < 30; i++) { const r = .015 + i * .0065, a = i * .5, pt = P(.61 + r * Math.cos(a), .37 + r * Math.sin(a)); i ? c.lineTo(...pt) : c.moveTo(...pt); } c.stroke(); }
     if (type === 45) { shape([[.50,.19],[.72,.19],[.83,.37],[.72,.55],[.50,.55],[.39,.37]], ink); circle(.61,.37,.07,color); }
   }
   if (type === 8) { // number one flag
@@ -869,7 +1978,7 @@ function isFirst() { // top score on any map
 const others = {}; // leaderboards of the other two maps
 async function loadOthers() {
   for (const m of Object.values(MAPS)) {
-    if (m.board === BOARD || m === MAPS.daily) continue;
+    if (m.board === BOARD || m === MAPS.daily || m === MAPS.ability) continue;
     try {
       others[m.board] = (ref ? (await firebase.database().ref(m.board + "/players").get()).val()
         : load(m.board + m.seed + "p", {})) || {};
@@ -879,7 +1988,7 @@ async function loadOthers() {
 // your totals across every map (best TPM is the highest of them)
 function allStats() { // lifetime totals across every map, dailies included
   const keys = ["score", "earned", "flags", "booms", "tiles"], total = myStats();
-  if (MAP === "daily") for (const k of keys) total[k] = 0; // already in the lifetime daily totals
+  if (MAP === "daily" || AB_ON) for (const k of keys) total[k] = 0; // already in the lifetime totals
   for (const list of Object.values(others)) {
     const p = list[myId] || {};
     for (const k of keys) total[k] += (k === "earned" ? Math.max(p.earned || 0, p.score || 0) : p[k]) || 0;
@@ -888,6 +1997,12 @@ function allStats() { // lifetime totals across every map, dailies included
   const hard = (MAP === "hard" ? players[myId] : (others.board2 || {})[myId]) || {};
   for (const [k, v] of Object.entries(hard.lifetimeDaily || {})) total[k] = (total[k] || 0) + v;
   total.daily = ref ? hard.daily || 0 : load("msDaily", 0);
+  // the ability map counts an eighth of its score toward your total (every week, all added up)
+  const la = ref ? hard.lifetimeAbility || {} : load("msLA", {}), S = ref ? abSession : {};
+  for (const k of ["flags", "booms", "tiles"]) total[k] += (la[k] || 0) + (S[k] || 0);
+  total.score += Math.round(((la.score || 0) + (S.score || 0)) / 8);
+  total.earned += Math.round(((la.earned || 0) + (S.earned || 0)) / 8);
+  total.abil = (la.earned || 0) + (S.earned || 0);
   return total;
 }
 const unlocked = type => !!UNLOCKS[type] && UNLOCKS[type].ok(allStats());
@@ -930,6 +2045,10 @@ const ACHIEVEMENTS = [
   { title: "Flag God", how: "Place 5,000 flags", ok: p => p.flags >= 5000 },
   { title: "Titan", how: "Earn 100,000", ok: p => p.earned >= 100000 },
   { title: "Immortal", how: "Earn 250,000", ok: p => p.earned >= 250000 },
+  { title: "Ability Seeker", how: "Earn 1,000 points on the ability map", ok: p => p.abil >= 1000 },
+  { title: "Tech Lord", how: "Earn 15,000 points on the ability map", ok: p => p.abil >= 15000 },
+  { title: "Grandmaster", how: "Earn 40,000 points on the ability map", ok: p => p.abil >= 40000 },
+  { title: "Ascended", how: "Earn 100,000 points on the ability map", ok: p => p.abil >= 100000 },
 ];
 // chosenTitle: "" = newest achievement, "none" = show rank, or an earned title
 let chosenTitle = load("msTitle", "");
@@ -1186,6 +2305,7 @@ function hud() {
   syncTitle();
   if (!$("stats-page").hidden) showStats();
   const mine = myStats();
+  if (AB_ON) abHud();
   if (!$("join").hidden) pickerLocks();
   const wait = waitLeft();
   showScore(mine.score || 0);
@@ -1193,10 +2313,10 @@ function hud() {
   $("stats").textContent = `${mine.flags || 0} flags` + (wait > 0 ? ` · 💥 wait ${wait}s` : "") +
     (mine.strikes ? ` · strikes ${mine.strikes}` : "");
   $("stats").prepend(flagIcon(myFlag(), 18), " ");
-  const streak = Math.min(SHIELD, mine.streak);
-  $("streak-fill").style.transform = `scaleX(${streak / SHIELD})`;
-  $("streak").classList.toggle("ready", streak >= SHIELD);
-  $("streak-text").textContent = streak >= SHIELD ? "🛡️ Shield ready" : `Flag streak ${streak} / ${SHIELD}` + (streak >= GRACE ? " · 🧯 mercy on" : "");
+  const SH = shield(), streak = Math.min(SH, mine.streak);
+  $("streak-fill").style.transform = `scaleX(${streak / SH})`;
+  $("streak").classList.toggle("ready", streak >= SH);
+  $("streak-text").textContent = streak >= SH ? "🛡️ Shield ready" : `Flag streak ${streak} / ${SH}` + (streak >= GRACE ? " · 🧯 mercy on" : "");
   const pct = 100 * cleared / safeTotal;
   $("fill").style.transform = `scaleX(${Math.min(1, pct / 100)})`;
   $("progress").textContent = (cleared === safeTotal ? "🎉 BOARD COMPLETE!" : `${pct.toFixed(3)}% cleared`) +
@@ -1386,6 +2506,12 @@ function draw() {
         } else {
           const n = count(x, y);
           if (n) { g.fillStyle = T.nums[n]; g.fillText(n, px + zoom / 2, py + zoom / 2 + 1); }
+          const pu = AB_ON && zoom >= 12 ? puAt(x, y) : 0; // a found power-up leaves its icon behind
+          if (pu) {
+            g.save(); g.globalAlpha = .8; g.font = `${Math.round(zoom * (n ? .4 : .64))}px sans-serif`;
+            g.fillText(PU[pu - 1][1], n ? px + zoom * .78 : px + zoom / 2, n ? py + zoom * .26 : py + zoom / 2 + 1);
+            g.restore();
+          }
         }
         if (a && a.kind === "open" && p < 1) { // the cover lifts away
           const e = easeOut(p), cx = px + zoom / 2, cy = py + zoom / 2;
@@ -1407,6 +2533,30 @@ function draw() {
       g.fillStyle = "rgba(255,255,255,.17)"; g.fillRect(hpx + 1, hpy + 1, zoom - 2, zoom - 2);
       g.strokeStyle = "rgba(255,255,255,.55)"; g.lineWidth = 1; g.strokeRect(hpx + 1.5, hpy + 1.5, zoom - 3, zoom - 3);
     } else hs = null;
+    if (AB_ON && aimId && hoverKey && !far) { // where the active ability would land
+      const [hx, hy] = hoverKey.split("_").map(Number);
+      g.save(); g.globalAlpha = .32; g.fillStyle = SKIN_COL[actLv(aimId) - 1];
+      for (const [ax, ay] of areaCells(aimId, hx, hy)) g.fillRect((ax - left) * zoom + 1, (ay - top) * zoom + 1, zoom - 2, zoom - 2);
+      g.restore();
+    }
+    if (beacon && !far) { // Beacon: safe squares on the edge glow
+      const sn = performance.now(), fade = Math.min(1, (beacon.until - sn) / 700), pulse = .6 + .3 * Math.sin(sn / 150);
+      g.save(); g.strokeStyle = `rgba(74,222,128,${pulse * fade})`; g.lineWidth = Math.max(2, zoom * .09);
+      for (let x = Math.floor(left); x < left + innerWidth / zoom; x++) for (let y = Math.floor(top); y < top + innerHeight / zoom; y++) {
+        if (Math.hypot(x - beacon.x, y - beacon.y) > beacon.r || !isFront(x, y) || isMine(x, y)) continue;
+        g.beginPath(); g.arc((x - left + .5) * zoom, (y - top + .5) * zoom, zoom * .3, 0, 7); g.stroke();
+      }
+      g.restore();
+    }
+    if (scan && !far) { // Scanner: hidden mines glow
+      const sn = performance.now(), fade = Math.min(1, (scan.until - sn) / 700), pulse = .65 + .25 * Math.sin(sn / 130);
+      g.save(); g.fillStyle = `rgba(239,68,68,${pulse * fade})`;
+      for (let x = Math.floor(left); x < left + innerWidth / zoom; x++) for (let y = Math.floor(top); y < top + innerHeight / zoom; y++) {
+        if (!inside(x, y) || Math.hypot(x - scan.x, y - scan.y) > scan.r || cells.has(x + "_" + y) || !isMine(x, y)) continue;
+        g.beginPath(); g.arc((x - left + .5) * zoom, (y - top + .5) * zoom, zoom * .26, 0, 7); g.fill();
+      }
+      g.restore();
+    }
     if (!far) for (const [key, a] of anims) { // mines send out one soft ring
       const p = (now - a.t0) / a.dur;
       if (a.kind !== "boom" || p < 0 || p >= 1) continue;
@@ -1516,11 +2666,11 @@ function applyTheme(name) {
   $("theme").textContent = "🎨";
   $("theme").dataset.label = T.label.replace(/^\P{L}+/u, "");
   document.querySelectorAll(".snow").forEach(e => e.remove());
-  const fx = { xmas: ["❄", 25], arctic: ["❄", 18], sakura: ["🌸", 16], ember: ["•", 22, "up"] }[name];
+  const fx = { xmas: ["❄", 25], arctic: ["❄", 18], sakura: ["🌸", 16], ember: ["•", 22, "up"], solarflare: ["✦", 18, "up", "#fbbf24"], supernova: ["✦", 24, "", "#67e8f9"] }[name];
   if (fx) for (let i = 0; i < fx[1]; i++) {
     const f = document.createElement("div");
     f.className = "snow" + (fx[2] ? " " + fx[2] : ""); f.textContent = fx[0];
-    f.style.cssText = `left:${Math.random() * 100}vw;font-size:${(fx[2] ? 14 : 8) + Math.random() * 12}px;animation-duration:${7 + Math.random() * 9}s;animation-delay:-${Math.random() * 12}s` + (fx[2] ? ";color:#fb923c" : "");
+    f.style.cssText = `left:${Math.random() * 100}vw;font-size:${(fx[2] ? 14 : 8) + Math.random() * 12}px;animation-duration:${7 + Math.random() * 9}s;animation-delay:-${Math.random() * 12}s` + (fx[3] ? ";color:" + fx[3] : fx[2] ? ";color:#fb923c" : "");
     document.body.append(f);
   }
   if (ready && !REDUCE.matches) cv.animate([{ opacity: .45 }, { opacity: 1 }], { duration: 260, easing: "cubic-bezier(.23,1,.32,1)" });
@@ -1529,13 +2679,13 @@ function applyTheme(name) {
   draw();
 }
 function showThemes() {
-  const score = allStats().earned;
+  const all = allStats(), score = all.earned;
   $("themes").hidden = false;
   $("themes").replaceChildren(...Object.entries(THEMES).map(([name, t]) => {
-    const b = document.createElement("button"), need = t.need || 0;
-    b.disabled = score < need;
+    const b = document.createElement("button"), need = t.need || 0, needAb = t.abil || 0;
+    b.disabled = score < need || (all.abil || 0) < needAb;
     b.className = name === themeName ? "on" : "";
-    b.textContent = b.disabled ? `🔒 ${t.label}: ${need.toLocaleString()} earned` : t.label;
+    b.textContent = b.disabled ? `🔒 ${t.label}: ${needAb ? needAb.toLocaleString() + " ability-map points" : need.toLocaleString() + " earned"}` : t.label;
     b.onclick = () => { store("msTheme", name); applyTheme(name); showThemes(); };
     return b;
   }));
@@ -1660,6 +2810,7 @@ $("play").onclick = async () => {
   store("msMe", me);
   joined = true;
   $("join").hidden = true;
+  if (AB_ON) { abSync(); setTimeout(abIntro, 300); }
   save({}, 0, 0);
   startCursors();
   startPresence();
@@ -1907,6 +3058,10 @@ async function moveStats(p) {
       merged.lifetimeDaily = {};
       for (const k of ["earned", "flags", "booms", "tiles"]) merged.lifetimeDaily[k] = (old.lifetimeDaily?.[k] || 0) + (now.lifetimeDaily?.[k] || 0);
     }
+    if (old.lifetimeAbility || now.lifetimeAbility) {
+      merged.lifetimeAbility = {};
+      for (const k of ["earned", "score", "flags", "booms", "tiles"]) merged.lifetimeAbility[k] = (old.lifetimeAbility?.[k] || 0) + (now.lifetimeAbility?.[k] || 0);
+    }
     up[`${b}/players/${match[0]}`] = merged;
     up[`${b}/players/${p.id}`] = null;
   }
@@ -1971,7 +3126,7 @@ $("rename-save").onclick = async () => {
 };
 
 // ===== map dropdown and account page =====
-$("streak-text").insertAdjacentHTML("afterend", '<div id="map-head">Map</div><select id="map-pick"><option value="easy">Easy map</option><option value="medium">Medium map</option><option value="hard">Hard map</option><option value="daily">Daily challenge</option></select>');
+$("streak-text").insertAdjacentHTML("afterend", '<div id="map-head">Map</div><select id="map-pick"><option value="easy">Easy map</option><option value="medium">Medium map</option><option value="hard">Hard map</option><option value="daily">Daily challenge</option><option value="ability">Ability map (weekly)</option></select>');
 $("map-pick").value = MAP;
 $("map-pick").onchange = () => {
   try { sessionStorage.setItem("msAuto", "1"); } catch (e) {}
@@ -1979,15 +3134,49 @@ $("map-pick").onchange = () => {
 };
 const custom = document.createElement("div");
 custom.id = "custom";
-custom.innerHTML = "<h3>Flag</h3>";
+custom.innerHTML = '<div id="prog"></div><h3>Flag</h3>';
 const heading = text => Object.assign(document.createElement("h3"), { textContent: text });
 custom.append($("colors"), $("flags"), heading("Theme"), $("theme"), $("themes"), heading("Title"), $("achievements"), heading("Account"), $("pw-open"));
 $("play").before(custom);
 $("maps").hidden = true;
+// the unlock rules are written as text, so read the number and the stat out of them
+const STAT_WORD = { earned: "points earned", flags: "flags", tiles: "tiles opened", booms: "mines hit", tpm: "tiles per minute", daily: "dailies", abil: "ability-map points" };
+function needOf(how) {
+  if (/Free|Be #1/.test(how)) return null;
+  const num = Number(((how.match(/[\d,]+/) || ["1"])[0]).replace(/,/g, "")) || 1;
+  const st = /ability/i.test(how) ? "abil" : /mine/i.test(how) ? "booms" : /tile/i.test(how) ? "tiles" : /TPM/i.test(how) ? "tpm"
+    : /flag/i.test(how) ? "flags" : /daily|dailies/i.test(how) ? "daily" : /earn/i.test(how) ? "earned" : null;
+  return st ? [st, num] : null;
+}
+function showProgress() {
+  const p = allStats(), items = [];
+  UNLOCKS.forEach((u, i) => { const n = needOf(u.how); if (n && !u.ok(p)) items.push([FLAG_TYPES[i] + " flag", ...n]); });
+  for (const t of Object.values(THEMES)) {
+    if (t.abil && (p.abil || 0) < t.abil) items.push([t.label + " theme", "abil", t.abil]);
+    else if (!t.abil && t.need && p.earned < t.need) items.push([t.label + " theme", "earned", t.need]);
+  }
+  for (const a of ACHIEVEMENTS) { const n = needOf(a.how); if (n && !a.ok(p)) items.push(["“" + a.title + "” title", ...n]); }
+  const left = items.map(([name, st, need]) => ({ name, st, need, have: p[st] || 0 }))
+    .map(o => ({ ...o, pct: Math.min(1, o.have / o.need) })).sort((a, b) => b.pct - a.pct || a.need - b.need);
+  const seen = new Set(), next = [];
+  for (const o of left) { const k = o.name; if (seen.has(k)) continue; seen.add(k); next.push(o); if (next.length >= 5) break; }
+  const box = $("prog"), stat = (v, l) => { const d = document.createElement("div"), b = document.createElement("b"); b.textContent = Math.round(v).toLocaleString(); d.append(b, Object.assign(document.createElement("small"), { textContent: l })); return d; };
+  const big = document.createElement("div"); big.className = "big";
+  big.append(stat(p.score, "Total score (all maps)"), stat(p.earned, "Points earned (what unlocks use)"));
+  box.replaceChildren(heading("Progress"), big, ...(next.length ? [Object.assign(document.createElement("small"), { textContent: "Closest unlocks" })] : [Object.assign(document.createElement("small"), { textContent: "Everything is unlocked. Nice." })]),
+    ...next.map(o => {
+      const row = document.createElement("div"), l = document.createElement("div"), r = document.createElement("em");
+      row.className = "pr"; l.style.flex = "1";
+      l.append(Object.assign(document.createElement("span"), { textContent: o.name }));
+      const bar = document.createElement("i"), fill = document.createElement("b"); fill.style.width = (100 * o.pct) + "%"; bar.append(fill); l.append(bar);
+      r.textContent = `${Math.min(o.have, o.need).toLocaleString()} / ${o.need.toLocaleString()} ${STAT_WORD[o.st]}`;
+      row.append(l, r); return row;
+    }));
+}
 function cardMode() {
   custom.hidden = !joined;
   $("join").querySelector(".card").classList.toggle("wide", joined);
-  if (joined) showThemes();
+  if (joined) { showThemes(); showProgress(); }
   $("name").hidden = joined;
   $("join").querySelector("h2").textContent = joined ? "Account" : "School Sweeper";
   if (joined) $("play").textContent = "Done";
@@ -2096,8 +3285,27 @@ if (ref) {
 
 // ===== news =====
 // To post an update: add an entry at the TOP of NEWS and change NEWS_VERSION to today's date.
-const NEWS_VERSION = "2026-12-14-mercy";
+const NEWS_VERSION = "2026-12-14-balance";
 const NEWS = [
+  { date: "Dec 14, 2026", title: "Balance pass and progress", items: [
+    "The Account page now shows your total score and your closest unlocks with progress bars.",
+    "Ability-map points now count an eighth toward your total score (was a quarter).",
+    "Balance: drones score half and are capped at 5, Tempo bonuses stop at x1.5 combined, and Momentum, Adrenaline, Recharge, Flag Link, Wide Dig, Rush Fuel and Drone Bay are tuned down. Jackpot pays less."] },
+  { date: "Dec 14, 2026", title: "Way more abilities", items: [
+    "6 more active abilities: Drone Swarm (drones farm for you), Chain Lightning, Jackpot, Rewind, Beacon and Frenzy. There are 12 now.",
+    "15 more passives in 3 new trees: CHAIN (Chain Lightning, Flag Link that flags the mines touching a flag, Aftershock, Resonance, Overload), TEMPO (Quickfire, Wide Dig that opens extra squares per click, Momentum, Rush Fuel, Adrenaline) and ARSENAL (Quick Slot for more equipped actives, Cooldown Mastery, Overcharge, Recharge, Drone Bay).",
+    "Build around speed, big flag chains, or a loadout of actives. Actives now use keys 1 to 5."] },
+  { date: "Dec 14, 2026", title: "Active abilities", items: [
+    "The Ability map now has 6 active abilities: Bomb, Laser, Scanner, Sweep, Aegis and Surge. Equip up to 3 on the 🌳 Abilities page.",
+    "Use them from the buttons by the toolbar or the 1 2 3 keys. Bomb, Laser and Scanner ask you to pick a square first (Esc cancels).",
+    "Each one has a cooldown. Upgrade them with 2 skill points up to level 5: faster, bigger, and the skin changes from Basic to Bronze, Silver, Gold and animated Prismatic."] },
+  { date: "Dec 14, 2026", title: "The Ability Map", items: [
+    "A brand new weekly map: a full 500 × 500 board that wipes clean every Monday. Pick it from the map list.",
+    "Every 10 flags you get a draft: choose one of 3 abilities, either a new one or an upgrade. 15 abilities in 3 trees (Dig, Flag and Tech).",
+    "Open the 🌳 Abilities page to see your trees, spend skill points and check what each ability does. You earn a point every 25 flags.",
+    "Rush is back, but only here: a quick streak that gets louder and more rewarding the higher it climbs. It drains faster the higher it is.",
+    "Hidden power-ups sit under safe squares: Gem Caches, Ability Orbs, Lucky Charms, Time Warps and Overdrive. Open squares to find them.",
+    "Ability-map points count an eighth toward your total score, and unlock rewards: 4 flags (Comet, Phoenix, Nova, Vortex), 2 themes (Solar Flare, Supernova) and 4 titles."] },
   { date: "Dec 14, 2026", title: "Mercy", items: [
     "With a flag streak of 6 or more, a mistake no longer gives you a strike or a lockout. It still costs you the points and wipes your flag streak.",
     "Look for the 🧯 on the streak bar: the little line marks 6 flags."] },
@@ -2139,8 +3347,23 @@ $("news-btn").classList.toggle("fresh", newsUnseen());
 $("news-btn").onclick = openNews;
 $("news-close").onclick = () => { $("news-page").hidden = true; };
 addEventListener("keydown", e => { if (e.key === "Escape" && !$("news-page").hidden) $("news-close").click(); });
+// ===== ability map buttons =====
+$("ab-btn").hidden = !AB_ON;
+$("abar").hidden = !AB_ON;
+if (AB_ON) {
+  $("abhud").hidden = false; $("ab-aura").hidden = false;
+  $("ab-btn").onclick = abOpenTree;
+  $("abh-go").onclick = abOpenDraft;
+  $("ab-close").onclick = abCloseTree;
+  $("ab-draft-go").onclick = () => abOpenDraft();
+  $("abd-later").onclick = () => { if (abBusy) return; $("ab-draft").hidden = true; abResume(); hud(); };
+  addEventListener("keydown", e => {
+    if (e.key !== "Escape") return;
+    if (!$("ab-draft").hidden) $("abd-later").click(); else if (!$("ab-page").hidden) abCloseTree();
+  });
+}
 const joinThenNews = $("play").onclick;
-$("play").onclick = async () => { const was = joined; await joinThenNews(); if (!was && joined && newsUnseen()) setTimeout(openNews, 500); };
+$("play").onclick = async () => { const was = joined; await joinThenNews(); if (!was && joined && newsUnseen()) setTimeout(openNews, AB_ON ? 2900 : 500); };
 </script>
 </body>
 </html>
