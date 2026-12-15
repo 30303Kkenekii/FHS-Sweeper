@@ -88,6 +88,7 @@ body[data-theme=future]{background:#0f172a;color:#e2e8f0;font-family:system-ui,s
 }
 .cursor{position:fixed;left:0;top:0;z-index:2;pointer-events:none;font:bold 12px Tahoma,sans-serif;white-space:nowrap}
 .cursor svg{display:block}
+.rfx{position:fixed;z-index:3;pointer-events:none;padding:2px 7px;font:bold 12px Tahoma,Verdana,sans-serif;color:#fff;background:rgba(11,16,32,.86);border:2px solid var(--c);white-space:nowrap}
 .cursor span{display:inline-block;margin-left:12px;padding:1px 6px;border-radius:4px;color:#000}
 #who{position:fixed;z-index:3;pointer-events:none;transform:translate(-50%,-140%);background:#111;color:#fff;padding:4px 9px;border-radius:6px;font-size:13px;white-space:nowrap}
 #who[hidden]{display:none}
@@ -210,6 +211,11 @@ body,.panel,.page,#join .card{transition:background-color 250ms ease,color 250ms
 @keyframes badge{from{transform:scale(1.9)}to{transform:scale(1)}}
 #news-page .wrap{max-width:560px}
 #news-list{text-align:left}
+.ntabs{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin:6px 0 4px}
+.ntabs button{padding:3px 9px;font-size:12px;position:relative}
+.ntabs button.on{border-color:#000 #fff #fff #000;background:#a8a8a8;font-weight:bold}
+[data-theme=dark] .ntabs button.on,body[data-custom] .ntabs button.on{background:#555}
+.ntabs button.new:not(.on)::after{content:"";position:absolute;top:-3px;right:-3px;width:8px;height:8px;background:#ef4444;border:1px solid #fff}
 .entry{margin:10px 0;padding:10px 14px;background:rgba(127,127,127,.14);border:2px solid;border-color:rgba(255,255,255,.55) rgba(0,0,0,.35) rgba(0,0,0,.35) rgba(255,255,255,.55)}
 .entry h3{margin:0 0 6px}
 .entry ul{margin:0;padding-left:20px}.entry li{margin:4px 0;line-height:1.35}
@@ -388,8 +394,8 @@ body.chat-open #abhud,body.chat-open #rush{display:none}
 @media (max-width:600px){.lo{width:76px;height:88px}.lo .ic{font-size:30px}.lot{width:62px;height:70px}}
 @media (prefers-reduced-motion:reduce){.lo,.lot{transition:none}.lo.open{transform:none}}
 .curl-stone{position:fixed;left:0;top:0;z-index:3;pointer-events:none;line-height:1;will-change:transform}
-.curl-stone .ic{display:block;filter:drop-shadow(0 0 10px var(--c)) drop-shadow(0 0 3px #fff)}
-.curl-wake{position:fixed;left:0;top:0;z-index:3;height:5px;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(255,255,255,.9));border-radius:3px}
+.curl-stone .ic{display:block;filter:drop-shadow(0 0 6px var(--c)) drop-shadow(0 0 2px #fff)}
+.curl-wake{position:fixed;left:0;top:0;z-index:3;height:3px;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(255,255,255,.9));border-radius:3px}
 #ab-x{position:fixed;top:10px;right:30px;z-index:6;width:42px;height:42px;padding:0;font:bold 20px Tahoma,Verdana,sans-serif}
 @media (max-width:600px){#ab-x{right:12px}}
 #ab-tip{position:fixed;left:0;top:0;z-index:9;width:min(280px,calc(100vw - 16px));padding:9px 11px;text-align:left;font:12px/1.45 Tahoma,Verdana,sans-serif;background:#ffffe1;color:#111;border:2px solid;border-color:#fff #000 #000 #fff;box-shadow:3px 3px 0 rgba(0,0,0,.35);pointer-events:none;opacity:0;transform:translateY(4px);transition:opacity 140ms var(--ease-out),transform 140ms var(--ease-out)}
@@ -608,7 +614,7 @@ body.chat-open #abar{display:none}
   <div class="abh-bar"><i id="abh-fill"></i></div>
   <button id="abh-go" hidden>⚡ CHOOSE ABILITY</button>
   <div id="abh-perks"></div>
-  <small class="cap">Counts ⅛ toward your total score</small>
+  <small class="cap">Counts ⅙ toward your total score</small>
   <small class="cap" id="abh-miss"></small>
   <small class="cap" id="abh-rbs"></small>
   <button id="abh-rb" hidden></button>
@@ -856,6 +862,25 @@ const AB_REWARDS = [
   [100000, "Vortex flag + the “Ascended” title"],
   [250000, "the “Apex” title"],
 ];
+AB_REWARDS.push(
+  [1500, "Bubbles click effect"],
+  [2500, "the “Spellslinger” title"],
+  [3000, "Confetti click effect"],
+  [3500, "Coral Reef theme + Dice flag"],
+  [6000, "Hearts click effect + Mint theme + the “Build Crafter” title"],
+  [10000, "Snowfall click effect"],
+  [12000, "Gem flag"],
+  [12500, "Midnight theme"],
+  [20000, "Lightning click effect + Copper theme"],
+  [35000, "Compass flag"],
+  [45000, "Coin Shower click effect + Rosewood theme"],
+  [75000, "the “Arcane Engine” title"],
+  [90000, "Frostbite theme"],
+  [100000, "Galaxy click effect"],
+  [150000, "Trident flag + the “Overlord” title"],
+  [500000, "the “Grindset” title"]);
+AB_REWARDS.sort((a, b) => a[0] - b[0]);
+const AB_DIV = 6; // 1 / AB_DIV of your ability-map points count toward your account total
 const shield = () => SHIELD - 3 * lv("bastion"); // flags in a row for a shield (25 off the ability map)
 let abLoadTimer = 0;
 const DENSITY = 0.16;    // fraction of mines
@@ -883,7 +908,8 @@ const FLAG_TYPES = ["Pennant", "Banner", "Swallowtail", "Wave", "Pirate", "Strip
   "Smile", "Peace", "Music", "Rocket", "Cat", "Atom", "Clover",
   "Gear", "Arrow", "Skull", "Leaf", "Anchor", "Key", "Hourglass", "Plus", "Castle", "Mountain", "Drop", "Hexagon",
   "Comet", "Phoenix", "Nova", "Vortex",
-  "Lantern", "Ghost", "Blossom", "Pixel", "Orbit", "Prism", "Wings", "Dragon", "Halo", "Drone"];
+  "Lantern", "Ghost", "Blossom", "Pixel", "Orbit", "Prism", "Wings", "Dragon", "Halo", "Drone",
+  "Curling Stone", "Dice", "Gem", "Tornado", "Compass", "Trident"];
 // one unlock rule per flag type, in the same order
 const UNLOCKS = [
   { how: "Free", ok: () => true },
@@ -946,6 +972,12 @@ const UNLOCKS = [
   { how: "60,000 ability-map points", ok: p => p.abil >= 60000 },
   { how: "Complete 20 missions", ok: p => p.miss >= 20 },
   { how: "Use 100 active abilities", ok: p => p.acts >= 100 },
+  { how: "Use 250 active abilities", ok: p => p.acts >= 250 },
+  { how: "3,500 ability-map points", ok: p => p.abil >= 3500 },
+  { how: "12,000 ability-map points", ok: p => p.abil >= 12000 },
+  { how: "Fire 100 ultimates", ok: p => p.ults >= 100 },
+  { how: "35,000 ability-map points", ok: p => p.abil >= 35000 },
+  { how: "150,000 ability-map points", ok: p => p.abil >= 150000 },
 ];
 // ====================
 
@@ -1508,7 +1540,7 @@ function abRenderTree() {
     row.append(left);
     return row;
   }));
-  $("ab-rewards").append(abEl("small", "", `You have ${earned.toLocaleString()} ability-map points so far. ⅛ of them also counts toward your total score.`));
+  $("ab-rewards").append(abEl("small", "", `You have ${earned.toLocaleString()} ability-map points so far. ⅙ of them also counts toward your total score.`));
   $("ab-pus").replaceChildren(...[["💎 Gem Cache", "bonus points"], ["🔮 Ability Orb", "+1 skill point"], ["🍀 Lucky Charm", "your next mine is free"],
     ["⏳ Time Warp", "clears your strikes and lockout"], ["🚀 Overdrive", "triple points for 15 seconds"]].map(([n, t]) => {
     const row = abEl("div", "ab-rw"); row.append(abEl("span", "", n), abEl("small", "", t)); return row;
@@ -1695,7 +1727,7 @@ const CURL = {
   range: l => Math.round(([12, 16, 20, 26, 32][l - 1] + 4 * lv("ice")) * (lv("grand") ? 1.5 : 1)),
 };
 // the stone: it glides over the map one square at a time, opening a path behind it, and stops with a bang
-function curlSlide(steps, cols, main, mult, icon) {
+function curlSlide(steps, cols, main, mult, icon, line) {
   let pend = {}, pPts = 0, pOpen = 0, pFlag = 0;
   const take = s => { Object.assign(pend, s.ch); pPts += s.pts; pOpen += s.opened; pFlag += s.flagged; };
   const flush = () => {
@@ -1710,17 +1742,14 @@ function curlSlide(steps, cols, main, mult, icon) {
     if (broke) { const [fx, fy] = cellScreen(last.x, last.y); burst(fx, fy, cols, 24); }
     return;
   }
-  // a curling stone: one unbroken glide, a slow spin, and an icy wake behind it
+  // a curling stone: it keeps its speed and its direction the whole way, with a slow spin and an icy wake
   const el = abEl("div", "curl-stone"), ic = abEl("span", "ic", "🥌");
   el.style.setProperty("--c", main); el.append(ic); document.body.append(el);
-  const origin = [Math.round(camX), Math.round(camY)];
-  const at = k => k <= 0 ? origin : [steps[Math.min(n, k) - 1].x, steps[Math.min(n, k) - 1].y];
-  const T = Math.max(1500, Math.min(4200, n * 60)), t0 = performance.now();
-  // a stone that breaks hits at speed (it only slows a little); one that runs out of range slows to a stop
-  const prof = u => broke ? u * (1.2 - .2 * u) : 1 - Math.pow(1 - u, 2.4);
-  let arrived = 0, ended = false, lastWake = [-99, -99], ang = 0;
+  const total = last.d, SPEED = 16, T = Math.min(4500, Math.max(900, total / SPEED * 1000)), t0 = performance.now();
+  const ang = Math.atan2(line.dy, line.dx) * 180 / Math.PI; // never changes: the stone does not turn
+  let arrived = 0, lastWake = [-99, -99];
   const wake = (px, py) => { // a thin fading streak of ice spray
-    const w = abEl("div", "curl-wake"), len = Math.max(18, zoom * 1.4);
+    const w = abEl("div", "curl-wake"), len = Math.max(12, zoom * 1.0);
     w.style.width = len + "px";
     w.style.transform = `translate(${px}px,${py}px) translate(-100%,-50%) rotate(${ang}deg)`;
     w.style.transformOrigin = "100% 50%";
@@ -1733,23 +1762,20 @@ function curlSlide(steps, cols, main, mult, icon) {
     if (s.hit) {
       flush(); sound(s.end ? "tier" : "found");
       if (s.end) { burst(fx, fy, cols, 36); abShock(fx, fy, main, 1.5); shake(); screenFlash(main, .12); }
-      else { burst(fx, fy, cols, 7); abShock(fx, fy, main, .35); } // the stone keeps gliding
+      else { burst(fx, fy, cols, 7); abShock(fx, fy, main, .35); } // the stone keeps its speed through every mine it flags
     } else if (k % 4 === 3) flush();
   };
   const frame = now => {
-    const u = Math.min(1, (now - t0) / T), p = prof(u) * n;
-    while (arrived < Math.min(n, Math.floor(p + 1e-6))) arrive(arrived++);
-    const k = Math.min(n - 1, Math.floor(p)), a = at(k), b = at(k + 1), f = Math.min(1, p - k);
-    const [px, py] = cellScreen(a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f);
-    const [ax, ay] = cellScreen(a[0], a[1]), [bx, by] = cellScreen(b[0], b[1]);
-    if (bx !== ax || by !== ay) ang = Math.atan2(by - ay, bx - ax) * 180 / Math.PI;
-    el.style.fontSize = Math.max(26, Math.min(64, zoom * 1.9)) + "px";
+    const u = Math.min(1, (now - t0) / T), dist = u * total; // constant velocity
+    while (arrived < n && steps[arrived].d <= dist + 1e-6) arrive(arrived++);
+    const [px, py] = cellScreen(line.sx + line.dx * dist, line.sy + line.dy * dist);
+    el.style.fontSize = Math.max(15, Math.min(34, zoom * 1.0)) + "px";
     el.style.transform = `translate(${px}px,${py}px) translate(-50%,-50%)`;
-    ic.style.transform = `rotate(${p * 3}deg)`; // about two thirds of a turn per 80 squares
+    ic.style.transform = `rotate(${dist * 3}deg)`;
     if (Math.hypot(px - lastWake[0], py - lastWake[1]) > Math.max(14, zoom * .9)) { wake(px, py); lastWake = [px, py]; }
     if (u < 1) return requestAnimationFrame(frame);
     while (arrived < n) arrive(arrived++);
-    flush(); ended = true;
+    flush();
     const rot = ic.style.transform;
     ic.animate(broke
       ? [{ transform: rot + " scale(1)", opacity: 1 }, { transform: rot + " scale(2.4)", opacity: 0 }]
@@ -1758,16 +1784,17 @@ function curlSlide(steps, cols, main, mult, icon) {
   };
   requestAnimationFrame(frame);
 }
-function curlLine(tx, ty, l) { // the squares the stone slides over, from the middle of your screen toward the square you picked
-  const sx = Math.round(camX), sy = Math.round(camY);
+function curlLine(tx, ty, l) { // a straight line from the middle of your screen through the square you picked
+  const sx = camX - .5, sy = camY - .5; // exactly where the middle of the screen is, in square coordinates
   let dx = tx - sx, dy = ty - sy;
   if (!dx && !dy) dx = 1;
   const len = Math.hypot(dx, dy); dx /= len; dy /= len;
   const out = [], seen = new Set();
-  for (let i = 1; i <= CURL.range(l); i++) {
+  for (let i = 1; i <= CURL.range(l); i++) { // [square x, square y, distance travelled]
     const px = Math.round(sx + dx * i), py = Math.round(sy + dy * i), k = px + "_" + py;
-    if (!seen.has(k)) { seen.add(k); out.push([px, py]); }
+    if (!seen.has(k)) { seen.add(k); out.push([px, py, i]); }
   }
+  Object.assign(out, { sx, sy, dx, dy });
   return out;
 }
 const ACTIVES = [
@@ -1881,7 +1908,7 @@ function runActive(id, x, y, opts = {}) {
   } else if (id === "curl") {
     const line = curlLine(x, y, el), rad = CURL.rad(el), maxHit = CURL.hits(el), steps = [], taken = {};
     let hits = 0;
-    for (const [px, py] of line) { // work out the whole slide first, then play it back slowly
+    for (const [px, py, di] of line) { // work out the whole slide first, then play it back
       if (!inside(px, py)) break;
       const pk = px + "_" + py, hit = isMine(px, py) && !cells.has(pk), ch = {};
       let pts = 0, opened = 0, flagged = 0;
@@ -1892,11 +1919,11 @@ function runActive(id, x, y, opts = {}) {
         if (!inside(cx, cy) || cells.has(k) || taken[k] || isMine(cx, cy)) continue;
         ch[k] = OPEN; taken[k] = 1; pts += Math.max(1, count(cx, cy)); opened++;
       }
-      steps.push({ x: px, y: py, hit, ch, pts, opened, flagged, end: hits >= maxHit });
+      steps.push({ x: px, y: py, d: di, hit, ch, pts, opened, flagged, end: hits >= maxHit });
       if (hits >= maxHit) break;
     }
     if (!steps.some(s => Object.keys(s.ch).length)) return pop("Nothing to clear that way", "#9ca3af");
-    curlSlide(steps, cols, main, mult, A.icons[l - 1]);
+    curlSlide(steps, cols, main, mult, A.icons[l - 1], line);
     abShock(sx, sy, main, .6);
   } else if (id === "scan") {
     scan = { x, y, r: 6 + 2 * el, until: now + (5 + el) * 1000, l };
@@ -1991,7 +2018,7 @@ function runActive(id, x, y, opts = {}) {
   if (!opts.free) {
     cd[id] = now + ms; cdTotal[id] = ms;
     if (Math.random() < .05 * lv("recharge")) { cd[id] = 0; setTimeout(() => pop("♻️ Recharged!", "#2dd4bf"), 300); }
-    ctAdd("acts"); lifeAdd("acts"); ultAdd(3);
+    ctAdd("acts"); lifeAdd("acts"); ultAdd(3); abCast(id, A.target ? x : undefined, y, l);
     if (id !== "echo") lastRun = { id, x, y };
     if (rl("link") && A.target && id !== "drone") droneLink(id);
     if (rl("sing") && ++rbUseN % 10 === 0) { launchDrones(3, 3, 3, 12000); setTimeout(() => pop("🌀 Singularity: a free drone swarm", "#22d3ee"), 300); }
@@ -2367,6 +2394,7 @@ function runUlt(id, x, y) {
   let sx = innerWidth / 2, sy = innerHeight / 2;
   if (U.target) [sx, sy] = cellScreen(x, y);
   const ref0 = lastAct ? [lastAct.x, lastAct.y] : [Math.round(camX), Math.round(camY)];
+  abCast(id, U.target ? x : undefined, y, l);
   if (id === "nuke") {
     const r = [8, 10, 12][l - 1], changes = {};
     let pts = 0, nf = 0, no = 0;
@@ -2553,6 +2581,13 @@ const FXS = [ // key, name, ability-map points needed, glyphs (null = squares), 
   ["stars", "Starfall", 15000, ["★", "☆", "✦"], ["#fef08a", "#ffffff", "#7dd3fc"]],
   ["glitch", "Glitch", 30000, ["0", "1", "▮"], ["#4ade80", "#22d3ee", "#ffffff"]],
   ["prism", "Prismburst", 75000, ["◆", "◇"], ["#ef4444", "#facc15", "#4ade80", "#22d3ee", "#fb923c"]],
+  ["bubbles", "Bubbles", 1500, ["○", "◌", "◦"], ["#7dd3fc", "#ffffff", "#a5f3fc"]],
+  ["confetti", "Confetti", 3000, null, ["#ef4444", "#facc15", "#22c55e", "#3b82f6", "#ec4899"]],
+  ["hearts", "Hearts", 6000, ["♥", "❤"], ["#fb7185", "#f43f5e", "#fecdd3"]],
+  ["snow", "Snowfall", 10000, ["❄", "❅", "❆"], ["#ffffff", "#bae6fd", "#e0f2fe"]],
+  ["bolts", "Lightning", 20000, ["⚡", "ϟ"], ["#fde047", "#ffffff", "#7dd3fc"]],
+  ["coins", "Coin Shower", 45000, ["$", "¢", "◉"], ["#facc15", "#fde68a", "#f59e0b"]],
+  ["galaxy", "Galaxy", 100000, ["✦", "✧", "✺", "·"], ["#38bdf8", "#fda4af", "#ffffff", "#fde047"]],
 ];
 function fxClick() {
   if (REDUCE.matches || !fxOn) return;
@@ -2969,7 +3004,7 @@ function save(changes, points, flags, note = "", wrongFlag = false) {
     else if (tiles) rushAdd(1 + Math.min(4, Math.floor(tiles / 10)) + ((lv("rushfuel") + 1) >> 1));
   }
   const gain = Math.max(0, points), earned = myStats().earned + gain;
-  if (AB_ON && (points || flags || booms || tiles)) { // weeks reset, so keep lifetime totals on your account (an eighth of the score counts)
+  if (AB_ON && (points || flags || booms || tiles)) { // weeks reset, so keep lifetime totals on your account (a sixth of the score counts)
     if (ref) {
       const inc = firebase.database.ServerValue.increment;
       firebase.database().ref(`board2/players/${myId}/lifetimeAbility`).update({ earned: inc(gain), score: inc(points),
@@ -3129,6 +3164,12 @@ const THEMES = {
     ["aurora", "Aurora", 0, "#115e59", "#5eead4", "#042f2e", "#ecfeff", "#042f2e", "#ccfbf1", "#10b981", false, 10000],
     ["candy", "Candy", 0, "#f9a8d4", "#fce7f3", "#be185d", "#fff7ed", "#9d174d", "#fff1f2", "#fb7185", false, 25000],
     ["void", "Void", 0, "#18181b", "#3f3f46", "#000000", "#09090b", "#000000", "#e4e4e7", "#f43f5e", true, 60000],
+    ["coral", "🪸 Coral Reef", 0, "#fb7185", "#fecdd3", "#9f1239", "#fff1f2", "#881337", "#fff1f2", "#f43f5e", false, 3500],
+    ["mint", "Mint", 0, "#6ee7b7", "#d1fae5", "#047857", "#f0fdf4", "#064e3b", "#ecfdf5", "#10b981", false, 6000],
+    ["midnight", "Midnight", 0, "#172554", "#1e40af", "#020617", "#0b1230", "#020617", "#bfdbfe", "#60a5fa", true, 12500],
+    ["copper", "Copper", 0, "#b45309", "#fdba74", "#431407", "#ffedd5", "#451a03", "#ffedd5", "#ea580c", false, 20000],
+    ["rosewood", "Rosewood", 0, "#4c0519", "#9f1239", "#1c0209", "#2a0a12", "#1c0209", "#fecdd3", "#fb7185", true, 45000],
+    ["frost", "🧊 Frostbite", 0, "#0c4a6e", "#7dd3fc", "#082f49", "#082f49", "#082f49", "#e0f2fe", "#38bdf8", true, 90000],
   ].map(([key, label, need, hidden, light, shade, open, panel, text, accent, dark, abil]) => [key, {
     label, need, abil: abil || 0, hidden, light, shade, open, grid: shade, bg: panel, start: "#22c55e", pole: dark ? "#e7e5e4" : "#000",
     css: [panel, panel, text, light, accent],
@@ -3243,6 +3284,12 @@ function drawFlag(c, x, y, s, style) {
     if (type === 57) { shape([[.47,.28],[.40,.14],[.54,.24]], ink); shape([[.75,.28],[.82,.14],[.68,.24]], ink); circle(.61,.38,.17,ink); shape([[.58,.38],[.61,.26],[.64,.38],[.61,.50]], color); }
     if (type === 58) { c.strokeStyle = ink; c.lineWidth = s * .05; c.beginPath(); c.ellipse(...P(.61,.21), .17 * s, .05 * s, 0, 0, 7); c.stroke(); circle(.61,.37,.09,ink); shape([[.43,.58],[.49,.46],[.73,.46],[.79,.58]], ink); }
     if (type === 59) { rect(.52,.33,.18,.08,ink); rect(.40,.29,.42,.03,ink); rect(.38,.26,.12,.025,ink); rect(.72,.26,.12,.025,ink); stroke([.54,.41],[.50,.53], [.68,.41],[.72,.53]); circle(.61,.45,.03,color); }
+    if (type === 60) { circle(.61,.40,.18,ink); circle(.61,.40,.11,color); rect(.57,.17,.08,.07,ink); rect(.50,.14,.22,.04,ink); }
+    if (type === 61) { rect(.46,.18,.30,.30,ink); [[.53,.25],[.69,.25],[.61,.33],[.53,.41],[.69,.41]].forEach(p => circle(...p,.03,color)); }
+    if (type === 62) { shape([[.50,.20],[.72,.20],[.82,.32],[.61,.56],[.40,.32]], ink); shape([[.40,.32],[.82,.32],[.61,.56]], color); }
+    if (type === 63) { rect(.40,.16,.42,.05,ink); rect(.45,.24,.32,.05,ink); rect(.50,.32,.22,.05,ink); rect(.54,.40,.14,.05,ink); rect(.58,.48,.06,.06,ink); }
+    if (type === 64) { circle(.61,.37,.19,ink); circle(.61,.37,.14,color); shape([[.61,.23],[.66,.37],[.61,.51],[.56,.37]], ink); circle(.61,.37,.025,color); }
+    if (type === 65) { rect(.59,.20,.04,.38,ink); rect(.47,.20,.04,.20,ink); rect(.71,.20,.04,.20,ink); rect(.47,.36,.28,.04,ink); shape([[.45,.20],[.49,.11],[.53,.20]], ink); shape([[.57,.20],[.61,.10],[.65,.20]], ink); shape([[.69,.20],[.73,.11],[.77,.20]], ink); }
   }
   if (type === 8) { // number one flag
     rect(.3, .12, .62, .50, "#facc15");
@@ -3290,11 +3337,11 @@ function allStats() { // lifetime totals across every map, dailies included
   const hard = (MAP === "hard" ? players[myId] : (others.board2 || {})[myId]) || {};
   for (const [k, v] of Object.entries(hard.lifetimeDaily || {})) total[k] = (total[k] || 0) + v;
   total.daily = ref ? hard.daily || 0 : load("msDaily", 0);
-  // the ability map counts an eighth of its score toward your total (every week, all added up)
+  // the ability map counts a sixth of its score toward your total (every week, all added up)
   const la = ref ? hard.lifetimeAbility || {} : load("msLA", {}), S = ref ? abSession : {};
   for (const k of ["flags", "booms", "tiles"]) total[k] += (la[k] || 0) + (S[k] || 0);
-  total.score += Math.round(((la.score || 0) + (S.score || 0)) / 8);
-  total.earned += Math.round(((la.earned || 0) + (S.earned || 0)) / 8);
+  total.score += Math.round(((la.score || 0) + (S.score || 0)) / AB_DIV);
+  total.earned += Math.round(((la.earned || 0) + (S.earned || 0)) / AB_DIV);
   total.abil = (la.earned || 0) + (S.earned || 0);
   total.miss = (la.miss || 0) + (S.miss || 0); total.ults = (la.ults || 0) + (S.ults || 0); total.acts = (la.acts || 0) + (S.acts || 0); total.rebirths = rb ? rb.n : 0;
   return total;
@@ -3348,6 +3395,14 @@ const ACHIEVEMENTS = [
   { title: "Operative", how: "Complete 12 weekly missions", ok: p => p.miss >= 12 },
   { title: "Finisher", how: "Fire 10 ultimates", ok: p => p.ults >= 10 },
   { title: "Warlord", how: "Fire 50 ultimates", ok: p => p.ults >= 50 },
+  { title: "Spellslinger", how: "Earn 2,500 points on the ability map", ok: p => p.abil >= 2500 },
+  { title: "Build Crafter", how: "Earn 6,000 points on the ability map", ok: p => p.abil >= 6000 },
+  { title: "Curler", how: "Use 250 active abilities", ok: p => p.acts >= 250 },
+  { title: "Mission Control", how: "Complete 12 weekly missions", ok: p => p.miss >= 12 },
+  { title: "Nuclear Option", how: "Fire 25 ultimates", ok: p => p.ults >= 25 },
+  { title: "Arcane Engine", how: "Earn 75,000 points on the ability map", ok: p => p.abil >= 75000 },
+  { title: "Overlord", how: "Earn 150,000 points on the ability map", ok: p => p.abil >= 150000 },
+  { title: "Grindset", how: "Earn 500,000 points on the ability map", ok: p => p.abil >= 500000 },
   { title: "Conduit", how: "Use 100 active abilities", ok: p => p.acts >= 100 },
   { title: "Reborn", how: "Rebirth 1 time", ok: p => p.rebirths >= 1 },
   { title: "Eternal", how: "Rebirth 10 times", ok: p => p.rebirths >= 10 },
@@ -3487,6 +3542,38 @@ const IDLE = 20000; // hide a cursor that hasn't moved for this long
 setInterval(() => {
   for (const [id, c] of cursors) if (Date.now() - c.seen > IDLE) removeCursor({ key: id });
 }, 2000);
+// Seeing other players' abilities. It is cheap on purpose: loadouts are already inside each player record,
+// and a cast rides along on the cursor update that was going to be sent anyway (one tiny write per cast).
+function abIcons(p) {
+  const a = AB_ON && p && p.ab;
+  if (!a) return "";
+  const eq = (typeof a.eq === "string" ? a.eq : "bomb,scan,sweep").split(",").filter(id => ACT[id]).slice(0, 6);
+  const ue = a.ue && a.ul && a.ul[a.ue] && ULT[a.ue] ? ULT[a.ue].icons[Math.max(0, Math.min(2, a.ul[a.ue] - 1))] : "";
+  if (!eq.length && !ue) return "";
+  return " " + eq.map(id => ACT[id].icons[Math.max(0, Math.min(4, ((a.act || {})[id] || 1) - 1))]).join("") + (ue ? "·" + ue : "");
+}
+function abCast(a, x, y, l) { // tell everyone what I just used
+  if (!ref || !joined || !AB_ON) return;
+  const now = Date.now(), fx = { a, l: l | 0, t: now };
+  if (x !== undefined) { fx.x = x; fx.y = y; }
+  myPos = { ...(myPos || { x: camX, y: camY }), t: now, fx };
+  ref.child("cursors/" + myId).set(myPos).catch(() => {});
+}
+let rfxN = 0;
+function remoteCast(id, c, f) { // a small ring, a few sparks and a name tag where someone else used an ability
+  const U = ULT[f.a], A = ACT[f.a], def = U || A;
+  if (!def || rfxN >= 8) return;
+  const [sx, sy] = cellScreen(f.x !== undefined ? Number(f.x) : c.x, f.x !== undefined ? Number(f.y) : c.y);
+  if (!(sx > -80 && sx < innerWidth + 80 && sy > -80 && sy < innerHeight + 80)) return;
+  const l = Math.max(1, Math.min(5, f.l | 0 || 1)), col = U ? U.col : SKIN_COL[l - 1], icon = U ? U.icons[Math.max(0, Math.min(2, l - 1))] : A.icons[l - 1];
+  const p = players[id] || {}, el = abEl("div", "rfx", `${icon} ${p.name || "player"}: ${def.name}`);
+  el.style.setProperty("--c", col); el.style.left = sx + "px"; el.style.top = sy + "px";
+  document.body.append(el); rfxN++;
+  el.animate(REDUCE.matches ? [{ opacity: 0 }, { opacity: 1, offset: .15 }, { opacity: 0 }]
+    : [{ opacity: 0, transform: "translate(-50%,-30%)" }, { opacity: 1, transform: "translate(-50%,-90%)", offset: .2 }, { opacity: 0, transform: "translate(-50%,-150%)" }],
+    { duration: 1400, easing: EASE }).onfinish = () => { el.remove(); rfxN--; };
+  if (!REDUCE.matches) { abShock(sx, sy, col, U ? 1 : .5); burst(sx, sy, [col, "#ffffff"], U ? 14 : 7); }
+}
 function placeCursors(dt = 0) { // glide other players' cursors instead of jumping; returns true while any is still moving
   let moving = false;
   for (const [id, c] of cursors) {
@@ -3501,7 +3588,7 @@ function placeCursors(dt = 0) { // glide other players' cursors instead of jumpi
     c.el.style.transform = `translate(${sx}px,${sy}px)`;
     c.el.querySelector("path").setAttribute("fill", color);
     c.el.lastChild.style.background = color;
-    c.el.lastChild.textContent = (p.name ? withTitle(p, id) : "player") + (c.say && Date.now() < c.until ? ": " + c.say : "");
+    c.el.lastChild.textContent = (p.name ? withTitle(p, id) : "player") + abIcons(p) + (c.say && Date.now() < c.until ? ": " + c.say : "");
   }
   return moving;
 }
@@ -3511,6 +3598,7 @@ function setCursor(snap) {
   // skip old leftovers (generous, in case someone's clock is off)
   if (!pos.t || Date.now() - pos.t > 120000) return removeCursor(snap);
   let c = cursors.get(id);
+  const fresh = !c;
   if (!c) {
     const el = document.createElement("div");
     el.className = "cursor";
@@ -3520,6 +3608,10 @@ function setCursor(snap) {
     cursors.set(id, c);
   }
   c.x = Number(pos.x); c.y = Number(pos.y);
+  if (AB_ON && pos.fx && pos.fx.t && pos.fx.t !== c.fxT) {
+    c.fxT = pos.fx.t;
+    if (!fresh && Math.abs(Date.now() - pos.fx.t) < 15000) remoteCast(id, c, pos.fx);
+  }
   draw();
   const heard = bubbles.get(id); // a message that arrived before the cursor did
   if (heard) { c.say = heard.say; c.until = heard.until; }
@@ -4614,84 +4706,68 @@ if (ref) {
 
 // ===== news =====
 // To post an update: add an entry at the TOP of NEWS and change NEWS_VERSION to today's date.
-const NEWS_VERSION = "2026-12-14-glide";
+const NEWS_VERSION = "2026-12-14-straight";
 const NEWS = [
-  { date: "Dec 14, 2026", title: "Curling Bomb glides like a real stone", items: [
-    "The Curling Bomb is now a curling stone: one smooth glide with an icy wake, a slow spin, no bouncing. It keeps going through the mines it flags, and bursts when it finally breaks."] },
-  { date: "Dec 14, 2026", title: "Loadout squares and a sliding Curling Bomb", items: [
-    "CURLING BOMB ANIMATION: the stone now slides slowly across the map, opening a path as it goes, jolting on each mine it flags and exploding when it breaks.",
-    "NEW LOADOUT: your abilities are four squares at the top of the ability page (3 actives and your ultimate, with more squares if you unlock more slots). Click a square to open a picker, hover an ability to read what it does, click it to equip it. The upgrade cards moved below the trees."] },
-  { date: "Dec 14, 2026", title: "The ROLL tree and the Curling Bomb", items: [
-    "A 9TH TREE: ROLL. The ability trees are now a perfect 3 by 3 grid.",
-    "REROLLS: learn Reroll to swap a whole draft for a fresh set. Loaded Dice adds extra cards to rerolled sets, Banked Rolls saves unused rerolls, and the Grand Slam capstone adds 2 more.",
-    "CURLING BOMB (new active): it slides from the middle of your screen toward the square you pick, opens a path as it goes, flags every mine it hits, and breaks after a few hits. Upgrade it for a wider path and more hits. Smooth Ice and Heavy Stone make it go farther and last longer.",
-    "SCHOLAR FIX: level 1 now really adds a choice to every draft (a 4th card), level 3 adds a 5th, and every level gives a small chance of a free skill point.",
-    "The ability trees page now has a close button at the top."] },
-  { date: "Dec 14, 2026", title: "REBIRTH: the slow burn", items: [
-    "SLOWER DRAFTS: every draft now costs more flags than the one before, so getting stronger is a real climb.",
-    "REBIRTH: once you have taken enough drafts, rebirth to wipe the run and earn echoes. Echoes buy upgrades you keep forever.",
-    "THE REBIRTH TREE: 33 connected upgrades. Faster drafts, head starts, permanent points, and automation: companion drones, Drone Link (drones cast your abilities), Singularity and an Auto Ultimate.",
-    "WEEKLY REBIRTH: if the week ends before you rebirth, your run still pays out its echoes.",
-    "3 new titles for rebirthing: Reborn, Eternal and Transcendent."] },
-  { date: "Dec 14, 2026", title: "Ability Map: the big update", items: [
-    "ULTIMATES: a new meter fills as you play well. Press R to unleash Armageddon, Time Stop, Thunderlord, Drone Legion or Ascension. Learn them in the tree page.",
-    "8 CAPSTONES: every tree now ends in an ultimate upgrade (3 skill points) that changes how the game plays.",
-    "2 NEW TREES: FORTUNE (crits, loot and lucky streaks) and FORTRESS (wards, comebacks and Phoenix). 18 new upgrades in all.",
-    "TREE MASTERY: put 6 or 12 levels into one tree for bonus perks that fit that build.",
-    "6 NEW ACTIVES (18 total): Meteor Shower, Treasure Sense, Echo, Harvest, Gambit and Bulwark.",
-    "WEEKLY MISSIONS: three goals every week, each paying skill points. Finish them to unlock new flags and titles.",
-    "COSMETICS: 10 new flags, 4 themes (Neon Grid, Aurora, Candy, Void), 7 click effects and 6 titles.",
-    "BALANCE: Overdrive can no longer be refreshed while it runs, and needs a 10 second breather. A power-up found during that time pays bonus points instead."] },
-  { date: "Dec 14, 2026", title: "Balance pass and progress", items: [
-    "The Account page now shows your total score and your closest unlocks with progress bars.",
-    "Ability-map points now count an eighth toward your total score (was a quarter).",
-    "Balance: drones score half and are capped at 5, Tempo bonuses stop at x1.5 combined, and Momentum, Adrenaline, Recharge, Flag Link, Wide Dig, Rush Fuel and Drone Bay are tuned down. Jackpot pays less."] },
-  { date: "Dec 14, 2026", title: "Way more abilities", items: [
-    "6 more active abilities: Drone Swarm (drones farm for you), Chain Lightning, Jackpot, Rewind, Beacon and Frenzy. There are 12 now.",
-    "15 more passives in 3 new trees: CHAIN (Chain Lightning, Flag Link that flags the mines touching a flag, Aftershock, Resonance, Overload), TEMPO (Quickfire, Wide Dig that opens extra squares per click, Momentum, Rush Fuel, Adrenaline) and ARSENAL (Quick Slot for more equipped actives, Cooldown Mastery, Overcharge, Recharge, Drone Bay).",
-    "Build around speed, big flag chains, or a loadout of actives. Actives now use keys 1 to 5."] },
-  { date: "Dec 14, 2026", title: "Active abilities", items: [
-    "The Ability map now has 6 active abilities: Bomb, Laser, Scanner, Sweep, Aegis and Surge. Equip up to 3 on the 🌳 Abilities page.",
-    "Use them from the buttons by the toolbar or the 1 2 3 keys. Bomb, Laser and Scanner ask you to pick a square first (Esc cancels).",
-    "Each one has a cooldown. Upgrade them with 2 skill points up to level 5: faster, bigger, and the skin changes from Basic to Bronze, Silver, Gold and animated Prismatic."] },
-  { date: "Dec 14, 2026", title: "The Ability Map", items: [
-    "A brand new weekly map: a full 500 × 500 board that wipes clean every Monday. Pick it from the map list.",
-    "Every 10 flags you get a draft: choose one of 3 abilities, either a new one or an upgrade. 15 abilities in 3 trees (Dig, Flag and Tech).",
-    "Open the 🌳 Abilities page to see your trees, spend skill points and check what each ability does. You earn a point every 25 flags.",
-    "Rush is back, but only here: a quick streak that gets louder and more rewarding the higher it climbs. It drains faster the higher it is.",
-    "Hidden power-ups sit under safe squares: Gem Caches, Ability Orbs, Lucky Charms, Time Warps and Overdrive. Open squares to find them.",
-    "Ability-map points count an eighth toward your total score, and unlock rewards: 4 flags (Comet, Phoenix, Nova, Vortex), 2 themes (Solar Flare, Supernova) and 4 titles."] },
-  { date: "Dec 14, 2026", title: "Mercy", items: [
-    "With a flag streak of 6 or more, a mistake no longer gives you a strike or a lockout. It still costs you the points and wipes your flag streak.",
-    "Look for the 🧯 on the streak bar: the little line marks 6 flags."] },
-  { date: "Dec 14, 2026", title: "Smooth and shiny", items: [
-    "Squares now lift away when you dig, and big openings ripple out from where you clicked.",
-    "Flags drop in with a little settle. Hitting a mine now flashes, rings and shakes the board.",
-    "The board glides when you let go of a drag, wheel zoom eases in, and a hover block slides between squares.",
-    "Rank-ups and shields now throw out a spray of blocks.",
-    "12 new flags: Gear, Arrow, Skull, Leaf, Anchor, Key, Hourglass, Plus, Castle, Mountain, Drop and Hexagon.",
-    "6 new themes: Sakura, Blueprint, Desert, Arctic, Ember and Obsidian. Some have floating petals, snow or sparks.",
-    "New News page (this one!). It pops up when there is an update you have not seen.",
-    "If your device is set to reduce motion, the game tones its animations down."] },
-  { date: "Earlier", title: "Chat, mutes and phones", items: [
-    "Global and map chat, with words showing by each cursor. You can mute players for a while.",
-    "Phone layout, the Q key to swap dig and flag, and a 🔍 button that points at the last safe squares.",
-    "16 flag colors, 34 flag types, a better word filter and learner mode for friends."] },
-  { date: "Earlier", title: "Accounts and maps", items: [
-    "Accounts you can log into from any device, Easy, Medium, Hard and Daily maps.",
-    "Leaderboards, titles, ranks, a player list, themes you unlock with lifetime points, and islands on the daily."] },
+  { tab: "Latest", date: "Dec 14, 2026", title: "Straight stone, more cosmetics", items: [
+    "The Curling Bomb now holds one speed and one direction, in a straight line.",
+    "Ability-map points count ⅙ toward your total score (was ⅛).",
+    "New for the ability map: 6 flags, 6 themes, 7 click effects and 8 titles.",
+    "This page is now tabs, one per update."] },
+  { tab: "Others' abilities", date: "Dec 14, 2026", title: "See other players' abilities", items: [
+    "Cursors show each player's equipped abilities and ultimate.",
+    "When someone casts, you see a ring and a name tag where it happened."] },
+  { tab: "Loadout", date: "Dec 14, 2026", title: "Loadout squares", items: [
+    "Four squares at the top of the ability page: click one, hover to read, click to equip.",
+    "The Curling Bomb is a stone that slides across the map and flags mines as it goes."] },
+  { tab: "ROLL tree", date: "Dec 14, 2026", title: "The ROLL tree", items: [
+    "A 9th tree, so the trees make a 3 by 3 grid. Reroll your drafts, bank rerolls and add cards.",
+    "New active: Curling Bomb. Scholar now adds a card at level 1."] },
+  { tab: "Rebirth", date: "Dec 14, 2026", title: "Rebirth: the slow burn", items: [
+    "Drafts cost more flags each time. Rebirth wipes the run for echoes.",
+    "Echoes buy a 33-upgrade tree you keep forever, with drones, Drone Link and Auto Ultimate."] },
+  { tab: "Big update", date: "Dec 14, 2026", title: "Ability map: the big update", items: [
+    "Ultimates (press R), 8 capstones, 2 new trees (Fortune, Fortress) and tree mastery.",
+    "6 new actives, weekly missions, and 10 flags, 4 themes, 7 click effects and 6 titles."] },
+  { tab: "Balance", date: "Dec 14, 2026", title: "Balance pass", items: [
+    "Account page shows your total score and closest unlocks.",
+    "Drones, Tempo, Overdrive and Jackpot were tuned down."] },
+  { tab: "More abilities", date: "Dec 14, 2026", title: "Way more abilities", items: [
+    "6 more actives and 3 new trees: Chain, Tempo and Arsenal."] },
+  { tab: "Actives", date: "Dec 14, 2026", title: "Active abilities", items: [
+    "Bomb, Laser, Scanner, Sweep, Aegis and Surge. Use them with 1 2 3 and upgrade them for new skins."] },
+  { tab: "Ability map", date: "Dec 14, 2026", title: "The Ability Map", items: [
+    "A weekly 500 × 500 board that resets every Monday.",
+    "Every few flags you pick an ability. Spend skill points on your trees.",
+    "Rush returns here, with hidden power-ups under safe squares."] },
+  { tab: "Mercy", date: "Dec 14, 2026", title: "Mercy", items: [
+    "With a flag streak of 6 or more, a mistake costs points and your streak but no strike."] },
+  { tab: "Smooth", date: "Dec 14, 2026", title: "Smooth and shiny", items: [
+    "Smoother digging, flags, zoom and drags, with 12 new flags and 6 themes.",
+    "A news page (this one) and less motion if your device asks for it."] },
+  { tab: "Earlier", date: "Earlier", title: "Earlier updates", items: [
+    "Chat and mutes, a phone layout, accounts, Easy, Medium, Hard and Daily maps, leaderboards and titles."] },
 ];
+var newsSel = 0;
+function renderNews() {
+  const tabs = document.createElement("div"), box = document.createElement("div");
+  tabs.className = "ntabs"; tabs.setAttribute("role", "tablist");
+  NEWS.forEach((n, i) => {
+    const b = document.createElement("button");
+    b.textContent = n.tab; b.setAttribute("role", "tab"); b.setAttribute("aria-selected", i === newsSel);
+    b.className = (i === newsSel ? "on " : "") + (i === 0 ? "new" : "");
+    b.onclick = () => { newsSel = i; renderNews(); };
+    tabs.append(b);
+  });
+  const n = NEWS[newsSel], d = document.createElement("div"), h = document.createElement("h3"), ul = document.createElement("ul");
+  d.className = "entry"; d.style.setProperty("--i", 0);
+  h.textContent = n.title + " ";
+  const small = document.createElement("small"); small.textContent = n.date; h.append(small);
+  for (const text of n.items) { const li = document.createElement("li"); li.textContent = text; ul.append(li); }
+  d.append(h, ul);
+  $("news-list").replaceChildren(tabs, d);
+}
 function openNews() {
-  $("news-list").replaceChildren(...NEWS.map((n, i) => {
-    const d = document.createElement("div"), h = document.createElement("h3"), ul = document.createElement("ul");
-    d.className = "entry"; d.style.setProperty("--i", i);
-    h.textContent = n.title + " ";
-    const small = document.createElement("small"); small.textContent = n.date; h.append(small);
-    if (i === 0) { const t = document.createElement("span"); t.className = "tag"; t.textContent = "NEW"; h.append(" ", t); }
-    for (const text of n.items) { const li = document.createElement("li"); li.textContent = text; ul.append(li); }
-    d.append(h, ul);
-    return d;
-  }));
+  newsSel = 0; renderNews();
   $("news-page").hidden = false;
   $("news-page").scrollTop = 0;
   store("msNews", NEWS_VERSION);
