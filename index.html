@@ -236,6 +236,14 @@ body[data-rush="3"]{--rc:#ef4444;--g:.17;--beat:1.1s}
 body[data-rush="4"]{--rc:#ff3d9a;--g:.24;--beat:.85s}
 body[data-rush="5"]{--rc:#22d3ee;--g:.32;--beat:.65s}
 body[data-rush="6"]{--rc:#ffffff;--g:.42;--beat:.5s}
+body[data-rush="7"]{--rc:#fde047;--g:.5;--beat:.42s}
+body[data-rush="8"]{--rc:#f0abfc;--g:.56;--beat:.36s}
+body[data-rush="9"]{--rc:#67e8f9;--g:.62;--beat:.3s}
+body[data-rush="10"]{--rc:#fca5a5;--g:.7;--beat:.25s}
+body[data-rush="11"]{--rc:#ffffff;--g:.8;--beat:.2s}
+#rush:is([data-tier="7"],[data-tier="8"],[data-tier="9"],[data-tier="10"],[data-tier="11"]) #r-fill{background:linear-gradient(90deg,#ef4444,#f59e0b,#facc15,#22c55e,#22d3ee,#3b82f6,#f0abfc,#ef4444);background-size:200% 100%;animation:r-slide .6s linear infinite}
+#rush:is([data-tier="9"],[data-tier="10"],[data-tier="11"]){box-shadow:0 0 0 3px var(--rc),0 0 28px var(--rc)}
+@media (prefers-reduced-motion:reduce){#rush #r-fill{animation:none!important}}
 #rush-glow{position:fixed;inset:0;pointer-events:none;opacity:0;box-shadow:inset 0 0 80px 8px var(--rc);transition:opacity 500ms ease}
 body[data-rush]:not([data-rush="0"]):not([data-rush="1"]) #rush-glow{animation:glow-beat var(--beat) ease-in-out infinite}
 @keyframes glow-beat{0%,100%{opacity:calc(var(--g) * .5)}50%{opacity:var(--g)}}
@@ -288,12 +296,15 @@ body[data-custom] .abh-bar{background:var(--bg);border-color:var(--edge)}
 #abhud small.cap{display:block;margin-top:4px;opacity:.75}
 #ab-btn{position:relative}
 #ab-btn.fresh::before{content:"";position:absolute;top:3px;right:6px;width:9px;height:9px;background:#facc15;border:1px solid #000;animation:badge 800ms var(--ease-out) 3}
-#ab-aura{position:fixed;left:-50%;top:-50%;width:200%;height:200%;pointer-events:none;z-index:0;opacity:.08;background:conic-gradient(from 0deg,#22d3ee,#a3e635,#fb923c,#f43f5e,#22d3ee);animation:ab-spin 60s linear infinite}
+#ab-aura{position:fixed;left:50%;top:50%;width:160vmax;height:160vmax;margin:-80vmax 0 0 -80vmax;pointer-events:none;z-index:0;opacity:.08;background:conic-gradient(from 0deg,#22d3ee,#a3e635,#fb923c,#f43f5e,#22d3ee);animation:ab-spin 60s linear infinite}
 @keyframes ab-spin{to{transform:rotate(360deg)}}
 #ab-intro{position:fixed;inset:0;z-index:10;pointer-events:none;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;opacity:0;overflow:hidden}
 #ab-intro b{font:bold 56px "Courier New",monospace;letter-spacing:6px;color:#fff;text-shadow:0 0 3px #000,4px 4px 0 #000,0 0 28px #22d3ee;white-space:nowrap}
 #ab-intro small{font:bold 14px "Courier New",monospace;color:#fff;background:#000c;padding:3px 10px;letter-spacing:1px}
-#ab-intro i{position:absolute;left:0;width:100%;height:46px;opacity:.85}
+#ab-intro{gap:12px}
+#ab-intro .ai-bars{display:grid;gap:7px;width:100%}
+#ab-intro i{display:block;width:100%;height:12px;opacity:.9}
+#ab-intro .ai-title{display:grid;justify-items:center;gap:10px;padding:6px 0}
 @media (max-width:600px){#ab-intro b{font-size:34px;letter-spacing:3px}
   #abhud{left:204px;top:6px;transform:none;width:calc(100% - 210px);padding:5px 6px 6px}
   #abhud #abh-go{font-size:12px;padding:6px 2px}
@@ -301,6 +312,8 @@ body[data-custom] .abh-bar{background:var(--bg);border-color:var(--edge)}
   .abh-row{font-size:11px}
   body.chat-open #abhud,body.chat-open #rush{display:none}}
 body.chat-open #abhud,body.chat-open #rush{display:none}
+body.chat-open #ult{left:auto;right:8px}
+@media (max-width:600px){body.chat-open #ult{display:none}}
 /* the draft: three cards that flip in */
 #ab-draft{position:fixed;inset:0;z-index:7;background:radial-gradient(circle at 50% 40%,#0b1020ee,#000000f2);display:flex;align-items:center;justify-content:center;overflow:auto;padding:14px;box-sizing:border-box;perspective:1100px;color:#fff;animation:fade-in 220ms var(--ease-out)}
 #ab-draft[hidden]{display:none}
@@ -469,11 +482,12 @@ body.chat-open #abar{display:none}
 @keyframes act-flip{0%{transform:none}40%{transform:rotateY(180deg) scale(1.12)}100%{transform:rotateY(360deg) scale(1)}}
 #act-eq{font-weight:normal;opacity:.8}
 @media (prefers-reduced-motion:reduce){.skin::before,.skin::after,#abar .slot.aim{animation:none!important}.actc.skup{animation:none}}
+#fxc{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9}
 #fxsvg{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:8}
-.drone{position:fixed;left:0;top:0;z-index:2;pointer-events:none;font-size:28px;line-height:1;filter:drop-shadow(0 0 8px var(--sk,#fff)) drop-shadow(0 6px 3px #0005);will-change:transform}
-.drone.d5{animation:drone-hue 2.2s linear infinite}
-@keyframes drone-hue{to{filter:hue-rotate(360deg) drop-shadow(0 0 8px #fff)}}
-@media (prefers-reduced-motion:reduce){.drone.d5{animation:none}}
+.drone{position:fixed;left:0;top:0;z-index:2;pointer-events:none;font-size:28px;line-height:1;will-change:transform;text-shadow:0 0 10px var(--sk,#fff),0 6px 4px #0004}
+.drone .db{display:block;animation:dbob 1.2s cubic-bezier(.77,0,.175,1) infinite alternate}
+@keyframes dbob{from{transform:translateY(-4px)}to{transform:translateY(4px)}}
+@media (prefers-reduced-motion:reduce){.drone .db{animation:none}}
 #prog .big{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:6px}
 #prog .big div{flex:1;min-width:130px;padding:6px 10px;background:rgba(127,127,127,.16)}
 #prog .big b{display:block;font-size:22px}
@@ -591,6 +605,24 @@ body.chat-open #abar{display:none}
 #duel-lobby button,#duel-result button{margin:4px}
 #duel-lobby .wrap,#duel-result .wrap{padding-top:40px}
 @media (max-width:600px){#duel-hud{gap:8px;font-size:13px;padding:3px 8px;max-width:96vw}}
+.qte{position:fixed;left:50%;bottom:190px;transform:translate(-50%,0);z-index:7;width:min(360px,calc(100vw - 24px));background:#111827f2;border:3px solid #facc15;padding:8px 10px 10px;box-shadow:4px 4px 0 #000a;color:#fff;font:bold 13px "Courier New",monospace;touch-action:none;user-select:none;cursor:pointer}
+.qt-top{display:flex;gap:8px;align-items:center;margin-bottom:6px}
+.qt-title{flex:1;letter-spacing:1px}
+.qte kbd{background:#374151;border:1px solid #9ca3af;padding:1px 6px;font-size:11px}
+.qt-bar{position:relative;height:30px;background:#030712;border:2px solid #4b5563;overflow:hidden}
+.qz{position:absolute;top:0;bottom:0;background:#16a34a88;border-left:2px solid #4ade80;border-right:2px solid #4ade80}
+.qc{position:absolute;top:0;bottom:0;background:#facc15}
+.qm{position:absolute;left:0;top:0;bottom:0;width:10px;background:#fff;box-shadow:0 0 10px #fff;will-change:transform}
+.qte[data-res=perfect]{box-shadow:0 0 0 3px #facc1566,0 0 40px #facc15}
+.qte[data-res=hit]{border-color:#4ade80}
+.qte[data-res=miss]{border-color:#ef4444}
+.qt-res{position:absolute;left:0;right:0;top:50%;text-align:center;font-size:28px;transform:translateY(-50%);text-shadow:0 0 4px #000,2px 2px 0 #000;pointer-events:none}
+.qte[data-res=perfect] .qt-res{color:#facc15}.qte[data-res=hit] .qt-res{color:#4ade80}.qte[data-res=miss] .qt-res{color:#f87171}
+.qte[data-res] .qt-bar,.qte[data-res] .qt-top{opacity:.3}
+.mega{position:fixed;left:50%;top:36%;z-index:10;pointer-events:none;font:900 40px "Courier New",monospace;color:#fff;white-space:nowrap;text-shadow:0 0 3px #000,0 0 26px var(--mc),4px 4px 0 #000}
+@keyframes glow-hue{to{filter:hue-rotate(360deg)}}
+body:is([data-rush="7"],[data-rush="8"],[data-rush="9"],[data-rush="10"],[data-rush="11"]) #rush-glow{animation:glow-beat var(--beat) ease-in-out infinite,glow-hue 2.4s linear infinite}
+@media (max-width:600px){.qte{bottom:230px}}
 </style>
 </head>
 <body>
@@ -630,7 +662,7 @@ body.chat-open #abar{display:none}
   <div class="abh-bar"><i id="abh-fill"></i></div>
   <button id="abh-go" hidden>⚡ CHOOSE ABILITY</button>
   <div id="abh-perks"></div>
-  <small class="cap">Counts ⅙ toward your total score</small>
+  <small class="cap">Counts 1/10 toward your total score</small>
   <small class="cap" id="abh-miss"></small>
   <small class="cap" id="abh-rbs"></small>
   <button id="abh-rb" hidden></button>
@@ -787,7 +819,7 @@ const AB_ON = MAP === "ability";
 const DUEL_ON = MAP === "duel", DUEL_LIVE = DUEL_ON && DUEL_OK;
 var duelStats = {}, dOff = 0;
 // ===== ability map data =====
-const AB_BRANCHES = { dig: ["DIG", "#22d3ee"], flag: ["FLAG", "#fb923c"], tech: ["TECH", "#4ade80"], chain: ["CHAIN", "#f472b6"], tempo: ["TEMPO", "#fde047"], arsenal: ["ARSENAL", "#2dd4bf"], fortune: ["FORTUNE", "#fb7185"], fortress: ["FORTRESS", "#60a5fa"], roll: ["ROLL", "#a3e635"] };
+const AB_BRANCHES = { dig: ["DIG", "#22d3ee"], flag: ["FLAG", "#fb923c"], tech: ["TECH", "#4ade80"], chain: ["CHAIN", "#f472b6"], tempo: ["TEMPO", "#fde047"], arsenal: ["ARSENAL", "#2dd4bf"], fortune: ["FORTUNE", "#fb7185"], fortress: ["FORTRESS", "#60a5fa"], roll: ["ROLL", "#a3e635"], gamble: ["GAMBLE", "#10b981"] };
 // id, branch, name, icon, max level, needs [ability, level], row, column, what a level does, flavour
 const ABILITIES = [
   ["eye", "dig", "Sharp Eye", "👁️", 5, null, 0, 1, l => `+${12 * l}% points from digging`, "Numbers are worth more."],
@@ -847,6 +879,12 @@ const ABILITIES = [
   ["hand", "roll", "Banked Rolls", "🏦", 3, ["dice", 1], 2, 0, l => `unused rerolls carry over to the next draft (up to ${2 * l})`, "Save your throws."],
   ["stone", "roll", "Heavy Stone", "🪨", 3, ["ice", 2], 2, 2, l => `Curling Bomb survives ${l} more mine hit${l > 1 ? "s" : ""}${l >= 2 ? " and opens a wider path" : ""}`, "Hard to stop."],
   ["grand", "roll", "Grand Slam", "🥇", 1, ["hand", 2], 2, 1, () => "+2 rerolls every draft, and Curling Bomb hits 2 more mines and slides 50% farther", "The perfect throw.", { ult: true, req2: ["stone", 2] }],
+  ["qwager", "gamble", "Wager", "🎰", 5, null, 0, 1, l => `${5 + 3 * l}% of your digs and flags start a quick-time event (at most one every ${(6.5 - .7 * l).toFixed(1)}s). Press SPACE (or tap the bar) in the green zone for bonus points`, "Feeling lucky?"],
+  ["qsteady", "gamble", "Steady Hand", "🎯", 5, ["qwager", 1], 1, 0, l => `the QTE target zone is ${12 * l}% wider`, "Breathe in. Breathe out."],
+  ["qpay", "gamble", "Payout", "💰", 5, ["qwager", 2], 1, 2, l => `QTE bonuses pay +${40 * l}% more, and Perfect hits pay +${80 * l}% more`, "The house always pays the good ones."],
+  ["qhot", "gamble", "Hot Hand", "🖐️", 5, ["qsteady", 1], 2, 0, l => `every Perfect in a row adds +${6 + 2 * l}% to ALL of your points. There is no limit. A miss ends the streak`, "Don't. Miss."],
+  ["qnet", "gamble", "Safety Net", "🪢", 3, ["qpay", 1], 2, 2, l => `your first ${l} miss${l > 1 ? "es" : ""} do not end Hot Hand, and every Perfect refills the net`, "Everyone slips once."],
+  ["qallin", "gamble", "All In", "🃏", 1, ["qhot", 2], 2, 1, () => "QTEs come 2× as often, Perfect hits count double for Hot Hand and pay +50%, and a miss costs 20% of your Rush", "Everything on the table.", { ult: true, req2: ["qnet", 2] }],
 ].map(([id, br, name, icon, max, req, r, c, fx, flavor, x = {}]) => ({ id, br, name, icon, max, req, r, c, fx, flavor, ...x }));
 const ABIL = Object.fromEntries(ABILITIES.map(a => [a.id, a]));
 // your abilities this week (saved in your player record on this week's board)
@@ -854,6 +892,7 @@ let abState = { abil: {}, sp: 0, dUsed: 0 };
 const lv = id => AB_ON ? abState.abil[id] || 0 : 0;
 let abReady = false, freePass = false, warpNext = false;
 const perk = { oc: 0, charm: false, od: 0, aegis: 0, frenzy: 0, frenzyN: 0, gambitN: 0, gambitM: 1, bulwark: 0, bulwarkUntil: 0, undy: 0, ts: 0, asc: 0, odCool: 0 };
+var qAvg = 0, qteOn = null, qteNextOk = 0;
 const abSession = { earned: 0, score: 0, flags: 0, booms: 0, tiles: 0 }; // writes the leaderboard data has not echoed back yet
 // power-ups hidden under safe squares: [name, icon, color, text]
 const PU = [
@@ -866,10 +905,13 @@ function puHash(x, y) {
   h = Math.imul(h ^ (h >>> 15), 2654435761); h ^= h >>> 13; h = Math.imul(h, 1274126177);
   return (h ^ (h >>> 16)) >>> 0;
 }
+var puRateAt = 0, puRateV = 0;
 function puAt(x, y) { // 0 = nothing hidden here, otherwise 1 to 5 (a power-up type + 1)
   if (!AB_ON) return 0;
   const r = puHash(x, y) / 4294967296;
-  const rate = PU_RATE * (1 + .08 * rl("luck") + .10 * lv("treasure") + (mast("fortune", 1) ? .2 : 0));
+  const nowT = performance.now();
+  if (nowT - puRateAt > 300) { puRateAt = nowT; puRateV = PU_RATE * (1 + .08 * rl("luck") + .10 * lv("treasure") + (mast("fortune", 1) ? .2 : 0)); }
+  const rate = puRateV;
   if (r >= rate) return 0;
   const u = r / rate;
   return u < .36 ? 1 : u < .56 ? 2 : u < .72 ? 3 : u < .88 ? 4 : 5;
@@ -918,7 +960,7 @@ AB_REWARDS.push(
   [150000, "Trident flag + the “Overlord” title"],
   [500000, "the “Grindset” title"]);
 AB_REWARDS.sort((a, b) => a[0] - b[0]);
-const AB_DIV = 6; // 1 / AB_DIV of your ability-map points count toward your account total
+const AB_DIV = 10; // 1 / AB_DIV of your ability-map points count toward your account total
 const shield = () => SHIELD - 3 * lv("bastion"); // flags in a row for a shield (25 off the ability map)
 let abLoadTimer = 0;
 const DENSITY = 0.16;    // fraction of mines
@@ -948,7 +990,7 @@ const FLAG_TYPES = ["Pennant", "Banner", "Swallowtail", "Wave", "Pirate", "Strip
   "Comet", "Phoenix", "Nova", "Vortex",
   "Lantern", "Ghost", "Blossom", "Pixel", "Orbit", "Prism", "Wings", "Dragon", "Halo", "Drone",
   "Curling Stone", "Dice", "Gem", "Tornado", "Compass", "Trident",
-  "Crossed Swords", "Crown"];
+  "Crossed Swords", "Crown", "Lucky Seven", "Chip", "Rainbow", "Supernova", "Infinity Crown", "Omega"];
 // one unlock rule per flag type, in the same order
 const UNLOCKS = [
   { how: "Free", ok: () => true },
@@ -1019,6 +1061,12 @@ const UNLOCKS = [
   { how: "150,000 ability-map points", ok: p => p.abil >= 150000 },
   { how: "Win 10 duels", ok: p => p.duelW >= 10 },
   { how: "Win 30 duels", ok: p => p.duelW >= 30 },
+  { how: "Land 50 Perfect QTEs", ok: p => p.qperf >= 50 },
+  { how: "Land 250 Perfect QTEs", ok: p => p.qperf >= 250 },
+  { how: "300,000 ability-map points", ok: p => p.abil >= 300000 },
+  { how: "600,000 ability-map points", ok: p => p.abil >= 600000 },
+  { how: "1,000,000 ability-map points", ok: p => p.abil >= 1000000 },
+  { how: "2,000,000 ability-map points", ok: p => p.abil >= 2000000 },
 ];
 // ====================
 
@@ -1070,11 +1118,18 @@ store("msId", myId);
 const me = load("msMe", { name: "", flag: 0 });
 
 const inside = (x, y) => x >= 0 && y >= 0 && x < SIZE && y < SIZE;
-function isMine(x, y) {
+const MINE_C = new Uint8Array(SIZE * SIZE), COUNT_C = new Int8Array(SIZE * SIZE).fill(-1); // 0 unknown, 1 safe, 2 mine
+function isMineRaw(x, y) {
   if (Math.abs(x - MID) < 4 && Math.abs(y - MID) < 4) return false;
   let h = Math.imul(x, 374761393) ^ Math.imul(y, 668265263) ^ Math.imul(SEED, 1442695041);
   h = Math.imul(h ^ (h >>> 13), 1274126177);
   return ((h ^ (h >>> 16)) >>> 0) / 4294967296 < DENSITY;
+}
+function isMine(x, y) {
+  if (x < 0 || y < 0 || x >= SIZE || y >= SIZE) return isMineRaw(x, y);
+  const i = y * SIZE + x, c = MINE_C[i];
+  if (c) return c === 2;
+  const m = isMineRaw(x, y); MINE_C[i] = m ? 2 : 1; return m;
 }
 function around(x, y) {
   const out = [];
@@ -1083,7 +1138,14 @@ function around(x, y) {
       if ((dx || dy) && inside(x + dx, y + dy)) out.push([x + dx, y + dy]);
   return out;
 }
-const count = (x, y) => around(x, y).filter(([a, b]) => isMine(a, b)).length;
+function count(x, y) {
+  const i = y * SIZE + x;
+  if (x >= 0 && y >= 0 && x < SIZE && y < SIZE && COUNT_C[i] >= 0) return COUNT_C[i];
+  let c = 0;
+  for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) if ((dx || dy) && inside(x + dx, y + dy) && isMine(x + dx, y + dy)) c++;
+  if (x >= 0 && y >= 0 && x < SIZE && y < SIZE) COUNT_C[i] = c;
+  return c;
+}
 for (let x = 0; x < SIZE; x++)
   for (let y = 0; y < SIZE; y++) if (!isMine(x, y)) safeTotal++;
 
@@ -1116,7 +1178,7 @@ function discover(k) {
 }
 
 function motion(k, v, prev) { // start a square's animation, only if you can see it
-  if (REDUCE.matches || zoom < 12 || anims.size > 400) return;
+  if (REDUCE.matches || zoom < 12 || anims.size > 160) return;
   const [x, y] = k.split("_").map(Number);
   const sx = innerWidth / 2 + (x - camX) * zoom, sy = innerHeight / 2 + (y - camY) * zoom;
   if (sx < -zoom || sy < -zoom || sx > innerWidth || sy > innerHeight) return;
@@ -1169,7 +1231,9 @@ if (FIREBASE_CONFIG) {
     ref.child("cells").on("child_added", got, failed);
     ref.child("cells").on("child_changed", got);
     ref.child("cells").on("child_removed", s => setLocal(s.key, null));
-    ref.child("players").on("value", s => { players = s.val() || {}; abSync(); draw(); }, failed);
+    ref.child("players").on("child_added", s => { players[s.key] = s.val(); if (s.key === myId) abSync(); draw(); }, failed);
+    ref.child("players").on("child_changed", s => { players[s.key] = s.val(); if (s.key === myId) abSync(); draw(); });
+    ref.child("players").on("child_removed", s => { delete players[s.key]; draw(); });
   } catch (e) {
     ref = null;
     msg = "Firebase error: " + e.message;
@@ -1208,25 +1272,70 @@ function sound(kind) {
   osc.start(t);
   osc.stop(t + length);
 }
+const fxc = document.createElement("canvas"); fxc.id = "fxc";
+document.body.append(fxc);
+const fxg = fxc.getContext("2d");
+let fxP = [], fxB = [], fxRaf = 0, fxD = 1;
+function fxSize() { fxD = Math.min(devicePixelRatio || 1, 1.5); fxc.width = Math.round(innerWidth * fxD); fxc.height = Math.round(innerHeight * fxD); }
+addEventListener("resize", fxSize); fxSize();
+function fxKick() { if (!fxRaf) fxRaf = requestAnimationFrame(fxLoop); }
+function fxLoop(now) {
+  fxRaf = 0;
+  fxg.setTransform(fxD, 0, 0, fxD, 0, 0);
+  fxg.clearRect(0, 0, innerWidth, innerHeight);
+  const t = performance.now();
+  for (let i = fxP.length - 1; i >= 0; i--) {
+    const p = fxP[i], u = (t - p.t0) / p.life;
+    if (u >= 1) { fxP[i] = fxP[fxP.length - 1]; fxP.pop(); continue; }
+    fxg.fillStyle = p.col;
+    if (p.g) { // ballistic: fireworks and falling coins
+      const tt = (t - p.t0) / 1000, px = p.x + p.vx * tt, py = p.y + p.vy * tt + .5 * p.g * tt * tt;
+      fxg.globalAlpha = Math.min(1, 2.2 * (1 - u));
+      if (p.shape === 2) { fxg.beginPath(); fxg.moveTo(px, py - p.sz); fxg.lineTo(px + p.sz * .45, py); fxg.lineTo(px, py + p.sz); fxg.lineTo(px - p.sz * .45, py); fxg.fill(); }
+      else { fxg.beginPath(); fxg.arc(px, py, p.sz * .5, 0, 6.283); fxg.fill(); }
+      continue;
+    }
+    const e = 1 - Math.pow(1 - u, 4), sz = p.sz * (1 - .4 * u);
+    fxg.globalAlpha = 1 - u;
+    fxg.save(); fxg.translate(p.x + p.dx * e, p.y + p.dy * e); fxg.rotate(p.rot * e);
+    fxg.fillRect(-sz / 2, -sz / 2, sz, sz);
+    fxg.restore();
+  }
+  fxg.lineJoin = "round"; fxg.lineCap = "round";
+  for (let i = fxB.length - 1; i >= 0; i--) {
+    const b = fxB[i], u = (t - b.t0) / b.dur;
+    if (u >= 1) { fxB[i] = fxB[fxB.length - 1]; fxB.pop(); continue; }
+    const a = u < .3 ? 1 : 1 - (u - .3) / .7;
+    fxg.beginPath(); fxg.moveTo(b.pts[0][0], b.pts[0][1]);
+    for (let k = 1; k < b.pts.length; k++) fxg.lineTo(b.pts[k][0], b.pts[k][1]);
+    fxg.strokeStyle = b.col; fxg.globalAlpha = .35 * a; fxg.lineWidth = b.w + 5; fxg.stroke();
+    fxg.globalAlpha = a; fxg.lineWidth = b.w; fxg.stroke();
+    fxg.strokeStyle = "#fff"; fxg.globalAlpha = .8 * a; fxg.lineWidth = Math.max(1, b.w * .4); fxg.stroke();
+  }
+  fxg.globalAlpha = 1;
+  if (fxP.length || fxB.length) fxRaf = requestAnimationFrame(fxLoop);
+}
 function burst(x, y, colors, n = 16) { // a small spray of blocks, for the rare good moments
   if (REDUCE.matches) return;
+  if (fxP.length > 260) n = Math.min(n, 2); // never let effects pile up
+  const t = performance.now();
   for (let i = 0; i < n; i++) {
-    const d = document.createElement("div"), a = Math.random() * 6.283, r = 60 + Math.random() * 110, sz = 5 + Math.random() * 5;
-    d.style.cssText = `position:fixed;left:${x}px;top:${y}px;width:${sz}px;height:${sz}px;background:${colors[i % colors.length]};border:1px solid #0007;pointer-events:none;z-index:9`;
-    document.body.append(d);
-    d.animate([{ transform: "translate(-50%,-50%)", opacity: 1 },
-      { transform: `translate(calc(-50% + ${Math.cos(a) * r}px),calc(-50% + ${Math.sin(a) * r + 26}px)) rotate(${Math.random() * 300}deg) scale(.6)`, opacity: 0 }],
-      { duration: 600 + Math.random() * 250, easing: "cubic-bezier(.23,1,.32,1)" }).onfinish = () => d.remove();
+    const a = Math.random() * 6.283, r = 60 + Math.random() * 110;
+    fxP.push({ x, y, dx: Math.cos(a) * r, dy: Math.sin(a) * r + 26, sz: 5 + Math.random() * 5, col: colors[i % colors.length], t0: t, life: 600 + Math.random() * 250, rot: (Math.random() - .5) * 5 });
   }
+  fxKick();
 }
 const burstAt = (id, colors, n) => { const r = $(id).getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height / 2, colors, Math.round(n * 1.6)); };
+let popLive = 0;
 function pop(text, color) {
+  if (popLive > 9) return; // a drone swarm must not flood the page with text
+  popLive++;
   const el = document.createElement("div");
   el.className = "pop";
   el.textContent = text;
   el.style.cssText = `left:${tapX}px;top:${tapY}px;color:${color}`;
   document.body.append(el);
-  setTimeout(() => el.remove(), 800);
+  setTimeout(() => { el.remove(); popLive--; }, 800);
 }
 
 // ===== ability map: Rush, drafts, the tree and power-ups =====
@@ -1242,7 +1351,22 @@ const rushBase = () => RUSH_BASE * (1 - .1 * lv("overclock"));
 const RUSH_TIERS = [
   [0, "", "#9ca3af", 1, 1], [5, "HEATING UP", "#fbbf24", 1.1, 1.25], [12, "ON FIRE", "#fb923c", 1.25, 1.5],
   [25, "BLAZING", "#ef4444", 1.5, 2], [40, "INFERNO", "#ff3d9a", 1.8, 2.75], [60, "SUPERNOVA", "#22d3ee", 2.2, 3.5], [90, "GODSPEED", "#ffffff", 3, 5],
+  [140, "ASCENDED", "#fde047", 4, 6.5], [200, "MYTHIC", "#f0abfc", 5.5, 8], [300, "CELESTIAL", "#67e8f9", 7.5, 11], [450, "DIVINE", "#fca5a5", 10, 15], [700, "OMNIPOTENT", "#ffffff", 15, 25],
 ];
+// above GODSPEED the drain per point keeps climbing: [Rush above this, drain per second per point]
+const RUSH_PH = [[450, .40], [300, .28], [200, .20], [140, .14], [90, .10], [0, RUSH_ACCEL]];
+const rushAccel = h => { for (const [b, a] of RUSH_PH) if (h > b) return a; return RUSH_ACCEL; };
+function rushDecay(h, idle) { // the exact answer, one stretch of the curve at a time
+  const base = rushBase();
+  for (let i = 0; i < RUSH_PH.length; i++) {
+    const [lo, a] = RUSH_PH[i];
+    if (h <= lo && lo > 0) continue;
+    const c = base / a, t = lo > 0 ? Math.log((h + c) / (lo + c)) / a : Infinity;
+    if (idle <= t) return Math.max(0, (h + c) * Math.exp(-a * idle) - c);
+    idle -= t; h = lo;
+  }
+  return 0;
+}
 let rush = { h: 0, t: 0, peak: 0 }, rushRaf = 0, rushTier = 0;
 const rushShown = {};
 const tierOf = h => RUSH_TIERS.reduce((t, [need], i) => h >= need ? i : t, 0);
@@ -1251,8 +1375,7 @@ function rushAt(now = performance.now()) { // the streak right now, after any dr
   if (abHold) now = abHoldAt; // frozen while a menu is open
   const idle = (now - rush.t) / 1000 - rushHold();
   if (idle <= 0) return rush.h;
-  const c = rushBase() / RUSH_ACCEL; // closed form of: dh/dt = -(base + accel * h)
-  return Math.max(0, (rush.h + c) * Math.exp(-RUSH_ACCEL * idle) - c);
+  return rushDecay(rush.h, idle); // closed form of: dh/dt = -(base + accel * h), with accel growing in the high tiers
 }
 function rushMult() { // [points x, mine penalty x] at this moment
   if (!AB_ON) return [1, 1];
@@ -1273,7 +1396,7 @@ function rushTick() {
   rushText("r-name", name || "WARMING UP");
   rushText("r-mult", `PTS ×${pm}\nMINES ×${mm}`);
   const idle = (now - rush.t) / 1000 - rushHold();
-  rushText("r-drain", h <= 0 ? "" : abHold ? "⏸ PAUSED" : idle <= 0 ? "▶ HOLD IT" : `▼ −${(rushBase() + RUSH_ACCEL * h).toFixed(1)}/s`);
+  rushText("r-drain", h <= 0 ? "" : abHold ? "⏸ PAUSED" : idle <= 0 ? "▶ HOLD IT" : `▼ −${(rushBase() + rushAccel(h) * h).toFixed(1)}/s`);
   if (h > 0) rushRaf = requestAnimationFrame(rushTick);
 }
 function rushAnnounce(text, color, size) { // the big word that slams in for a moment
@@ -1288,6 +1411,11 @@ function rushAnnounce(text, color, size) { // the big word that slams in for a m
     { opacity: 1, transform: "translate(-50%,-8px) scale(1)", offset: .72 },
     { opacity: 0, transform: "translate(-50%,-30px) scale(1.04)" }], { duration: 1200, easing: EASE });
 }
+function rushRain(col, to) { // the very high tiers rain colour down the screen
+  if (REDUCE.matches) return;
+  const w = innerWidth, n = Math.min(60, 20 + 8 * (to - 6));
+  for (let i = 0; i < n; i++) burst(Math.random() * w, -10, [col, "#ffffff", RAINBOW[i % 5]], 1);
+}
 function rushUp(to) { // the rare, loud moment: a new tier
   const [, name, col] = RUSH_TIERS[to];
   if (lv("ironclad")) perk.aegis = Math.max(performance.now(), perk.aegis) + 1500 * lv("ironclad");
@@ -1295,7 +1423,10 @@ function rushUp(to) { // the rare, loud moment: a new tier
   sound("tier");
   burstAt("rush", [col, "#ffffff", col], 8 + to * 4);
   if (to >= 3 && !REDUCE.matches) $("rush-flash").animate([{ opacity: 0 }, { opacity: .18 + to * .04, offset: .2 }, { opacity: 0 }], { duration: 480, easing: EASE });
+  if (to >= 4) fxFirework(innerWidth / 2, innerHeight * .34, 18 + to * 6, [col, "#ffffff", RAINBOW[to % 5]]);
+  if (to >= 6) megaCelebrate(name + "!", col, to >= 8 ? 2 : 1);
   if (to >= 5) shake();
+  if (to >= 7) { rushRain(col, to); if (!REDUCE.matches) { $("rush").animate([{ transform: "scale(1)" }, { transform: "scale(1.18)", offset: .25 }, { transform: "scale(1)" }], { duration: 280, easing: EASE }); } }
   navigator.vibrate?.(to >= 4 ? [20, 40, 30] : 15);
 }
 function rushAdd(n) {
@@ -1603,7 +1734,7 @@ function abRenderTree() {
     row.append(left);
     return row;
   }));
-  $("ab-rewards").append(abEl("small", "", `You have ${earned.toLocaleString()} ability-map points so far. ⅙ of them also counts toward your total score.`));
+  $("ab-rewards").append(abEl("small", "", `You have ${earned.toLocaleString()} ability-map points so far. 1/10 of them also counts toward your total score.`));
   $("ab-pus").replaceChildren(...[["💎 Gem Cache", "bonus points"], ["🔮 Ability Orb", "+1 skill point"], ["🍀 Lucky Charm", "your next mine is free"],
     ["⏳ Time Warp", "clears your strikes and lockout"], ["🚀 Overdrive", "triple points for 15 seconds"]].map(([n, t]) => {
     const row = abEl("div", "ab-rw"); row.append(abEl("span", "", n), abEl("small", "", t)); return row;
@@ -1765,17 +1896,22 @@ function puFound(f) {
 function abIntro() { // the title that slams in when you arrive
   const box = $("ab-intro");
   box.replaceChildren();
-  if (!REDUCE.matches) [["#22d3ee", 22], ["#fb923c", 50], ["#4ade80", 78]].forEach(([col, top], i) => {
-    const bar = abEl("i"); bar.style.background = col; bar.style.top = `calc(${top}% - 23px)`;
-    box.append(bar);
-    bar.animate([{ transform: "translateX(-105%)" }, { transform: "translateX(105%)" }], { duration: 900, delay: i * 120, easing: "cubic-bezier(.77,0,.175,1)" });
-  });
+  const bars = (dir) => { // three stripes in a tidy stack, one above and one below the title
+    const g = abEl("div", "ai-bars");
+    ["#22d3ee", "#fb923c", "#4ade80"].forEach((col, i) => {
+      const bar = abEl("i"); bar.style.background = col; g.append(bar);
+      if (!REDUCE.matches) bar.animate([{ transform: `translateX(${-105 * dir}%)` }, { transform: "translateX(0)", offset: .45 }, { transform: "translateX(0)", offset: .72 }, { transform: `translateX(${105 * dir}%)` }], { duration: 2300, delay: i * 90, easing: "cubic-bezier(.23,1,.32,1)" });
+    });
+    return g;
+  };
+  const topBars = bars(1), botBars = bars(-1); botBars.style.transform = "scaleY(-1)";
   const title = abEl("b");
   [..."ABILITY MAP"].forEach((ch, i) => {
     const s = abEl("span", "", ch === " " ? " " : ch); s.style.display = "inline-block"; title.append(s);
     if (!REDUCE.matches) s.animate([{ opacity: 0, transform: "translateY(-80px) scale(2.4) rotate(-14deg)" }, { opacity: 1, transform: "none" }], { duration: 560, delay: 250 + i * 45, easing: EASE, fill: "backwards" });
   });
-  box.append(title, abEl("small", "", `9 trees · 54 upgrades · 19 actives · 5 ultimates · resets in ${resetIn()}`));
+  const tw = abEl("div", "ai-title"); tw.append(title, abEl("small", "", `10 trees · 60 upgrades · 21 actives · 5 ultimates · resets in ${resetIn()}`));
+  box.append(topBars, tw, botBars);
   box.animate([{ opacity: 1 }, { opacity: 1, offset: .78 }, { opacity: 0 }], { duration: 2600 });
 }
 
@@ -1881,6 +2017,7 @@ const ACTIVES = [
   ["bulwark", "Bulwark", ["🧱", "🧱", "🏯", "🏰", "🗿"], false, l => 70 - 5 * l, l => `Gain ${l + 1} charges for 30s. Each one cancels a mistake: no penalty, no strike, no lost Rush.`],
   ["curl", "Curling Bomb", ["🥌", "🥌", "🧊", "💫", "🌠"], true, l => 46 - 3 * l, l => `Slide a bomb from the middle of your screen toward a square. It opens a ${2 * CURL.rad(l) + 1}-wide path, flags every mine it hits, and breaks after ${CURL.hits(l)} hit${CURL.hits(l) > 1 ? "s" : ""}.`],
   ["oc", "Redline", ["⚙️", "⚙️", "🔧", "🛠️", "🚀"], false, l => 96 - 6 * l, l => `For ${6 + 2 * l}s every cooldown runs 3× faster and all points score +30%. Cooldowns that are running right now drop by 70% at once. Drones, bolts and stones keep coming back.`],
+  ["stakes", "High Stakes", ["🃏", "🃏", "♠️", "♥️", "👑"], false, l => 96 - 6 * l, l => `Bet your Rush on a quick-time event. Perfect: Rush ×${[2, 2.3, 2.6, 3, 3.5][l - 1]}. Hit: ×1.4. Miss: you keep only 40%. A Perfect also counts for Hot Hand.`],
 ].map(([id, name, icons, target, cd, fx]) => ({ id, name, icons, target, cd, fx }));
 const ACT = Object.fromEntries(ACTIVES.map(a => [a.id, a]));
 const actLv = id => (abState.act || {})[id] || 1;
@@ -1954,7 +2091,7 @@ function useActive(id) {
 let curlHits = 0;
 function runActive(id, x, y, opts = {}) {
   const A = ACT[id], l = actLv(id), el = Math.max(1, Math.min(5, effLv(l) + (opts.boost || 0))), now = performance.now(), cols = skinCols(l), main = SKIN_COL[l - 1];
-  const [pm] = rushMult(), mult = pm * od(), ms = A.cd(l) * 1000 * Math.max(.3, 1 - .03 * rl("thief") - .08 * lv("cool") - (mast("arsenal", 1) ? .08 : 0) - (lv("armory") ? .15 : 0) - (id === "curl" ? .05 * lv("ice") + (mast("roll", 2) ? .2 : 0) + .06 * rl("quick") + (rl("rink") ? .1 : 0) : id === "storm" ? .07 * rl("sc") + (rl("cell") ? .1 : 0) : 0));
+  const [pm] = rushMult(), mult = pm * od(), ms = A.cd(l) * 1000 * Math.max(.3, 1 - (rl("arts") ? .05 : 0) - .03 * rl("thief") - .08 * lv("cool") - (mast("arsenal", 1) ? .08 : 0) - (lv("armory") ? .15 : 0) - (id === "curl" ? .05 * lv("ice") + (mast("roll", 2) ? .2 : 0) + .06 * rl("quick") + (rl("rink") ? .1 : 0) : id === "storm" ? .07 * rl("sc") + (rl("cell") ? .1 : 0) : 0));
   let sx = innerWidth / 2, sy = innerHeight / 2;
   if (A.target) [sx, sy] = cellScreen(x, y);
   if (id === "bomb" || id === "laser") {
@@ -2089,12 +2226,17 @@ function runActive(id, x, y, opts = {}) {
     perk.bulwark = el + 1; perk.bulwarkUntil = now + 30000;
     abShock(sx, sy, main, 1.4); burst(sx, sy, cols, 18); screenFlash(main, .1);
     rushAnnounce(`BULWARK ×${perk.bulwark}`, main, 30);
+  } else if (id === "stakes") {
+    if (rushAt() < 3) return pop("Build some Rush first: it is what you bet", "#9ca3af");
+    if (!qteStart({ title: "🃏 HIGH STAKES: BET YOUR RUSH", zoneMul: .85, done: res => stakesDone(res, el) })) return pop("Finish the quick-time event first", "#9ca3af");
+    abShock(sx, sy, "#facc15", 1);
   } else if (id === "oc") {
     perk.oc = now + (6 + 2 * el) * 1000;
     for (const k in cd) if (k !== "oc" && cd[k] > now) { cd[k] = now + (cd[k] - now) * .3; cdTotal[k] = Math.max(1000, cd[k] - now); }
     abShock(sx, sy, "#fb923c", 1.5); burst(sx, sy, ["#fb923c", "#facc15", "#ffffff"], 30); screenFlash("#fb923c", .12);
     rushAnnounce("REDLINE", "#fb923c", 34);
   }
+  artsAfter(id, x, y, el, mult, opts);
   if (!opts.free) {
     const msE = id !== "oc" && now < perk.oc ? ms / 3 : ms; // Overclock: cooldowns run 3x faster
     cd[id] = now + msE; cdTotal[id] = msE;
@@ -2103,6 +2245,7 @@ function runActive(id, x, y, opts = {}) {
       if (rl("skip") && curlHits >= 3) { cd[id] = now + msE * (1 - .1 * rl("skip")); cdTotal[id] = cd[id] - now; setTimeout(() => pop("📣 Skip's Call: cooldown cut", "#a3e635"), 350); }
     }
     if (Math.random() < .05 * lv("recharge")) { cd[id] = 0; setTimeout(() => pop("♻️ Recharged!", "#2dd4bf"), 300); }
+    artsCooldown(id, now, x, y);
     ctAdd("acts"); lifeAdd("acts"); ultAdd(3); abCast(id, A.target ? x : undefined, y, l);
     if (id !== "echo") lastRun = { id, x, y };
     if (rl("link") && A.target && id !== "drone") droneLink(id);
@@ -2177,17 +2320,14 @@ function tempoStep() { // Quickfire, Momentum and Adrenaline: moves in quick suc
   if (tempo.x >= .1 && tempo.stack && tempo.stack % 5 === 0) pop(`🏎️ Tempo +${Math.round(tempo.x * 100)}%`, "#fde047");
 }
 function bolt(pts, col, w = 3) { // a crackling line on the screen
+  if (fxB.length > 36) return;
   const out = [];
   pts.forEach((p, i) => {
     out.push(p);
-    if (i < pts.length - 1) { const [a, b] = p, [c, d] = pts[i + 1]; for (let s = 1; s < 3; s++) { const t = s / 3, j = (Math.random() - .5) * Math.min(34, Math.hypot(c - a, d - b) * .4); out.push([a + (c - a) * t + j, b + (d - b) * t - j]); } }
+    if (i < pts.length - 1) { const [a, b] = p, [c, d] = pts[i + 1]; for (let q = 1; q < 3; q++) { const t = q / 3, j = (Math.random() - .5) * Math.min(34, Math.hypot(c - a, d - b) * .4); out.push([a + (c - a) * t + j, b + (d - b) * t + j]); } }
   });
-  const pl = document.createElementNS(SVGNS, "polyline");
-  pl.setAttribute("points", out.map(p => p.map(Math.round).join(",")).join(" "));
-  pl.setAttribute("fill", "none"); pl.setAttribute("stroke", col); pl.setAttribute("stroke-width", w); pl.setAttribute("stroke-linejoin", "round");
-  pl.style.filter = `drop-shadow(0 0 6px ${col})`;
-  $("fxsvg").append(pl);
-  pl.animate([{ opacity: 1 }, { opacity: 1, offset: .3 }, { opacity: 0 }], { duration: REDUCE.matches ? 200 : 520, easing: EASE }).onfinish = () => pl.remove();
+  fxB.push({ pts: out, col, w, t0: performance.now(), dur: REDUCE.matches ? 200 : 520 });
+  fxKick();
 }
 function chainZap(x, y, n, col = "#f472b6", startHere = false, skin = 1, sub = false) { // arcs through nearby unopened squares
   n = Math.round(n * (lv("cascade") ? 1.5 : 1) * (rl("tesla") ? 1.5 : 1)) + (mast("chain", 1) ? 2 : 0) + 2 * rl("arc") + 2 * rl("volt") + (rl("cell") ? 4 : 0);
@@ -2262,7 +2402,10 @@ function launchDrones(l, el, nOver, durOver) {
   const n = nOver || Math.min(5, [1, 1, 2, 2, 3][el - 1] + ((lv("bay") + 1) >> 1)), dur = durOver || (10 + 4 * el) * 1000 * (1 + .15 * lv("bay")) * (1 + .08 * rl("relay")), now = performance.now();
   const ox = lastAct ? lastAct.x : Math.round(camX), oy = lastAct ? lastAct.y : Math.round(camY);
   for (let i = 0; i < n; i++) {
-    const e = abEl("div", "drone d" + l, ACT.drone.icons[l - 1]);
+    if (drones.length >= 32) break; // more than this only costs frames
+    const e = abEl("div", "drone d" + l);
+    e.append(abEl("span", "db", ACT.drone.icons[l - 1]));
+    e.firstChild.style.animationDelay = -(Math.random() * 1.2).toFixed(2) + "s";
     e.style.setProperty("--sk", SKIN_COL[l - 1]);
     document.body.append(e);
     drones.push({ x: ox + i - n / 2, y: oy - 2, tx: ox, ty: oy, until: now + dur, next: now + 500 + i * 300, hit: 0, goal: null, el: e, l, rate: (1400 - 120 * el) * (1 - .05 * rl("relay")) });
@@ -2277,17 +2420,23 @@ function droneTick() {
     if (now > d.until) { const [px, py] = cellScreen(d.x, d.y); burst(px, py, skinCols(d.l), 8); d.el.remove(); drones.splice(i, 1); continue; }
     d.x += (d.tx - d.x) * .12; d.y += (d.ty - d.y) * .12;
     const [sx, sy] = cellScreen(d.x, d.y);
-    d.el.style.transform = `translate(${sx}px,${sy + Math.sin(now / 180 + i) * 4}px) translate(-50%,-50%)`;
+    if (d.px === undefined || Math.abs(sx - d.px) > .4 || Math.abs(sy - d.py) > .4) { d.px = sx; d.py = sy; d.el.style.transform = `translate3d(${Math.round(sx)}px,${Math.round(sy)}px,0) translate(-50%,-50%)`; }
     if (d.hit && now >= d.hit) { d.hit = 0; droneStrike(d); }
     else if (!d.hit && now >= d.next && !waitLeft()) droneSeek(d, now);
   }
   if (drones.length) droneRaf = requestAnimationFrame(droneTick);
 }
-function droneSeek(d, now) { // pick the nearest square on the edge of your cleared area
+function droneSeek(d, now) { // pick the nearest square on the edge of your cleared area (searched ring by ring)
+  const cx = Math.round(d.x), cy = Math.round(d.y);
   let best = null, bd = 1e9;
-  for (let dx = -14; dx <= 14; dx++) for (let dy = -14; dy <= 14; dy++) {
-    const px = Math.round(d.x) + dx, py = Math.round(d.y) + dy, dd = dx * dx + dy * dy;
+  const test = (dx, dy) => {
+    const px = cx + dx, py = cy + dy, dd = dx * dx + dy * dy;
     if (dd < bd && isFront(px, py) && !drones.some(o => o !== d && o.goal === px + "_" + py)) { bd = dd; best = [px, py]; }
+  };
+  for (let r = 0; r <= 14 && !best; r++) {
+    if (!r) { test(0, 0); continue; }
+    for (let k = -r; k <= r; k++) { test(k, -r); test(k, r); }
+    for (let k = -r + 1; k < r; k++) { test(-r, k); test(r, k); }
   }
   d.next = now + d.rate;
   if (!best) { if (lastAct) { d.tx = lastAct.x; d.ty = lastAct.y - 1; } return; }
@@ -2338,6 +2487,7 @@ const MAST = {
   fortune: ["power-ups are 20% more common", "every dig has a 4% chance to crit for ×3"],
   fortress: ["lockouts are 20% shorter", "Mine Ward comes 25% sooner"],
   roll: ["+1 reroll in every draft", "Curling Bomb cools down 20% faster"],
+  gamble: ["the QTE target zone is 20% wider", "every Perfect also adds +2 Rush"],
 };
 function treeLv(br) { return ABILITIES.reduce((s, a) => s + (a.br === br && !a.ult ? lv(a.id) : 0), 0); }
 function mast(br, n) { return AB_ON && treeLv(br) >= (n === 1 ? 6 : 12); }
@@ -2346,7 +2496,7 @@ function masteryCheck(quiet) {
   for (const br in AB_BRANCHES) {
     const t = (mast(br, 1) ? 1 : 0) + (mast(br, 2) ? 1 : 0), [label, col] = AB_BRANCHES[br];
     if (!quiet && t > (mastSeen[br] || 0)) {
-      rushAnnounce(`${label} MASTERY ${t}`, col, 30);
+      rushAnnounce(`${label} MASTERY ${t}`, col, 30); fxFirework(innerWidth / 2, innerHeight * .4, 40, [col, "#ffffff", "#facc15"]);
       setTimeout(() => pop(MAST[br][t - 1], col), 450);
       screenFlash(col, .14); sound("tier");
       burst(innerWidth / 2, innerHeight / 2, [col, "#ffffff", "#facc15"], 30);
@@ -2400,12 +2550,14 @@ function abBoost(points, flags, tiles, booms, bad, free) {
     if (lv("ward")) { wardN++; if (wardN >= wardEvery() && !perk.charm) { wardN = 0; perk.charm = true; setTimeout(() => pop("🧿 Mine Ward: free mine ready", "#60a5fa"), 300); } }
   }
   ultAdd(flags ? 1.2 : .6 + Math.min(2.4, tiles / 25));
-  m = Math.min(m, 3.5); // buffs stack, but not forever
+  if (realMove && lv("qwager") && !qteOn && now > qteNextOk && Math.random() < (.05 + .03 * lv("qwager")) * (lv("qallin") ? 2 : 1) && $("ab-draft").hidden && $("ab-page").hidden) setTimeout(() => qteStart({}), 140);
+  m = Math.min(m, 3.5) * fateMult(); // buffs stack, but not forever (Hot Hand is the exception)
   if (boostNote.includes("JACKPOT")) m *= 6;
   return Math.round(points * m) + extra;
 }
 function extraChips(now) {
   const out = [];
+  if (fate.stack > 0 && lv("qhot")) out.push(`🖐️ Hot Hand ×${fateMult().toFixed(2)}`);
   if (perk.gambitN > 0) out.push(`🎲 Gambit ×${perk.gambitM.toFixed(1)} · ${perk.gambitN} moves`);
   if (perk.bulwark > 0 && now < perk.bulwarkUntil) out.push(`🧱 Bulwark ×${perk.bulwark}`);
   if (now < perk.ts) out.push(`⏸️ Time Stop ${Math.ceil((perk.ts - now) / 1000)}s`);
@@ -2685,10 +2837,19 @@ const FXS = [ // key, name, ability-map points needed, glyphs (null = squares), 
   ["bolts", "Lightning", 20000, ["⚡", "ϟ"], ["#fde047", "#ffffff", "#7dd3fc"]],
   ["coins", "Coin Shower", 45000, ["$", "¢", "◉"], ["#facc15", "#fde68a", "#f59e0b"]],
   ["galaxy", "Galaxy", 100000, ["✦", "✧", "✺", "·"], ["#38bdf8", "#fda4af", "#ffffff", "#fde047"]],
+  ["cherry", "Cherry Blossoms", 275000, ["❀", "✿", "·"], ["#fbcfe8", "#f9a8d4", "#ffffff"]],
+  ["fireworks", "Fireworks", 200000, ["✺", "✹", "✦"], ["#ef4444", "#facc15", "#22d3ee", "#4ade80", "#fb923c"]],
+  ["rainbow", "Rainbow Trail", 350000, ["●", "•"], ["#ef4444", "#fb923c", "#facc15", "#4ade80", "#22d3ee", "#3b82f6"]],
+  ["comets", "Comets", 500000, ["☄", "✦", "·"], ["#fb923c", "#fde047", "#ffffff"]],
+  ["haunted", "Haunted", 650000, ["👻", "☠", "🕸"], ["#e5e7eb", "#9ca3af", "#ffffff"]],
+  ["horizon", "Event Horizon", 1000000, ["●", "◌", "○"], ["#f97316", "#fde047", "#ffffff", "#0ea5e9"]],
+  ["bigbang", "Big Bang", 1500000, ["✦", "✧", "✺", "❂"], ["#ef4444", "#facc15", "#4ade80", "#22d3ee", "#fb923c", "#ffffff"]],
+  ["chips", "Casino Chips", 0, ["🪙", "♠", "♥", "♦", "♣"], ["#facc15", "#ef4444", "#ffffff", "#10b981"], 0, 40],
+  ["sevens", "Triple Seven", 0, ["7"], ["#ef4444", "#facc15", "#ffffff"], 0, 200],
   ["swords", "Crossed Swords", 0, ["⚔", "✦", "·"], ["#e5e7eb", "#facc15", "#ef4444"], 3],
   ["trophy", "Trophy", 0, ["🏆", "★", "✦"], ["#facc15", "#fde68a", "#ffffff"], 15],
 ];
-const fxOk = f => f[5] ? ((allStats().duelW | 0) >= f[5]) : (allStats().abil || 0) >= f[2];
+const fxOk = f => f[6] ? ((allStats().qperf | 0) >= f[6]) : f[5] ? ((allStats().duelW | 0) >= f[5]) : (allStats().abil || 0) >= f[2];
 function fxClick() {
   if (REDUCE.matches || !fxOn) return;
   const s = FXS.find(f => f[0] === fxName);
@@ -2708,7 +2869,7 @@ function showFx() {
   fxBox.replaceChildren(...FXS.map(f => {
     const [key, name, need] = f, b = document.createElement("button"), lock = !fxOk(f);
     b.disabled = lock; b.className = key === fxName ? "on" : "";
-    b.textContent = lock ? (f[5] ? `🔒 ${name}: win ${f[5]} duels` : `🔒 ${name}: ${need.toLocaleString()} ability-map points`) : name;
+    b.textContent = lock ? (f[6] ? `🔒 ${name}: land ${f[6]} Perfect QTEs` : f[5] ? `🔒 ${name}: win ${f[5]} duels` : `🔒 ${name}: ${need.toLocaleString()} ability-map points`) : name;
     b.onclick = () => { fxName = key; store("msFx", key); fxOn = true; showFx(); };
     return b;
   }));
@@ -2731,8 +2892,8 @@ function rbStatus(st) {
 }
 function rbNorm(o) { o = o || {}; return { dc: o.dc | 0, n: o.n | 0, e: o.e | 0, tot: o.tot | 0, up: { ...(o.up || {}) }, v: o.v | 0, pw: o.pw || "", pe: o.pe | 0 }; }
 function rl(id) { return rb && rb.up ? rb.up[id] | 0 : 0; }
-const RB_BR = { growth: ["GROWTH", "#4ade80"], power: ["POWER", "#fb923c"], auto: ["AUTOMATION", "#22d3ee"], ice: ["CURLING CLUB", "#a3e635"], storm: ["STORM", "#facc15"] };
-const RB_CW = 104, RB_CH = 108, RB_COLS = 18, RB_ROWS = 8;
+const RB_BR = { growth: ["GROWTH", "#4ade80"], power: ["POWER", "#fb923c"], auto: ["AUTOMATION", "#22d3ee"], ice: ["CURLING CLUB", "#a3e635"], storm: ["STORM", "#facc15"], arts: ["ACTIVE ARTS", "#f97316"] };
+const RB_CW = 104, RB_CH = 108, RB_COLS = 24, RB_ROWS = 8;
 // [id, branch, name, icon, max, requires, row, col, first cost, extra cost per level, effect text, flavor]
 const RB_NODES = [
   ["core", "power", "Rebirth Core", "🔥", 1, [], 0, 5, 1, 0, () => "every rebirth you have done gives +1% points (up to 100 rebirths)", "Everything starts here."],
@@ -2782,6 +2943,18 @@ const RB_NODES = [
   ["autocurl", "ice", "Auto Curler", "🔄", 1, [["twin", 2], ["quick", 2]], 3, 12, 70, 0, () => "your equipped Curling Bomb throws itself the moment it is ready, at the edge of your cleared area", "Hands free, no drones."],
   ["skip", "ice", "Skip's Call", "📣", 5, [["autocurl", 1]], 4, 12, 8, 6, l => `a stone that flags 3 or more mines cuts its own cooldown by ${10 * l}%`, "Good ice, good call."],
   ["bonspiel", "ice", "Bonspiel", "🏆", 1, [["skip", 3], ["freeze", 3]], 5, 12, 160, 0, () => "stones open a wider path (+1 radius), survive 3 more mines and pay 50% more points", "The big tournament."],
+  // ACTIVE ARTS: each one makes an active ability better and adds something new to it
+  ["arts", "arts", "Active Arts", "🎭", 1, [["core", 1]], 0, 20, 8, 0, () => "every active ability cools down 5% faster, and the Active Arts branch opens", "Practice makes perfect."],
+  ["xbomb", "arts", "Cluster Bomb", "💥", 4, [["arts", 1]], 1, 18, 10, 6, l => `Bomb throws ${l} extra smaller bomb${l > 1 ? "s" : ""} at nearby squares`, "Bombs have children."],
+  ["xlaser", "arts", "Prism Laser", "🌈", 4, [["arts", 1]], 1, 20, 10, 6, l => `Laser fires ${l} extra beam${l > 1 ? "s" : ""} from other squares nearby`, "Split the light."],
+  ["xdrone", "arts", "Swarm Tactics", "🐝", 4, [["arts", 1]], 1, 22, 10, 6, l => `Drone Swarm launches ${l} extra drone${l > 1 ? "s" : ""} that last longer`, "Strength in numbers."],
+  ["xsweep", "arts", "Deep Sweep", "🧹", 4, [["xbomb", 1]], 2, 18, 14, 8, l => `Sweep also flags ${2 * l} more mines`, "Nothing hides."],
+  ["xharv", "arts", "Bumper Harvest", "🌾", 4, [["xlaser", 1]], 2, 20, 14, 8, l => `Harvest gives back ${25 * l}% of the Rush you have left as new Rush`, "A second crop."],
+  ["xsurge", "arts", "Overcharged Surge", "🔋", 4, [["xdrone", 1]], 2, 22, 14, 8, l => `Surge adds +${5 * l} Rush and takes ${2 * l}s off your other cooldowns`, "Charge everything."],
+  ["xmeteor", "arts", "Meteor Rain", "☄️", 3, [["xsweep", 1], ["xharv", 1]], 3, 19, 20, 10, l => `Meteor Shower calls ${l} extra shower${l > 1 ? "s" : ""}`, "The sky keeps falling."],
+  ["xecho", "arts", "Echo Chamber", "🔁", 3, [["xharv", 1], ["xsurge", 1]], 3, 21, 20, 10, l => `Echo has a ${25 * l}% chance to reset its own cooldown`, "Again and again."],
+  ["xstakes", "arts", "Stacked Deck", "🃏", 4, [["xsurge", 1]], 3, 23, 16, 8, l => `High Stakes and every QTE: target zone ${15 * l}% wider, and a Perfect bet pays +${(.25 * l).toFixed(2)} more Rush multiplier`, "Load the dice."],
+  ["xfinale", "arts", "Grand Finale", "🎆", 1, [["xmeteor", 2], ["xecho", 2]], 4, 20, 90, 0, () => "every 6th active ability you cast is free and works one level higher", "Take a bow."],
   // STORM: a build around chain lightning, no drones needed
   ["cell", "storm", "Storm Cell", "⛈️", 1, [["core", 1]], 0, 16, 5, 0, () => "every bolt jumps 4 more times and Chain Lightning cools down 10% faster", "Charge the air."],
   ["fork", "storm", "Forked Lightning", "🔱", 4, [["cell", 1]], 1, 15, 10, 8, l => `every bolt forks into ${l} extra bolt${l > 1 ? "s" : ""} from points along its path`, "One strike, many roots."],
@@ -3128,6 +3301,17 @@ $("ult").onclick = fireUlt;
 if (AB_ON) { setInterval(abHud, 500); setInterval(abTick, 500); } // keeps the power-up timers ticking
 
 // changes = new cells, points = score change, flags = correct flags added
+const lt = { earned: 0, score: 0, flags: 0, booms: 0, tiles: 0 };
+var ltTimer = 0, ownTimer = 0, ownPend = {};
+function ltAdd(o) { for (const k in o) lt[k] += o[k]; if (!ltTimer) ltTimer = setTimeout(ltFlush, 1200); }
+function ltFlush() {
+  ltTimer = 0;
+  const o = {}, inc = firebase.database.ServerValue.increment;
+  for (const k in lt) { if (lt[k]) o[k] = inc(lt[k]); lt[k] = 0; }
+  if (ref && Object.keys(o).length) firebase.database().ref(`board2/players/${myId}/lifetimeAbility`).update(o).catch(() => {});
+}
+function ownFlush() { ownTimer = 0; const o = ownPend; ownPend = {}; if (ref && Object.keys(o).length) ref.child("owners").update(o).catch(() => {}); }
+addEventListener("pagehide", () => { try { ltFlush(); ownFlush(); } catch (e) {} });
 function save(changes, points, flags, note = "", wrongFlag = false) {
   if (DUEL_ON && !(DUEL_LIVE && DUEL_M.includes(myId))) return;
   const free = freePass; freePass = false; // a Lucky Charm made the mine in this click harmless
@@ -3168,7 +3352,7 @@ function save(changes, points, flags, note = "", wrongFlag = false) {
     if (points > 0 && oldRank !== newRank) setTimeout(() => { pop(`Rank up: ${newRank}!`, "#7dd3fc"); burstAt("score", ["#7dd3fc", "#facc15", "#ffffff"], 20); }, 600);
     sound(booms ? "mine" : bad ? "wrong" : flags ? "flag" : "dig");
     if (booms && before >= shield()) { pop("🛡️ Shield saved you!", "#7dd3fc"); burstAt("streak", ["#7dd3fc", "#ffffff"], 12); }
-    else if (points) pop((points > 0 ? "+" : "") + points, points > 0 ? "#4ade80" : "#f87171");
+    else if (points && fxScale === 1) pop((points > 0 ? "+" : "") + points, points > 0 ? "#4ade80" : "#f87171"); // drone strikes stay quiet
     if (streak === shield() && before < shield()) setTimeout(() => { pop("🛡️ SHIELD READY!", "#facc15"); burstAt("streak", ["#facc15", "#f97316", "#ffffff"], 18); }, 350);
   }
   // mistakes (mines and wrong flags) add strikes; correct moves remove them
@@ -3192,12 +3376,15 @@ function save(changes, points, flags, note = "", wrongFlag = false) {
     else if (tiles) rushAdd(1 + Math.min(4, Math.floor(tiles / 10)) + ((lv("rushfuel") + 1) >> 1));
   }
   const gain = Math.max(0, points), earned = myStats().earned + gain;
-  if (AB_ON && joined && gain) { abState.pg = (abState.pg | 0) + gain; abLater(); } // points gained fill the draft bar
-  if (AB_ON && (points || flags || booms || tiles)) { // weeks reset, so keep lifetime totals on your account (a sixth of the score counts)
+  if (AB_ON && joined && gain) { abState.pg = (abState.pg | 0) + gain; abLater(); }
+  if (AB_ON && joined && gain && fxScale === 1 && realMove) { // one move that pays far above your usual: celebrate it
+    if (qAvg > 0 && gain >= Math.max(400, qAvg * 20)) setTimeout(() => megaHit(gain), 60);
+    qAvg = qAvg ? qAvg * .93 + gain * .07 : gain;
+  } // points gained fill the draft bar
+  if (AB_ON && (points || flags || booms || tiles)) { // weeks reset, so keep lifetime totals on your account (a tenth of the score counts)
     if (ref) {
       const inc = firebase.database.ServerValue.increment;
-      firebase.database().ref(`board2/players/${myId}/lifetimeAbility`).update({ earned: inc(gain), score: inc(points),
-        flags: inc(flags), booms: inc(booms), tiles: inc(tiles) }).catch(() => {});
+      ltAdd({ earned: gain, score: points, flags, booms, tiles });
       for (const [k, v] of Object.entries({ earned: gain, score: points, flags, booms, tiles })) abSession[k] += v;
       clearTimeout(abLoadTimer); abLoadTimer = setTimeout(async () => { const s = { ...abSession }; await loadOthers(); for (const k in s) abSession[k] -= s[k]; }, 12000);
     } else {
@@ -3222,7 +3409,7 @@ function save(changes, points, flags, note = "", wrongFlag = false) {
     const mine = {};
     for (const k in changes) { up["cells/" + k] = changes[k]; mine[k] = myId; owners.set(k, myId); }
     // saved separately, so the game still works if the owner rules aren't published
-    if (Object.keys(mine).length) ref.child("owners").update(mine).catch(() => {});
+    if (Object.keys(mine).length) { Object.assign(ownPend, mine); if (!ownTimer) ownTimer = setTimeout(ownFlush, 350); }
     ref.update(up).catch(() => { msg = "Someone beat you to it"; setTimeout(() => { msg = ""; hud(); }, 2000); });
   } else {
     for (const k in changes) setLocal(k, changes[k]);
@@ -3233,8 +3420,9 @@ function save(changes, points, flags, note = "", wrongFlag = false) {
     store(BOARD + SEED + "p", players);
     hud();
   }
-  if (AB_ON && joined) hud();
+  if (AB_ON && joined) { const hn = performance.now(); if (hn - lastHudSave > 140) { lastHudSave = hn; hud(); } else if (!hudSoon) hudSoon = setTimeout(() => { hudSoon = 0; lastHudSave = performance.now(); hud(); }, 150); }
 }
+var lastHudSave = 0, hudSoon = 0;
 
 function dig(starts) {
   if (AB_ON && starts.length === 1) { // Wide Dig and Frenzy: a click also opens a few safe neighbours
@@ -3361,6 +3549,11 @@ const THEMES = {
     ["copper", "Copper", 0, "#b45309", "#fdba74", "#431407", "#ffedd5", "#451a03", "#ffedd5", "#ea580c", false, 20000],
     ["rosewood", "Rosewood", 0, "#4c0519", "#9f1239", "#1c0209", "#2a0a12", "#1c0209", "#fecdd3", "#fb7185", true, 45000],
     ["frost", "🧊 Frostbite", 0, "#0c4a6e", "#7dd3fc", "#082f49", "#082f49", "#082f49", "#e0f2fe", "#38bdf8", true, 90000],
+    ["casino", "🎰 Casino", 0, "#047857", "#34d399", "#022c22", "#064e3b", "#022c22", "#fef3c7", "#f59e0b", true, 130000],
+    ["redline", "Redline", 0, "#7f1d1d", "#ef4444", "#1c0606", "#1f0a0a", "#1c0606", "#fee2e2", "#f97316", true, 250000],
+    ["platinum", "Platinum", 0, "#9ca3af", "#f3f4f6", "#4b5563", "#f9fafb", "#374151", "#f9fafb", "#06b6d4", false, 400000],
+    ["inferno", "🔥 Inferno", 0, "#7c2d12", "#fb923c", "#431407", "#2a0f05", "#1c0a03", "#ffedd5", "#facc15", true, 700000],
+    ["abyss", "Abyss", 0, "#0c4a6e", "#0ea5e9", "#020617", "#031525", "#020b17", "#cffafe", "#22d3ee", true, 1100000],
   ].map(([key, label, need, hidden, light, shade, open, panel, text, accent, dark, abil]) => [key, {
     label, need, abil: abil || 0, hidden, light, shade, open, grid: shade, bg: panel, start: "#22c55e", pole: dark ? "#e7e5e4" : "#000",
     css: [panel, panel, text, light, accent],
@@ -3482,6 +3675,12 @@ function drawFlag(c, x, y, s, style) {
     if (type === 64) { circle(.61,.37,.19,ink); circle(.61,.37,.14,color); shape([[.61,.23],[.66,.37],[.61,.51],[.56,.37]], ink); circle(.61,.37,.025,color); }
     if (type === 65) { rect(.59,.20,.04,.38,ink); rect(.47,.20,.04,.20,ink); rect(.71,.20,.04,.20,ink); rect(.47,.36,.28,.04,ink); shape([[.45,.20],[.49,.11],[.53,.20]], ink); shape([[.57,.20],[.61,.10],[.65,.20]], ink); shape([[.69,.20],[.73,.11],[.77,.20]], ink); }
     if (type === 66) { stroke([.44,.14],[.80,.50], [.80,.14],[.44,.50]); circle(.44,.52,.045,ink); circle(.80,.52,.045,ink); rect(.40,.30,.12,.035,color); rect(.72,.30,.12,.035,color); }
+    if (type === 68) { rect(.42,.17,.40,.08,ink); shape([[.74,.25],[.82,.25],[.60,.58],[.52,.58]], ink); rect(.50,.37,.18,.05,color); }
+    if (type === 69) { circle(.61,.37,.21,ink); circle(.61,.37,.15,color); circle(.61,.37,.07,ink); [[.61,.16],[.61,.52],[.40,.37],[.82,.37]].forEach(p => rect(p[0]-.025,p[1]-.025,.05,.05,ink)); }
+    if (type === 70) { c.lineWidth = s * .055; [.24,.18,.12].forEach((r, i) => { c.strokeStyle = i % 2 ? color : ink; c.beginPath(); c.arc(...P(.61,.56), r * s, Math.PI, 0); c.stroke(); }); circle(.37,.56,.03,ink); circle(.85,.56,.03,ink); }
+    if (type === 71) { shape([[.61,.10],[.67,.29],[.86,.37],[.67,.45],[.61,.64],[.55,.45],[.36,.37],[.55,.29]], ink); circle(.61,.37,.07,color); }
+    if (type === 72) { shape([[.38,.54],[.38,.22],[.50,.36],[.61,.16],[.72,.36],[.84,.22],[.84,.54]], ink); rect(.38,.54,.46,.06,ink); circle(.61,.34,.045,color); circle(.46,.30,.03,color); circle(.76,.30,.03,color); circle(.61,.12,.03,ink); }
+    if (type === 73) { circle(.61,.34,.20,ink); circle(.61,.34,.12,color); rect(.38,.52,.14,.06,ink); rect(.70,.52,.14,.06,ink); rect(.52,.50,.18,.10,color); }
     if (type === 67) { shape([[.40,.52],[.40,.22],[.51,.36],[.61,.17],[.72,.36],[.83,.22],[.83,.52]], ink); rect(.40,.52,.43,.05,ink); circle(.61,.40,.035,color); circle(.46,.30,.022,color); circle(.77,.30,.022,color); }
   }
   if (type === 8) { // number one flag
@@ -3531,13 +3730,13 @@ function allStats() { // lifetime totals across every map, dailies included
   const hard = (MAP === "hard" ? players[myId] : (others.board2 || {})[myId]) || {};
   for (const [k, v] of Object.entries(hard.lifetimeDaily || {})) total[k] = (total[k] || 0) + v;
   total.daily = ref ? hard.daily || 0 : load("msDaily", 0);
-  // the ability map counts a sixth of its score toward your total (every week, all added up)
+  // the ability map counts a tenth of its score toward your total (every week, all added up)
   const la = ref ? hard.lifetimeAbility || {} : load("msLA", {}), S = ref ? abSession : {};
   for (const k of ["flags", "booms", "tiles"]) total[k] += (la[k] || 0) + (S[k] || 0);
   total.score += Math.round(((la.score || 0) + (S.score || 0)) / AB_DIV);
   total.earned += Math.round(((la.earned || 0) + (S.earned || 0)) / AB_DIV);
   total.abil = (la.earned || 0) + (S.earned || 0);
-  total.miss = (la.miss || 0) + (S.miss || 0); total.ults = (la.ults || 0) + (S.ults || 0); total.acts = (la.acts || 0) + (S.acts || 0); total.curls = (la.curls || 0) + (S.curls || 0); total.duelW = (duelStats && duelStats.w) | 0; total.duelBest = (duelStats && duelStats.best) | 0; total.rebirths = rb ? rb.n : 0;
+  total.miss = (la.miss || 0) + (S.miss || 0); total.ults = (la.ults || 0) + (S.ults || 0); total.acts = (la.acts || 0) + (S.acts || 0); total.curls = (la.curls || 0) + (S.curls || 0); total.qperf = (la.qperf || 0) + (S.qperf || 0); total.qtes = (la.qtes || 0) + (S.qtes || 0); total.duelW = (duelStats && duelStats.w) | 0; total.duelBest = (duelStats && duelStats.best) | 0; total.rebirths = rb ? rb.n : 0;
   return total;
 }
 const unlocked = type => !!UNLOCKS[type] && UNLOCKS[type].ok(allStats());
@@ -3609,6 +3808,11 @@ const ACHIEVEMENTS = [
   { title: "Gladiator", how: "Win 10 duels", ok: p => p.duelW >= 10 },
   { title: "Arena Champion", how: "Win 30 duels", ok: p => p.duelW >= 30 },
   { title: "Untouchable", how: "Win 5 duels in a row", ok: p => p.duelBest >= 5 },
+  { title: "High Roller", how: "Land 50 Perfect QTEs", ok: p => p.qperf >= 50 },
+  { title: "Card Shark", how: "Land 250 Perfect QTEs", ok: p => p.qperf >= 250 },
+  { title: "Sure Thing", how: "Land 1,000 Perfect QTEs", ok: p => p.qperf >= 1000 },
+  { title: "Millionaire", how: "1,000,000 ability-map points", ok: p => p.abil >= 1000000 },
+  { title: "Mythic Grinder", how: "2,500,000 ability-map points", ok: p => p.abil >= 2500000 },
 ];
 // chosenTitle: "" = newest achievement, "none" = show rank, or an earned title
 let chosenTitle = load("msTitle", "");
@@ -4748,11 +4952,11 @@ custom.append($("colors"), $("flags"), heading("Theme"), $("theme"), $("themes")
 $("play").before(custom);
 $("maps").hidden = true;
 // the unlock rules are written as text, so read the number and the stat out of them
-const STAT_WORD = { earned: "points earned", flags: "flags", tiles: "tiles opened", booms: "mines hit", tpm: "tiles per minute", daily: "dailies", abil: "ability-map points", miss: "missions done", ults: "ultimates fired", curls: "Curling Bombs thrown", duelW: "duels won", duelBest: "best duel win streak", acts: "abilities used", rebirths: "rebirths" };
+const STAT_WORD = { earned: "points earned", flags: "flags", tiles: "tiles opened", booms: "mines hit", tpm: "tiles per minute", daily: "dailies", abil: "ability-map points", miss: "missions done", ults: "ultimates fired", curls: "Curling Bombs thrown", qperf: "Perfect QTEs", qtes: "QTEs played", duelW: "duels won", duelBest: "best duel win streak", acts: "abilities used", rebirths: "rebirths" };
 function needOf(how) {
   if (/Free|Be #1/.test(how)) return null;
   const num = Number(((how.match(/[\d,]+/) || ["1"])[0]).replace(/,/g, "")) || 1;
-  const st = /duels? in a row/i.test(how) ? "duelBest" : /\bduels?\b/i.test(how) ? "duelW" : /curling bomb/i.test(how) ? "curls" : /rebirth/i.test(how) ? "rebirths" : /mission/i.test(how) ? "miss" : /ultimate/i.test(how) ? "ults" : /active abilit/i.test(how) ? "acts" : /ability/i.test(how) ? "abil" : /mine/i.test(how) ? "booms"
+  const st = /perfect qte/i.test(how) ? "qperf" : /duels? in a row/i.test(how) ? "duelBest" : /\bduels?\b/i.test(how) ? "duelW" : /curling bomb/i.test(how) ? "curls" : /rebirth/i.test(how) ? "rebirths" : /mission/i.test(how) ? "miss" : /ultimate/i.test(how) ? "ults" : /active abilit/i.test(how) ? "acts" : /ability/i.test(how) ? "abil" : /mine/i.test(how) ? "booms"
     : /tile/i.test(how) ? "tiles" : /TPM/i.test(how) ? "tpm" : /flag/i.test(how) ? "flags" : /daily|dailies/i.test(how) ? "daily" : /earn/i.test(how) ? "earned" : null;
   return st ? [st, num] : null;
 }
@@ -4909,8 +5113,16 @@ if (ref) {
 
 // ===== news =====
 // To post an update: add an entry at the TOP of NEWS and change NEWS_VERSION to today's date.
-const NEWS_VERSION = "2026-12-16-duel";
+const NEWS_VERSION = "2026-12-16-gamble";
 const NEWS = [
+  { tab: "Gamble", date: "Dec 16, 2026", title: "Gamble tree, Active Arts and a faster game", items: [
+    "New Gamble tree: quick-time events. Hit SPACE (or tap the bar) in the green zone. Perfect hits build Hot Hand: +% to all your points, no limit. If you can hit them, this is the strongest build.",
+    "New active: High Stakes. Bet your Rush on a quick-time event and double it, or lose most of it.",
+    "Rebirth: a new Active Arts branch with 11 upgrades. They make your active abilities better and give each one a new trick.",
+    "6 more Rush tiers (up to OMNIPOTENT) that pay more and drain faster.",
+    "Ability points now count 1/10 toward your total. 5 new themes, 9 click effects, 6 flags and 5 titles.",
+    "The game runs much better with lots of drones. Effects, the leaderboard and the saving were all made lighter.",
+    "Fixed: the ultimate button sat on top of the chat, and the intro colours and the spinning wheel."] },
   { tab: "1v1 Duel", date: "Dec 16, 2026", title: "1v1 Duels", items: [
     "New map: 1v1 Duel. Find a match, get the same 25×25 board as your opponent, 2½ minutes, most points wins.",
     "Wins pay rebirth echoes and unlock 2 click effects, 2 flags and 4 titles.",
@@ -5021,6 +5233,163 @@ if (AB_ON) {
 }
 const joinThenNews = $("play").onclick;
 $("play").onclick = async () => { const was = joined; await joinThenNews(); if (!was && joined && DUEL_ON) duelEnter(); else if (!was && joined && newsUnseen()) setTimeout(openNews, AB_ON ? 2900 : 500); };
+
+
+// ===== quick-time events: the Gamble tree =====
+
+const fate = { stack: 0, net: 0, best: 0 };
+const fateMult = () => !AB_ON || !lv("qhot") ? 1 : 1 + (.06 + .02 * lv("qhot")) * fate.stack; // Hot Hand: every Perfect in a row adds to ALL points, with no cap
+const qteZoneW = (mul = 1) => Math.min(.6, .16 * (1 + .12 * lv("qsteady") + (mast("gamble", 1) ? .2 : 0) + .15 * rl("xstakes")) * mul);
+function qteStart(o = {}) {
+  if (qteOn || !AB_ON || !joined) return false;
+  const T = o.T || 650, mw = 10, zw = qteZoneW(o.zoneMul || 1), zc = .22 + Math.random() * .56;
+  const el = abEl("div", "qte"), top = abEl("div", "qt-top"), bar = abEl("div", "qt-bar"), zone = abEl("i", "qz"), core = abEl("i", "qc"), mk = abEl("b", "qm");
+  top.append(abEl("span", "qt-title", o.title || "🎰 HIT THE ZONE"), abEl("kbd", "", "SPACE"), abEl("span", "qt-stack", fate.stack && lv("qhot") ? `🖐️ ×${fateMult().toFixed(2)}` : ""));
+  zone.style.cssText = `left:${(zc - zw / 2) * 100}%;width:${zw * 100}%`;
+  core.style.cssText = `left:${(zc - zw * .175) * 100}%;width:${zw * 35}%`;
+  bar.append(zone, core, mk); el.append(top, bar);
+  document.body.append(el);
+  const W = bar.clientWidth, t0 = performance.now();
+  const anim = mk.animate([{ transform: "translateX(0)" }, { transform: `translateX(${W - mw}px)` }], { duration: T, iterations: Infinity, direction: "alternate", easing: "linear" });
+  try { anim.startTime = t0; } catch (e) {}
+  el.animate(REDUCE.matches ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, transform: "translate(-50%,12px) scale(.94)" }, { opacity: 1, transform: "translate(-50%,0) scale(1)" }], { duration: 160, easing: EASE });
+  qteOn = { el, t0, T, W, mw, zc, zw, anim, bar, done: o.done || qteReward, timer: setTimeout(() => qteEnd("miss", true), o.window || 2600) };
+  sound("pick");
+  return true;
+}
+const qteMarker = (t = performance.now()) => { const q = qteOn; if (!q) return 0; const p = ((t - q.t0) / q.T) % 2, pos = p < 1 ? p : 2 - p; return (q.mw / 2 + pos * (q.W - q.mw)) / q.W; };
+function qtePress() {
+  const q = qteOn; if (!q) return;
+  const d = Math.abs(qteMarker() - q.zc);
+  qteEnd(d <= q.zw * .175 ? "perfect" : d <= q.zw / 2 ? "hit" : "miss", false);
+}
+function qteEnd(res, late) {
+  const q = qteOn; if (!q) return;
+  qteOn = null; clearTimeout(q.timer); q.anim.pause();
+  q.el.dataset.res = res;
+  const lab = abEl("span", "qt-res", res === "perfect" ? "PERFECT!" : res === "hit" ? "NICE" : late ? "TOO SLOW" : "MISS");
+  q.el.append(lab);
+  q.el.animate(REDUCE.matches ? [{ opacity: 1 }, { opacity: 0 }] : [{ opacity: 1, transform: "translate(-50%,0) scale(1)" }, { opacity: 1, transform: `translate(-50%,0) scale(${res === "perfect" ? 1.1 : 1})`, offset: .12 }, { opacity: 1, transform: "translate(-50%,0) scale(1)", offset: .6 }, { opacity: 0, transform: "translate(-50%,-10px) scale(.98)" }], { duration: 620, easing: EASE, fill: "forwards" }).onfinish = () => q.el.remove();
+  qteNextOk = performance.now() + Math.max(1800, (6500 - 700 * lv("qwager")) / (lv("qallin") ? 2 : 1));
+  ctAdd("qtes"); lifeAdd("qtes"); if (res === "perfect") { ctAdd("qperf"); lifeAdd("qperf"); }
+  try { q.done(res); } catch (e) { console.error(e); }
+}
+function fatePerfect() { // a Perfect: Hot Hand grows
+  fate.stack += lv("qallin") ? 2 : 1; fate.net = lv("qnet"); fate.best = Math.max(fate.best, fate.stack); ctMax("qstack", fate.stack);
+  if (fate.stack % 5 === 0) { megaCelebrate(`🖐️ HOT HAND ×${fateMult().toFixed(2)}`, "#facc15", 1); }
+}
+function fateMiss() {
+  if (fate.net > 0) { fate.net--; setTimeout(() => pop("🪢 Safety Net saved your streak", "#60a5fa"), 200); return; }
+  if (fate.stack >= 3) { setTimeout(() => pop(`Hot Hand lost (${fate.stack} Perfects)`, "#f87171"), 200); }
+  fate.stack = 0;
+  if (lv("qallin")) { const h = rushAt(); rush = { h: h * .8, t: performance.now(), peak: rush.peak }; rushKick(); }
+}
+function qteReward(res) { // the passive QTE from Wager
+  const base = Math.max(60, qAvg * 10), pay = 1 + .4 * lv("qpay");
+  if (res === "miss") { fateMiss(); screenFlash("#ef4444", .08); sound("lost"); return; }
+  if (res === "hit") { save({}, Math.round(base * pay), 0, "🎰 Nice!"); sound("found"); return; }
+  const pts = Math.round(base * 3 * (1 + .8 * lv("qpay")) * (lv("qallin") ? 1.5 : 1));
+  fatePerfect();
+  if (mast("gamble", 2)) rushAdd(2);
+  save({}, pts, 0, `🎰 PERFECT +${pts.toLocaleString()}`);
+  rushAnnounce(`PERFECT${fate.stack > 1 ? " ×" + fate.stack : ""}`, "#facc15", 30 + Math.min(18, fate.stack));
+  screenFlash("#facc15", .16); sound("tier");
+  fxFirework(innerWidth / 2, innerHeight * .66, 22 + Math.min(40, fate.stack * 2));
+}
+function stakesDone(res, el) { // High Stakes: bet your Rush
+  const h = rushAt(), m = res === "perfect" ? [2, 2.3, 2.6, 3, 3.5][el - 1] + .25 * rl("xstakes") : res === "hit" ? 1.4 : .4;
+  if (res === "perfect") { fatePerfect(); if (mast("gamble", 2)) rushAdd(2); }
+  else if (res === "miss") fateMiss();
+  if (m > 1) rushAdd(h * (m - 1)); else { rush = { h: h * m, t: performance.now(), peak: rush.peak }; rushKick(); }
+  rushAnnounce(res === "perfect" ? `DOUBLE! RUSH ×${m.toFixed(1)}` : res === "hit" ? `RUSH ×${m.toFixed(1)}` : "BUST", res === "miss" ? "#f87171" : "#facc15", 34);
+  if (res !== "miss") { screenFlash("#facc15", .18); sound("tier"); fxFirework(innerWidth / 2, innerHeight * .4, res === "perfect" ? 60 : 30); if (res === "perfect") fxCoins(40); }
+  else { screenFlash("#ef4444", .12); sound("lost"); }
+}
+addEventListener("keydown", e => {
+  if (!qteOn) return;
+  if (e.code === "Space" || e.key === "Enter" || e.key === "e" || e.key === "E") { e.preventDefault(); e.stopImmediatePropagation(); if (!e.repeat) qtePress(); }
+}, true);
+document.addEventListener("pointerdown", e => { if (qteOn && qteOn.el.contains(e.target)) { e.preventDefault(); qtePress(); } }, true);
+
+// ===== juice: fireworks, coin rain and big-number celebrations (all on the one effects canvas) =====
+function fxFirework(x, y, n = 40, cols = RAINBOW) {
+  if (REDUCE.matches || fxP.length > 520) return;
+  const t = performance.now();
+  for (let i = 0; i < n; i++) {
+    const a = i / n * 6.283 + Math.random() * .2, v = 140 + Math.random() * 260;
+    fxP.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 60, g: 520, sz: 4 + Math.random() * 5, col: cols[i % cols.length], t0: t, life: 900 + Math.random() * 600, rot: 0, shape: i % 3 === 0 ? 2 : 1 });
+  }
+  fxKick();
+}
+function fxCoins(n = 30) {
+  if (REDUCE.matches || fxP.length > 520) return;
+  const t = performance.now();
+  for (let i = 0; i < n; i++) fxP.push({ x: Math.random() * innerWidth, y: -20 - Math.random() * 120, vx: (Math.random() - .5) * 80, vy: 80 + Math.random() * 120, g: 700, sz: 9 + Math.random() * 6, col: i % 3 ? "#facc15" : "#fde68a", t0: t, life: 1500 + Math.random() * 700, rot: 0, shape: 1 });
+  fxKick();
+}
+var megaAt = 0;
+function megaCelebrate(text, col, size = 1) { // the loud one: a huge word, a flash, fireworks
+  const now = performance.now();
+  if (now - megaAt < 900) return;
+  megaAt = now;
+  const el = abEl("div", "mega", text);
+  el.style.setProperty("--mc", col); el.style.fontSize = Math.round(30 + 14 * size) + "px";
+  document.body.append(el);
+  el.animate(REDUCE.matches ? [{ opacity: 0 }, { opacity: 1, offset: .2 }, { opacity: 0 }] : [
+    { opacity: 0, transform: "translate(-50%,-50%) scale(.6)" }, { opacity: 1, transform: "translate(-50%,-50%) scale(1.25)", offset: .14 },
+    { opacity: 1, transform: "translate(-50%,-50%) scale(1)", offset: .3 }, { opacity: 1, transform: "translate(-50%,-56%) scale(1)", offset: .78 },
+    { opacity: 0, transform: "translate(-50%,-72%) scale(1.05)" }], { duration: 1500, easing: EASE }).onfinish = () => el.remove();
+  screenFlash(col, .16);
+  fxFirework(innerWidth * (.3 + Math.random() * .4), innerHeight * (.25 + Math.random() * .2), 36, [col, "#ffffff", RAINBOW[Math.floor(Math.random() * 5)]]);
+  if (size > 1) fxCoins(24);
+  navigator.vibrate?.([20, 30, 20]);
+}
+function megaHit(gain) { // a single move that paid far more than usual
+  const big = gain >= qAvg * 60 ? 2 : gain >= qAvg * 30 ? 1.4 : 1;
+  megaCelebrate(`+${Math.round(gain).toLocaleString()}`, big > 1.4 ? "#f43f5e" : big > 1 ? "#fb923c" : "#facc15", big);
+}
+
+// ===== Active Arts: rebirth upgrades that make active abilities better and add something new =====
+var artsN = 0;
+function randFront(cx, cy, r) {
+  for (let i = 0; i < 70; i++) {
+    const a = Math.random() * 6.283, d = 2 + Math.random() * r, x = Math.round(cx + Math.cos(a) * d), y = Math.round(cy + Math.sin(a) * d);
+    if (isFront(x, y)) return [x, y];
+  }
+  return null;
+}
+function artFlag(x, y, r, n, mult, icon) { // flag a few more hidden mines that touch what you have opened
+  const cand = [];
+  for (let dx = -r; dx <= r; dx++) for (let dy = -r; dy <= r; dy++) {
+    const px = x + dx, py = y + dy, k = px + "_" + py;
+    if (!inside(px, py) || cells.has(k) || !isMine(px, py)) continue;
+    if (around(px, py).some(([a, b]) => cells.has(a + "_" + b))) cand.push([px, py, dx * dx + dy * dy]);
+  }
+  cand.sort((a, b) => a[2] - b[2]);
+  const ch = {}; let pts = 0, c = 0;
+  for (const [px, py] of cand.slice(0, n)) { ch[px + "_" + py] = 10 + myFlag(); pts += POINTS.goodFlag; c++; }
+  if (c) save(ch, Math.round(pts * mult), 0, `${icon} +${c} flagged`);
+}
+function artsAfter(id, x, y, el, mult, opts) { // what the Active Arts branch adds to a cast
+  if (!AB_ON || opts.arts || !rb) return;
+  const ext = { free: true, arts: true }, cx = typeof x === "number" ? x : (lastAct ? lastAct.x : Math.round(camX)), cy = typeof y === "number" ? y : (lastAct ? lastAct.y : Math.round(camY));
+  const later = (fn, i) => setTimeout(fn, 170 * (i + 1));
+  if (id === "bomb" && rl("xbomb")) for (let i = 0; i < rl("xbomb"); i++) later(() => { const c = randFront(cx, cy, 9); if (c) runActive("bomb", c[0], c[1], { ...ext, boost: -2 }); }, i);
+  if (id === "laser" && rl("xlaser")) for (let i = 0; i < rl("xlaser"); i++) later(() => { const c = randFront(cx, cy, 12); if (c) runActive("laser", c[0], c[1], { ...ext, boost: -1 }); }, i);
+  if (id === "sweep" && rl("xsweep")) later(() => artFlag(cx, cy, 30, 2 * rl("xsweep"), mult, "🧹"), 0);
+  if (id === "drone" && rl("xdrone")) launchDrones(actLv(id), el, rl("xdrone"), 12000 + 2000 * rl("xdrone"));
+  if (id === "surge" && rl("xsurge")) { rushAdd(5 * rl("xsurge")); const n = performance.now(); for (const k in cd) if (k !== "surge" && cd[k] > n) cd[k] -= 2000 * rl("xsurge"); abBarKick(); }
+  if (id === "harvest" && rl("xharv")) later(() => rushAdd(rushAt() * .25 * rl("xharv") + 2), 0);
+  if (id === "meteor" && rl("xmeteor")) for (let i = 0; i < rl("xmeteor"); i++) later(() => runActive("meteor", cx, cy, { ...ext, boost: -2 }), i);
+}
+function artsCooldown(id, now, x, y) { // refunds and the Grand Finale, after the cooldown is set
+  if (!rb) return;
+  if (id === "echo" && rl("xecho") && Math.random() < .25 * rl("xecho")) { cd[id] = 0; setTimeout(() => pop("🔁 Echo Chamber: ready again", "#f97316"), 300); }
+  if (rl("xfinale") && id !== "oc" && ++artsN % 6 === 0) {
+    cd[id] = 0;
+    setTimeout(() => { pop("🎆 Grand Finale: a free cast, one level up", "#f97316"); megaCelebrate("GRAND FINALE", "#f97316", 1); runActive(id, x, y, { free: true, arts: true, boost: 1 }); }, 450);
+  }
+}
 
 // ===== 1v1 duel =====
 const DUEL_PREP = 14000, DUEL_LEN = 150000;
