@@ -365,6 +365,25 @@ body.chat-open #abhud,body.chat-open #rush{display:none}
 @keyframes ab-pip{from{transform:scale(2.6);opacity:0}}
 #ab-detail{text-align:left;max-width:640px;margin:8px auto;padding:10px 14px;background:rgba(127,127,127,.14);border:2px solid;border-color:rgba(255,255,255,.55) rgba(0,0,0,.35) rgba(0,0,0,.35) rgba(255,255,255,.55);line-height:1.5}
 #ab-detail button{margin-top:6px;padding:6px 14px}
+#ab-tip{position:fixed;left:0;top:0;z-index:9;width:min(280px,calc(100vw - 16px));padding:9px 11px;text-align:left;font:12px/1.45 Tahoma,Verdana,sans-serif;background:#ffffe1;color:#111;border:2px solid;border-color:#fff #000 #000 #fff;box-shadow:3px 3px 0 rgba(0,0,0,.35);pointer-events:none;opacity:0;transform:translateY(4px);transition:opacity 140ms var(--ease-out),transform 140ms var(--ease-out)}
+#ab-tip.on{opacity:1;transform:none}
+#ab-tip.below{transform:translateY(-4px)}
+#ab-tip.below.on{transform:none}
+#ab-tip b{font-size:13px}
+#ab-tip .tt-br{display:block;opacity:.7;margin-bottom:3px;border-left:4px solid var(--c);padding-left:6px}
+#ab-tip .tt-now,#ab-tip .tt-next{display:block;margin-top:4px}
+#ab-tip .tt-next{padding-top:4px;border-top:1px dashed rgba(0,0,0,.35)}
+#ab-tip .tt-act{display:block;margin-top:6px;font-weight:bold}
+#ab-tip .tt-act.ok{color:#15803d}
+#ab-tip .tt-act.no{color:#b91c1c}
+#ab-tip .tt-act.done{color:#a16207}
+[data-theme=dark] #ab-tip,body[data-custom] #ab-tip{background:#1f2937;color:#f3f4f6;border-color:#6b7280 #000 #000 #6b7280}
+[data-theme=dark] #ab-tip .tt-act.ok,body[data-custom] #ab-tip .tt-act.ok{color:#4ade80}
+[data-theme=dark] #ab-tip .tt-act.no,body[data-custom] #ab-tip .tt-act.no{color:#f87171}
+[data-theme=dark] #ab-tip .tt-act.done,body[data-custom] #ab-tip .tt-act.done{color:#facc15}
+.abn.nope{animation:ab-nope 240ms var(--ease-out)}
+@keyframes ab-nope{25%{transform:translateX(-4px)}60%{transform:translateX(3px)}}
+@media (prefers-reduced-motion:reduce){#ab-tip,#ab-tip.below{transform:none;transition:opacity 140ms linear}.abn.nope{animation:none}}
 #ab-active,#ab-rewards,#ab-pus{text-align:left;max-width:640px;margin:10px auto}
 .ab-sec{font:bold 13px "Courier New",monospace;letter-spacing:1px;margin:14px auto 4px;max-width:640px;text-align:left}
 .ab-rw{display:flex;justify-content:space-between;gap:8px;padding:5px 8px;margin:3px 0;background:rgba(127,127,127,.14)}
@@ -577,6 +596,7 @@ body.chat-open #abar{display:none}
   <div class="ab-top"><span id="ab-sp"></span><small id="ab-info"></small><button id="ab-draft-go" hidden>⚡ Choose ability</button><button id="rb-open">🔥 Rebirth</button></div>
   <div id="ab-branches" class="ab-branches"></div>
   <div id="ab-detail"></div>
+  <div id="ab-tip" role="tooltip"></div>
   <div class="ab-sec">ULTIMATES <span id="ult-info"></span></div><small>Fill the meter by playing well, then press R. Learn one for 3 skill points, upgrade it twice for 3 each. One is equipped at a time.</small><div id="ab-ults"></div>
   <div class="ab-sec">ACTIVE ABILITIES <span id="act-eq"></span></div><small>Equip a few, use them with the buttons or the number keys. Upgrades cost 2 skill points and change their skin.</small><div id="ab-actives"></div>
   <div class="ab-sec">WEEKLY MISSIONS <span id="ms-info"></span></div><div id="ab-missions"></div>
@@ -1338,14 +1358,42 @@ function screenFlash(color, alpha) {
 }
 
 // ----- the tree page -----
-let abSel = null;
+let abSel = null, abHover = null;
+function abCanBuy(a) { return abState.sp >= (a.ult ? ultCost() : 1) && abUnlockable(a) && lv(a.id) < a.max; }
+function abTipHide() {
+  abHover = null;
+  const t = $("ab-tip"); if (t) t.classList.remove("on");
+}
+function abTipShow(node) {
+  const a = ABIL[node.dataset.id], t = $("ab-tip");
+  if (!a || !t) return;
+  const l = lv(a.id), unl = abUnlockable(a), cost = a.ult ? ultCost() : 1, can = abCanBuy(a);
+  t.style.setProperty("--c", AB_BRANCHES[a.br][1]);
+  const br = abEl("span", "tt-br"); br.append(abEl("b", "", `${a.icon} ${a.name}`), abEl("span", "", ` · ${AB_BRANCHES[a.br][0]} · level ${l} of ${a.max}`));
+  const act = l >= a.max ? abEl("span", "tt-act done", "★ Maxed out")
+    : !unl ? abEl("span", "tt-act no", `🔒 Needs ${ABIL[a.req[0]].name} level ${a.req[1]}${a.req2 ? ` and ${ABIL[a.req2[0]].name} level ${a.req2[1]}` : ""}`)
+    : !can ? abEl("span", "tt-act no", `Need ${cost} skill point${cost === 1 ? "" : "s"} (you have ${abState.sp})`)
+    : abEl("span", "tt-act ok", `Click to ${l ? "upgrade" : "learn"} · ${cost} skill point${cost === 1 ? "" : "s"}`);
+  t.replaceChildren(br,
+    abEl("span", "tt-now", l ? "Now: " + a.fx(l) : "Not learned yet"),
+    ...(l < a.max ? [abEl("span", "tt-next", (l ? "Next level: " : "Level 1: ") + a.fx(l + 1))] : []), act);
+  // sit above the icon, or below it when there is no room
+  const r = node.getBoundingClientRect(), tw = t.offsetWidth, th = t.offsetHeight, m = 8;
+  const below = r.top - th - m < 6;
+  t.classList.toggle("below", below);
+  t.style.left = Math.max(m, Math.min(innerWidth - tw - m, r.left + r.width / 2 - tw / 2)) + "px";
+  t.style.top = Math.max(6, Math.min(innerHeight - th - 6, below ? r.bottom + m : r.top - th - m)) + "px";
+  t.classList.add("on");
+}
+addEventListener("pointerdown", e => { if (abHover && !e.target.closest?.(".abn")) abTipHide(); }, true);
+addEventListener("scroll", () => { if (abHover) abTipHide(); }, true);
 const SVGNS = "http://www.w3.org/2000/svg";
 function abOpenTree() {
   if (!AB_ON || !$("ab-page").hidden) return;
   abPause(); abRenderTree();
   $("ab-page").hidden = false; $("ab-page").scrollTop = 0;
 }
-function abCloseTree() { if ($("ab-page").hidden) return; $("ab-page").hidden = true; abResume(); }
+function abCloseTree() { if ($("ab-page").hidden) return; abTipHide(); $("ab-page").hidden = true; abResume(); }
 function abNode(a) {
   const l = lv(a.id), unl = abUnlockable(a);
   const b = abEl("button", "abn " + (l >= a.max ? "max" : l ? "own" : unl ? "ready" : "locked") + (a.ult ? " ult" : "") + (abSel === a.id ? " sel" : ""));
@@ -1354,7 +1402,18 @@ function abNode(a) {
   const pips = abEl("span", "pips");
   for (let i = 0; i < a.max; i++) pips.append(abEl("i", i < l ? "on" : ""));
   b.append(abEl("span", "ico", a.icon), abEl("span", "nm", a.name), pips);
-  b.onclick = () => { abSel = a.id; abRenderTree(); };
+  b.onpointerenter = e => { if (e.pointerType === "touch") return; abHover = a.id; abTipShow(b); };
+  b.onpointerleave = () => { if (abHover === a.id) abTipHide(); };
+  b.onfocus = () => { if (b.matches(":focus-visible")) { abHover = a.id; abTipShow(b); } };
+  b.onblur = () => requestAnimationFrame(() => { if (b.isConnected && abHover === a.id) abTipHide(); }); // a re-render swaps the node out; keep the tip then
+  b.onclick = e => {
+    const touch = e.pointerType === "touch" || (e.detail === 0 ? false : matchMedia("(hover:none)").matches);
+    // on a touchscreen the first tap shows the tip, the second tap buys
+    if (touch && abSel !== a.id) { abSel = a.id; abHover = a.id; abRenderTree(); return; }
+    abSel = a.id;
+    if (!abCanBuy(a)) { b.classList.remove("nope"); void b.offsetWidth; b.classList.add("nope"); abTipShow(b); return; }
+    abSpend(a.id);
+  };
   return b;
 }
 function abRenderTree() {
@@ -1382,17 +1441,8 @@ function abRenderTree() {
     return sec;
   }));
   // details of the selected ability
-  const d = $("ab-detail"), a = ABIL[abSel];
-  if (!a) d.replaceChildren(abEl("span", "", "Tap an ability to see what it does. Spend skill points to learn or upgrade it. You get a point from every 25 flags and from Ability Orbs."));
-  else {
-    const l = lv(a.id), unl = abUnlockable(a), can = abState.sp >= (a.ult ? ultCost() : 1) && unl && l < a.max;
-    const go = abEl("button", "", l >= a.max ? "★ Maxed out" : `${l ? "Upgrade" : "Learn"} · ${a.ult ? ultCost() + " skill points" : "1 skill point"}`);
-    go.disabled = !can; go.onclick = () => abSpend(a.id);
-    d.replaceChildren(abEl("b", "", `${a.icon} ${a.name}`), abEl("small", "", ` · ${AB_BRANCHES[a.br][0]} · level ${l} of ${a.max}`),
-      abEl("div", "", l ? "Now: " + a.fx(l) : "Not learned yet"),
-      l < a.max ? abEl("div", "", "Next: " + a.fx(l + 1)) : abEl("div", "", "Fully upgraded."),
-      ...(unl ? [] : [abEl("div", "", `🔒 Needs ${ABIL[a.req[0]].name} level ${a.req[1]}${a.req2 ? ` and ${ABIL[a.req2[0]].name} level ${a.req2[1]}` : ""}`)]), go);
-  }
+  $("ab-detail").replaceChildren(abEl("span", "", "Hover an ability to see what it does and what the next level adds, then click it to spend a skill point. (On a phone, tap once to look and tap again to buy.) You get a point from flags and from Ability Orbs."));
+  if (abHover) { const n = document.querySelector(`.abn[data-id="${abHover}"]`); if (n) abTipShow(n); else abTipHide(); }
   abRenderActives(); abRenderUlts(); abRenderMissions();
   // everything you have
   const mine = ABILITIES.filter(a => lv(a.id));
