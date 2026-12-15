@@ -1290,8 +1290,13 @@ const abResume = () => { if (abHold && !--abHold && rush.h > 0) rush.t += perfor
 function abSync() { // take your abilities from the saved player record
   if (!AB_ON) return;
   const a = (players[myId] || {}).ab;
-  if (a) abState = { abil: { ...(a.abil || {}) }, sp: a.sp | 0, dUsed: a.dUsed | 0, fb: a.fb | 0, fu: typeof a.fu === "number" ? a.fu : (a.dUsed | 0) * 10, hs: a.hs | 0, rr: a.rr | 0, rc: a.rc | 0, act: { ...(a.act || {}) }, ...(typeof a.eq === "string" ? { eq: a.eq } : {}),
+  const lfx = abState.fx | 0, lfe = abState.fe | 0; // what this device already knows
+  if (a) abState = { fx: a.fx | 0, fe: a.fe | 0, abil: { ...(a.abil || {}) }, sp: a.sp | 0, dUsed: a.dUsed | 0, fb: a.fb | 0, fu: typeof a.fu === "number" ? a.fu : (a.dUsed | 0) * 10, hs: a.hs | 0, rr: a.rr | 0, rc: a.rc | 0, act: { ...(a.act || {}) }, ...(typeof a.eq === "string" ? { eq: a.eq } : {}),
     ...(a.ct ? { ct: { ...a.ct } } : {}), ...(a.mc ? { mc: { ...a.mc } } : {}), ...(a.ul ? { ul: { ...a.ul } } : {}), ...(typeof a.ue === "string" ? { ue: a.ue } : {}) };
+  if (a) { // a slower, older copy from the server must not undo flags a drone just placed
+    if (lfe > (abState.fe | 0)) { abState.fe = lfe; abState.fx = lfx; } // you rebirthed here first
+    else if (lfe === (abState.fe | 0)) abState.fx = Math.max(lfx, abState.fx | 0);
+  }
   if (abCommit.ext) masteryCheck(true);
   abReady = true;
 }
@@ -2671,7 +2676,7 @@ function draftCost(n) {
   return Math.max(5, Math.round((10 + .8 * n) * (1 - .03 * rl("swift"))));
 }
 function draftInfo() {
-  let avail = myStats().flags - (abState.fb | 0) - (abState.fu | 0), pend = 0;
+  let avail = myStats().flags + (abState.fx | 0) - (abState.fb | 0) - (abState.fu | 0), pend = 0;
   const n = abState.dUsed;
   while (pend < 300 && avail >= draftCost(n + pend)) { avail -= draftCost(n + pend); pend++; }
   return { pend, into: Math.max(0, Math.floor(avail)), need: draftCost(n + pend) };
@@ -2884,7 +2889,7 @@ function rbDo() {
       const best = ABILITIES.filter(a => !a.ult && lv(a.id) > 0).sort((a, b) => lv(b.id) - lv(a.id))[0];
       if (best) keep[best.id] = Math.min(k, lv(best.id));
     }
-    abState = { abil: keep, sp: 0, dUsed: 0, act: {}, fb: myStats().flags, fu: 0, hs: 0, ...(abState.ct ? { ct: abState.ct } : {}), ...(abState.mc ? { mc: abState.mc } : {}) };
+    abState = { fx: 0, fe: (abState.fe | 0) + 1, abil: keep, sp: 0, dUsed: 0, act: {}, fb: myStats().flags, fu: 0, hs: 0, ...(abState.ct ? { ct: abState.ct } : {}), ...(abState.mc ? { mc: abState.mc } : {}) };
     rb.n = n; rb.e += gain + interest; rb.tot += gain; rb.pe = 0; rb.pw = String(WEEK);
     Object.assign(perk, { charm: false, od: 0, aegis: 0, frenzy: 0, frenzyN: 0, gambitN: 0, bulwark: 0, undy: 0, ts: 0, asc: 0, odCool: 0 });
     rush = { h: 0, t: performance.now(), peak: rush.peak }; ult.c = 0; lastRun = null; rbUseN = 0;
@@ -2954,7 +2959,7 @@ function save(changes, points, flags, note = "", wrongFlag = false) {
   const tiles = bad ? 0 : Object.values(changes).filter(v => v === OPEN).length;
   // flags placed for you (drone, ability, chain, linked flag, Defuser) count toward your next draft too
   const autoFlags = AB_ON && joined ? Math.max(0, Object.values(changes).filter(v => v >= 10).length - flags) : 0;
-  if (autoFlags) abState.fb = (abState.fb | 0) - autoFlags;
+  if (autoFlags) abState.fx = (abState.fx | 0) + autoFlags; // a running total that only goes up
   const now = Date.now();
   recent = recent.filter(r => now - r.time < 60000);
   recent.push({ time: now, tiles });
