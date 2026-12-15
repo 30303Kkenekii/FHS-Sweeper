@@ -623,7 +623,7 @@ body.chat-open #abar{display:none}
 <div id="people-page" class="page" hidden><div class="wrap">
   <h2>Players</h2><p id="people-count"></p>
   <div id="people"></div>
-  <p><button id="words-btn" hidden>Edit blocked words</button> <button id="people-close">Back to game</button></p>
+  <p><button id="words-btn" hidden>Edit blocked words</button> <button id="wipe-btn" hidden>Wipe ability map</button> <button id="people-close">Back to game</button></p>
 </div></div>
 <div id="pw" class="page" hidden style="z-index:7"><div class="wrap" style="max-width:280px">
   <h2>New password</h2>
@@ -2344,11 +2344,14 @@ function rbSave() {
 }
 function rbLoad() {
   if (rbLoaded || rbLoading || !AB_ON || !joined) return;
-  const local = load("msRB", null);
+  let local = load("msRB", null);
   const done = o => { rb = rbNorm(o); rbLoaded = true; rbWeekly(); };
   if (!ref) return done(local);
   rbLoading = true;
-  firebase.database().ref(`board2/players/${myId}/rebirth`).get().then(s => {
+  firebase.database().ref("abwipe").get().then(w => { // an admin wipe clears the saved copy on this device too
+    const wv = w.val() || 0;
+    if (wv && load("msWipe", 0) !== wv) { local = null; store("msRB", null); store("msWipe", wv); }
+  }).catch(() => {}).then(() => firebase.database().ref(`board2/players/${myId}/rebirth`).get()).then(s => {
     const sv = s.val();
     done(sv && (!local || (sv.v | 0) >= (local.v | 0)) ? sv : local);
   }).catch(() => done(local));
@@ -4258,7 +4261,23 @@ if (ref) {
   const db = firebase.database();
   db.ref("mutes").on("value", s => { mutes = s.val() || {}; showPeople(); });
   db.ref("words").on("value", s => { extraWords = Object.values(s.val() || {}); });
-  firebase.auth().onAuthStateChanged(() => { $("words-btn").hidden = !isAdmin(); });
+  firebase.auth().onAuthStateChanged(() => { $("words-btn").hidden = !isAdmin(); $("wipe-btn").hidden = !isAdmin(); });
+  $("wipe-btn").onclick = async () => {
+    if (!isAdmin()) return;
+    if (!confirm("Wipe the ability map?\n\nThis deletes THIS WEEK's ability board: every player's abilities, score and cleared squares.")) return;
+    const full = confirm("Also reset everyone's lifetime ability-map totals (ability points toward unlocks, missions, ultimates) and their Rebirth progress?\n\nOK = reset those too\nCancel = keep them");
+    if (prompt("Type WIPE to confirm") !== "WIPE") return;
+    try {
+      await db.ref("ability/" + WEEK).remove();
+      if (full) {
+        const all = (await db.ref("board2/players").get()).val() || {}, up = {};
+        for (const id in all) { if (all[id].lifetimeAbility) up[`board2/players/${id}/lifetimeAbility`] = null; if (all[id].rebirth) up[`board2/players/${id}/rebirth`] = null; }
+        if (Object.keys(up).length) await db.ref().update(up);
+      }
+      await db.ref("abwipe").set(Date.now());
+      alert("Wiped. Everyone should refresh the page.");
+    } catch (e) { failed(e); alert("Couldn't wipe. Publish the new database rules first."); }
+  };
   // show new messages next to the sender's cursor, even with chat closed
   for (const name of ["global", MAP]) {
     db.ref("chat/" + name).limitToLast(1).on("child_added", snap => {
