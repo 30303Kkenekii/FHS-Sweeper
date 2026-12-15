@@ -367,6 +367,29 @@ body.chat-open #abhud,body.chat-open #rush{display:none}
 @keyframes ab-pip{from{transform:scale(2.6);opacity:0}}
 #ab-detail{text-align:left;max-width:640px;margin:8px auto;padding:10px 14px;background:rgba(127,127,127,.14);border:2px solid;border-color:rgba(255,255,255,.55) rgba(0,0,0,.35) rgba(0,0,0,.35) rgba(255,255,255,.55);line-height:1.5}
 #ab-detail button{margin-top:6px;padding:6px 14px}
+#ab-loadout{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:6px auto}
+.lo{position:relative;width:92px;height:98px;padding:4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font:bold 11px Tahoma,Verdana,sans-serif;line-height:1.1;color:#fff;background:linear-gradient(160deg,color-mix(in srgb,var(--sk) 34%,#1f2937),#0b1020);border:3px solid var(--sk);transition:transform 160ms var(--ease-out),box-shadow 160ms var(--ease-out),outline-offset 160ms var(--ease-out)}
+.lo .tag{position:absolute;top:2px;left:5px;font:bold 9px "Courier New",monospace;letter-spacing:1px;opacity:.85}
+.lo .ic{font-size:36px;filter:drop-shadow(0 0 6px var(--sk))}
+.lo .nm{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lo.empty{opacity:.8}.lo.empty .ic{font-size:30px;opacity:.55;filter:none}
+.lo.open{outline:3px solid #fff;outline-offset:3px;transform:translateY(-3px);box-shadow:0 0 18px var(--sk)}
+@media (hover:hover) and (pointer:fine){.lo:hover{transform:translateY(-3px)}}
+#lo-pick{max-width:700px;margin:8px auto;padding:10px;background:rgba(127,127,127,.14);border:2px solid;border-color:rgba(255,255,255,.55) rgba(0,0,0,.35) rgba(0,0,0,.35) rgba(255,255,255,.55)}
+#lo-pick .lo-head{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+#lo-pick .lo-grid{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.lot{position:relative;width:70px;height:76px;padding:2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:bold 10px Tahoma,Verdana,sans-serif;line-height:1.1;color:#fff;background:linear-gradient(160deg,color-mix(in srgb,var(--sk) 32%,#1f2937),#0b1020);border:3px solid var(--sk);transition:transform 140ms var(--ease-out)}
+.lot .ic{font-size:30px;filter:drop-shadow(0 0 5px var(--sk))}
+.lot .nm{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lot .bd{position:absolute;top:-2px;right:-2px;min-width:18px;padding:0 3px;font:bold 10px "Courier New",monospace;background:var(--sk);color:#000;text-align:center}
+.lot.cur{outline:3px solid #fff;outline-offset:2px}
+.lot.lock{filter:grayscale(.8);opacity:.75}
+@media (hover:hover) and (pointer:fine){.lot:hover{transform:translateY(-2px)}}
+@media (max-width:600px){.lo{width:76px;height:88px}.lo .ic{font-size:30px}.lot{width:62px;height:70px}}
+@media (prefers-reduced-motion:reduce){.lo,.lot{transition:none}.lo.open{transform:none}}
+.curl-stone{position:fixed;left:0;top:0;z-index:3;pointer-events:none;line-height:1;will-change:transform}
+.curl-stone .ic{display:block;filter:drop-shadow(0 0 10px var(--c)) drop-shadow(0 0 3px #fff)}
+.curl-wake{position:fixed;left:0;top:0;z-index:3;height:5px;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(255,255,255,.9));border-radius:3px}
 #ab-x{position:fixed;top:10px;right:30px;z-index:6;width:42px;height:42px;padding:0;font:bold 20px Tahoma,Verdana,sans-serif}
 @media (max-width:600px){#ab-x{right:12px}}
 #ab-tip{position:fixed;left:0;top:0;z-index:9;width:min(280px,calc(100vw - 16px));padding:9px 11px;text-align:left;font:12px/1.45 Tahoma,Verdana,sans-serif;background:#ffffe1;color:#111;border:2px solid;border-color:#fff #000 #000 #fff;box-shadow:3px 3px 0 rgba(0,0,0,.35);pointer-events:none;opacity:0;transform:translateY(4px);transition:opacity 140ms var(--ease-out),transform 140ms var(--ease-out)}
@@ -598,11 +621,14 @@ body.chat-open #abar{display:none}
 <div id="ab-page" class="page" hidden><button id="ab-x" aria-label="Close the ability trees">✕</button><div class="wrap">
   <h2>🌳 Ability Trees</h2>
   <div class="ab-top"><span id="ab-sp"></span><small id="ab-info"></small><button id="ab-draft-go" hidden>⚡ Choose ability</button><button id="rb-open">🔥 Rebirth</button></div>
+  <div class="ab-sec">YOUR LOADOUT <span id="lo-info"></span></div>
+  <div id="ab-loadout"></div>
+  <div id="lo-pick" hidden></div>
   <div id="ab-branches" class="ab-branches"></div>
   <div id="ab-detail"></div>
   <div id="ab-tip" role="tooltip"></div>
-  <div class="ab-sec">ULTIMATES <span id="ult-info"></span></div><small>Fill the meter by playing well, then press R. Learn one for 3 skill points, upgrade it twice for 3 each. One is equipped at a time.</small><div id="ab-ults"></div>
-  <div class="ab-sec">ACTIVE ABILITIES <span id="act-eq"></span></div><small>Equip a few, use them with the buttons or the number keys. Upgrades cost 2 skill points and change their skin.</small><div id="ab-actives"></div>
+  <div class="ab-sec">UPGRADE ULTIMATES <span id="ult-info"></span></div><small>Fill the meter by playing well, then press R. Learn or upgrade an ultimate here (3 skill points each), and equip it in your loadout at the top.</small><div id="ab-ults"></div>
+  <div class="ab-sec">UPGRADE ACTIVE ABILITIES <span id="act-eq"></span></div><small>Upgrades cost 2 skill points and change the skin. Equip them in your loadout at the top, then use them with the buttons or the number keys.</small><div id="ab-actives"></div>
   <div class="ab-sec">WEEKLY MISSIONS <span id="ms-info"></span></div><div id="ab-missions"></div>
   <div class="ab-sec">YOUR ABILITIES</div><div id="ab-active"></div>
   <div class="ab-sec">REWARDS (ability-map points earned, all weeks)</div><div id="ab-rewards"></div>
@@ -1464,7 +1490,7 @@ function abRenderTree() {
   // details of the selected ability
   $("ab-detail").replaceChildren(abEl("span", "", "Hover an ability to see what it does and what the next level adds, then click it to spend a skill point. (On a phone, tap once to look and tap again to buy.) You get a point from flags and from Ability Orbs."));
   if (abHover) { const n = document.querySelector(`.abn[data-id="${abHover}"]`); if (n) abTipShow(n); else abTipHide(); }
-  abRenderActives(); abRenderUlts(); abRenderMissions();
+  abRenderLoadout(); abRenderActives(); abRenderUlts(); abRenderMissions();
   // everything you have
   const mine = ABILITIES.filter(a => lv(a.id));
   $("ab-active").replaceChildren(...(mine.length ? mine.map(a => {
@@ -1487,6 +1513,125 @@ function abRenderTree() {
     ["⏳ Time Warp", "clears your strikes and lockout"], ["🚀 Overdrive", "triple points for 15 seconds"]].map(([n, t]) => {
     const row = abEl("div", "ab-rw"); row.append(abEl("span", "", n), abEl("small", "", t)); return row;
   }), abEl("small", "", "They hide under safe squares across the map. Open squares to find them, and look for the little icon."));
+}
+// ----- the loadout: four squares (3 actives and your ultimate; more squares with Quick Slot) -----
+var loSel = null, loTouch = null;
+function abTipCustom(node, o) {
+  const t = $("ab-tip");
+  if (!t) return;
+  t.style.setProperty("--c", o.col);
+  const br = abEl("span", "tt-br"); br.append(abEl("b", "", o.head), abEl("span", "", o.sub ? " · " + o.sub : ""));
+  t.replaceChildren(br, ...o.lines.filter(Boolean).map((s, i) => abEl("span", i ? "tt-next" : "tt-now", s)), abEl("span", "tt-act " + o.act[0], o.act[1]));
+  const r = node.getBoundingClientRect(), tw = t.offsetWidth, th = t.offsetHeight, m = 8, below = r.top - th - m < 6;
+  t.classList.toggle("below", below);
+  t.style.left = Math.max(m, Math.min(innerWidth - tw - m, r.left + r.width / 2 - tw / 2)) + "px";
+  t.style.top = Math.max(6, Math.min(innerHeight - th - 6, below ? r.bottom + m : r.top - th - m)) + "px";
+  t.classList.add("on");
+}
+function loActiveTip(id, slot) { // slot: the square being filled, or -1 when you just point at an equipped one
+  const A = ACT[id], l = actLv(id), at = eqList().indexOf(id);
+  return { col: SKIN_COL[l - 1], head: `${A.icons[l - 1]} ${A.name}`, sub: `${SKINS[l - 1]} level ${l}`,
+    lines: [`${A.fx(l)} Cooldown ${A.cd(l)}s.`, l < 5 ? `Next (${SKINS[l]}): ${A.fx(l + 1)} Cooldown ${A.cd(l + 1)}s.` : "★ Prismatic: fully upgraded."],
+    act: slot < 0 ? ["ok", "Click the square to change it"] : at === slot ? ["done", `In this slot · click to remove it`] : at >= 0 ? ["ok", `In slot ${at + 1} · click to swap`] : ["ok", `Click to put it in slot ${slot + 1}`] };
+}
+function loUltTip(id) {
+  const U = ULT[id], l = ultLv(id), cost = ultCost();
+  return { col: U.col, head: `${U.icons[Math.max(0, l - 1)]} ${U.name}`, sub: l ? `level ${l} of 3` : "not learned",
+    lines: [U.fx(l || 1), l && l < 3 ? "Next level: " + U.fx(l + 1) : l ? "★ Fully upgraded." : ""],
+    act: !l ? (abState.sp >= cost ? ["ok", `Click to learn and equip · ${cost} skill points`] : ["no", `Needs ${cost} skill points (you have ${abState.sp})`])
+      : abState.ue === id ? ["done", "Equipped"] : ["ok", "Click to equip"] };
+}
+function loPutActive(slot, id) {
+  const list = eqList(), cur = list.indexOf(id);
+  if (!id) list.splice(slot, 1);
+  else if (cur === slot) list.splice(slot, 1);
+  else if (cur >= 0) { if (slot < list.length) [list[cur], list[slot]] = [list[slot], list[cur]]; else { list.splice(cur, 1); list.push(id); } }
+  else if (slot < list.length) list[slot] = id;
+  else list.push(id);
+  abState.eq = list.join(",");
+  loSel = null; // the picker folds away once the ability is in
+  abCommit(); sound("pick"); abRenderTree(); abBarSync();
+}
+function loPutUlt(id) {
+  loSel = null;
+  if (!ultLv(id)) abLearnUlt(id);
+  if (ultLv(id) && abState.ue !== id) abEquipUlt(id); else abRenderTree();
+}
+function loToggle(key) {
+  abTipHide(); loTouch = null;
+  loSel = loSel === key ? null : key;
+  abRenderLoadout();
+  if (loSel) $("lo-pick").animate(REDUCE.matches ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, transform: "translateY(-6px)" }, { opacity: 1, transform: "none" }], { duration: 180, easing: EASE });
+}
+function loTile(o) {
+  const b = abEl("button", "lot" + (o.cur ? " cur" : "") + (o.lock ? " lock" : ""));
+  b.style.setProperty("--sk", o.col); b.setAttribute("aria-label", o.label);
+  b.append(abEl("span", "ic", o.icon), abEl("span", "nm", o.name));
+  if (o.badge) b.append(abEl("span", "bd", o.badge));
+  if (o.tip) {
+    b.onpointerenter = e => { if (e.pointerType === "touch") return; abHover = "lo"; abTipCustom(b, o.tip()); };
+    b.onpointerleave = () => { if (abHover === "lo") abTipHide(); };
+    b.onfocus = () => { if (b.matches(":focus-visible")) { abHover = "lo"; abTipCustom(b, o.tip()); } };
+    b.onblur = () => requestAnimationFrame(() => { if (b.isConnected && abHover === "lo") abTipHide(); });
+  }
+  b.onclick = e => {
+    // on a touchscreen the first tap shows the description, the second tap equips
+    if (e.pointerType === "touch" && o.tip && loTouch !== o.key) { loTouch = o.key; abHover = "lo"; abTipCustom(b, o.tip()); return; }
+    loTouch = null; abTipHide(); o.click();
+  };
+  return b;
+}
+function abRenderLoadout() {
+  const box = $("ab-loadout");
+  if (!box) return;
+  const eq = eqList(), n = slots(), sq = [];
+  if (loSel && loSel !== "u" && +loSel.slice(1) >= n) loSel = null;
+  for (let i = 0; i < n; i++) {
+    const id = eq[i], A = id ? ACT[id] : null, l = A ? actLv(id) : 1, key = "a" + i;
+    const b = abEl("button", "lo" + (A ? "" : " empty") + (loSel === key ? " open" : ""));
+    b.style.setProperty("--sk", A ? SKIN_COL[l - 1] : "#6b7280");
+    b.setAttribute("aria-label", A ? `Slot ${i + 1}: ${A.name}. Change it` : `Slot ${i + 1} is empty. Choose an ability`);
+    b.append(abEl("span", "tag", `SLOT ${i + 1}`), abEl("span", "ic", A ? A.icons[l - 1] : "＋"), abEl("span", "nm", A ? A.name : "Empty"));
+    b.onclick = () => loToggle(key);
+    if (A) {
+      b.onpointerenter = e => { if (e.pointerType === "touch" || loSel === key) return; abHover = "lo"; abTipCustom(b, loActiveTip(id, -1)); };
+      b.onpointerleave = () => { if (abHover === "lo") abTipHide(); };
+    }
+    sq.push(b);
+  }
+  const ue = ultLv(abState.ue) ? ULT[abState.ue] : null, ul = ue ? ultLv(ue.id) : 1, ub = abEl("button", "lo" + (ue ? "" : " empty") + (loSel === "u" ? " open" : ""));
+  ub.style.setProperty("--sk", ue ? ue.col : "#6b7280");
+  ub.setAttribute("aria-label", ue ? `Ultimate: ${ue.name}. Change it` : "No ultimate. Choose one");
+  ub.append(abEl("span", "tag", "ULTIMATE · R"), abEl("span", "ic", ue ? ue.icons[ul - 1] : "＋"), abEl("span", "nm", ue ? ue.name : "None learned"));
+  ub.onclick = () => loToggle("u");
+  if (ue) {
+    ub.onpointerenter = e => { if (e.pointerType === "touch" || loSel === "u") return; abHover = "lo"; abTipCustom(ub, loUltTip(ue.id)); };
+    ub.onpointerleave = () => { if (abHover === "lo") abTipHide(); };
+  }
+  sq.push(ub);
+  box.replaceChildren(...sq);
+  $("lo-info").textContent = `· actives use the keys 1-${n}, your ultimate uses R`;
+  const pick = $("lo-pick");
+  pick.hidden = !loSel;
+  if (!loSel) return;
+  const isU = loSel === "u", slot = isU ? 0 : +loSel.slice(1), head = abEl("div", "lo-head"), grid = abEl("div", "lo-grid");
+  const done = abEl("button", "", "Done"); done.onclick = () => loToggle(loSel);
+  head.append(abEl("b", "", isU ? "Choose your ultimate" : `Choose an ability for slot ${slot + 1}`), abEl("small", "", "hover for details, click to equip"), done);
+  if (isU) {
+    for (const U of ULTS) {
+      const l = ultLv(U.id);
+      grid.append(loTile({ key: U.id, col: U.col, icon: U.icons[Math.max(0, l - 1)], name: U.name, label: `${U.name}${l ? "" : ", not learned"}`, cur: abState.ue === U.id && l, lock: !l,
+        badge: l ? (abState.ue === U.id ? "✓" : "") : `${ultCost()}✦`, tip: () => loUltTip(U.id), click: () => loPutUlt(U.id) }));
+    }
+  } else {
+    if (eq[slot]) grid.append(loTile({ key: "none", col: "#6b7280", icon: "✕", name: "Empty slot", label: "Empty this slot", click: () => loPutActive(slot, "") }));
+    for (const A of ACTIVES) {
+      const l = actLv(A.id), at = eq.indexOf(A.id);
+      grid.append(loTile({ key: A.id, col: SKIN_COL[l - 1], icon: A.icons[l - 1], name: A.name, label: A.name, cur: at === slot, badge: at >= 0 ? String(at + 1) : "",
+        tip: () => loActiveTip(A.id, slot), click: () => loPutActive(slot, A.id) }));
+    }
+  }
+  pick.replaceChildren(head, grid);
 }
 function abSpend(id) {
   const a = ABIL[id];
@@ -1549,6 +1694,70 @@ const CURL = {
   hits: l => [1, 2, 2, 3, 4][l - 1] + lv("stone") + (lv("grand") ? 2 : 0),
   range: l => Math.round(([12, 16, 20, 26, 32][l - 1] + 4 * lv("ice")) * (lv("grand") ? 1.5 : 1)),
 };
+// the stone: it glides over the map one square at a time, opening a path behind it, and stops with a bang
+function curlSlide(steps, cols, main, mult, icon) {
+  let pend = {}, pPts = 0, pOpen = 0, pFlag = 0;
+  const take = s => { Object.assign(pend, s.ch); pPts += s.pts; pOpen += s.opened; pFlag += s.flagged; };
+  const flush = () => {
+    const ch = {};
+    for (const k in pend) if (!cells.has(k)) ch[k] = pend[k]; // squares you opened yourself meanwhile are skipped
+    const pts = pPts, o = pOpen, f = pFlag; pend = {}; pPts = pOpen = pFlag = 0;
+    if (Object.keys(ch).length) save(ch, Math.round(pts * mult), 0, `${icon} ${o} opened · ${f} flagged`);
+  };
+  const n = steps.length, last = steps[n - 1], broke = !!last.end;
+  if (REDUCE.matches) { // no travelling for people who asked for less motion
+    steps.forEach(take); flush();
+    if (broke) { const [fx, fy] = cellScreen(last.x, last.y); burst(fx, fy, cols, 24); }
+    return;
+  }
+  // a curling stone: one unbroken glide, a slow spin, and an icy wake behind it
+  const el = abEl("div", "curl-stone"), ic = abEl("span", "ic", "🥌");
+  el.style.setProperty("--c", main); el.append(ic); document.body.append(el);
+  const origin = [Math.round(camX), Math.round(camY)];
+  const at = k => k <= 0 ? origin : [steps[Math.min(n, k) - 1].x, steps[Math.min(n, k) - 1].y];
+  const T = Math.max(1500, Math.min(4200, n * 60)), t0 = performance.now();
+  // a stone that breaks hits at speed (it only slows a little); one that runs out of range slows to a stop
+  const prof = u => broke ? u * (1.2 - .2 * u) : 1 - Math.pow(1 - u, 2.4);
+  let arrived = 0, ended = false, lastWake = [-99, -99], ang = 0;
+  const wake = (px, py) => { // a thin fading streak of ice spray
+    const w = abEl("div", "curl-wake"), len = Math.max(18, zoom * 1.4);
+    w.style.width = len + "px";
+    w.style.transform = `translate(${px}px,${py}px) translate(-100%,-50%) rotate(${ang}deg)`;
+    w.style.transformOrigin = "100% 50%";
+    document.body.append(w);
+    w.animate([{ opacity: .55 }, { opacity: 0 }], { duration: 520, easing: EASE }).onfinish = () => w.remove();
+  };
+  const arrive = k => {
+    const s = steps[k], [fx, fy] = cellScreen(s.x, s.y);
+    take(s);
+    if (s.hit) {
+      flush(); sound(s.end ? "tier" : "found");
+      if (s.end) { burst(fx, fy, cols, 36); abShock(fx, fy, main, 1.5); shake(); screenFlash(main, .12); }
+      else { burst(fx, fy, cols, 7); abShock(fx, fy, main, .35); } // the stone keeps gliding
+    } else if (k % 4 === 3) flush();
+  };
+  const frame = now => {
+    const u = Math.min(1, (now - t0) / T), p = prof(u) * n;
+    while (arrived < Math.min(n, Math.floor(p + 1e-6))) arrive(arrived++);
+    const k = Math.min(n - 1, Math.floor(p)), a = at(k), b = at(k + 1), f = Math.min(1, p - k);
+    const [px, py] = cellScreen(a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f);
+    const [ax, ay] = cellScreen(a[0], a[1]), [bx, by] = cellScreen(b[0], b[1]);
+    if (bx !== ax || by !== ay) ang = Math.atan2(by - ay, bx - ax) * 180 / Math.PI;
+    el.style.fontSize = Math.max(26, Math.min(64, zoom * 1.9)) + "px";
+    el.style.transform = `translate(${px}px,${py}px) translate(-50%,-50%)`;
+    ic.style.transform = `rotate(${p * 3}deg)`; // about two thirds of a turn per 80 squares
+    if (Math.hypot(px - lastWake[0], py - lastWake[1]) > Math.max(14, zoom * .9)) { wake(px, py); lastWake = [px, py]; }
+    if (u < 1) return requestAnimationFrame(frame);
+    while (arrived < n) arrive(arrived++);
+    flush(); ended = true;
+    const rot = ic.style.transform;
+    ic.animate(broke
+      ? [{ transform: rot + " scale(1)", opacity: 1 }, { transform: rot + " scale(2.4)", opacity: 0 }]
+      : [{ transform: rot + " scale(1)", opacity: 1 }, { transform: rot + " scale(.9)", opacity: 0 }],
+      { duration: broke ? 320 : 380, easing: EASE, fill: "forwards" }).onfinish = () => el.remove();
+  };
+  requestAnimationFrame(frame);
+}
 function curlLine(tx, ty, l) { // the squares the stone slides over, from the middle of your screen toward the square you picked
   const sx = Math.round(camX), sy = Math.round(camY);
   let dx = tx - sx, dy = ty - sy;
@@ -1670,28 +1879,24 @@ function runActive(id, x, y, opts = {}) {
     if (id === "bomb") { shake(); abShock(sx, sy, main, .9 + l * .2); screenFlash(main, .1 + l * .04); burst(sx, sy, cols, 20 + l * 8); setTimeout(() => burst(sx, sy, cols, 14 + l * 4), 120); }
     else { abShock(sx, sy, main, .6 + l * .1); burst(sx, sy, cols, 18 + l * 5); if (l >= 4) screenFlash(main, .12); }
   } else if (id === "curl") {
-    const line = curlLine(x, y, el), rad = CURL.rad(el), maxHit = CURL.hits(el), changes = {}, trail = [];
-    let pts = 0, opened = 0, flagged = 0, hits = 0;
-    for (const [px, py] of line) {
+    const line = curlLine(x, y, el), rad = CURL.rad(el), maxHit = CURL.hits(el), steps = [], taken = {};
+    let hits = 0;
+    for (const [px, py] of line) { // work out the whole slide first, then play it back slowly
       if (!inside(px, py)) break;
-      const pk = px + "_" + py, hit = isMine(px, py) && !cells.has(pk) && !changes[pk];
-      trail.push([px, py, hit]);
-      if (hit) { changes[pk] = 10 + myFlag(); pts += POINTS.goodFlag; flagged++; hits++; }
+      const pk = px + "_" + py, hit = isMine(px, py) && !cells.has(pk), ch = {};
+      let pts = 0, opened = 0, flagged = 0;
+      if (hit) { ch[pk] = 10 + myFlag(); taken[pk] = 1; pts += POINTS.goodFlag; flagged++; hits++; }
       for (let dx = -rad; dx <= rad; dx++) for (let dy = -rad; dy <= rad; dy++) {
         if (Math.hypot(dx, dy) > rad + .25) continue;
         const cx = px + dx, cy = py + dy, k = cx + "_" + cy;
-        if (!inside(cx, cy) || cells.has(k) || changes[k] || isMine(cx, cy)) continue;
-        changes[k] = OPEN; pts += Math.max(1, count(cx, cy)); opened++;
+        if (!inside(cx, cy) || cells.has(k) || taken[k] || isMine(cx, cy)) continue;
+        ch[k] = OPEN; taken[k] = 1; pts += Math.max(1, count(cx, cy)); opened++;
       }
+      steps.push({ x: px, y: py, hit, ch, pts, opened, flagged, end: hits >= maxHit });
       if (hits >= maxHit) break;
     }
-    if (!Object.keys(changes).length) return pop("Nothing to clear that way", "#9ca3af");
-    save(changes, Math.round(pts * mult), 0, `${A.icons[l - 1]} ${opened} opened · ${flagged} flagged`);
-    trail.forEach(([px, py, hit], i) => setTimeout(() => {
-      const [fx, fy] = cellScreen(px, py);
-      if (hit) { burst(fx, fy, cols, 16); abShock(fx, fy, main, .7); shake(); }
-      else if (i % 2 === 0) burst(fx, fy, cols, 3);
-    }, i * Math.min(30, 1000 / trail.length)));
+    if (!steps.some(s => Object.keys(s.ch).length)) return pop("Nothing to clear that way", "#9ca3af");
+    curlSlide(steps, cols, main, mult, A.icons[l - 1]);
     abShock(sx, sy, main, .6);
   } else if (id === "scan") {
     scan = { x, y, r: 6 + 2 * el, until: now + (5 + el) * 1000, l };
@@ -1832,7 +2037,7 @@ function abRenderActives() {
     const eqb = abEl("button", "", eq.includes(A.id) ? "Unequip" : "Equip"), up = abEl("button", "", l >= 5 ? "Maxed" : "Upgrade · 2 points");
     eqb.onclick = () => abEquip(A.id);
     up.disabled = l >= 5 || abState.sp < 2; up.onclick = () => abUpgradeActive(A.id);
-    card.append(abEl("span", "ic", A.icons[l - 1]), head, fx, next, (() => { const d = abEl("div", "btns"); d.append(eqb, up); return d; })());
+    card.append(abEl("span", "ic", A.icons[l - 1]), head, fx, next, (() => { const d = abEl("div", "btns"); d.append(up); return d; })());
     return card;
   }));
 }
@@ -2231,7 +2436,7 @@ function abRenderUlts() {
     const learn = abEl("button", "", l >= 3 ? "Maxed" : `${l ? "Upgrade" : "Learn"} · ${ultCost()} points`), eq = abEl("button", "", abState.ue === U.id ? "Equipped" : "Equip");
     learn.disabled = l >= 3 || abState.sp < ultCost(); learn.onclick = () => abLearnUlt(U.id);
     eq.disabled = !l || abState.ue === U.id; eq.onclick = () => abEquipUlt(U.id);
-    const btns = abEl("div", "btns"); btns.append(learn, eq);
+    const btns = abEl("div", "btns"); btns.append(learn);
     card.append(abEl("span", "ic", U.icons[Math.max(0, l - 1)]), head, fx, next, btns);
     return card;
   }));
@@ -4409,8 +4614,13 @@ if (ref) {
 
 // ===== news =====
 // To post an update: add an entry at the TOP of NEWS and change NEWS_VERSION to today's date.
-const NEWS_VERSION = "2026-12-14-roll";
+const NEWS_VERSION = "2026-12-14-glide";
 const NEWS = [
+  { date: "Dec 14, 2026", title: "Curling Bomb glides like a real stone", items: [
+    "The Curling Bomb is now a curling stone: one smooth glide with an icy wake, a slow spin, no bouncing. It keeps going through the mines it flags, and bursts when it finally breaks."] },
+  { date: "Dec 14, 2026", title: "Loadout squares and a sliding Curling Bomb", items: [
+    "CURLING BOMB ANIMATION: the stone now slides slowly across the map, opening a path as it goes, jolting on each mine it flags and exploding when it breaks.",
+    "NEW LOADOUT: your abilities are four squares at the top of the ability page (3 actives and your ultimate, with more squares if you unlock more slots). Click a square to open a picker, hover an ability to read what it does, click it to equip it. The upgrade cards moved below the trees."] },
   { date: "Dec 14, 2026", title: "The ROLL tree and the Curling Bomb", items: [
     "A 9TH TREE: ROLL. The ability trees are now a perfect 3 by 3 grid.",
     "REROLLS: learn Reroll to swap a whole draft for a fresh set. Loaded Dice adds extra cards to rerolled sets, Banked Rolls saves unused rerolls, and the Grand Slam capstone adds 2 more.",
