@@ -1529,7 +1529,7 @@ function abRenderTree() {
     const row = abEl("div", "ab-rw"); row.style.borderLeft = `4px solid ${AB_BRANCHES[a.br][1]}`;
     row.append(abEl("span", "", `${a.icon} ${a.name} · Lv ${lv(a.id)}`), abEl("small", "", a.fx(lv(a.id))));
     return row;
-  }) : [abEl("small", "", "None yet. Place 10 flags to get your first draft.")]));
+  }) : [abEl("small", "", "None yet. Flag 10 mines to get your first draft. Flags from drones and abilities count too.")]));
   // rewards
   const earned = stats.abil || 0;
   $("ab-rewards").replaceChildren(...AB_REWARDS.map(([need, text]) => {
@@ -2952,6 +2952,9 @@ function save(changes, points, flags, note = "", wrongFlag = false) {
   if (booms) shake();
   const bad = wrongFlag ? 1 : 0; // a wrong flag's square doesn't count as discovered
   const tiles = bad ? 0 : Object.values(changes).filter(v => v === OPEN).length;
+  // flags placed for you (drone, ability, chain, linked flag, Defuser) count toward your next draft too
+  const autoFlags = AB_ON && joined ? Math.max(0, Object.values(changes).filter(v => v >= 10).length - flags) : 0;
+  if (autoFlags) abState.fb = (abState.fb | 0) - autoFlags;
   const now = Date.now();
   recent = recent.filter(r => now - r.time < 60000);
   recent.push({ time: now, tiles });
@@ -3044,6 +3047,7 @@ function save(changes, points, flags, note = "", wrongFlag = false) {
     store(BOARD + SEED + "p", players);
     hud();
   }
+  if (autoFlags) abCommit(); // saves the new draft progress and refreshes the panel
 }
 
 function dig(starts) {
@@ -4706,9 +4710,12 @@ if (ref) {
 
 // ===== news =====
 // To post an update: add an entry at the TOP of NEWS and change NEWS_VERSION to today's date.
-const NEWS_VERSION = "2026-12-14-straight";
+const NEWS_VERSION = "2026-12-15-flags";
 const NEWS = [
-  { tab: "Latest", date: "Dec 14, 2026", title: "Straight stone, more cosmetics", items: [
+  { tab: "Latest", date: "Dec 15, 2026", title: "Every flag counts", items: [
+    "Flags from drones, abilities, chain lightning, linked flags and Defuser now count toward your next draft.",
+    "Flags you place yourself still work the same."] },
+  { tab: "Straight stone", date: "Dec 14, 2026", title: "Straight stone, more cosmetics", items: [
     "The Curling Bomb now holds one speed and one direction, in a straight line.",
     "Ability-map points count ⅙ toward your total score (was ⅛).",
     "New for the ability map: 6 flags, 6 themes, 7 click effects and 8 titles.",
