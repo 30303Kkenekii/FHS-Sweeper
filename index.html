@@ -527,6 +527,7 @@ body.chat-open #abar{display:none}
 @media (hover:hover) and (pointer:fine){#rb-go:not(:disabled):hover{transform:translateY(-2px)}}
 #rb-go{transition:transform 160ms var(--ease-out)}
 #rb-go:not(:disabled):active{transform:scale(.97)}
+.rb-sync.ok{color:#15803d}.rb-sync.fail{color:#b91c1c;font-weight:bold}.rb-sync.local{color:#92400e}
 #rb-scroll{overflow:auto;max-width:100%;margin:8px auto;background:rgba(0,0,0,.16);border:2px solid;border-color:rgba(0,0,0,.35) rgba(255,255,255,.4) rgba(255,255,255,.4) rgba(0,0,0,.35);max-height:56vh}
 #rb-grid{position:relative}
 #rb-lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
@@ -575,6 +576,21 @@ body.chat-open #abar{display:none}
 #abh-rb[hidden]{display:none}
 @media (max-width:600px){.rb-title{font-size:38px;letter-spacing:4px}#rb-scroll{max-height:58vh}}
 @media (prefers-reduced-motion:reduce){.rb-in .rbn{animation-name:rb-fade}.rbn.lvup .ico,.rbn.lvup::before{animation:none!important}#rb-modal .panel{animation:none}}
+
+#duel-hud{position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:6;display:flex;gap:14px;align-items:center;background:#c0c0c0;border:2px outset #fff;padding:4px 14px;font:bold 15px Tahoma,sans-serif;white-space:nowrap;color:#000}
+#duel-hud[hidden],#duel-count[hidden]{display:none}
+#duel-hud #dh-t{min-width:64px;text-align:center;font-size:18px;font-variant-numeric:tabular-nums}
+#duel-hud .lead{color:#15803d}
+#duel-count{position:fixed;inset:0;z-index:7;display:grid;place-items:center;pointer-events:none}
+#duel-count b{font:900 min(34vw,240px) Tahoma,sans-serif;color:#fff;text-shadow:0 4px 0 #0007,0 0 40px #0006;animation:dpop .26s cubic-bezier(.23,1,.32,1)}
+@keyframes dpop{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#duel-count b{animation:none}}
+#dl-stats{margin:8px 0;font-weight:bold}
+#dl-prizes{text-align:left;max-width:360px;margin:6px auto;font-size:14px;line-height:1.7}
+#dl-prizes .got{color:#15803d}
+#duel-lobby button,#duel-result button{margin:4px}
+#duel-lobby .wrap,#duel-result .wrap{padding-top:40px}
+@media (max-width:600px){#duel-hud{gap:8px;font-size:13px;padding:3px 8px;max-width:96vw}}
 </style>
 </head>
 <body>
@@ -643,7 +659,7 @@ body.chat-open #abar{display:none}
 </div></div>
 <div id="rb-page" class="page" hidden><div class="wrap">
   <h2>🔥 Rebirth</h2>
-  <div class="rb-top"><span id="rb-e"></span><small id="rb-info"></small></div>
+  <div class="rb-top"><span id="rb-e"></span><small id="rb-info"></small> <small id="rb-sync" class="rb-sync"></small></div>
   <p class="rb-blurb"><small>Rebirth wipes this run's abilities, skill points, actives and ultimates, and pays you echoes for the drafts you took. Spend echoes on upgrades that you keep forever and that make every run stronger and faster.</small></p>
   <div class="rb-gobox"><button id="rb-go" disabled></button></div>
   <div id="rb-detail"></div>
@@ -693,9 +709,24 @@ body.chat-open #abar{display:none}
   <p id="rename-msg"></p><button id="rename-save">Save name</button>
   <p><small>Your login username stays the same.</small></p>
 </div></div>
+<div id="duel-hud" hidden><span id="dh-me"></span><b id="dh-t"></b><span id="dh-op"></span></div>
+<div id="duel-count" hidden></div>
+<div id="duel-lobby" class="page" hidden><div class="wrap">
+  <h2>⚔️ 1v1 Duel</h2>
+  <p>A 25×25 board, 2½ minutes, same board for both of you. Most points wins.</p>
+  <div id="dl-stats"></div>
+  <button id="dl-find">Find a match</button>
+  <p id="dl-status" aria-live="polite"></p>
+  <div class="ab-sec">PRIZES</div><div id="dl-prizes"></div>
+  <button id="dl-leave">Leave</button>
+</div></div>
+<div id="duel-result" class="page" hidden><div class="wrap">
+  <h2 id="dr-title"></h2><p id="dr-score"></p><p id="dr-reward"></p>
+  <button id="dr-again">Play again</button><button id="dr-view">Look at the board</button>
+</div></div>
 <div id="join"><div class="card">
   <h2>School Sweeper</h2>
-  <div id="maps"><button data-map="easy">Easy</button><button data-map="medium">Medium</button><button data-map="hard">Hard</button><button data-map="daily">Daily</button><button data-map="ability">Ability</button></div>
+  <div id="maps"><button data-map="easy">Easy</button><button data-map="medium">Medium</button><button data-map="hard">Hard</button><button data-map="daily">Daily</button><button data-map="ability">Ability</button><button data-map="duel">⚔️ 1v1 Duel</button></div>
   <div id="modes"><button id="mode-login" class="on">Log in</button><button id="mode-new">Create account</button></div>
   <input id="name" maxlength="16" placeholder="Username" autocomplete="username">
   <input id="pass" type="password" placeholder="Password (6+ characters)" autocomplete="current-password">
@@ -744,10 +775,17 @@ function weekId(d) { // ISO week (weeks start on Monday)
 }
 const WEEK = weekId(today);
 MAPS.ability = { size: 500, seed: Number(WEEK.replace("-W", "")) * 7 + 13, board: "ability/" + WEEK };
+// 1v1 duels: a tiny private board per match, named by ?m=<uidA>_<uidB>_<time>
+const DUEL_M = (new URLSearchParams(location.search).get("m") || "").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 100);
+const DUEL_OK = /^[A-Za-z0-9-]+_[A-Za-z0-9-]+_\d+$/.test(DUEL_M);
+const strHash = t => { let h = 2166136261; for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0) % 900000 + 1000; };
+MAPS.duel = { size: 25, seed: strHash(DUEL_OK ? DUEL_M : "lobby"), board: "duel/m/" + (DUEL_OK ? DUEL_M : "lobby") };
 const asked = new URLSearchParams(location.search).get("map");
 const MAP = Object.hasOwn(MAPS, asked) ? asked : "hard";
 const { size: SIZE, seed: SEED, board: BOARD } = MAPS[MAP];
 const AB_ON = MAP === "ability";
+const DUEL_ON = MAP === "duel", DUEL_LIVE = DUEL_ON && DUEL_OK;
+var duelStats = {}, dOff = 0;
 // ===== ability map data =====
 const AB_BRANCHES = { dig: ["DIG", "#22d3ee"], flag: ["FLAG", "#fb923c"], tech: ["TECH", "#4ade80"], chain: ["CHAIN", "#f472b6"], tempo: ["TEMPO", "#fde047"], arsenal: ["ARSENAL", "#2dd4bf"], fortune: ["FORTUNE", "#fb7185"], fortress: ["FORTRESS", "#60a5fa"], roll: ["ROLL", "#a3e635"] };
 // id, branch, name, icon, max level, needs [ability, level], row, column, what a level does, flavour
@@ -815,7 +853,7 @@ const ABIL = Object.fromEntries(ABILITIES.map(a => [a.id, a]));
 let abState = { abil: {}, sp: 0, dUsed: 0 };
 const lv = id => AB_ON ? abState.abil[id] || 0 : 0;
 let abReady = false, freePass = false, warpNext = false;
-const perk = { charm: false, od: 0, aegis: 0, frenzy: 0, frenzyN: 0, gambitN: 0, gambitM: 1, bulwark: 0, bulwarkUntil: 0, undy: 0, ts: 0, asc: 0, odCool: 0 };
+const perk = { oc: 0, charm: false, od: 0, aegis: 0, frenzy: 0, frenzyN: 0, gambitN: 0, gambitM: 1, bulwark: 0, bulwarkUntil: 0, undy: 0, ts: 0, asc: 0, odCool: 0 };
 const abSession = { earned: 0, score: 0, flags: 0, booms: 0, tiles: 0 }; // writes the leaderboard data has not echoed back yet
 // power-ups hidden under safe squares: [name, icon, color, text]
 const PU = [
@@ -909,7 +947,8 @@ const FLAG_TYPES = ["Pennant", "Banner", "Swallowtail", "Wave", "Pirate", "Strip
   "Gear", "Arrow", "Skull", "Leaf", "Anchor", "Key", "Hourglass", "Plus", "Castle", "Mountain", "Drop", "Hexagon",
   "Comet", "Phoenix", "Nova", "Vortex",
   "Lantern", "Ghost", "Blossom", "Pixel", "Orbit", "Prism", "Wings", "Dragon", "Halo", "Drone",
-  "Curling Stone", "Dice", "Gem", "Tornado", "Compass", "Trident"];
+  "Curling Stone", "Dice", "Gem", "Tornado", "Compass", "Trident",
+  "Crossed Swords", "Crown"];
 // one unlock rule per flag type, in the same order
 const UNLOCKS = [
   { how: "Free", ok: () => true },
@@ -978,6 +1017,8 @@ const UNLOCKS = [
   { how: "Fire 100 ultimates", ok: p => p.ults >= 100 },
   { how: "35,000 ability-map points", ok: p => p.abil >= 35000 },
   { how: "150,000 ability-map points", ok: p => p.abil >= 150000 },
+  { how: "Win 10 duels", ok: p => p.duelW >= 10 },
+  { how: "Win 30 duels", ok: p => p.duelW >= 30 },
 ];
 // ====================
 
@@ -1191,7 +1232,7 @@ function pop(text, color) {
 // ===== ability map: Rush, drafts, the tree and power-ups =====
 const EASE = "cubic-bezier(.23,1,.32,1)";
 const abEl = (tag, cls = "", text = "") => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
-const od = () => performance.now() < perk.od ? 3 : 1; // Overdrive triples your points
+const od = () => (performance.now() < perk.od ? 3 : 1) * (performance.now() < perk.oc ? 1.3 : 1); // Overdrive triples your points, Redline adds 30%
 
 // Rush: every correct move adds to it. After a short hold it drains, and the higher it is the faster it drains.
 const RUSH_BASE = .8, RUSH_ACCEL = .07; // drain per second, and extra drain per point
@@ -1287,11 +1328,19 @@ const abPause = () => { if (!abHold++) abHoldAt = performance.now(); };
 const abResume = () => { if (abHold && !--abHold && rush.h > 0) rush.t += performance.now() - abHoldAt; };
 
 // ----- saving your abilities -----
+function pg0(a) { // older saves counted flags: turn that progress into points so nothing is lost
+  if (typeof a.pg === "number") return a.pg | 0;
+  const old = n => Math.max(5, Math.round(10 + .8 * n)), fu = typeof a.fu === "number" ? a.fu : (a.dUsed | 0) * 10;
+  let avail = (myStats().flags | 0) + (a.fx | 0) - (a.fb | 0) - fu, n = a.dUsed | 0, pts = 0;
+  while (avail >= old(n)) { avail -= old(n); pts += draftPts(n); n++; }
+  return pts + Math.round(Math.max(0, avail) / old(n) * draftPts(n));
+}
 function abSync() { // take your abilities from the saved player record
   if (!AB_ON) return;
   const a = (players[myId] || {}).ab;
+  if (a && abReady && (a.ver | 0) <= (abState.ver | 0)) return; // that is an older (or my own) copy: keep what I have
   const lfx = abState.fx | 0, lfe = abState.fe | 0; // what this device already knows
-  if (a) abState = { fx: a.fx | 0, fe: a.fe | 0, abil: { ...(a.abil || {}) }, sp: a.sp | 0, dUsed: a.dUsed | 0, fb: a.fb | 0, fu: typeof a.fu === "number" ? a.fu : (a.dUsed | 0) * 10, hs: a.hs | 0, rr: a.rr | 0, rc: a.rc | 0, act: { ...(a.act || {}) }, ...(typeof a.eq === "string" ? { eq: a.eq } : {}),
+  if (a) abState = { ver: a.ver | 0, pg: pg0(a), pu: typeof a.pg === "number" ? a.pu | 0 : 0, fx: a.fx | 0, fe: a.fe | 0, abil: { ...(a.abil || {}) }, sp: a.sp | 0, dUsed: a.dUsed | 0, fb: a.fb | 0, fu: typeof a.fu === "number" ? a.fu : (a.dUsed | 0) * 10, hs: a.hs | 0, rr: a.rr | 0, rc: a.rc | 0, act: { ...(a.act || {}) }, ...(typeof a.eq === "string" ? { eq: a.eq } : {}),
     ...(a.ct ? { ct: { ...a.ct } } : {}), ...(a.mc ? { mc: { ...a.mc } } : {}), ...(a.ul ? { ul: { ...a.ul } } : {}), ...(typeof a.ue === "string" ? { ue: a.ue } : {}) };
   if (a) { // a slower, older copy from the server must not undo flags a drone just placed
     if (lfe > (abState.fe | 0)) { abState.fe = lfe; abState.fx = lfx; } // you rebirthed here first
@@ -1301,12 +1350,15 @@ function abSync() { // take your abilities from the saved player record
   abReady = true;
 }
 function abCommit() {
+  abState.ver = (abState.ver | 0) + 1; // newer saves win: a slow, older copy coming back from the server is ignored
   players[myId] = { ...(players[myId] || {}), ab: abState };
-  if (ref) ref.child(`players/${myId}/ab`).set(abState).catch(() => {});
+  if (ref) { try { ref.child(`players/${myId}/ab`).set(JSON.parse(JSON.stringify(abState))).catch(() => {}); } catch (e) { console.warn("ability save failed", e); } }
   else store(BOARD + SEED + "p", players);
-  if (abCommit.ext) { masteryCheck(); ultSync(); }
+  if (abCommit.ext) { try { masteryCheck(); ultSync(); } catch (e) { console.warn(e); } }
   hud();
 }
+let abLaterT = 0;
+function abLater() { if (!abLaterT) abLaterT = setTimeout(() => { abLaterT = 0; abCommit(); }, 2500); } // batches quick changes (points)
 const abPending = () => AB_ON ? draftInfo().pend : 0;
 function resetIn() { // time until Monday 00:00
   const d = new Date(), dow = (d.getDay() + 6) % 7, next = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 7 - dow);
@@ -1323,13 +1375,13 @@ function abHud() {
   const flags = myStats().flags, di = draftInfo(), pend = di.pend, into = di.into, need = di.need, now = performance.now();
   abText("abh-reset", "resets in " + resetIn());
   abBarSync();
-  abText("abh-flags", pend ? `${pend} draft${pend > 1 ? "s" : ""} ready!` : `${into} / ${need} flags to a draft`);
+  abText("abh-flags", pend ? `${pend} draft${pend > 1 ? "s" : ""} ready!` : `${into.toLocaleString()} / ${need.toLocaleString()} points to a draft`);
   abText("abh-sp", abState.sp ? `✦ ${abState.sp} point${abState.sp > 1 ? "s" : ""}` : "");
   $("abh-fill").style.transform = `scaleX(${pend ? 1 : Math.min(1, into / Math.max(1, need))})`;
   $("abh-go").hidden = !pend;
   abText("abh-go", `⚡ CHOOSE ABILITY${pend > 1 ? " ×" + pend : ""}`);
   $("ab-btn").classList.toggle("fresh", pend > 0 || abState.sp > 0);
-  const chips = [perk.charm ? "🍀 Next mine is free" : "", now < perk.od ? `🚀 ×3 points ${Math.ceil((perk.od - now) / 1000)}s` : "", now < perk.aegis ? `🛡️ Aegis ${Math.ceil((perk.aegis - now) / 1000)}s` : "", now < perk.frenzy ? `💨 Frenzy ${Math.ceil((perk.frenzy - now) / 1000)}s` : "", ...extraChips(now)].filter(Boolean).join("|");
+  const chips = [perk.charm ? "🍀 Next mine is free" : "", now < perk.od ? `🚀 ×3 points ${Math.ceil((perk.od - now) / 1000)}s` : "", now < perk.aegis ? `🛡️ Aegis ${Math.ceil((perk.aegis - now) / 1000)}s` : "", now < perk.frenzy ? `💨 Frenzy ${Math.ceil((perk.frenzy - now) / 1000)}s` : "", now < perk.oc ? `⚙️ Redline ${Math.ceil((perk.oc - now) / 1000)}s` : "", ...extraChips(now)].filter(Boolean).join("|");
   if (abShown.perks !== chips) {
     abShown.perks = chips;
     $("abh-perks").replaceChildren(...chips.split("|").filter(Boolean).map(t => abEl("span", "perk", t)));
@@ -1401,10 +1453,16 @@ function abOpenDraft() {
 function abChoose(c, node) {
   if (abBusy) return;
   abBusy = true;
+  const closeIt = () => { $("ab-draft").hidden = true; abBusy = false; abResume(); hud(); };
+  try { abChooseDo(c, node, closeIt); }
+  catch (e) { console.warn("draft pick:", e); setTimeout(closeIt, 400); } // whatever goes wrong, the screen closes
+  setTimeout(() => { if (abBusy) closeIt(); }, 3000); // and a stuck pick can never last
+}
+function abChooseDo(c, node, closeIt) {
   const r = node.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2, col = node.style.getPropertyValue("--c");
   [...$("abd-cards").children].forEach(n => n.classList.add(n === node ? "picked" : "dropped"));
   if (c.kind === "sp") abState.sp++; else abState.abil[c.id] = lv(c.id) + 1;
-  abState.fu = (abState.fu | 0) + draftCost(abState.dUsed);
+  abState.pu = (abState.pu | 0) + draftPts(abState.dUsed);
   if (c.kind !== "sp" && rl("mass") && Math.random() < .06 * rl("mass") && lv(c.id) < ABIL[c.id].max) { abState.abil[c.id] = lv(c.id) + 1; setTimeout(() => pop("🏭 Mass Production: +1 more level", "#4ade80"), 900); }
   abState.rc = Math.min(2 * lv("hand"), rerollsLeft()); abState.rr = 0; // unused rerolls can be banked
   if (lv("scholar") && Math.random() < .03 * lv("scholar")) { abState.sp++; setTimeout(() => pop("📚 Scholar: +1 skill point", "#4ade80"), 900); }
@@ -1417,7 +1475,7 @@ function abChoose(c, node) {
   setTimeout(() => burst(cx, cy, [col, "#ffffff"], 18), 160);
   navigator.vibrate?.([15, 30, 25]);
   setTimeout(() => {
-    $("ab-draft").hidden = true; abBusy = false; abResume(); hud();
+    closeIt();
     if (c.kind !== "sp") rushAnnounce(`${ABIL[c.id].name.toUpperCase()} LV ${lv(c.id)}`, col, 26);
     if (abPending()) setTimeout(abOpenDraft, 450);
     else if (!$("ab-page").hidden) abRenderTree();
@@ -1534,7 +1592,7 @@ function abRenderTree() {
     const row = abEl("div", "ab-rw"); row.style.borderLeft = `4px solid ${AB_BRANCHES[a.br][1]}`;
     row.append(abEl("span", "", `${a.icon} ${a.name} · Lv ${lv(a.id)}`), abEl("small", "", a.fx(lv(a.id))));
     return row;
-  }) : [abEl("small", "", "None yet. Flag 10 mines to get your first draft. Flags from drones and abilities count too.")]));
+  }) : [abEl("small", "", "None yet. Earn 450 points to get your first draft. Everything counts: tiles, flags, drones, abilities.")]));
   // rewards
   const earned = stats.abil || 0;
   $("ab-rewards").replaceChildren(...AB_REWARDS.map(([need, text]) => {
@@ -1727,9 +1785,9 @@ const RAINBOW = ["#f43f5e", "#facc15", "#4ade80", "#22d3ee", "#fb923c"];
 const skinCols = l => l >= 5 ? RAINBOW : [SKIN_COL[l - 1], "#ffffff"];
 // id, name, icons by level, targeted?, cooldown seconds, what it does at a level
 const CURL = {
-  rad: l => Math.min(3, [1, 1, 2, 2, 3][l - 1] + (lv("stone") >= 2 ? 1 : 0)),
-  hits: l => [1, 2, 2, 3, 4][l - 1] + lv("stone") + (lv("grand") ? 2 : 0),
-  range: l => Math.round(([12, 16, 20, 26, 32][l - 1] + 4 * lv("ice")) * (lv("grand") ? 1.5 : 1)),
+  rad: l => Math.min(3, [1, 1, 2, 2, 3][l - 1] + (lv("stone") >= 2 ? 1 : 0)) + Math.floor(rl("broom") / 3) + (rl("bonspiel") ? 1 : 0),
+  hits: l => [1, 2, 2, 3, 4][l - 1] + lv("stone") + (lv("grand") ? 2 : 0) + (rl("polish") >> 1) + (rl("bonspiel") ? 3 : 0),
+  range: l => Math.round(([12, 16, 20, 26, 32][l - 1] + 4 * lv("ice") + 4 * rl("sheet") + 6 * rl("rink")) * (lv("grand") ? 1.5 : 1)),
 };
 // the stone: it glides over the map one square at a time, opening a path behind it, and stops with a bang
 function curlSlide(steps, cols, main, mult, icon, line) {
@@ -1822,6 +1880,7 @@ const ACTIVES = [
   ["gambit", "Gambit", ["🎲", "🎲", "🃏", "♠️", "♟️"], false, l => 76 - 6 * l, l => `Your next ${8 + 2 * l} moves score ×${(1.4 + .1 * l).toFixed(1)}, but one mistake costs triple and ends it.`],
   ["bulwark", "Bulwark", ["🧱", "🧱", "🏯", "🏰", "🗿"], false, l => 70 - 5 * l, l => `Gain ${l + 1} charges for 30s. Each one cancels a mistake: no penalty, no strike, no lost Rush.`],
   ["curl", "Curling Bomb", ["🥌", "🥌", "🧊", "💫", "🌠"], true, l => 46 - 3 * l, l => `Slide a bomb from the middle of your screen toward a square. It opens a ${2 * CURL.rad(l) + 1}-wide path, flags every mine it hits, and breaks after ${CURL.hits(l)} hit${CURL.hits(l) > 1 ? "s" : ""}.`],
+  ["oc", "Redline", ["⚙️", "⚙️", "🔧", "🛠️", "🚀"], false, l => 96 - 6 * l, l => `For ${6 + 2 * l}s every cooldown runs 3× faster and all points score +30%. Cooldowns that are running right now drop by 70% at once. Drones, bolts and stones keep coming back.`],
 ].map(([id, name, icons, target, cd, fx]) => ({ id, name, icons, target, cd, fx }));
 const ACT = Object.fromEntries(ACTIVES.map(a => [a.id, a]));
 const actLv = id => (abState.act || {})[id] || 1;
@@ -1892,9 +1951,10 @@ function useActive(id) {
   if (ACT[id].target) return setAim(aimId === id ? null : id);
   runActive(id);
 }
+let curlHits = 0;
 function runActive(id, x, y, opts = {}) {
   const A = ACT[id], l = actLv(id), el = Math.max(1, Math.min(5, effLv(l) + (opts.boost || 0))), now = performance.now(), cols = skinCols(l), main = SKIN_COL[l - 1];
-  const [pm] = rushMult(), mult = pm * od(), ms = A.cd(l) * 1000 * Math.max(.3, 1 - .03 * rl("thief") - .08 * lv("cool") - (mast("arsenal", 1) ? .08 : 0) - (lv("armory") ? .15 : 0) - (id === "curl" ? .05 * lv("ice") + (mast("roll", 2) ? .2 : 0) : 0));
+  const [pm] = rushMult(), mult = pm * od(), ms = A.cd(l) * 1000 * Math.max(.3, 1 - .03 * rl("thief") - .08 * lv("cool") - (mast("arsenal", 1) ? .08 : 0) - (lv("armory") ? .15 : 0) - (id === "curl" ? .05 * lv("ice") + (mast("roll", 2) ? .2 : 0) + .06 * rl("quick") + (rl("rink") ? .1 : 0) : id === "storm" ? .07 * rl("sc") + (rl("cell") ? .1 : 0) : 0));
   let sx = innerWidth / 2, sy = innerHeight / 2;
   if (A.target) [sx, sy] = cellScreen(x, y);
   if (id === "bomb" || id === "laser") {
@@ -1913,6 +1973,7 @@ function runActive(id, x, y, opts = {}) {
   } else if (id === "curl") {
     const line = curlLine(x, y, el), rad = CURL.rad(el), maxHit = CURL.hits(el), steps = [], taken = {};
     let hits = 0;
+    curlHits = 0;
     for (const [px, py, di] of line) { // work out the whole slide first, then play it back
       if (!inside(px, py)) break;
       const pk = px + "_" + py, hit = isMine(px, py) && !cells.has(pk), ch = {};
@@ -1927,9 +1988,18 @@ function runActive(id, x, y, opts = {}) {
       steps.push({ x: px, y: py, d: di, hit, ch, pts, opened, flagged, end: hits >= maxHit });
       if (hits >= maxHit) break;
     }
-    if (!steps.some(s => Object.keys(s.ch).length)) return pop("Nothing to clear that way", "#9ca3af");
-    curlSlide(steps, cols, main, mult, A.icons[l - 1], line);
+    if (!steps.some(s => Object.keys(s.ch).length)) return opts.twin ? 0 : pop("Nothing to clear that way", "#9ca3af");
+    curlHits = hits;
+    curlSlide(steps, cols, main, mult * (1 + .25 * rl("freeze")) * (rl("bonspiel") ? 1.5 : 1), A.icons[l - 1], line);
     abShock(sx, sy, main, .6);
+    if (rl("twin") && !opts.twin && !opts.free) { // Twin Stones: more stones on angled paths
+      const ox = camX - .5, oy = camY - .5, vx = x - ox, vy = y - oy;
+      for (let i = 1; i <= rl("twin"); i++) {
+        const th = (i % 2 ? 1 : -1) * Math.ceil(i / 2) * .2, c = Math.cos(th), sn = Math.sin(th);
+        const tx = Math.round(ox + vx * c - vy * sn), ty = Math.round(oy + vx * sn + vy * c);
+        setTimeout(() => runActive("curl", tx, ty, { free: true, twin: true }), 140 * i);
+      }
+    }
   } else if (id === "scan") {
     scan = { x, y, r: 6 + 2 * el, until: now + (5 + el) * 1000, l };
     abShock(sx, sy, main, 1 + l * .25); burst(sx, sy, cols, 12 + l * 3);
@@ -1961,7 +2031,7 @@ function runActive(id, x, y, opts = {}) {
     abShock(sx, sy, main, 1.2); burst(sx, sy, cols, 16 + l * 4);
     rushAnnounce(`DRONES AWAY`, main, 28);
   } else if (id === "storm") {
-    if (!chainZap(x, y, [4, 6, 8, 10, 14][el - 1], main, true, l)) return pop("Nothing to strike there", "#9ca3af");
+    if (!chainZap(x, y, [4, 6, 8, 10, 14][el - 1] + 2 * rl("sc"), main, true, l)) return pop("Nothing to strike there", "#9ca3af");
     shake(); abShock(sx, sy, main, .8 + l * .2); screenFlash(main, .08 + l * .03);
   } else if (id === "jackpot") {
     const spins = el >= 5 ? 3 : el >= 3 ? 2 : 1, pros = 1 + .25 * lv("prospector");
@@ -2019,9 +2089,19 @@ function runActive(id, x, y, opts = {}) {
     perk.bulwark = el + 1; perk.bulwarkUntil = now + 30000;
     abShock(sx, sy, main, 1.4); burst(sx, sy, cols, 18); screenFlash(main, .1);
     rushAnnounce(`BULWARK ×${perk.bulwark}`, main, 30);
+  } else if (id === "oc") {
+    perk.oc = now + (6 + 2 * el) * 1000;
+    for (const k in cd) if (k !== "oc" && cd[k] > now) { cd[k] = now + (cd[k] - now) * .3; cdTotal[k] = Math.max(1000, cd[k] - now); }
+    abShock(sx, sy, "#fb923c", 1.5); burst(sx, sy, ["#fb923c", "#facc15", "#ffffff"], 30); screenFlash("#fb923c", .12);
+    rushAnnounce("REDLINE", "#fb923c", 34);
   }
   if (!opts.free) {
-    cd[id] = now + ms; cdTotal[id] = ms;
+    const msE = id !== "oc" && now < perk.oc ? ms / 3 : ms; // Overclock: cooldowns run 3x faster
+    cd[id] = now + msE; cdTotal[id] = msE;
+    if (id === "curl") {
+      lifeAdd("curls");
+      if (rl("skip") && curlHits >= 3) { cd[id] = now + msE * (1 - .1 * rl("skip")); cdTotal[id] = cd[id] - now; setTimeout(() => pop("📣 Skip's Call: cooldown cut", "#a3e635"), 350); }
+    }
     if (Math.random() < .05 * lv("recharge")) { cd[id] = 0; setTimeout(() => pop("♻️ Recharged!", "#2dd4bf"), 300); }
     ctAdd("acts"); lifeAdd("acts"); ultAdd(3); abCast(id, A.target ? x : undefined, y, l);
     if (id !== "echo") lastRun = { id, x, y };
@@ -2109,8 +2189,10 @@ function bolt(pts, col, w = 3) { // a crackling line on the screen
   $("fxsvg").append(pl);
   pl.animate([{ opacity: 1 }, { opacity: 1, offset: .3 }, { opacity: 0 }], { duration: REDUCE.matches ? 200 : 520, easing: EASE }).onfinish = () => pl.remove();
 }
-function chainZap(x, y, n, col = "#f472b6", startHere = false, skin = 1) { // arcs through nearby unopened squares
-  n = Math.round(n * (lv("cascade") ? 1.5 : 1)) + (mast("chain", 1) ? 2 : 0) + 2 * rl("arc");
+function chainZap(x, y, n, col = "#f472b6", startHere = false, skin = 1, sub = false) { // arcs through nearby unopened squares
+  n = Math.round(n * (lv("cascade") ? 1.5 : 1) * (rl("tesla") ? 1.5 : 1)) + (mast("chain", 1) ? 2 : 0) + 2 * rl("arc") + 2 * rl("volt") + (rl("cell") ? 4 : 0);
+  const over = !sub && rl("overload") && Math.random() < .06 * rl("overload"); // Overload: a huge bolt
+  if (over) n *= 3;
   const changes = {}, path = [[x, y]];
   let cx = x, cy = y, pts = 0, nf = 0, no = 0;
   for (let i = 0; i < n; i++) {
@@ -2130,11 +2212,20 @@ function chainZap(x, y, n, col = "#f472b6", startHere = false, skin = 1) { // ar
     path.push(t); cx = tx; cy = ty;
   }
   if (!nf && !no) return false;
-  save(changes, Math.round(pts * bonusMult() * (mast("chain", 2) ? 1.25 : 1) * zapBoost), 0, `⚡ ${no} opened · ${nf} flagged`);
+  save(changes, Math.round(pts * bonusMult() * (mast("chain", 2) ? 1.25 : 1) * zapBoost * (1 + .15 * rl("thund")) * (rl("tesla") ? 1.5 : 1) * (over ? 2 : 1)), 0, over ? `⚡⚡ OVERLOAD! ${no} opened · ${nf} flagged` : `⚡ ${no} opened · ${nf} flagged`);
   const sp = path.map(([a, b]) => cellScreen(a, b));
   bolt(sp, col, 2 + skin * .5);
   sp.slice(1).forEach(([px, py], i) => setTimeout(() => burst(px, py, [col, "#ffffff"], 5), i * 45));
   sound("found");
+  if (over) { screenFlash(col, .14); shake(); }
+  if (!sub) { // forked bolts, and Lightning Rod
+    const forks = rl("fork") + (rl("tesla") ? 2 : 0);
+    for (let i = 0; i < forks && path.length > 2; i++) {
+      const [fx, fy] = path[1 + Math.floor(Math.random() * (path.length - 1))];
+      setTimeout(() => chainZap(fx, fy, Math.ceil(n / 2), col, false, skin, true), 140 * (i + 1));
+    }
+    if (rl("rod") && nf >= 5) { const t0 = performance.now(); if (cd.storm > t0) { cd.storm = t0 + (cd.storm - t0) * (1 - .1 * rl("rod")); setTimeout(() => pop("🗼 Lightning Rod: cooldown cut", "#facc15"), 300); } }
+  }
   return true;
 }
 function afterFlag(x, y) { // passives that fire when you flag a mine
@@ -2151,6 +2242,7 @@ function afterFlag(x, y) { // passives that fire when you flag a mine
   }
   const spark = lv("spark");
   if (spark && Math.random() < .1 * spark) chainZap(x, y, 1 + spark, "#f472b6");
+  if (rl("cond") && Math.random() < .08 * rl("cond")) chainZap(x, y, 6, "#facc15");
   const after = lv("aftershock");
   if (after && Math.random() < .12 * after) {
     let t = null, best = 1e9;
@@ -2528,7 +2620,7 @@ function abTick() {
   const ms = missionsNow();
   abText("abh-miss", `Missions ${ms.filter(m => (abState.mc || {})[m.id]).length} / ${ms.length}`);
   if (ctDirty && performance.now() - ctAt > 8000) flushCt();
-  fxOn = (allStats().abil || 0) >= (FXS.find(f => f[0] === fxName) || [0, 0, 1e9])[2];
+  fxOn = fxOk(FXS.find(f => f[0] === fxName) || [0, 0, 1e9]);
 }
 
 // ----- the rest of the new actives -----
@@ -2593,7 +2685,10 @@ const FXS = [ // key, name, ability-map points needed, glyphs (null = squares), 
   ["bolts", "Lightning", 20000, ["⚡", "ϟ"], ["#fde047", "#ffffff", "#7dd3fc"]],
   ["coins", "Coin Shower", 45000, ["$", "¢", "◉"], ["#facc15", "#fde68a", "#f59e0b"]],
   ["galaxy", "Galaxy", 100000, ["✦", "✧", "✺", "·"], ["#38bdf8", "#fda4af", "#ffffff", "#fde047"]],
+  ["swords", "Crossed Swords", 0, ["⚔", "✦", "·"], ["#e5e7eb", "#facc15", "#ef4444"], 3],
+  ["trophy", "Trophy", 0, ["🏆", "★", "✦"], ["#facc15", "#fde68a", "#ffffff"], 15],
 ];
+const fxOk = f => f[5] ? ((allStats().duelW | 0) >= f[5]) : (allStats().abil || 0) >= f[2];
 function fxClick() {
   if (REDUCE.matches || !fxOn) return;
   const s = FXS.find(f => f[0] === fxName);
@@ -2610,10 +2705,10 @@ function fxClick() {
 const fxBox = Object.assign(document.createElement("div"), { id: "fxpick" });
 function showFx() {
   const abil = allStats().abil || 0;
-  fxBox.replaceChildren(...FXS.map(([key, name, need]) => {
-    const b = document.createElement("button"), lock = abil < need;
+  fxBox.replaceChildren(...FXS.map(f => {
+    const [key, name, need] = f, b = document.createElement("button"), lock = !fxOk(f);
     b.disabled = lock; b.className = key === fxName ? "on" : "";
-    b.textContent = lock ? `🔒 ${name}: ${need.toLocaleString()} ability-map points` : name;
+    b.textContent = lock ? (f[5] ? `🔒 ${name}: win ${f[5]} duels` : `🔒 ${name}: ${need.toLocaleString()} ability-map points`) : name;
     b.onclick = () => { fxName = key; store("msFx", key); fxOn = true; showFx(); };
     return b;
   }));
@@ -2623,17 +2718,28 @@ abCommit.ext = true; masteryCheck(true);
 
 // ===== rebirth: the slow-burn prestige layer =====
 var rb = null, rbLoaded = false, rbLoading = false, rbSel = null, rbBuilt = false, rbBusy = false, rbUseN = 0, rbSavedAt = 0;
-function rbNorm(o) { o = o || {}; return { n: o.n | 0, e: o.e | 0, tot: o.tot | 0, up: { ...(o.up || {}) }, v: o.v | 0, pw: o.pw || "", pe: o.pe | 0 }; }
+var rbDirty = false, rbState = "", rbWaitFrom = 0, rbLocalOnly = false, rbTry = 0, rbPushing = false, autoCurlAt = 0;
+// rebirth belongs to your signed-in account: never to the temporary guest id that exists before login finishes
+const rbUid = () => { try { return firebase.auth().currentUser ? firebase.auth().currentUser.uid : null; } catch (e) { return null; } };
+const rbKey = () => "msRB:" + (rbUid() || myId);
+function rbStatus(st) {
+  rbState = st;
+  const el = document.getElementById("rb-sync");
+  if (!el) return;
+  el.textContent = st === "ok" ? "☁ Saved to your account" : st === "wait" ? "☁ Saving..." : st === "fail" ? "⚠ Not saved yet. Retrying..." : st === "local" ? "💾 Saved on this device only (sign in to keep it)" : "";
+  el.className = "rb-sync " + st;
+}
+function rbNorm(o) { o = o || {}; return { dc: o.dc | 0, n: o.n | 0, e: o.e | 0, tot: o.tot | 0, up: { ...(o.up || {}) }, v: o.v | 0, pw: o.pw || "", pe: o.pe | 0 }; }
 function rl(id) { return rb && rb.up ? rb.up[id] | 0 : 0; }
-const RB_BR = { growth: ["GROWTH", "#4ade80"], power: ["POWER", "#fb923c"], auto: ["AUTOMATION", "#22d3ee"] };
-const RB_CW = 104, RB_CH = 108, RB_COLS = 11, RB_ROWS = 8;
+const RB_BR = { growth: ["GROWTH", "#4ade80"], power: ["POWER", "#fb923c"], auto: ["AUTOMATION", "#22d3ee"], ice: ["CURLING CLUB", "#a3e635"], storm: ["STORM", "#facc15"] };
+const RB_CW = 104, RB_CH = 108, RB_COLS = 18, RB_ROWS = 8;
 // [id, branch, name, icon, max, requires, row, col, first cost, extra cost per level, effect text, flavor]
 const RB_NODES = [
   ["core", "power", "Rebirth Core", "🔥", 1, [], 0, 5, 1, 0, () => "every rebirth you have done gives +1% points (up to 100 rebirths)", "Everything starts here."],
   // GROWTH: get stronger faster
   ["swift", "growth", "Swift Study", "📖", 10, [["core", 1]], 1, 3, 1, 1, l => `drafts need ${3 * l}% fewer flags`, "Read the manual twice."],
   ["luckystart", "growth", "Lucky Start", "🍀", 1, [["swift", 1]], 2, 1, 3, 0, () => "every run begins with a Lucky Charm and 8 seconds of Aegis", "A good first step."],
-  ["sparks", "growth", "Spark of Insight", "💡", 8, [["swift", 2]], 2, 2, 2, 1, l => `a skill point every ${40 - 2 * l} flags instead of 40`, "Ideas come faster."],
+  ["sparks", "growth", "Spark of Insight", "💡", 8, [["swift", 2]], 2, 2, 2, 1, l => `a skill point every ${40 - 2 * l} flags you place instead of 40`, "Ideas come faster."],
   ["headstart", "growth", "Head Start", "🏁", 8, [["sparks", 2]], 3, 1, 3, 2, l => `start every run with ${2 * l} skill points`, "Skip the slow part."],
   ["keeper", "growth", "Keepsake", "🧳", 5, [["swift", 4]], 3, 3, 4, 3, l => `keep your best passive at up to level ${l} when you rebirth`, "Take one thing with you."],
   ["tithe", "growth", "Tithe", "📜", 3, [["headstart", 2]], 4, 0, 4, 3, l => `weekly missions pay +${l} skill point${l > 1 ? "s" : ""}`, "The work pays more."],
@@ -2641,7 +2747,7 @@ const RB_NODES = [
   ["well", "growth", "Wellspring", "⛲", 5, [["mass", 3]], 5, 2, 8, 5, l => `drafts offer ${(l + 1) >> 1} more choice${(l + 1) >> 1 > 1 ? "s" : ""}`, "So many options."],
   ["edu", "growth", "Prodigy", "🎓", 1, [["keeper", 3], ["mass", 2]], 5, 3, 40, 0, () => "capstone upgrades and ultimates cost 1 less skill point", "A natural."],
   ["reborn", "growth", "Reincarnate", "♻️", 5, [["keeper", 3]], 6, 3, 5, 5, l => `you can rebirth after ${Math.max(5, 20 - 3 * l)} drafts`, "Always ready to go again."],
-  ["omni", "growth", "Omniscience", "👁️", 1, [["well", 3]], 6, 1, 90, 0, () => "every 4th draft costs no flags at all", "You already know."],
+  ["omni", "growth", "Omniscience", "👁️", 1, [["well", 3]], 6, 1, 90, 0, () => "every 4th draft costs no points at all", "You already know."],
   // POWER: score, Rush and loot
   ["amp", "power", "Amplify", "📈", 10, [["core", 1]], 1, 5, 1, 1, l => `all points +${3 * l}%`, "Louder."],
   ["surge", "power", "Hold the Line", "🧲", 6, [["amp", 2]], 2, 4, 2, 2, l => `Rush lasts ${6 * l}% longer before it fades`, "Keep the heat."],
@@ -2665,21 +2771,45 @@ const RB_NODES = [
   ["link", "auto", "Drone Link", "🔗", 1, [["hive", 3], ["relay", 3]], 4, 8, 50, 0, () => "when you use a targeted active, every drone casts a weaker copy of it from where it hovers", "They learned from you."],
   ["sing", "auto", "Singularity", "🌀", 1, [["link", 1], ["storm", 3]], 5, 7, 100, 0, () => "every 10th ability you use calls a free drone swarm", "Too many drones."],
   ["autoult", "auto", "Auto Ultimate", "🤖", 1, [["link", 1]], 5, 9, 80, 0, () => "your ultimate fires by itself the moment it is full", "Hands free."],
+  // CURLING CLUB: a build around the Curling Bomb, no drones needed
+  ["rink", "ice", "Home Rink", "🏟️", 1, [["core", 1]], 0, 12, 5, 0, () => "Curling Bomb cools down 10% faster and slides 6 squares farther", "Your own sheet of ice."],
+  ["broom", "ice", "Hard Sweep", "🧹", 6, [["rink", 1]], 1, 11, 4, 3, l => `the stone clears a wider path: +1 radius at levels 3 and 6${l ? ` (now +${Math.floor(l / 3)})` : ""}`, "Sweep, sweep!"],
+  ["polish", "ice", "Polished Granite", "🪨", 8, [["rink", 1]], 1, 13, 4, 3, l => `the stone survives ${l >> 1} more mine${(l >> 1) === 1 ? "" : "s"} before it breaks`, "It just keeps going."],
+  ["twin", "ice", "Twin Stones", "👯", 4, [["broom", 2]], 2, 11, 10, 8, l => `every Curling Bomb throws ${l} extra stone${l > 1 ? "s" : ""} on angled paths`, "One for each hand."],
+  ["quick", "ice", "Quick Draw", "⏩", 6, [["polish", 2]], 2, 13, 5, 3, l => `Curling Bomb cools down ${6 * l}% faster`, "Back on the ice."],
+  ["freeze", "ice", "Deep Freeze", "❄️", 5, [["polish", 3]], 2, 14, 6, 4, l => `mines the stone flags pay +${25 * l}% points`, "Cold hard cash."],
+  ["sheet", "ice", "Fresh Sheet", "🧊", 6, [["twin", 1]], 3, 11, 3, 2, l => `the stone slides ${4 * l} squares farther`, "Smooth as glass."],
+  ["autocurl", "ice", "Auto Curler", "🔄", 1, [["twin", 2], ["quick", 2]], 3, 12, 70, 0, () => "your equipped Curling Bomb throws itself the moment it is ready, at the edge of your cleared area", "Hands free, no drones."],
+  ["skip", "ice", "Skip's Call", "📣", 5, [["autocurl", 1]], 4, 12, 8, 6, l => `a stone that flags 3 or more mines cuts its own cooldown by ${10 * l}%`, "Good ice, good call."],
+  ["bonspiel", "ice", "Bonspiel", "🏆", 1, [["skip", 3], ["freeze", 3]], 5, 12, 160, 0, () => "stones open a wider path (+1 radius), survive 3 more mines and pay 50% more points", "The big tournament."],
+  // STORM: a build around chain lightning, no drones needed
+  ["cell", "storm", "Storm Cell", "⛈️", 1, [["core", 1]], 0, 16, 5, 0, () => "every bolt jumps 4 more times and Chain Lightning cools down 10% faster", "Charge the air."],
+  ["fork", "storm", "Forked Lightning", "🔱", 4, [["cell", 1]], 1, 15, 10, 8, l => `every bolt forks into ${l} extra bolt${l > 1 ? "s" : ""} from points along its path`, "One strike, many roots."],
+  ["thund", "storm", "Thunderhead", "🌩️", 8, [["cell", 1]], 1, 17, 4, 3, l => `lightning pays +${15 * l}% points`, "Pay up."],
+  ["cond", "storm", "Conductor", "🔌", 6, [["fork", 2]], 2, 15, 6, 4, l => `each flag you place has an ${8 * l}% chance to throw a free bolt`, "Every flag sparks."],
+  ["sc", "storm", "Storm Caller", "🌀", 6, [["thund", 2]], 2, 17, 5, 3, l => `Chain Lightning cools down ${7 * l}% faster and jumps ${2 * l} more times`, "Call it down."],
+  ["volt", "storm", "Static Charge", "🔋", 6, [["cond", 1]], 3, 15, 5, 4, l => `every bolt jumps ${2 * l} more times`, "Never discharged."],
+  ["overload", "storm", "Overload", "💥", 5, [["sc", 1]], 3, 17, 6, 5, l => `each bolt has a ${6 * l}% chance to Overload: triple the jumps and double the points`, "Past the limit."],
+  ["autostorm", "storm", "Auto Storm", "🌐", 1, [["volt", 2], ["overload", 2]], 3, 16, 70, 0, () => "your equipped Chain Lightning strikes by itself the moment it is ready, at the edge of your cleared area", "Hands free, no drones."],
+  ["rod", "storm", "Lightning Rod", "🗼", 5, [["autostorm", 1]], 4, 16, 8, 6, l => `a bolt that flags 5 or more mines cuts Chain Lightning's cooldown by ${10 * l}%`, "Ground the strike."],
+  ["tesla", "storm", "Tesla Coil", "🧲", 1, [["rod", 3], ["thund", 4]], 5, 16, 160, 0, () => "every bolt forks 2 more times, jumps 50% farther and pays 50% more", "The big coil."],
+  // one more way to profit from automation of any kind
+  ["scav", "power", "Salvage", "🧰", 6, [["odm", 2]], 5, 6, 8, 5, l => `every flag placed for you (abilities, chain lightning, drones) pays +${3 * l} points`, "Waste nothing."],
 ].map(([id, br, name, icon, max, req, r, c, c0, step, fx, flavor]) => ({ id, br, name, icon, max, req, r, c, c0, step, fx, flavor }));
 const RBN = Object.fromEntries(RB_NODES.map(n => [n.id, n]));
 const rbCost = n => n.c0 + n.step * rl(n.id);
 const rbReqOk = n => n.req.every(([id, l]) => rl(id) >= l);
 
-// ----- slow-burn drafts: each draft costs more flags than the last -----
-function draftCost(n) {
+// ----- slow-burn drafts: each draft needs more points than the last -----
+function draftPts(n) { // points you need to earn for draft number n (it grows 7% each time)
   if (rl("omni") && (n + 1) % 4 === 0) return 0;
-  return Math.max(5, Math.round((10 + .8 * n) * (1 - .03 * rl("swift"))));
+  return Math.max(150, Math.round(450 * Math.pow(1.07, n) * (1 - .03 * rl("swift"))));
 }
 function draftInfo() {
-  let avail = myStats().flags + (abState.fx | 0) - (abState.fb | 0) - (abState.fu | 0), pend = 0;
+  let avail = (abState.pg | 0) - (abState.pu | 0), pend = 0;
   const n = abState.dUsed;
-  while (pend < 300 && avail >= draftCost(n + pend)) { avail -= draftCost(n + pend); pend++; }
-  return { pend, into: Math.max(0, Math.floor(avail)), need: draftCost(n + pend) };
+  while (pend < 300 && avail >= draftPts(n + pend)) { avail -= draftPts(n + pend); pend++; }
+  return { pend, into: Math.max(0, Math.floor(avail)), need: draftPts(n + pend) };
 }
 function spEvery() { return 40 - 2 * rl("sparks"); }
 function rbPoints() {
@@ -2699,22 +2829,55 @@ function rbCan() { return AB_ON && joined && abReady && rbLoaded && !rbBusy && a
 function rbSave() {
   if (!rb) return;
   rb.v++; rbSavedAt = performance.now();
-  store("msRB", rb);
-  if (ref && myId) firebase.database().ref(`board2/players/${myId}/rebirth`).set(rb).catch(() => {});
+  store(rbKey(), rb);
+  rbDirty = true; rbPush();
+}
+function rbPush() { // writes your rebirth to your account, and keeps trying until the database says yes
+  if (!rb || !rbDirty) return;
+  if (!ref) { rbDirty = false; return rbStatus("local"); }
+  const uid = rbUid();
+  if (!uid || rbLocalOnly) return rbStatus(uid ? "local" : "wait");
+  if (rbPushing) return;
+  rbPushing = true; rbStatus("wait");
+  const sent = rb.v, snap = JSON.parse(JSON.stringify(rb));
+  firebase.database().ref(`board2/players/${uid}/rebirth`).set(snap).then(() => {
+    rbPushing = false; rbTry = 0;
+    if (rb.v === sent) { rbDirty = false; rbStatus("ok"); } else rbPush(); // changed again while sending
+  }).catch(e => { rbPushing = false; rbTry++; rbStatus("fail"); console.warn("rebirth not saved:", e && e.message); });
 }
 function rbLoad() {
   if (rbLoaded || rbLoading || !AB_ON || !joined) return;
-  let local = load("msRB", null);
-  const done = o => { rb = rbNorm(o); rbLoaded = true; rbWeekly(); };
-  if (!ref) return done(local);
+  const grab = () => { // this device's copy for this account (the old shared copy moves to the first account that asks)
+    let l = load(rbKey(), null);
+    if (!l && !ref) l = load("msRB", null);
+    if (!l && ref && rbUid()) { l = load("msRB", null); if (l) { store("msRB", null); store(rbKey(), l); } }
+    return l;
+  };
+  if (!ref) { const l = grab(); rb = rbNorm(l); rbLoaded = true; rbWeekly(); return; }
+  const uid = rbUid();
+  if (!uid) { // not signed in yet: wait for the login, and only fall back to this device after a while
+    if (!rbWaitFrom) rbWaitFrom = performance.now();
+    if (performance.now() - rbWaitFrom < 6000) return;
+    rb = rbNorm(load("msRB:" + myId, null)); rbLocalOnly = true; rbLoaded = true; rbStatus("local"); rbWeekly(); return;
+  }
+  let local = grab();
   rbLoading = true;
+  const finish = o => { rb = rbNorm(o); rbLoaded = true; rbLoading = false; rbWeekly(); rbDuelClaim(); if (rbDirty) rbPush(); else rbStatus("ok"); };
   firebase.database().ref("abwipe").get().then(w => { // an admin wipe clears the saved copy on this device too
     const wv = w.val() || 0;
-    if (wv && load("msWipe", 0) !== wv) { local = null; store("msRB", null); store("msWipe", wv); }
-  }).catch(() => {}).then(() => firebase.database().ref(`board2/players/${myId}/rebirth`).get()).then(s => {
+    if (wv && load("msWipe", 0) !== wv) { local = null; store(rbKey(), null); store("msWipe", wv); }
+  }).catch(() => {}).then(() => firebase.database().ref(`board2/players/${uid}/rebirth`).get()).then(s => {
     const sv = s.val();
-    done(sv && (!local || (sv.v | 0) >= (local.v | 0)) ? sv : local);
-  }).catch(() => done(local));
+    if (sv && (!local || (sv.v | 0) >= (local.v | 0))) { store(rbKey(), sv); finish(sv); }
+    else { if (local) rbDirty = true; finish(local); } // this device is ahead (it saved while offline): send it up
+  }).catch(() => { rbLoading = false; rbTry++; if (rbTry < 6) return; rb = rbNorm(local); rbLocalOnly = true; rbLoaded = true; rbStatus("fail"); rbWeekly(); });
+}
+function rbDuelClaim() { // echoes won in duels are paid into your rebirth account once
+  if (!ref || !rbUid()) return;
+  firebase.database().ref(`board2/players/${rbUid()}/duel/echoes`).get().then(sn => {
+    const e = sn.val() | 0, d = e - (rb.dc | 0);
+    if (d > 0 && rb) { rb.e += d; rb.tot += d; rb.dc = e; rbSave(); setTimeout(() => pop(`⚔️ Duel rewards paid +${d} echoes`, "#fb923c"), 1400); }
+  }).catch(() => {});
 }
 function rbWeekly() { // a week that ended before you rebirthed still pays out
   const w = String(WEEK);
@@ -2745,10 +2908,23 @@ function rbTick() {
   rbLoad();
   if (!rbLoaded || !joined || !abReady) return;
   rbStartCheck(); rbBank();
+  if (rbDirty && !rbPushing && performance.now() - rbSavedAt > 4000 * Math.min(4, 1 + rbTry)) rbPush();
   const now = performance.now(), idle = !$("ab-draft").hidden || !$("ab-page").hidden || !$("rb-page").hidden;
   if (rl("pilot") && lastAct && now - lastAct.t < 90000 && !idle && !waitLeft()) {
     const want = Math.min(4, 1 + (rl("hive") >> 1));
     if (drones.length < want) launchDrones(1, 1, want - drones.length, 25000 * (1 + .08 * rl("relay")));
+  }
+  if (rl("autocurl") && !idle && now > autoCurlAt && lastAct && now - lastAct.t < 90000 && !aimId && !waitLeft() && eqList().includes("curl") && (cd.curl || 0) <= now) {
+    autoCurlAt = now + 900;
+    const cx = Math.round(camX - .5), cy = Math.round(camY - .5), pool = [];
+    for (let dx = -20; dx <= 20; dx++) for (let dy = -20; dy <= 20; dy++) if (dx * dx + dy * dy >= 36 && isFront(cx + dx, cy + dy)) pool.push([cx + dx, cy + dy]);
+    if (pool.length) { const [tx, ty] = pool[Math.floor(Math.random() * pool.length)]; runActive("curl", tx, ty); }
+  }
+  if (rl("autostorm") && !idle && now > autoCurlAt && lastAct && now - lastAct.t < 90000 && !aimId && !waitLeft() && eqList().includes("storm") && (cd.storm || 0) <= now) {
+    autoCurlAt = now + 900;
+    const cx = Math.round(camX - .5), cy = Math.round(camY - .5), pool = [];
+    for (let dx = -16; dx <= 16; dx++) for (let dy = -16; dy <= 16; dy++) if (isFront(cx + dx, cy + dy)) pool.push([cx + dx, cy + dy]);
+    if (pool.length) { const [tx, ty] = pool[Math.floor(Math.random() * pool.length)]; runActive("storm", tx, ty); }
   }
   if (rl("autoult") && !idle && ult.c >= 100 && ultLv(abState.ue) && !waitLeft()) {
     const id = abState.ue;
@@ -2763,6 +2939,8 @@ function rbTick() {
   if (b.hidden === can) b.hidden = !can;
   if (can) abText("abh-rb", `🔥 REBIRTH READY · +${g} ✦`);
 }
+addEventListener("pagehide", () => { if (rbDirty) rbPush(); });
+document.addEventListener("visibilitychange", () => { if (document.hidden && rbDirty) rbPush(); });
 function droneLink(id) {
   drones.slice(0, 4).forEach((d, i) => setTimeout(() => {
     if (!d.el.isConnected) return;
@@ -2816,6 +2994,7 @@ function rbBuild() {
 function rbRender() {
   if (!rb) return;
   $("rb-e").textContent = `🔥 ${rb.e} echo${rb.e === 1 ? "" : "es"}`;
+  rbStatus(rbState || (ref ? "ok" : "local"));
   $("rb-info").textContent = `${rb.n} rebirth${rb.n === 1 ? "" : "s"} · ${rb.tot} echoes earned in all · this run: ${abState.dUsed} drafts`;
   const can = rbCan(), g = rbGain(), go = $("rb-go");
   go.disabled = !can;
@@ -2889,9 +3068,9 @@ function rbDo() {
       const best = ABILITIES.filter(a => !a.ult && lv(a.id) > 0).sort((a, b) => lv(b.id) - lv(a.id))[0];
       if (best) keep[best.id] = Math.min(k, lv(best.id));
     }
-    abState = { fx: 0, fe: (abState.fe | 0) + 1, abil: keep, sp: 0, dUsed: 0, act: {}, fb: myStats().flags, fu: 0, hs: 0, ...(abState.ct ? { ct: abState.ct } : {}), ...(abState.mc ? { mc: abState.mc } : {}) };
+    abState = { ver: abState.ver | 0, pg: 0, pu: 0, fx: 0, fe: (abState.fe | 0) + 1, abil: keep, sp: 0, dUsed: 0, act: {}, fb: myStats().flags, fu: 0, hs: 0, ...(abState.ct ? { ct: abState.ct } : {}), ...(abState.mc ? { mc: abState.mc } : {}) };
     rb.n = n; rb.e += gain + interest; rb.tot += gain; rb.pe = 0; rb.pw = String(WEEK);
-    Object.assign(perk, { charm: false, od: 0, aegis: 0, frenzy: 0, frenzyN: 0, gambitN: 0, bulwark: 0, undy: 0, ts: 0, asc: 0, odCool: 0 });
+    Object.assign(perk, { oc: 0, charm: false, od: 0, aegis: 0, frenzy: 0, frenzyN: 0, gambitN: 0, bulwark: 0, undy: 0, ts: 0, asc: 0, odCool: 0 });
     rush = { h: 0, t: performance.now(), peak: rush.peak }; ult.c = 0; lastRun = null; rbUseN = 0;
     for (const q in cd) delete cd[q];
     setAim(null);
@@ -2950,6 +3129,7 @@ if (AB_ON) { setInterval(abHud, 500); setInterval(abTick, 500); } // keeps the p
 
 // changes = new cells, points = score change, flags = correct flags added
 function save(changes, points, flags, note = "", wrongFlag = false) {
+  if (DUEL_ON && !(DUEL_LIVE && DUEL_M.includes(myId))) return;
   const free = freePass; freePass = false; // a Lucky Charm made the mine in this click harmless
   const fnote = freeNote; freeNote = "";
   if (fxScale !== 1 && points > 0) points = Math.round(points * fxScale);
@@ -2957,9 +3137,9 @@ function save(changes, points, flags, note = "", wrongFlag = false) {
   if (booms) shake();
   const bad = wrongFlag ? 1 : 0; // a wrong flag's square doesn't count as discovered
   const tiles = bad ? 0 : Object.values(changes).filter(v => v === OPEN).length;
-  // flags placed for you (drone, ability, chain, linked flag, Defuser) count toward your next draft too
+  // flags placed for you (drone, ability, chain, linked flag, Defuser) pay extra with Salvage
   const autoFlags = AB_ON && joined ? Math.max(0, Object.values(changes).filter(v => v >= 10).length - flags) : 0;
-  if (autoFlags) abState.fx = (abState.fx | 0) + autoFlags; // a running total that only goes up
+  if (autoFlags && rl("scav")) points += 3 * rl("scav") * autoFlags;
   const now = Date.now();
   recent = recent.filter(r => now - r.time < 60000);
   recent.push({ time: now, tiles });
@@ -3012,6 +3192,7 @@ function save(changes, points, flags, note = "", wrongFlag = false) {
     else if (tiles) rushAdd(1 + Math.min(4, Math.floor(tiles / 10)) + ((lv("rushfuel") + 1) >> 1));
   }
   const gain = Math.max(0, points), earned = myStats().earned + gain;
+  if (AB_ON && joined && gain) { abState.pg = (abState.pg | 0) + gain; abLater(); } // points gained fill the draft bar
   if (AB_ON && (points || flags || booms || tiles)) { // weeks reset, so keep lifetime totals on your account (a sixth of the score counts)
     if (ref) {
       const inc = firebase.database.ServerValue.increment;
@@ -3052,7 +3233,7 @@ function save(changes, points, flags, note = "", wrongFlag = false) {
     store(BOARD + SEED + "p", players);
     hud();
   }
-  if (autoFlags) abCommit(); // saves the new draft progress and refreshes the panel
+  if (AB_ON && joined) hud();
 }
 
 function dig(starts) {
@@ -3120,6 +3301,7 @@ function dig(starts) {
 function act(x, y, flag) { realMove = !aimId; try { return act0(x, y, flag); } finally { realMove = false; } }
 function act0(x, y, flag) {
   lastAct = { x, y, t: performance.now() };
+  if (DUEL_ON && !duelCanAct()) return;
   if (aimId) { // an active ability is waiting for a target
     if (!joined || !inside(x, y) || waitLeft()) return;
     if (ACT[aimId].target && aimId !== "scan" && aimId !== "curl" && !diggable(x, y)) return pop("Aim next to opened squares", "#9ca3af");
@@ -3299,6 +3481,8 @@ function drawFlag(c, x, y, s, style) {
     if (type === 63) { rect(.40,.16,.42,.05,ink); rect(.45,.24,.32,.05,ink); rect(.50,.32,.22,.05,ink); rect(.54,.40,.14,.05,ink); rect(.58,.48,.06,.06,ink); }
     if (type === 64) { circle(.61,.37,.19,ink); circle(.61,.37,.14,color); shape([[.61,.23],[.66,.37],[.61,.51],[.56,.37]], ink); circle(.61,.37,.025,color); }
     if (type === 65) { rect(.59,.20,.04,.38,ink); rect(.47,.20,.04,.20,ink); rect(.71,.20,.04,.20,ink); rect(.47,.36,.28,.04,ink); shape([[.45,.20],[.49,.11],[.53,.20]], ink); shape([[.57,.20],[.61,.10],[.65,.20]], ink); shape([[.69,.20],[.73,.11],[.77,.20]], ink); }
+    if (type === 66) { stroke([.44,.14],[.80,.50], [.80,.14],[.44,.50]); circle(.44,.52,.045,ink); circle(.80,.52,.045,ink); rect(.40,.30,.12,.035,color); rect(.72,.30,.12,.035,color); }
+    if (type === 67) { shape([[.40,.52],[.40,.22],[.51,.36],[.61,.17],[.72,.36],[.83,.22],[.83,.52]], ink); rect(.40,.52,.43,.05,ink); circle(.61,.40,.035,color); circle(.46,.30,.022,color); circle(.77,.30,.022,color); }
   }
   if (type === 8) { // number one flag
     rect(.3, .12, .62, .50, "#facc15");
@@ -3326,8 +3510,9 @@ function isFirst() { // top score on any map
 }
 const others = {}; // leaderboards of the other two maps
 async function loadOthers() {
+  try { await duelLoadStats(); } catch (e) {}
   for (const m of Object.values(MAPS)) {
-    if (m.board === BOARD || m === MAPS.daily || m === MAPS.ability) continue;
+    if (m.board === BOARD || m === MAPS.daily || m === MAPS.ability || m === MAPS.duel) continue;
     try {
       others[m.board] = (ref ? (await firebase.database().ref(m.board + "/players").get()).val()
         : load(m.board + m.seed + "p", {})) || {};
@@ -3352,7 +3537,7 @@ function allStats() { // lifetime totals across every map, dailies included
   total.score += Math.round(((la.score || 0) + (S.score || 0)) / AB_DIV);
   total.earned += Math.round(((la.earned || 0) + (S.earned || 0)) / AB_DIV);
   total.abil = (la.earned || 0) + (S.earned || 0);
-  total.miss = (la.miss || 0) + (S.miss || 0); total.ults = (la.ults || 0) + (S.ults || 0); total.acts = (la.acts || 0) + (S.acts || 0); total.rebirths = rb ? rb.n : 0;
+  total.miss = (la.miss || 0) + (S.miss || 0); total.ults = (la.ults || 0) + (S.ults || 0); total.acts = (la.acts || 0) + (S.acts || 0); total.curls = (la.curls || 0) + (S.curls || 0); total.duelW = (duelStats && duelStats.w) | 0; total.duelBest = (duelStats && duelStats.best) | 0; total.rebirths = rb ? rb.n : 0;
   return total;
 }
 const unlocked = type => !!UNLOCKS[type] && UNLOCKS[type].ok(allStats());
@@ -3416,6 +3601,14 @@ const ACHIEVEMENTS = [
   { title: "Reborn", how: "Rebirth 1 time", ok: p => p.rebirths >= 1 },
   { title: "Eternal", how: "Rebirth 10 times", ok: p => p.rebirths >= 10 },
   { title: "Transcendent", how: "Rebirth 25 times", ok: p => p.rebirths >= 25 },
+  { title: "Third", how: "Throw 40 Curling Bombs", ok: p => p.curls >= 40 },
+  { title: "Skip", how: "Throw 150 Curling Bombs", ok: p => p.curls >= 150 },
+  { title: "Granite", how: "Throw 600 Curling Bombs", ok: p => p.curls >= 600 },
+  { title: "Bonspiel Champ", how: "Throw 2,000 Curling Bombs", ok: p => p.curls >= 2000 },
+  { title: "Duelist", how: "Win 1 duel", ok: p => p.duelW >= 1 },
+  { title: "Gladiator", how: "Win 10 duels", ok: p => p.duelW >= 10 },
+  { title: "Arena Champion", how: "Win 30 duels", ok: p => p.duelW >= 30 },
+  { title: "Untouchable", how: "Win 5 duels in a row", ok: p => p.duelBest >= 5 },
 ];
 // chosenTitle: "" = newest achievement, "none" = show rank, or an earned title
 let chosenTitle = load("msTitle", "");
@@ -3633,6 +3826,7 @@ function removeCursor(snap) {
   cursors.delete(snap.key);
 }
 function startCursors() {
+  if (DUEL_ON && !(DUEL_LIVE && DUEL_M.includes(myId))) return;
   if (!ref) return;
   const mine = ref.child("cursors/" + myId);
   // remove my cursor when I leave, and re-arm that after a reconnect
@@ -4540,7 +4734,7 @@ $("rename-save").onclick = async () => {
 };
 
 // ===== map dropdown and account page =====
-$("streak-text").insertAdjacentHTML("afterend", '<div id="map-head">Map</div><select id="map-pick"><option value="easy">Easy map</option><option value="medium">Medium map</option><option value="hard">Hard map</option><option value="daily">Daily challenge</option><option value="ability">Ability map (weekly)</option></select>');
+$("streak-text").insertAdjacentHTML("afterend", '<div id="map-head">Map</div><select id="map-pick"><option value="easy">Easy map</option><option value="medium">Medium map</option><option value="hard">Hard map</option><option value="daily">Daily challenge</option><option value="ability">Ability map (weekly)</option><option value="duel">⚔️ 1v1 Duel</option></select>');
 $("map-pick").value = MAP;
 $("map-pick").onchange = () => {
   try { sessionStorage.setItem("msAuto", "1"); } catch (e) {}
@@ -4554,11 +4748,11 @@ custom.append($("colors"), $("flags"), heading("Theme"), $("theme"), $("themes")
 $("play").before(custom);
 $("maps").hidden = true;
 // the unlock rules are written as text, so read the number and the stat out of them
-const STAT_WORD = { earned: "points earned", flags: "flags", tiles: "tiles opened", booms: "mines hit", tpm: "tiles per minute", daily: "dailies", abil: "ability-map points", miss: "missions done", ults: "ultimates fired", acts: "abilities used", rebirths: "rebirths" };
+const STAT_WORD = { earned: "points earned", flags: "flags", tiles: "tiles opened", booms: "mines hit", tpm: "tiles per minute", daily: "dailies", abil: "ability-map points", miss: "missions done", ults: "ultimates fired", curls: "Curling Bombs thrown", duelW: "duels won", duelBest: "best duel win streak", acts: "abilities used", rebirths: "rebirths" };
 function needOf(how) {
   if (/Free|Be #1/.test(how)) return null;
   const num = Number(((how.match(/[\d,]+/) || ["1"])[0]).replace(/,/g, "")) || 1;
-  const st = /rebirth/i.test(how) ? "rebirths" : /mission/i.test(how) ? "miss" : /ultimate/i.test(how) ? "ults" : /active abilit/i.test(how) ? "acts" : /ability/i.test(how) ? "abil" : /mine/i.test(how) ? "booms"
+  const st = /duels? in a row/i.test(how) ? "duelBest" : /\bduels?\b/i.test(how) ? "duelW" : /curling bomb/i.test(how) ? "curls" : /rebirth/i.test(how) ? "rebirths" : /mission/i.test(how) ? "miss" : /ultimate/i.test(how) ? "ults" : /active abilit/i.test(how) ? "acts" : /ability/i.test(how) ? "abil" : /mine/i.test(how) ? "booms"
     : /tile/i.test(how) ? "tiles" : /TPM/i.test(how) ? "tpm" : /flag/i.test(how) ? "flags" : /daily|dailies/i.test(how) ? "daily" : /earn/i.test(how) ? "earned" : null;
   return st ? [st, num] : null;
 }
@@ -4715,9 +4909,24 @@ if (ref) {
 
 // ===== news =====
 // To post an update: add an entry at the TOP of NEWS and change NEWS_VERSION to today's date.
-const NEWS_VERSION = "2026-12-15-flags";
+const NEWS_VERSION = "2026-12-16-duel";
 const NEWS = [
-  { tab: "Latest", date: "Dec 15, 2026", title: "Every flag counts", items: [
+  { tab: "1v1 Duel", date: "Dec 16, 2026", title: "1v1 Duels", items: [
+    "New map: 1v1 Duel. Find a match, get the same 25×25 board as your opponent, 2½ minutes, most points wins.",
+    "Wins pay rebirth echoes and unlock 2 click effects, 2 flags and 4 titles.",
+    "Turned on in a new queue: you need to be on the Duel page while searching."] },
+  { tab: "Latest", date: "Dec 15, 2026", title: "three metas and Redline", items: [
+    "Ability map now has three builds: Drones, Storm (new rebirth branch for lightning) and the Curling Club.",
+    "New active: Redline. Cooldowns run 3x faster and points +30% for a few seconds. It boosts every build."] },
+  { tab: "Points drafts", date: "Dec 15, 2026", title: "Drafts from points, fix for the stuck draft", items: [
+    "Drafts are now earned with points, not flags. Everything you earn counts, even from drones and abilities.",
+    "Fixed the draft screen that could stay open or come back after you picked."] },
+  { tab: "Curling Club", date: "Dec 15, 2026", title: "Curling Club and safer rebirth", items: [
+    "New rebirth branch, the Curling Club: twin stones, a stone that throws itself, wider and longer slides. A build with no drones.",
+    "Salvage: flags placed for you by abilities and drones pay extra points.",
+    "Rebirth now waits for your login, saves to your account, retries if it fails, and shows its status on the rebirth page.",
+    "4 new titles for throwing Curling Bombs."] },
+  { tab: "Every flag", date: "Dec 15, 2026", title: "Every flag counts", items: [
     "Flags from drones, abilities, chain lightning, linked flags and Defuser now count toward your next draft.",
     "Flags you place yourself still work the same."] },
   { tab: "Straight stone", date: "Dec 14, 2026", title: "Straight stone, more cosmetics", items: [
@@ -4735,7 +4944,7 @@ const NEWS = [
     "A 9th tree, so the trees make a 3 by 3 grid. Reroll your drafts, bank rerolls and add cards.",
     "New active: Curling Bomb. Scholar now adds a card at level 1."] },
   { tab: "Rebirth", date: "Dec 14, 2026", title: "Rebirth: the slow burn", items: [
-    "Drafts cost more flags each time. Rebirth wipes the run for echoes.",
+    "Drafts come from points you earn and cost more each time. Rebirth wipes the run for echoes.",
     "Echoes buy a 33-upgrade tree you keep forever, with drones, Drone Link and Auto Ultimate."] },
   { tab: "Big update", date: "Dec 14, 2026", title: "Ability map: the big update", items: [
     "Ultimates (press R), 8 capstones, 2 new trees (Fortune, Fortress) and tree mastery.",
@@ -4811,7 +5020,159 @@ if (AB_ON) {
   });
 }
 const joinThenNews = $("play").onclick;
-$("play").onclick = async () => { const was = joined; await joinThenNews(); if (!was && joined && newsUnseen()) setTimeout(openNews, AB_ON ? 2900 : 500); };
+$("play").onclick = async () => { const was = joined; await joinThenNews(); if (!was && joined && DUEL_ON) duelEnter(); else if (!was && joined && newsUnseen()) setTimeout(openNews, AB_ON ? 2900 : 500); };
+
+// ===== 1v1 duel =====
+const DUEL_PREP = 14000, DUEL_LEN = 150000;
+const DUEL_PRIZES = [[1, "Duelist title"], [3, "Swords click effect"], [10, "Gladiator title + Crossed Swords flag"], [15, "Trophy click effect"], [30, "Arena Champion title + Crown flag"]];
+const DU = { part: false, opp: null, start: 0, end: 0, over: false, go: false, vs: "", note: 0, timer: 0 };
+const svNow = () => Date.now() + dOff;
+const dSay = t => { const el = $("dl-status"); if (el) el.textContent = t; };
+function duelLoadStats() {
+  if (!ref || !myId) return Promise.resolve();
+  return firebase.database().ref(`board2/players/${myId}/duel`).get().then(sn => {
+    duelStats = sn.val() || {};
+    fxOn = fxOk(FXS.find(f => f[0] === fxName) || [0, 0, 1e9]);
+    if (DUEL_ON && !DUEL_LIVE && joined) duelLobbyShow();
+  });
+}
+function duelNote(t) { const n = performance.now(); if (n - DU.note > 1200) { DU.note = n; pop(t, "#9ca3af"); } }
+function duelCanAct() {
+  if (!DUEL_LIVE) return false;
+  if (!DU.part) { duelNote("You are only watching this duel"); return false; }
+  const now = svNow();
+  if (now < DU.start) { duelNote("Wait for GO"); return false; }
+  return !DU.over && now < DU.end;
+}
+// ----- lobby and queue -----
+const dq = { on: false, ref: null, beat: 0, watch: null, cb: null, matched: false, last: [] };
+function duelLobbyShow() {
+  if (!DUEL_ON || DUEL_LIVE || !joined) return;
+  const w = duelStats.w | 0;
+  $("duel-lobby").hidden = false;
+  $("dl-stats").textContent = `Wins ${w} · Losses ${duelStats.l | 0} · Draws ${duelStats.d | 0} · Streak ${duelStats.s | 0} · Best streak ${duelStats.best | 0}`;
+  $("dl-prizes").replaceChildren(...DUEL_PRIZES.map(([n, t]) => {
+    const d = document.createElement("div"); d.className = w >= n ? "got" : "";
+    d.textContent = `${w >= n ? "✓" : "🔒"} ${n} win${n > 1 ? "s" : ""}: ${t}`; return d;
+  }), Object.assign(document.createElement("div"), { textContent: "Every win also pays rebirth echoes (more for a streak)." }));
+  if (!ref) dSay("Duels need the online database.");
+}
+function duelStop() {
+  clearInterval(dq.beat);
+  if (dq.watch && dq.cb) dq.watch.off("value", dq.cb);
+  dq.on = false; dq.watch = dq.cb = null;
+}
+function duelList(q) {
+  const now = svNow();
+  return Object.entries(q || {}).filter(([id, v]) => v && typeof v.t === "number" && (id === myId || now - (v.h || v.t) < 35000))
+    .map(([id, v]) => ({ id, n: String(v.n || "?").slice(0, 16), t: v.t })).sort((a, b) => a.t - b.t || (a.id < b.id ? -1 : 1));
+}
+function duelQueue(q) {
+  if (!dq.on || dq.matched) return;
+  const list = dq.last = duelList(q), i = list.findIndex(e => e.id === myId);
+  if (i < 0) return;
+  const p = list[i ^ 1];
+  if (!p) { dSay(list.length > 1 ? "Searching…" : "Searching for an opponent… (stay on this page)"); return; }
+  dq.matched = true;
+  dSay(`⚔️ Opponent found: ${p.n}!`);
+  setTimeout(async () => { // short pause so your opponent also sees the pair before either entry disappears
+    const now = dq.last, a = now.find(e => e.id === myId), b = now.find(e => e.id === p.id);
+    if (!a || !b) { dq.matched = false; dSay("Your opponent left. Searching again…"); return; }
+    const [x, y] = [a, b].sort((m, n) => m.id < n.id ? -1 : 1);
+    const mid = `${x.id}_${y.id}_${Math.max(a.t, b.t)}`;
+    duelStop();
+    try { await dq.ref.remove(); } catch (e) {}
+    try { sessionStorage.setItem("msAuto", "1"); } catch (e) {}
+    location.search = `?map=duel&m=${mid}&vs=${encodeURIComponent(p.n)}`;
+  }, 1500);
+}
+async function duelFind() {
+  if (dq.on) { // cancel
+    duelStop(); try { await dq.ref.remove(); } catch (e) {}
+    $("dl-find").textContent = "Find a match"; dSay(""); return;
+  }
+  if (!ref) { dSay("Duels need the online database."); return; }
+  const db = firebase.database(), TS = firebase.database.ServerValue.TIMESTAMP;
+  try { db.ref(".info/serverTimeOffset").on("value", sn => { dOff = sn.val() || 0; }); } catch (e) {}
+  dq.ref = db.ref("duel/q/" + myId); dq.matched = false; dq.on = true;
+  $("dl-find").textContent = "Cancel search"; dSay("Joining the queue…");
+  try { await dq.ref.onDisconnect().remove(); await dq.ref.set({ n: me.name, t: TS, h: TS }); }
+  catch (e) { dq.on = false; $("dl-find").textContent = "Find a match"; dSay("Couldn't join the queue. The new database rules may not be published yet."); return; }
+  dq.beat = setInterval(() => dq.ref.update({ h: TS }).catch(() => {}), 10000);
+  dq.watch = db.ref("duel/q"); dq.cb = dq.watch.on("value", sn => duelQueue(sn.val()), () => dSay("Couldn't read the queue. Check the database rules."));
+}
+$("dl-find").onclick = duelFind;
+$("dl-leave").onclick = async () => { duelStop(); try { if (dq.ref) await dq.ref.remove(); } catch (e) {} location.search = "?map=hard"; };
+$("dr-again").onclick = () => { try { sessionStorage.setItem("msAuto", "1"); } catch (e) {} location.search = "?map=duel"; };
+$("dr-view").onclick = () => { $("duel-result").hidden = true; $("duel-hud").hidden = false; };
+// ----- the match -----
+function duelOpening() { // a free opening (the always-safe 7x7 in the middle), so nobody has to guess first
+  const out = {};
+  for (let dx = -3; dx <= 3; dx++) for (let dy = -3; dy <= 3; dy++) { const x = MID + dx, y = MID + dy; if (inside(x, y) && !isMine(x, y)) out[x + "_" + y] = OPEN; }
+  if (ref) ref.child("cells").update(out).catch(() => {});
+  else for (const k in out) setLocal(k, OPEN);
+}
+async function duelEnter() {
+  await duelLoadStats().catch(() => {});
+  if (!DUEL_LIVE) { duelLobbyShow(); return; }
+  try { firebase.database().ref(".info/serverTimeOffset").on("value", sn => { dOff = sn.val() || 0; }); } catch (e) {}
+  const [uA, uB, tm] = DUEL_M.split("_");
+  DU.part = myId === uA || myId === uB; DU.opp = myId === uA ? uB : uA;
+  DU.start = Number(tm) + DUEL_PREP; DU.end = DU.start + DUEL_LEN;
+  DU.vs = (new URLSearchParams(location.search).get("vs") || "").slice(0, 16);
+  $("duel-hud").hidden = false;
+  if (DU.part) {
+    if (myId === uA) duelOpening();
+    else setTimeout(() => { if (!cells.size) duelOpening(); }, 4000);
+  }
+  clearInterval(DU.timer); DU.timer = setInterval(duelTick, 200); duelTick();
+}
+const dScore = id => (players[id] && players[id].score) | 0;
+let dCountShown = -1;
+function duelTick() {
+  const now = svNow(), left = DU.start - now;
+  const mine = dScore(myId), theirs = DU.opp ? dScore(DU.opp) : 0, oppName = (players[DU.opp] && players[DU.opp].name) || DU.vs || "Opponent";
+  $("dh-me").textContent = `${me.name} ${mine}`; $("dh-op").textContent = `${theirs} ${oppName}`;
+  $("dh-me").className = mine > theirs ? "lead" : ""; $("dh-op").className = theirs > mine ? "lead" : "";
+  const c = $("duel-count");
+  if (left > 0) {
+    const n = Math.ceil(left / 1000);
+    $("dh-t").textContent = "GO in " + n;
+    if (n <= 5 && n !== dCountShown) { dCountShown = n; c.hidden = false; c.replaceChildren(Object.assign(document.createElement("b"), { textContent: n })); }
+    return;
+  }
+  if (!DU.go) { DU.go = true; dCountShown = 0; c.hidden = false; c.replaceChildren(Object.assign(document.createElement("b"), { textContent: "GO!" })); setTimeout(() => { c.hidden = true; }, 700); }
+  const rem = Math.max(0, DU.end - now), sec = Math.ceil(rem / 1000);
+  $("dh-t").textContent = `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}`;
+  if (!DU.over && (rem <= 0 || (cleared >= safeTotal && safeTotal > 0))) duelFinish();
+}
+async function duelFinish() {
+  if (DU.over) return;
+  DU.over = true;
+  await new Promise(r => setTimeout(r, 1500)); // let the last scores arrive
+  const a = dScore(myId), b = DU.opp ? dScore(DU.opp) : 0, r = a > b ? "w" : a < b ? "l" : "d";
+  const opp = players[DU.opp] || {}, played = (opp.tiles | 0) > 0 && (players[myId] && (players[myId].tiles | 0) > 0);
+  const valid = DU.part && played && Math.max(a, b) >= 40;
+  $("dr-title").textContent = !DU.part ? "Duel over" : r === "w" ? "🏆 Victory!" : r === "l" ? "Defeated" : "Draw";
+  $("dr-score").textContent = `${me.name} ${a} – ${b} ${opp.name || DU.vs || "Opponent"}`;
+  $("dr-reward").textContent = !DU.part ? "" : valid ? "Saving your result…" : "No prizes: the match needs both players to dig and 40+ points for the leader.";
+  $("duel-result").hidden = false; $("duel-count").hidden = true; $("duel-hud").hidden = true;
+  if (!(valid && ref)) return;
+  try {
+    await ref.child("res/" + myId).set({ r, a, b }); // can only be written once per match
+  } catch (e) { $("dr-reward").textContent = "Result already saved for this match."; return; }
+  try {
+    const before = duelStats.w | 0, st = duelStats, inc = firebase.database.ServerValue.increment;
+    const streak = r === "w" ? (st.s | 0) + 1 : 0, e = r === "w" ? 8 + 2 * Math.min(4, streak - 1) : r === "d" ? 2 : 1;
+    const best = Math.max(st.best | 0, streak);
+    await firebase.database().ref(`board2/players/${myId}/duel`).update({ [r]: inc(1), s: streak, best, echoes: inc(e) });
+    duelStats = { ...st, [r]: (st[r] | 0) + 1, s: streak, best, echoes: (st.echoes | 0) + e };
+    const got = DUEL_PRIZES.filter(([n]) => before < n && (duelStats.w | 0) >= n).map(([, t]) => t);
+    if (r === "w" && best >= 5 && (st.best | 0) < 5) got.push("Untouchable title");
+    $("dr-reward").textContent = `+${e} rebirth echoes` + (streak > 1 ? ` · ${streak} win streak` : "") + (got.length ? ` · Unlocked: ${got.join(", ")}` : "");
+    fxOn = fxOk(FXS.find(f => f[0] === fxName) || [0, 0, 1e9]);
+  } catch (e) { $("dr-reward").textContent = "Couldn't save your prizes. Check the database rules."; }
+}
 </script>
 </body>
 </html>
