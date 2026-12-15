@@ -462,6 +462,67 @@ body.chat-open #abar{display:none}
 #fxpick button:disabled{opacity:.5}
 @media (max-width:600px){.wide #fxpick{grid-template-columns:1fr 1fr}}
 @media (prefers-reduced-motion:reduce){.abn.ult::before,.ultc.skup{animation:none!important}}
+/* rebirth */
+#rb-page .wrap{max-width:1200px}
+#rb-page h2{margin:4px 0}
+#rb-open{padding:4px 12px}
+.rb-top{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;margin:6px 0}
+#rb-e{font:bold 20px "Courier New",monospace;background:#000;color:#fb923c;padding:2px 12px}
+.rb-blurb{max-width:640px;margin:4px auto}
+.rb-gobox{margin:8px 0}
+#rb-go{padding:10px 22px;font:bold 15px "Courier New",monospace;letter-spacing:1px;background:#fb923c;color:#111}
+#rb-go:disabled{background:rgba(127,127,127,.3);color:inherit;opacity:.8}
+@media (hover:hover) and (pointer:fine){#rb-go:not(:disabled):hover{transform:translateY(-2px)}}
+#rb-go{transition:transform 160ms var(--ease-out)}
+#rb-go:not(:disabled):active{transform:scale(.97)}
+#rb-scroll{overflow:auto;max-width:100%;margin:8px auto;background:rgba(0,0,0,.16);border:2px solid;border-color:rgba(0,0,0,.35) rgba(255,255,255,.4) rgba(255,255,255,.4) rgba(0,0,0,.35);max-height:56vh}
+#rb-grid{position:relative}
+#rb-lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#rb-lines line{stroke:rgba(0,0,0,.3);stroke-width:3;vector-effect:non-scaling-stroke;transition:stroke 200ms ease}
+#rb-lines line.lit{stroke:var(--c)}
+.rbn{position:absolute;width:92px;height:92px;padding:2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:bold 11px Tahoma,Verdana,sans-serif;line-height:1.1;z-index:1;transition:transform 160ms var(--ease-out),opacity 160ms var(--ease-out)}
+.rbn .ico{font-size:26px;line-height:1}
+.rbn .nm{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rbn .lvt{font:bold 10px "Courier New",monospace;opacity:.85;min-height:11px}
+.rbn.locked{filter:grayscale(1) brightness(.78);color:rgba(0,0,0,.45)}
+.rbn.own{box-shadow:inset 0 0 0 3px var(--c)}
+.rbn.max{box-shadow:inset 0 0 0 3px #facc15,0 0 12px #facc15aa}
+.rbn.buy{box-shadow:inset 0 0 0 3px var(--c),0 0 10px var(--c)}
+.rbn.open:not(.buy){box-shadow:inset 0 0 0 2px rgba(0,0,0,.3)}
+.rbn.cap{background:linear-gradient(160deg,#fde68a,#f59e0b);color:#111;border-color:#fff #78350f #78350f #fff}
+.rbn.sel{outline:3px solid #111;outline-offset:2px}
+[data-theme=dark] .rbn.sel,body[data-custom] .rbn.sel{outline-color:#fff}
+@media (hover:hover) and (pointer:fine){.rbn:not(.locked):hover{transform:translateY(-2px)}}
+.rbn:not(.locked):active{transform:scale(.97)}
+.rbn.lvup .ico{animation:ab-spinpop 640ms var(--ease-out)}
+.rbn.lvup::before{content:"";position:absolute;inset:-6px;border:3px solid var(--c);pointer-events:none;animation:ab-lvring 700ms var(--ease-out) forwards}
+.rb-in .rbn{animation:rb-pop 260ms var(--ease-out) backwards;animation-delay:calc(var(--r) * 45ms)}
+@keyframes rb-pop{from{opacity:0;transform:scale(.94) translateY(6px)}}
+@keyframes rb-fade{from{opacity:0}}
+#rb-detail{text-align:left;max-width:640px;min-height:104px;margin:8px auto;padding:10px 14px;background:rgba(127,127,127,.14);border:2px solid;border-color:rgba(255,255,255,.55) rgba(0,0,0,.35) rgba(0,0,0,.35) rgba(255,255,255,.55);line-height:1.5}
+#rb-detail button{margin-top:6px;padding:6px 14px}
+#rb-detail .need{opacity:.85}
+#rb-modal{position:fixed;inset:0;z-index:6;display:grid;place-items:center;background:rgba(0,0,0,.55);padding:14px}
+#rb-modal[hidden]{display:none}
+#rb-modal:not([hidden]){animation:rb-fade 180ms var(--ease-out)}
+#rb-modal .panel{max-width:420px;text-align:center;padding:16px;animation:panel-in 220ms var(--ease-out)}
+#rb-modal h3{margin:0 0 8px}
+.rb-lose{text-align:left;line-height:1.5}
+.rb-gainline{font:bold 14px "Courier New",monospace;color:#fb923c}
+#rb-hold{position:relative;overflow:hidden;display:block;width:100%;padding:12px 18px;font:bold 15px "Courier New",monospace;letter-spacing:1px;margin:8px 0;touch-action:none;user-select:none}
+#rb-hold i{position:absolute;inset:0;background:#fb923c;transform-origin:left;transform:scaleX(0);z-index:0}
+#rb-hold span{position:relative;z-index:1;mix-blend-mode:normal}
+#rb-cancel{width:100%;padding:8px}
+#rb-fx{position:fixed;inset:0;z-index:7;display:grid;place-content:center;justify-items:center;gap:6px;background:radial-gradient(circle at 50% 45%,#3b1d08,#0c0602 70%);color:#fff;text-align:center;pointer-events:all}
+#rb-fx[hidden]{display:none}
+.rb-glow{position:absolute;left:50%;top:50%;width:420px;height:420px;margin:-210px 0 0 -210px;border-radius:50%;background:radial-gradient(circle,#fdba74,#fb923c 35%,transparent 70%);pointer-events:none}
+.rb-title{position:relative;font:900 56px "Courier New",monospace;letter-spacing:8px;text-shadow:0 0 24px #fb923c,3px 3px 0 #000}
+.rb-sub{position:relative;font:bold 26px "Courier New",monospace;color:#facc15;text-shadow:2px 2px 0 #000}
+.rb-gain{position:relative;margin-top:10px;font:bold 22px "Courier New",monospace;color:#fed7aa;text-shadow:2px 2px 0 #000}
+#abh-rb{margin-top:4px;padding:4px 8px;font:bold 12px "Courier New",monospace;background:#fb923c;color:#111}
+#abh-rb[hidden]{display:none}
+@media (max-width:600px){.rb-title{font-size:38px;letter-spacing:4px}#rb-scroll{max-height:58vh}}
+@media (prefers-reduced-motion:reduce){.rb-in .rbn{animation-name:rb-fade}.rbn.lvup .ico,.rbn.lvup::before{animation:none!important}#rb-modal .panel{animation:none}}
 </style>
 </head>
 <body>
@@ -503,6 +564,8 @@ body.chat-open #abar{display:none}
   <div id="abh-perks"></div>
   <small class="cap">Counts ⅛ toward your total score</small>
   <small class="cap" id="abh-miss"></small>
+  <small class="cap" id="abh-rbs"></small>
+  <button id="abh-rb" hidden></button>
 </div>
 <div id="ab-draft" hidden role="dialog" aria-label="Choose an ability"><div class="abd-wrap">
   <h2 id="abd-title">CHOOSE AN ABILITY</h2><p id="abd-sub"></p>
@@ -511,7 +574,7 @@ body.chat-open #abar{display:none}
 </div></div>
 <div id="ab-page" class="page" hidden><div class="wrap">
   <h2>🌳 Ability Trees</h2>
-  <div class="ab-top"><span id="ab-sp"></span><small id="ab-info"></small><button id="ab-draft-go" hidden>⚡ Choose ability</button></div>
+  <div class="ab-top"><span id="ab-sp"></span><small id="ab-info"></small><button id="ab-draft-go" hidden>⚡ Choose ability</button><button id="rb-open">🔥 Rebirth</button></div>
   <div id="ab-branches" class="ab-branches"></div>
   <div id="ab-detail"></div>
   <div class="ab-sec">ULTIMATES <span id="ult-info"></span></div><small>Fill the meter by playing well, then press R. Learn one for 3 skill points, upgrade it twice for 3 each. One is equipped at a time.</small><div id="ab-ults"></div>
@@ -522,6 +585,23 @@ body.chat-open #abar{display:none}
   <div class="ab-sec">POWER-UPS HIDDEN ON THE MAP</div><div id="ab-pus"></div>
   <p><button id="ab-close">Back to game</button></p>
 </div></div>
+<div id="rb-page" class="page" hidden><div class="wrap">
+  <h2>🔥 Rebirth</h2>
+  <div class="rb-top"><span id="rb-e"></span><small id="rb-info"></small></div>
+  <p class="rb-blurb"><small>Rebirth wipes this run's abilities, skill points, actives and ultimates, and pays you echoes for the drafts you took. Spend echoes on upgrades that you keep forever and that make every run stronger and faster.</small></p>
+  <div class="rb-gobox"><button id="rb-go" disabled></button></div>
+  <div id="rb-detail"></div>
+  <div id="rb-scroll"><div id="rb-grid"><svg id="rb-lines" aria-hidden="true"></svg></div></div>
+  <p><button id="rb-close">Back to the trees</button></p>
+</div></div>
+<div id="rb-modal" hidden><div class="panel">
+  <h3>Rebirth now?</h3>
+  <p class="rb-lose"><b>You lose</b> every ability, skill point, active, ultimate and the draft progress of this run.<br><b>You keep</b> your echoes, every rebirth upgrade, missions, cosmetics and your score.</p>
+  <p id="rb-gainline" class="rb-gainline"></p>
+  <button id="rb-hold"><i></i><span>Hold to rebirth</span></button>
+  <button id="rb-cancel">Not yet</button>
+</div></div>
+<div id="rb-fx" hidden aria-hidden="true"></div>
 <button id="ult" hidden aria-label="Ultimate ability"><span class="ui"></span><kbd>R</kbd><i class="ufill"></i><b class="upct">0%</b></button><div id="abar" hidden></div><svg id="fxsvg" aria-hidden="true"></svg>
 <div id="ab-intro" aria-hidden="true"></div>
 <div id="stats-page" hidden><div class="wrap">
@@ -689,7 +769,7 @@ function puHash(x, y) {
 function puAt(x, y) { // 0 = nothing hidden here, otherwise 1 to 5 (a power-up type + 1)
   if (!AB_ON) return 0;
   const r = puHash(x, y) / 4294967296;
-  const rate = PU_RATE * (1 + .10 * lv("treasure") + (mast("fortune", 1) ? .2 : 0));
+  const rate = PU_RATE * (1 + .08 * rl("luck") + .10 * lv("treasure") + (mast("fortune", 1) ? .2 : 0));
   if (r >= rate) return 0;
   const u = r / rate;
   return u < .36 ? 1 : u < .56 ? 2 : u < .72 ? 3 : u < .88 ? 4 : 5;
@@ -1027,7 +1107,7 @@ const od = () => performance.now() < perk.od ? 3 : 1; // Overdrive triples your 
 
 // Rush: every correct move adds to it. After a short hold it drains, and the higher it is the faster it drains.
 const RUSH_BASE = .8, RUSH_ACCEL = .07; // drain per second, and extra drain per point
-const rushHold = () => 1 + .4 * lv("overclock") + (mast("tech", 1) ? .8 : 0);
+const rushHold = () => 1 + .4 * lv("overclock") + (mast("tech", 1) ? .8 : 0) + .06 * rl("surge");
 const rushBase = () => RUSH_BASE * (1 - .1 * lv("overclock"));
 // [streak needed, name, color, points x, mine penalty x]
 const RUSH_TIERS = [
@@ -1102,7 +1182,7 @@ function rushAdd(n) {
 function rushBreak() { // any mistake takes the whole Rush
   if (!AB_ON) return;
   const h = rushAt(), t = tierOf(h);
-  const keep = h >= 12 && lv("phoenix") ? h * .15 * lv("phoenix") : 0;
+  const keep = Math.max(h >= 12 && lv("phoenix") ? h * .15 * lv("phoenix") : 0, rl("flame") ? Math.min(h, 20) : 0);
   rush = { h: keep, t: performance.now(), peak: rush.peak };
   if (keep) setTimeout(() => pop(`🦅 Phoenix kept ${Math.floor(keep)} Rush`, "#60a5fa"), 250);
   if (h >= 12) {
@@ -1122,7 +1202,7 @@ const abResume = () => { if (abHold && !--abHold && rush.h > 0) rush.t += perfor
 function abSync() { // take your abilities from the saved player record
   if (!AB_ON) return;
   const a = (players[myId] || {}).ab;
-  if (a) abState = { abil: { ...(a.abil || {}) }, sp: a.sp | 0, dUsed: a.dUsed | 0, act: { ...(a.act || {}) }, ...(typeof a.eq === "string" ? { eq: a.eq } : {}),
+  if (a) abState = { abil: { ...(a.abil || {}) }, sp: a.sp | 0, dUsed: a.dUsed | 0, fb: a.fb | 0, fu: typeof a.fu === "number" ? a.fu : (a.dUsed | 0) * 10, hs: a.hs | 0, act: { ...(a.act || {}) }, ...(typeof a.eq === "string" ? { eq: a.eq } : {}),
     ...(a.ct ? { ct: { ...a.ct } } : {}), ...(a.mc ? { mc: { ...a.mc } } : {}), ...(a.ul ? { ul: { ...a.ul } } : {}), ...(typeof a.ue === "string" ? { ue: a.ue } : {}) };
   if (abCommit.ext) masteryCheck(true);
   abReady = true;
@@ -1134,7 +1214,7 @@ function abCommit() {
   if (abCommit.ext) { masteryCheck(); ultSync(); }
   hud();
 }
-const abPending = () => AB_ON ? Math.max(0, Math.floor(myStats().flags / 10) - abState.dUsed) : 0;
+const abPending = () => AB_ON ? draftInfo().pend : 0;
 function resetIn() { // time until Monday 00:00
   const d = new Date(), dow = (d.getDay() + 6) % 7, next = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 7 - dow);
   const ms = next - d, days = Math.floor(ms / 864e5), h = Math.floor(ms % 864e5 / 36e5), m = Math.floor(ms % 36e5 / 6e4);
@@ -1147,12 +1227,12 @@ function abText(id, v) { if (abShown[id] !== v) { abShown[id] = v; $(id).textCon
 let abAnnounced = null;
 function abHud() {
   if (!AB_ON) return;
-  const flags = myStats().flags, pend = abPending(), into = flags % 10, now = performance.now();
+  const flags = myStats().flags, di = draftInfo(), pend = di.pend, into = di.into, need = di.need, now = performance.now();
   abText("abh-reset", "resets in " + resetIn());
   abBarSync();
-  abText("abh-flags", pend ? `${pend} draft${pend > 1 ? "s" : ""} ready!` : `${into} / 10 flags to a draft`);
+  abText("abh-flags", pend ? `${pend} draft${pend > 1 ? "s" : ""} ready!` : `${into} / ${need} flags to a draft`);
   abText("abh-sp", abState.sp ? `✦ ${abState.sp} point${abState.sp > 1 ? "s" : ""}` : "");
-  $("abh-fill").style.transform = `scaleX(${pend ? 1 : into / 10})`;
+  $("abh-fill").style.transform = `scaleX(${pend ? 1 : Math.min(1, into / Math.max(1, need))})`;
   $("abh-go").hidden = !pend;
   abText("abh-go", `⚡ CHOOSE ABILITY${pend > 1 ? " ×" + pend : ""}`);
   $("ab-btn").classList.toggle("fresh", pend > 0 || abState.sp > 0);
@@ -1178,10 +1258,10 @@ const abRng = seed => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = M
 const abHash = s => { let h = 2166136261; for (const ch of s) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); return h >>> 0; };
 const abUnlockable = a => (!a.req || lv(a.req[0]) >= a.req[1]) && (!a.req2 || lv(a.req2[0]) >= a.req2[1]);
 function abMakeOffer() { // the same every time you reopen the same draft
-  const rnd = abRng(abHash(WEEK + myId + abState.dUsed));
+  const rnd = abRng(abHash(WEEK + myId + abState.dUsed + "r" + (rb ? rb.n : 0)));
   const pool = ABILITIES.filter(a => !a.ult && lv(a.id) < a.max && (lv(a.id) > 0 || abUnlockable(a))).map(a => ({ id: a.id, kind: lv(a.id) ? "up" : "new" }));
   for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
-  const n = 3 + (lv("scholar") >> 1) + (lv("arch") ? 2 : 0) + (mast("tech", 2) ? 1 : 0), out = pool.slice(0, n);
+  const n = 3 + (lv("scholar") >> 1) + (lv("arch") ? 2 : 0) + (mast("tech", 2) ? 1 : 0) + ((rl("well") + 1) >> 1), out = pool.slice(0, n);
   if (out.length && !out.some(c => c.kind === "new")) { // always offer something new when there is something new
     const fresh = pool.find(c => c.kind === "new");
     if (fresh) out[out.length - 1] = fresh;
@@ -1222,6 +1302,8 @@ function abChoose(c, node) {
   const r = node.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2, col = node.style.getPropertyValue("--c");
   [...$("abd-cards").children].forEach(n => n.classList.add(n === node ? "picked" : "dropped"));
   if (c.kind === "sp") abState.sp++; else abState.abil[c.id] = lv(c.id) + 1;
+  abState.fu = (abState.fu | 0) + draftCost(abState.dUsed);
+  if (c.kind !== "sp" && rl("mass") && Math.random() < .06 * rl("mass") && lv(c.id) < ABIL[c.id].max) { abState.abil[c.id] = lv(c.id) + 1; setTimeout(() => pop("🏭 Mass Production: +1 more level", "#4ade80"), 900); }
   abState.dUsed++;
   if (lv("arch") && abState.dUsed % 3 === 0) { abState.sp++; setTimeout(() => pop("✦ Architect: +1 skill point", "#fde047"), 700); }
   abCommit();
@@ -1303,8 +1385,8 @@ function abRenderTree() {
   const d = $("ab-detail"), a = ABIL[abSel];
   if (!a) d.replaceChildren(abEl("span", "", "Tap an ability to see what it does. Spend skill points to learn or upgrade it. You get a point from every 25 flags and from Ability Orbs."));
   else {
-    const l = lv(a.id), unl = abUnlockable(a), can = abState.sp >= (a.ult ? 3 : 1) && unl && l < a.max;
-    const go = abEl("button", "", l >= a.max ? "★ Maxed out" : `${l ? "Upgrade" : "Learn"} · ${a.ult ? "3 skill points" : "1 skill point"}`);
+    const l = lv(a.id), unl = abUnlockable(a), can = abState.sp >= (a.ult ? ultCost() : 1) && unl && l < a.max;
+    const go = abEl("button", "", l >= a.max ? "★ Maxed out" : `${l ? "Upgrade" : "Learn"} · ${a.ult ? ultCost() + " skill points" : "1 skill point"}`);
     go.disabled = !can; go.onclick = () => abSpend(a.id);
     d.replaceChildren(abEl("b", "", `${a.icon} ${a.name}`), abEl("small", "", ` · ${AB_BRANCHES[a.br][0]} · level ${l} of ${a.max}`),
       abEl("div", "", l ? "Now: " + a.fx(l) : "Not learned yet"),
@@ -1337,7 +1419,7 @@ function abRenderTree() {
 }
 function abSpend(id) {
   const a = ABIL[id];
-  const cost = a.ult ? 3 : 1;
+  const cost = a.ult ? ultCost() : 1;
   if (!(abState.sp >= cost && abUnlockable(a) && lv(id) < a.max)) return;
   abState.sp -= cost; abState.abil[id] = lv(id) + 1;
   abCommit(); sound("pick"); abRenderTree();
@@ -1414,7 +1496,7 @@ const ACTIVES = [
 const ACT = Object.fromEntries(ACTIVES.map(a => [a.id, a]));
 const actLv = id => (abState.act || {})[id] || 1;
 const effLv = l => Math.min(5, l + (lv("power") >> 1) + (lv("armory") ? 1 : 0)); // Overcharge makes actives work a level higher
-const slots = () => 3 + lv("slot");
+const slots = () => Math.min(6, 3 + lv("slot") + rl("slotx"));
 const eqList = () => (typeof abState.eq === "string" ? abState.eq : "bomb,scan,sweep").split(",").filter(id => ACT[id]).slice(0, slots());
 const cd = {}, cdTotal = {};
 let aimId = null, scan = null, beacon = null, sense = null, barRaf = 0, barSig = "";
@@ -1480,8 +1562,8 @@ function useActive(id) {
   runActive(id);
 }
 function runActive(id, x, y, opts = {}) {
-  const A = ACT[id], l = actLv(id), el = Math.min(5, effLv(l) + (opts.boost || 0)), now = performance.now(), cols = skinCols(l), main = SKIN_COL[l - 1];
-  const [pm] = rushMult(), mult = pm * od(), ms = A.cd(l) * 1000 * Math.max(.35, 1 - .08 * lv("cool") - (mast("arsenal", 1) ? .08 : 0) - (lv("armory") ? .15 : 0));
+  const A = ACT[id], l = actLv(id), el = Math.max(1, Math.min(5, effLv(l) + (opts.boost || 0))), now = performance.now(), cols = skinCols(l), main = SKIN_COL[l - 1];
+  const [pm] = rushMult(), mult = pm * od(), ms = A.cd(l) * 1000 * Math.max(.3, 1 - .03 * rl("thief") - .08 * lv("cool") - (mast("arsenal", 1) ? .08 : 0) - (lv("armory") ? .15 : 0));
   let sx = innerWidth / 2, sy = innerHeight / 2;
   if (A.target) [sx, sy] = cellScreen(x, y);
   if (id === "bomb" || id === "laser") {
@@ -1592,6 +1674,8 @@ function runActive(id, x, y, opts = {}) {
     if (Math.random() < .05 * lv("recharge")) { cd[id] = 0; setTimeout(() => pop("♻️ Recharged!", "#2dd4bf"), 300); }
     ctAdd("acts"); lifeAdd("acts"); ultAdd(3);
     if (id !== "echo") lastRun = { id, x, y };
+    if (rl("link") && A.target && id !== "drone") droneLink(id);
+    if (rl("sing") && ++rbUseN % 10 === 0) { launchDrones(3, 3, 3, 12000); setTimeout(() => pop("🌀 Singularity: a free drone swarm", "#22d3ee"), 300); }
   }
   sound(l >= 4 ? "tier" : "found");
   navigator.vibrate?.(id === "bomb" ? [30, 30, 40] : 15);
@@ -1641,7 +1725,7 @@ function abRenderActives() {
 addEventListener("keydown", e => {
   if (!AB_ON || e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
   if (e.key === "Escape" && aimId) return setAim(null);
-  if (/^[1-5]$/.test(e.key)) { const id = eqList()[+e.key - 1]; if (id) useActive(id); }
+  if (/^[1-9]$/.test(e.key)) { const id = eqList()[+e.key - 1]; if (id) useActive(id); }
   if ((e.key === "r" || e.key === "R") && !e.repeat) fireUlt();
 });
 // ===== more abilities: tempo, chain lightning, linked flags and drones =====
@@ -1675,7 +1759,7 @@ function bolt(pts, col, w = 3) { // a crackling line on the screen
   pl.animate([{ opacity: 1 }, { opacity: 1, offset: .3 }, { opacity: 0 }], { duration: REDUCE.matches ? 200 : 520, easing: EASE }).onfinish = () => pl.remove();
 }
 function chainZap(x, y, n, col = "#f472b6", startHere = false, skin = 1) { // arcs through nearby unopened squares
-  n = Math.round(n * (lv("cascade") ? 1.5 : 1)) + (mast("chain", 1) ? 2 : 0);
+  n = Math.round(n * (lv("cascade") ? 1.5 : 1)) + (mast("chain", 1) ? 2 : 0) + 2 * rl("arc");
   const changes = {}, path = [[x, y]];
   let cx = x, cy = y, pts = 0, nf = 0, no = 0;
   for (let i = 0; i < n; i++) {
@@ -1732,13 +1816,13 @@ function afterFlag(x, y) { // passives that fire when you flag a mine
 const drones = [];
 let droneRaf = 0;
 function launchDrones(l, el, nOver, durOver) {
-  const n = nOver || Math.min(5, [1, 1, 2, 2, 3][el - 1] + ((lv("bay") + 1) >> 1)), dur = durOver || (10 + 4 * el) * 1000 * (1 + .15 * lv("bay")), now = performance.now();
+  const n = nOver || Math.min(5, [1, 1, 2, 2, 3][el - 1] + ((lv("bay") + 1) >> 1)), dur = durOver || (10 + 4 * el) * 1000 * (1 + .15 * lv("bay")) * (1 + .08 * rl("relay")), now = performance.now();
   const ox = lastAct ? lastAct.x : Math.round(camX), oy = lastAct ? lastAct.y : Math.round(camY);
   for (let i = 0; i < n; i++) {
     const e = abEl("div", "drone d" + l, ACT.drone.icons[l - 1]);
     e.style.setProperty("--sk", SKIN_COL[l - 1]);
     document.body.append(e);
-    drones.push({ x: ox + i - n / 2, y: oy - 2, tx: ox, ty: oy, until: now + dur, next: now + 500 + i * 300, hit: 0, goal: null, el: e, l, rate: 1400 - 120 * el });
+    drones.push({ x: ox + i - n / 2, y: oy - 2, tx: ox, ty: oy, until: now + dur, next: now + 500 + i * 300, hit: 0, goal: null, el: e, l, rate: (1400 - 120 * el) * (1 - .05 * rl("relay")) });
   }
   droneRaf || (droneRaf = requestAnimationFrame(droneTick));
 }
@@ -1777,6 +1861,7 @@ function droneStrike(d) {
   try {
     if (isMine(x, y)) save({ [x + "_" + y]: 10 + myFlag() }, Math.round(POINTS.goodFlag * bonusMult()), 0, "🚁 flagged a mine");
     else dig([[x, y]]);
+    if (rl("storm") && Math.random() < .08 * rl("storm")) chainZap(x, y, 4, SKIN_COL[d.l - 1], true, 1);
   } finally { fxScale = 1; }
 }
 // ===== expansion: capstones, new trees, mastery, ultimates, missions, new actives, click effects =====
@@ -1837,7 +1922,7 @@ function absorb() { // Bulwark charges and Undying turn a mistake into nothing
 function odTry(secs) { // Overdrive can't be refreshed while it runs, and needs a short breather after it ends
   const now = performance.now();
   if (now < perk.od || now < perk.odCool) return false;
-  perk.od = now + secs * 1000; perk.odCool = perk.od + 10000;
+  perk.od = now + secs * 1000; perk.odCool = perk.od + Math.max(1000, 10000 - 2000 * rl("odm"));
   return true;
 }
 function grantPU(t) { // a power-up from nowhere (Golden Touch)
@@ -1912,12 +1997,12 @@ const ULTS = [
 ].map(([id, name, icons, target, col, fx]) => ({ id, name, icons, target, col, fx, cd: () => 0 }));
 const ULT = Object.fromEntries(ULTS.map(u => [u.id, u]));
 Object.assign(ACT, ULT); // aiming an ultimate uses the same machinery as an active
-const ULT_COST = 3;
+const ultCost = () => 3 - (rl("edu") ? 1 : 0);
 let zapBoost = 1;
 function ultAdd(n) {
   if (!AB_ON || !ultLv(abState.ue)) return;
   const was = ult.c;
-  if (n > 0) n *= .7 * (lv("armory") ? 1.5 : 1) * (mast("arsenal", 2) ? 1.25 : 1) * (1 + .1 * tierOf(rushAt()));
+  if (n > 0) n *= .7 * (1 + .08 * rl("forge")) * (lv("armory") ? 1.5 : 1) * (mast("arsenal", 2) ? 1.25 : 1) * (1 + .1 * tierOf(rushAt()));
   ult.c = Math.max(0, Math.min(100, ult.c + n));
   if (was < 100 && ult.c >= 100) {
     const b = $("ult");
@@ -2005,8 +2090,8 @@ function runUlt(id, x, y) {
 }
 function abLearnUlt(id) {
   const l = ultLv(id);
-  if (l >= 3 || abState.sp < ULT_COST) return;
-  abState.sp -= ULT_COST; abState.ul = { ...(abState.ul || {}), [id]: l + 1 };
+  if (l >= 3 || abState.sp < ultCost()) return;
+  abState.sp -= ultCost(); abState.ul = { ...(abState.ul || {}), [id]: l + 1 };
   if (!ultLv(abState.ue)) abState.ue = id;
   abCommit(); sound("tier"); abRenderTree();
   const card = document.querySelector(`.ultc[data-id="${id}"]`);
@@ -2028,8 +2113,8 @@ function abRenderUlts() {
     head.append(abEl("span", "sn", l ? `LV ${l} OF 3` : "NOT LEARNED"));
     const fx = abEl("div", "fxs", U.fx(l || 1)), next = abEl("div", "fxs", l && l < 3 ? "Next: " + U.fx(l + 1) : l ? "★ Fully upgraded." : "");
     next.style.opacity = ".7";
-    const learn = abEl("button", "", l >= 3 ? "Maxed" : `${l ? "Upgrade" : "Learn"} · ${ULT_COST} points`), eq = abEl("button", "", abState.ue === U.id ? "Equipped" : "Equip");
-    learn.disabled = l >= 3 || abState.sp < ULT_COST; learn.onclick = () => abLearnUlt(U.id);
+    const learn = abEl("button", "", l >= 3 ? "Maxed" : `${l ? "Upgrade" : "Learn"} · ${ultCost()} points`), eq = abEl("button", "", abState.ue === U.id ? "Equipped" : "Equip");
+    learn.disabled = l >= 3 || abState.sp < ultCost(); learn.onclick = () => abLearnUlt(U.id);
     eq.disabled = !l || abState.ue === U.id; eq.onclick = () => abEquipUlt(U.id);
     const btns = abEl("div", "btns"); btns.append(learn, eq);
     card.append(abEl("span", "ic", U.icons[Math.max(0, l - 1)]), head, fx, next, btns);
@@ -2064,10 +2149,10 @@ function missionCheck() {
   if (!AB_ON || !joined || !abReady) return;
   for (const m of missionsNow()) {
     if ((abState.mc || {})[m.id] || m.get() < m.target) continue;
-    abState.mc = { ...(abState.mc || {}), [m.id]: 1 }; abState.sp += m.reward;
+    abState.mc = { ...(abState.mc || {}), [m.id]: 1 }; abState.sp += m.reward + rl("tithe");
     abCommit(); lifeAdd("miss", 1);
     rushAnnounce("MISSION COMPLETE", "#facc15", 30);
-    setTimeout(() => pop(`✦ +${m.reward} skill points`, "#fde047"), 450);
+    setTimeout(() => pop(`✦ +${m.reward + rl("tithe")} skill points`, "#fde047"), 450);
     screenFlash("#facc15", .12); sound("tier"); burstAt("abhud", ["#facc15", "#ffffff", "#4ade80"], 16);
   }
 }
@@ -2086,7 +2171,7 @@ function abRenderMissions() {
 function abTick() {
   if (!AB_ON || !joined || !abReady) return;
   ctMax("peak", Math.floor(rush.peak)); ctMax("streak", myStats().streak);
-  missionCheck(); ultSync();
+  missionCheck(); ultSync(); rbTick();
   const ms = missionsNow();
   abText("abh-miss", `Missions ${ms.filter(m => (abState.mc || {})[m.id]).length} / ${ms.length}`);
   if (ctDirty && performance.now() - ctAt > 8000) flushCt();
@@ -2176,6 +2261,327 @@ function showFx() {
 
 abCommit.ext = true; masteryCheck(true);
 
+// ===== rebirth: the slow-burn prestige layer =====
+var rb = null, rbLoaded = false, rbLoading = false, rbSel = null, rbBuilt = false, rbBusy = false, rbUseN = 0, rbSavedAt = 0;
+function rbNorm(o) { o = o || {}; return { n: o.n | 0, e: o.e | 0, tot: o.tot | 0, up: { ...(o.up || {}) }, v: o.v | 0, pw: o.pw || "", pe: o.pe | 0 }; }
+function rl(id) { return rb && rb.up ? rb.up[id] | 0 : 0; }
+const RB_BR = { growth: ["GROWTH", "#4ade80"], power: ["POWER", "#fb923c"], auto: ["AUTOMATION", "#22d3ee"] };
+const RB_CW = 104, RB_CH = 108, RB_COLS = 11, RB_ROWS = 8;
+// [id, branch, name, icon, max, requires, row, col, first cost, extra cost per level, effect text, flavor]
+const RB_NODES = [
+  ["core", "power", "Rebirth Core", "🔥", 1, [], 0, 5, 1, 0, () => "every rebirth you have done gives +1% points (up to 100 rebirths)", "Everything starts here."],
+  // GROWTH: get stronger faster
+  ["swift", "growth", "Swift Study", "📖", 10, [["core", 1]], 1, 3, 1, 1, l => `drafts need ${3 * l}% fewer flags`, "Read the manual twice."],
+  ["luckystart", "growth", "Lucky Start", "🍀", 1, [["swift", 1]], 2, 1, 3, 0, () => "every run begins with a Lucky Charm and 8 seconds of Aegis", "A good first step."],
+  ["sparks", "growth", "Spark of Insight", "💡", 8, [["swift", 2]], 2, 2, 2, 1, l => `a skill point every ${40 - 2 * l} flags instead of 40`, "Ideas come faster."],
+  ["headstart", "growth", "Head Start", "🏁", 8, [["sparks", 2]], 3, 1, 3, 2, l => `start every run with ${2 * l} skill points`, "Skip the slow part."],
+  ["keeper", "growth", "Keepsake", "🧳", 5, [["swift", 4]], 3, 3, 4, 3, l => `keep your best passive at up to level ${l} when you rebirth`, "Take one thing with you."],
+  ["tithe", "growth", "Tithe", "📜", 3, [["headstart", 2]], 4, 0, 4, 3, l => `weekly missions pay +${l} skill point${l > 1 ? "s" : ""}`, "The work pays more."],
+  ["mass", "growth", "Mass Production", "🏭", 5, [["headstart", 3], ["keeper", 2]], 4, 2, 6, 4, l => `${6 * l}% chance a draft pick upgrades twice`, "Two for one."],
+  ["well", "growth", "Wellspring", "⛲", 5, [["mass", 3]], 5, 2, 8, 5, l => `drafts offer ${(l + 1) >> 1} more choice${(l + 1) >> 1 > 1 ? "s" : ""}`, "So many options."],
+  ["edu", "growth", "Prodigy", "🎓", 1, [["keeper", 3], ["mass", 2]], 5, 3, 40, 0, () => "capstone upgrades and ultimates cost 1 less skill point", "A natural."],
+  ["reborn", "growth", "Reincarnate", "♻️", 5, [["keeper", 3]], 6, 3, 5, 5, l => `you can rebirth after ${Math.max(5, 20 - 3 * l)} drafts`, "Always ready to go again."],
+  ["omni", "growth", "Omniscience", "👁️", 1, [["well", 3]], 6, 1, 90, 0, () => "every 4th draft costs no flags at all", "You already know."],
+  // POWER: score, Rush and loot
+  ["amp", "power", "Amplify", "📈", 10, [["core", 1]], 1, 5, 1, 1, l => `all points +${3 * l}%`, "Louder."],
+  ["surge", "power", "Hold the Line", "🧲", 6, [["amp", 2]], 2, 4, 2, 2, l => `Rush lasts ${6 * l}% longer before it fades`, "Keep the heat."],
+  ["tide", "power", "Echo Tide", "🌊", 10, [["amp", 3]], 2, 6, 3, 2, l => `rebirths give ${5 * l}% more echoes`, "More returns each time."],
+  ["aura", "power", "Spark Aura", "✨", 6, [["surge", 3]], 3, 4, 4, 3, l => `${3 * l}% chance each correct move adds 5 Rush`, "Sparks follow you."],
+  ["legacy", "power", "Legacy", "🏛️", 10, [["amp", 5]], 3, 5, 3, 3, l => `+${(0.5 * l).toFixed(1).replace(".0", "")}% points for every rebirth you have done`, "The past pays you."],
+  ["luck", "power", "Fortune's Favor", "🎰", 6, [["tide", 3]], 3, 6, 4, 3, l => `power-ups are ${8 * l}% more common`, "The map likes you."],
+  ["thief", "power", "Time Thief", "⏱️", 8, [["aura", 3]], 4, 4, 5, 3, l => `ability cooldowns are ${3 * l}% shorter`, "Borrowed seconds."],
+  ["forge", "power", "Soul Forge", "⚒️", 5, [["legacy", 3]], 4, 5, 8, 4, l => `your ultimate charges ${8 * l}% faster`, "Hammered out of echoes."],
+  ["odm", "power", "Overdrive Engine", "🚀", 4, [["luck", 3]], 4, 6, 6, 4, l => `Overdrive is ready again ${2 * l}s sooner after it ends`, "Less waiting."],
+  ["flame", "power", "Eternal Flame", "🔥", 1, [["forge", 3], ["thief", 3], ["odm", 2]], 5, 5, 60, 0, () => "a mistake never drops your Rush below 20", "It never goes out."],
+  ["vault", "power", "Echo Vault", "🏦", 5, [["flame", 1]], 6, 5, 15, 10, l => `each rebirth pays ${2 * l}% interest on your unspent echoes (up to 15)`, "Let it compound."],
+  ["grand", "power", "Grand Rebirth", "🌅", 1, [["vault", 3], ["omni", 1], ["sing", 1]], 7, 5, 200, 0, () => "+25% points forever and 50% more echoes from every rebirth", "The sun rises again."],
+  // AUTOMATION: drones, copies and auto-play
+  ["pilot", "auto", "Autopilot Drone", "🛸", 1, [["core", 1]], 1, 7, 5, 0, () => "a companion drone patrols for you for as long as you keep playing", "It never gets tired."],
+  ["relay", "auto", "Signal Relay", "📡", 8, [["pilot", 1]], 2, 7, 4, 2, l => `drones last ${8 * l}% longer and strike ${5 * l}% faster`, "Stronger signal."],
+  ["hive", "auto", "The Hive", "🐝", 6, [["pilot", 1]], 2, 8, 6, 4, l => `${Math.min(4, 1 + (l >> 1))} companion drone${Math.min(4, 1 + (l >> 1)) > 1 ? "s" : ""}`, "Bring friends."],
+  ["slotx", "auto", "Extra Slot", "🎛️", 2, [["hive", 2]], 2, 10, 15, 15, l => `${l} more active ability slot${l > 1 ? "s" : ""}`, "More buttons."],
+  ["arc", "auto", "Arc Reactor", "🔋", 5, [["hive", 2]], 3, 8, 6, 3, l => `chain lightning reaches ${2 * l} squares farther`, "Wired in."],
+  ["storm", "auto", "Storm Drones", "🌩️", 5, [["hive", 3]], 3, 9, 8, 5, l => `drone strikes have a ${8 * l}% chance to chain lightning`, "Thunder on a leash."],
+  ["link", "auto", "Drone Link", "🔗", 1, [["hive", 3], ["relay", 3]], 4, 8, 50, 0, () => "when you use a targeted active, every drone casts a weaker copy of it from where it hovers", "They learned from you."],
+  ["sing", "auto", "Singularity", "🌀", 1, [["link", 1], ["storm", 3]], 5, 7, 100, 0, () => "every 10th ability you use calls a free drone swarm", "Too many drones."],
+  ["autoult", "auto", "Auto Ultimate", "🤖", 1, [["link", 1]], 5, 9, 80, 0, () => "your ultimate fires by itself the moment it is full", "Hands free."],
+].map(([id, br, name, icon, max, req, r, c, c0, step, fx, flavor]) => ({ id, br, name, icon, max, req, r, c, c0, step, fx, flavor }));
+const RBN = Object.fromEntries(RB_NODES.map(n => [n.id, n]));
+const rbCost = n => n.c0 + n.step * rl(n.id);
+const rbReqOk = n => n.req.every(([id, l]) => rl(id) >= l);
+
+// ----- slow-burn drafts: each draft costs more flags than the last -----
+function draftCost(n) {
+  if (rl("omni") && (n + 1) % 4 === 0) return 0;
+  return Math.max(5, Math.round((10 + .8 * n) * (1 - .03 * rl("swift"))));
+}
+function draftInfo() {
+  let avail = myStats().flags - (abState.fb | 0) - (abState.fu | 0), pend = 0;
+  const n = abState.dUsed;
+  while (pend < 300 && avail >= draftCost(n + pend)) { avail -= draftCost(n + pend); pend++; }
+  return { pend, into: Math.max(0, Math.floor(avail)), need: draftCost(n + pend) };
+}
+function spEvery() { return 40 - 2 * rl("sparks"); }
+function rbPoints() {
+  if (!rb) return 1;
+  const n = Math.min(100, rb.n);
+  return (1 + .03 * rl("amp")) * (1 + (rl("core") ? .01 * n : 0)) * (1 + .005 * rl("legacy") * n) * (rl("grand") ? 1.25 : 1);
+}
+function rbMin() { return Math.max(5, 20 - 3 * rl("reborn")); }
+function rbGain() {
+  const d = abState.dUsed;
+  if (!d) return 0;
+  return Math.floor((Math.pow(d / 6, 1.45) + (myStats().earned || 0) / 20000) * (1 + .05 * rl("tide")) * (rl("grand") ? 1.5 : 1));
+}
+function rbCan() { return AB_ON && joined && abReady && rbLoaded && !rbBusy && abState.dUsed >= rbMin() && rbGain() >= 1; }
+
+// ----- saving -----
+function rbSave() {
+  if (!rb) return;
+  rb.v++; rbSavedAt = performance.now();
+  store("msRB", rb);
+  if (ref && myId) firebase.database().ref(`board2/players/${myId}/rebirth`).set(rb).catch(() => {});
+}
+function rbLoad() {
+  if (rbLoaded || rbLoading || !AB_ON || !joined) return;
+  const local = load("msRB", null);
+  const done = o => { rb = rbNorm(o); rbLoaded = true; rbWeekly(); };
+  if (!ref) return done(local);
+  rbLoading = true;
+  firebase.database().ref(`board2/players/${myId}/rebirth`).get().then(s => {
+    const sv = s.val();
+    done(sv && (!local || (sv.v | 0) >= (local.v | 0)) ? sv : local);
+  }).catch(() => done(local));
+}
+function rbWeekly() { // a week that ended before you rebirthed still pays out
+  const w = String(WEEK);
+  if (rb.pw && rb.pw !== w && rb.pe > 0) {
+    const g = rb.pe;
+    rb.e += g; rb.tot += g; rb.n++; rb.pe = 0; rb.pw = w; rbSave();
+    setTimeout(() => { rushAnnounce("WEEKLY REBIRTH", "#fb923c", 30); pop(`🔥 Last week's run paid +${g} echoes`, "#fb923c"); }, 1500);
+  } else if (rb.pw !== w) { rb.pw = w; rb.pe = 0; }
+}
+function rbStartCheck() {
+  if (!AB_ON || !rbLoaded || !abReady || abState.hs) return;
+  abState.hs = 1;
+  const hs = rl("headstart");
+  if (hs) abState.sp += 2 * hs;
+  if (rl("luckystart")) { perk.charm = true; perk.aegis = performance.now() + 8000; }
+  abCommit();
+  if (hs || rl("luckystart")) setTimeout(() => pop(`🏁 Head start${hs ? ": +" + 2 * hs + " skill points" : ""}`, "#4ade80"), 900);
+}
+function rbBank() { // remember what this run is worth, so a weekly reset can pay it out
+  if (!rbLoaded) return;
+  const pe = abState.dUsed >= rbMin() ? rbGain() : 0;
+  if ((pe !== rb.pe || rb.pw !== String(WEEK)) && performance.now() - rbSavedAt > 20000) { rb.pe = pe; rb.pw = String(WEEK); rbSave(); }
+}
+
+// ----- automation that runs from abTick -----
+function rbTick() {
+  if (!AB_ON) return;
+  rbLoad();
+  if (!rbLoaded || !joined || !abReady) return;
+  rbStartCheck(); rbBank();
+  const now = performance.now(), idle = !$("ab-draft").hidden || !$("ab-page").hidden || !$("rb-page").hidden;
+  if (rl("pilot") && lastAct && now - lastAct.t < 90000 && !idle && !waitLeft()) {
+    const want = Math.min(4, 1 + (rl("hive") >> 1));
+    if (drones.length < want) launchDrones(1, 1, want - drones.length, 25000 * (1 + .08 * rl("relay")));
+  }
+  if (rl("autoult") && !idle && ult.c >= 100 && ultLv(abState.ue) && !waitLeft()) {
+    const id = abState.ue;
+    if (ULT[id].target) {
+      const o = lastAct ? [lastAct.x, lastAct.y] : [Math.round(camX), Math.round(camY)], p = nearestFront(o[0], o[1], 14);
+      if (p) runUlt(id, p[0], p[1]);
+    } else runUlt(id);
+  }
+  const can = rbCan(), g = rbGain();
+  abText("abh-rbs", rb.n || rb.e ? `🔥 Rebirth ${rb.n} · ${rb.e} echoes` : "");
+  const b = $("abh-rb");
+  if (b.hidden === can) b.hidden = !can;
+  if (can) abText("abh-rb", `🔥 REBIRTH READY · +${g} ✦`);
+}
+function droneLink(id) {
+  drones.slice(0, 4).forEach((d, i) => setTimeout(() => {
+    if (!d.el.isConnected) return;
+    runActive(id, Math.round(d.x), Math.round(d.y), { free: true, boost: -2 });
+  }, 350 + i * 260));
+}
+
+// ----- the rebirth page -----
+function rbOpen() {
+  if (!AB_ON || !$("rb-page").hidden) return;
+  if ($("ab-page").hidden) abPause();
+  rbLoad();
+  if (!rbBuilt) rbBuild();
+  rbRender();
+  const pg = $("rb-page");
+  pg.classList.remove("rb-in"); pg.hidden = false; void pg.offsetWidth; pg.classList.add("rb-in");
+  pg.scrollTop = 0;
+  const sc = $("rb-scroll");
+  sc.scrollLeft = (sc.scrollWidth - sc.clientWidth) / 2;
+}
+function rbClose() {
+  if ($("rb-page").hidden) return;
+  $("rb-modal").hidden = true;
+  $("rb-page").hidden = true;
+  if ($("ab-page").hidden) abResume(); else abRenderTree();
+}
+function rbBuild() {
+  rbBuilt = true;
+  const grid = $("rb-grid"), svg = $("rb-lines");
+  svg.setAttribute("viewBox", `0 0 ${RB_COLS} ${RB_ROWS}`); svg.setAttribute("preserveAspectRatio", "none");
+  grid.style.width = RB_COLS * RB_CW + "px"; grid.style.height = RB_ROWS * RB_CH + "px";
+  for (const n of RB_NODES) {
+    n.lines = n.req.map(([pid, pl]) => {
+      const p = RBN[pid], line = document.createElementNS(SVGNS, "line");
+      line.setAttribute("x1", p.c + .5); line.setAttribute("y1", p.r + .5); line.setAttribute("x2", n.c + .5); line.setAttribute("y2", n.r + .5);
+      line.style.setProperty("--c", RB_BR[p.br][1]);
+      svg.append(line);
+      return [line, pid, pl];
+    });
+  }
+  for (const n of RB_NODES) {
+    const b = abEl("button", "rbn" + (n.max === 1 && n.c0 >= 40 ? " cap" : ""));
+    b.style.left = n.c * RB_CW + 6 + "px"; b.style.top = n.r * RB_CH + 8 + "px";
+    b.style.setProperty("--c", RB_BR[n.br][1]); b.style.setProperty("--r", n.r);
+    b.dataset.id = n.id;
+    b.append(abEl("span", "ico", n.icon), abEl("span", "nm", n.name), abEl("span", "lvt", ""));
+    b.onclick = () => { rbSel = n.id; rbRender(); };
+    n.el = b; grid.append(b);
+  }
+}
+function rbRender() {
+  if (!rb) return;
+  $("rb-e").textContent = `🔥 ${rb.e} echo${rb.e === 1 ? "" : "es"}`;
+  $("rb-info").textContent = `${rb.n} rebirth${rb.n === 1 ? "" : "s"} · ${rb.tot} echoes earned in all · this run: ${abState.dUsed} drafts`;
+  const can = rbCan(), g = rbGain(), go = $("rb-go");
+  go.disabled = !can;
+  go.textContent = can ? `🔥 REBIRTH · +${g} echoes` : `🔥 Rebirth unlocks at ${rbMin()} drafts (you have ${abState.dUsed})`;
+  for (const n of RB_NODES) {
+    const l = rl(n.id), ok = rbReqOk(n), buy = ok && l < n.max && rb.e >= rbCost(n);
+    n.el.className = "rbn" + (n.max === 1 && n.c0 >= 40 ? " cap" : "") + (l >= n.max ? " max" : l ? " own" : ok ? " open" : " locked") + (buy ? " buy" : "") + (rbSel === n.id ? " sel" : "");
+    n.el.querySelector(".lvt").textContent = n.max === 1 ? (l ? "✔" : "") : `${l}/${n.max}`;
+    n.el.setAttribute("aria-label", `${n.name}, level ${l} of ${n.max}${ok ? "" : ", locked"}`);
+    for (const [line, pid, pl] of n.lines) line.classList.toggle("lit", rl(pid) >= pl);
+  }
+  const d = $("rb-detail");
+  if (!rbSel) { d.replaceChildren(abEl("div", "", "Tap an upgrade to see what it does. Echoes come from rebirthing, and every upgrade stays with you across rebirths and weeks.")); return; }
+  const n = RBN[rbSel], l = rl(n.id), cost = rbCost(n), ok = rbReqOk(n);
+  const lines = [abEl("b", "", `${n.icon} ${n.name}`), abEl("span", "", n.max === 1 ? (l ? " · learned" : "") : ` · level ${l} / ${n.max}`), abEl("div", "", n.flavor)];
+  const fx = abEl("div", "fx");
+  if (l >= n.max) fx.append(abEl("b", "", n.fx(l)), " (maxed)");
+  else if (l) fx.append(abEl("b", "", n.fx(l)), " → ", abEl("b", "", n.fx(l + 1)));
+  else fx.append(abEl("b", "", n.fx(1)));
+  lines.push(fx);
+  const btn = abEl("button", "", l >= n.max ? "Maxed" : !ok ? "Locked" : `Upgrade · ${cost} echo${cost === 1 ? "" : "es"}`);
+  btn.disabled = l >= n.max || !ok || rb.e < cost; btn.onclick = () => rbBuy(n.id);
+  if (!ok) lines.push(abEl("div", "need", "🔒 Needs " + n.req.filter(([id, q]) => rl(id) < q).map(([id, q]) => `${RBN[id].name} level ${q}`).join(" and ")));
+  d.replaceChildren(...lines, btn);
+}
+function rbBuy(id) {
+  const n = RBN[id];
+  if (!rb || !n || rl(id) >= n.max || !rbReqOk(n)) return;
+  const cost = rbCost(n);
+  if (rb.e < cost) return;
+  rb.e -= cost; rb.up[id] = rl(id) + 1;
+  rbSave(); sound("pick"); hud();
+  const e = n.el;
+  rbRender();
+  e.classList.remove("lvup"); void e.offsetWidth; e.classList.add("lvup");
+  const r = e.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2, col = RB_BR[n.br][1];
+  abShock(cx, cy, col, .8); burst(cx, cy, [col, "#ffffff", "#facc15"], 22);
+  if (n.max === 1 || rl(id) >= n.max) { screenFlash(col, .12); }
+}
+
+// ----- hold to rebirth -----
+let rbHoldT = 0;
+function rbHoldBegin() {
+  if (!rbCan() || rbHoldT) return;
+  const f = $("rb-hold").firstElementChild;
+  f.style.transition = "transform 1200ms linear"; f.style.transform = "scaleX(1)";
+  rbHoldT = setTimeout(() => { rbHoldT = 0; rbDo(); }, 1200);
+}
+function rbHoldEnd() {
+  clearTimeout(rbHoldT); rbHoldT = 0;
+  const f = $("rb-hold").firstElementChild;
+  f.style.transition = "transform 200ms var(--ease-out)"; f.style.transform = "scaleX(0)";
+}
+function rbAsk() {
+  if (!rbCan()) return;
+  const g = rbGain(), interest = Math.min(15, Math.floor(rb.e * .02 * rl("vault")));
+  $("rb-gainline").textContent = `You will earn ${g}${interest ? " + " + interest + " interest" : ""} echoes.`;
+  $("rb-modal").hidden = false;
+  $("rb-hold").focus();
+}
+
+// ----- the rebirth itself -----
+function rbDo() {
+  if (!rbCan()) return;
+  rbBusy = true;
+  const gain = rbGain(), interest = Math.min(15, Math.floor(rb.e * .02 * rl("vault"))), n = rb.n + 1;
+  rbHoldEnd(); $("rb-modal").hidden = true;
+  rbCinematic(n, gain + interest, () => { // the reset happens while the screen is covered
+    const keep = {}, k = rl("keeper");
+    if (k) {
+      const best = ABILITIES.filter(a => !a.ult && lv(a.id) > 0).sort((a, b) => lv(b.id) - lv(a.id))[0];
+      if (best) keep[best.id] = Math.min(k, lv(best.id));
+    }
+    abState = { abil: keep, sp: 0, dUsed: 0, act: {}, fb: myStats().flags, fu: 0, hs: 0, ...(abState.ct ? { ct: abState.ct } : {}), ...(abState.mc ? { mc: abState.mc } : {}) };
+    rb.n = n; rb.e += gain + interest; rb.tot += gain; rb.pe = 0; rb.pw = String(WEEK);
+    Object.assign(perk, { charm: false, od: 0, aegis: 0, frenzy: 0, frenzyN: 0, gambitN: 0, bulwark: 0, undy: 0, ts: 0, asc: 0, odCool: 0 });
+    rush = { h: 0, t: performance.now(), peak: rush.peak }; ult.c = 0; lastRun = null; rbUseN = 0;
+    for (const q in cd) delete cd[q];
+    setAim(null);
+    rbSave(); abCommit(); rbStartCheck(); rbRender(); ultSync(); lifeAdd("rebirths", 1);
+  }, () => { rbBusy = false; rbRender(); });
+}
+function rbCinematic(n, gain, reset, done) {
+  const box = $("rb-fx"), red = REDUCE.matches;
+  box.replaceChildren();
+  const glow = abEl("div", "rb-glow"), t = abEl("div", "rb-title", "REBIRTH"), s = abEl("div", "rb-sub", `#${n}`), g = abEl("div", "rb-gain", "+0 ✦");
+  box.append(glow, t, s, g); box.hidden = false;
+  sound("tier"); navigator.vibrate?.([20, 40, 60]);
+  const cx = innerWidth / 2, cy = innerHeight / 2;
+  box.animate([{ opacity: 0 }, { opacity: 1 }], { duration: red ? 300 : 260, easing: EASE, fill: "forwards" });
+  if (!red) {
+    glow.animate([{ opacity: .9, transform: "scale(.3)" }, { opacity: 0, transform: "scale(1.8)" }], { duration: 1500, delay: 120, easing: EASE, fill: "backwards" });
+    setTimeout(() => { abShock(cx, cy, "#fb923c", 1.5); burst(cx, cy, ["#fb923c", "#facc15", "#ffffff"], 40); }, 200);
+    setTimeout(() => { abShock(cx, cy, "#facc15", 1.1); sound("found"); }, 520);
+    for (const [el, dl] of [[t, 240], [s, 360], [g, 520]]) el.animate([{ opacity: 0, transform: "translateY(14px) scale(.96)" }, { opacity: 1, transform: "none" }], { duration: 420, delay: dl, easing: EASE, fill: "backwards" });
+  }
+  setTimeout(reset, 380);
+  const t0 = performance.now() + (red ? 0 : 600), dur = red ? 1 : 900;
+  const count = () => {
+    const p = Math.min(1, Math.max(0, (performance.now() - t0) / dur)), e = 1 - Math.pow(1 - p, 3);
+    g.textContent = `+${Math.round(gain * e)} ✦ echoes`;
+    if (p < 1) requestAnimationFrame(count);
+  };
+  requestAnimationFrame(count);
+  setTimeout(() => {
+    box.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 400, easing: EASE, fill: "forwards" }).onfinish = () => { box.hidden = true; box.getAnimations().forEach(a => a.cancel()); done(); };
+  }, red ? 1700 : 2700);
+}
+
+// ----- wiring -----
+function rbWire() {
+  $("rb-open").onclick = rbOpen;
+  $("abh-rb").onclick = rbOpen;
+  $("rb-close").onclick = rbClose;
+  $("rb-go").onclick = rbAsk;
+  $("rb-cancel").onclick = () => { rbHoldEnd(); $("rb-modal").hidden = true; };
+  const h = $("rb-hold");
+  h.addEventListener("pointerdown", e => { e.preventDefault(); rbHoldBegin(); });
+  for (const ev of ["pointerup", "pointerleave", "pointercancel"]) h.addEventListener(ev, rbHoldEnd);
+  h.addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && !e.repeat) { e.preventDefault(); rbHoldBegin(); } });
+  h.addEventListener("keyup", e => { if (e.key === "Enter" || e.key === " ") rbHoldEnd(); });
+  addEventListener("keydown", e => {
+    if (e.key !== "Escape") return;
+    if (!$("rb-modal").hidden) { rbHoldEnd(); $("rb-modal").hidden = true; }
+    else if (!$("rb-page").hidden) rbClose();
+  });
+}
+rbWire();
+
 $("ult").onclick = fireUlt;
 if (AB_ON) { setInterval(abHud, 500); setInterval(abTick, 500); } // keeps the power-up timers ticking
 
@@ -2206,7 +2612,7 @@ function save(changes, points, flags, note = "", wrongFlag = false) {
       const [pm] = rushMult();
       points = Math.round(points * pm * od() * extraMult(.02 * lv("resonance") * Math.min(streak, 15)));
       if (Math.random() < .03 * lv("crit")) { points *= 4; note = "🌟 CRIT FLAG ×4!"; }
-      if ((myStats().flags + 1) % 25 === 0) { abState.sp++; abCommit(); setTimeout(() => { pop("✦ +1 skill point", "#fde047"); burstAt("abhud", ["#fde047", "#ffffff"], 10); }, 500); }
+      if ((myStats().flags + 1) % spEvery() === 0) { abState.sp++; abCommit(); setTimeout(() => { pop("✦ +1 skill point", "#fde047"); burstAt("abhud", ["#fde047", "#ffffff"], 10); }, 500); }
     }
   } else if (bad && AB_ON) points = Math.round(points * (1 - .2 * lv("forgive")));
   if (AB_ON && joined) { points = abBoost(points, flags, tiles, booms, bad, free); if (boostNote) { note = boostNote; boostNote = ""; } }
@@ -2567,7 +2973,7 @@ function allStats() { // lifetime totals across every map, dailies included
   total.score += Math.round(((la.score || 0) + (S.score || 0)) / 8);
   total.earned += Math.round(((la.earned || 0) + (S.earned || 0)) / 8);
   total.abil = (la.earned || 0) + (S.earned || 0);
-  total.miss = (la.miss || 0) + (S.miss || 0); total.ults = (la.ults || 0) + (S.ults || 0); total.acts = (la.acts || 0) + (S.acts || 0);
+  total.miss = (la.miss || 0) + (S.miss || 0); total.ults = (la.ults || 0) + (S.ults || 0); total.acts = (la.acts || 0) + (S.acts || 0); total.rebirths = rb ? rb.n : 0;
   return total;
 }
 const unlocked = type => !!UNLOCKS[type] && UNLOCKS[type].ok(allStats());
@@ -2620,6 +3026,9 @@ const ACHIEVEMENTS = [
   { title: "Finisher", how: "Fire 10 ultimates", ok: p => p.ults >= 10 },
   { title: "Warlord", how: "Fire 50 ultimates", ok: p => p.ults >= 50 },
   { title: "Conduit", how: "Use 100 active abilities", ok: p => p.acts >= 100 },
+  { title: "Reborn", how: "Rebirth 1 time", ok: p => p.rebirths >= 1 },
+  { title: "Eternal", how: "Rebirth 10 times", ok: p => p.rebirths >= 10 },
+  { title: "Transcendent", how: "Rebirth 25 times", ok: p => p.rebirths >= 25 },
 ];
 // chosenTitle: "" = newest achievement, "none" = show rank, or an earned title
 let chosenTitle = load("msTitle", "");
@@ -3721,11 +4130,11 @@ custom.append($("colors"), $("flags"), heading("Theme"), $("theme"), $("themes")
 $("play").before(custom);
 $("maps").hidden = true;
 // the unlock rules are written as text, so read the number and the stat out of them
-const STAT_WORD = { earned: "points earned", flags: "flags", tiles: "tiles opened", booms: "mines hit", tpm: "tiles per minute", daily: "dailies", abil: "ability-map points", miss: "missions done", ults: "ultimates fired", acts: "abilities used" };
+const STAT_WORD = { earned: "points earned", flags: "flags", tiles: "tiles opened", booms: "mines hit", tpm: "tiles per minute", daily: "dailies", abil: "ability-map points", miss: "missions done", ults: "ultimates fired", acts: "abilities used", rebirths: "rebirths" };
 function needOf(how) {
   if (/Free|Be #1/.test(how)) return null;
   const num = Number(((how.match(/[\d,]+/) || ["1"])[0]).replace(/,/g, "")) || 1;
-  const st = /mission/i.test(how) ? "miss" : /ultimate/i.test(how) ? "ults" : /active abilit/i.test(how) ? "acts" : /ability/i.test(how) ? "abil" : /mine/i.test(how) ? "booms"
+  const st = /rebirth/i.test(how) ? "rebirths" : /mission/i.test(how) ? "miss" : /ultimate/i.test(how) ? "ults" : /active abilit/i.test(how) ? "acts" : /ability/i.test(how) ? "abil" : /mine/i.test(how) ? "booms"
     : /tile/i.test(how) ? "tiles" : /TPM/i.test(how) ? "tpm" : /flag/i.test(how) ? "flags" : /daily|dailies/i.test(how) ? "daily" : /earn/i.test(how) ? "earned" : null;
   return st ? [st, num] : null;
 }
@@ -3866,8 +4275,14 @@ if (ref) {
 
 // ===== news =====
 // To post an update: add an entry at the TOP of NEWS and change NEWS_VERSION to today's date.
-const NEWS_VERSION = "2026-12-14-ultimate";
+const NEWS_VERSION = "2026-12-14-rebirth";
 const NEWS = [
+  { date: "Dec 14, 2026", title: "REBIRTH: the slow burn", items: [
+    "SLOWER DRAFTS: every draft now costs more flags than the one before, so getting stronger is a real climb.",
+    "REBIRTH: once you have taken enough drafts, rebirth to wipe the run and earn echoes. Echoes buy upgrades you keep forever.",
+    "THE REBIRTH TREE: 33 connected upgrades. Faster drafts, head starts, permanent points, and automation: companion drones, Drone Link (drones cast your abilities), Singularity and an Auto Ultimate.",
+    "WEEKLY REBIRTH: if the week ends before you rebirth, your run still pays out its echoes.",
+    "3 new titles for rebirthing: Reborn, Eternal and Transcendent."] },
   { date: "Dec 14, 2026", title: "Ability Map: the big update", items: [
     "ULTIMATES: a new meter fills as you play well. Press R to unleash Armageddon, Time Stop, Thunderlord, Drone Legion or Ascension. Learn them in the tree page.",
     "8 CAPSTONES: every tree now ends in an ultimate upgrade (3 skill points) that changes how the game plays.",
