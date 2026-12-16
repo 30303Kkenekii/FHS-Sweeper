@@ -640,6 +640,17 @@ body.chat-open #abar{display:none}
 @keyframes glow-hue{to{filter:hue-rotate(360deg)}}
 body:is([data-rush="7"],[data-rush="8"],[data-rush="9"],[data-rush="10"],[data-rush="11"]) #rush-glow{animation:glow-beat var(--beat) ease-in-out infinite,glow-hue 2.4s linear infinite}
 @media (max-width:600px){.qte{bottom:230px}}
+/* ----- Low quality (body.lq): no endless animations, no glows, no big blurred layers ----- */
+#ab-aura{width:125vmax;height:125vmax;margin:-62.5vmax 0 0 -62.5vmax;contain:strict} /* still covers any screen while it turns, with 40% fewer pixels */
+#qual{min-width:0}
+body.lq *,body.lq *::before,body.lq *::after{animation-iteration-count:1!important}
+body.lq #ab-aura,body.lq .snow{display:none!important}
+body.lq .drone{text-shadow:none}
+body.lq .drone .db,body.lq #abh-go,body.lq #abar .slot.aim,body.lq #ult.ready,body.lq #ult.ready .ui,body.lq .abg line.lit,body.lq #rush #r-fill,body.lq #rush-glow{animation:none!important}
+body.lq #abh-go::after,body.lq .abn.ready::after,body.lq .skin::after,body.lq .skin::before,body.lq #ult.ready::after,body.lq .abn.ult::before{display:none!important}
+body.lq[data-rush]:not([data-rush="0"]):not([data-rush="1"]) #rush-glow{opacity:.3}
+body.lq .ic,body.lq .ico,body.lq .ui,body.lq .pu-rise,body.lq .meteor{filter:none!important}
+body.lq .mega,body.lq #ab-intro b{text-shadow:2px 2px 0 #000}
 </style>
 </head>
 <body>
@@ -662,7 +673,7 @@ body:is([data-rush="7"],[data-rush="8"],[data-rush="9"],[data-rush="10"],[data-r
 </div>
 <div id="board" class="panel"></div>
 <div id="btns" class="panel">
-  <button id="flag" data-label="Mode" title="Switch between digging and flagging">⛏️ Dig</button><button id="out" data-label="Zoom out" title="Zoom out">−</button><button id="in" data-label="Zoom in" title="Zoom in">+</button><button id="mute" data-label="Sound" title="Turn sound on or off"></button><button id="home" data-label="Start" title="Jump back to the green square">🎯</button><button id="open-stats" data-label="Leaderboard" title="All leaderboards">📊</button><button id="theme" data-label="Theme" title="Change colors">🎨</button><button id="chat-btn" data-label="Chat" title="Global and map chat">💬</button><button id="list-btn" data-label="Players" title="Who is online">👥</button><button id="find" data-label="Find last" title="Show the last safe squares" hidden>🔍</button><button id="news-btn" data-label="News" title="What's new">📰</button><button id="ab-btn" data-label="Abilities" title="Your ability trees" hidden>🌳</button><button id="edit" data-label="Account" title="Flags, themes, titles and password">👤</button>
+  <button id="flag" data-label="Mode" title="Switch between digging and flagging">⛏️ Dig</button><button id="out" data-label="Zoom out" title="Zoom out">−</button><button id="in" data-label="Zoom in" title="Zoom in">+</button><button id="mute" data-label="Sound" title="Turn sound on or off"></button><button id="qual" data-label="Quality" title="Graphics quality: Auto, Low or High"></button><button id="home" data-label="Start" title="Jump back to the green square">🎯</button><button id="open-stats" data-label="Leaderboard" title="All leaderboards">📊</button><button id="theme" data-label="Theme" title="Change colors">🎨</button><button id="chat-btn" data-label="Chat" title="Global and map chat">💬</button><button id="list-btn" data-label="Players" title="Who is online">👥</button><button id="find" data-label="Find last" title="Show the last safe squares" hidden>🔍</button><button id="news-btn" data-label="News" title="What's new">📰</button><button id="ab-btn" data-label="Abilities" title="Your ability trees" hidden>🌳</button><button id="edit" data-label="Account" title="Flags, themes, titles and password">👤</button>
 </div>
 <div id="rush-glow" aria-hidden="true"></div>
 <div id="rush" class="panel" data-tier="0" aria-hidden="true">
@@ -1120,7 +1131,26 @@ let mutes = {}, finding = false, leftSet = new Set(); // chat mutes and the "fin
 const bubbles = new Map(); // player id -> latest chat message
 // ===== motion =====
 // Digging happens constantly, so tile motion is short and quiet. Rare moments (mines) get more.
-const REDUCE = matchMedia("(prefers-reduced-motion: reduce)");
+// ----- graphics quality: Auto (watches the frame rate) / Low / High. Low acts like "reduce motion" plus lighter drawing. -----
+const _RM = matchMedia("(prefers-reduced-motion: reduce)");
+const LOWSPEC = () => (navigator.hardwareConcurrency || 8) <= 2 || (navigator.deviceMemory || 8) <= 2;
+var qmode = (() => { try { const v = JSON.parse(localStorage.getItem("msQ")); return v === "low" || v === "high" ? v : "auto"; } catch (e) { return "auto"; } })();
+var autoLow = (() => { try { return JSON.parse(localStorage.getItem("msQAuto")) === true; } catch (e) { return false; } })();
+var LQ = qmode === "low" || (qmode === "auto" && (autoLow || LOWSPEC()));
+const REDUCE = { get matches() { return LQ || _RM.matches; } };
+const cvDpr = () => LQ ? 1 : Math.min(devicePixelRatio || 1, 2);
+const fpsT = {}; let fpsBad = 0;
+function fpsNote(src, now) { // Auto mode: if frames keep arriving slower than ~33 per second, switch to Low by itself
+  if (LQ || qmode !== "auto" || document.hidden) return;
+  const f = fpsT[src] || (fpsT[src] = { last: 0, sum: 0, n: 0 }), dt = now - f.last;
+  f.last = now;
+  if (dt < 6 || dt > 120) return;
+  f.sum += dt;
+  if (++f.n < 100) return;
+  const avg = f.sum / f.n; f.sum = f.n = 0;
+  fpsBad = avg > 30 ? fpsBad + 1 : 0;
+  if (fpsBad >= 2) { autoLow = true; try { localStorage.setItem("msQAuto", "true"); } catch (e) {} applyQuality(); pop("🐢 Slow frames: Low quality is on. The 🐢 button changes it.", "#facc15"); }
+}
 const FINE = matchMedia("(hover: hover) and (pointer: fine)");
 function bezier(x1, y1, x2, y2) { // a real cubic-bezier, so canvas motion matches the CSS curves
   const cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx;
@@ -1315,7 +1345,7 @@ const fxc = document.createElement("canvas"); fxc.id = "fxc";
 document.body.append(fxc);
 const fxg = fxc.getContext("2d");
 let fxP = [], fxB = [], fxRaf = 0, fxD = 1;
-function fxSize() { fxD = Math.min(devicePixelRatio || 1, 1.5); fxc.width = Math.round(innerWidth * fxD); fxc.height = Math.round(innerHeight * fxD); }
+function fxSize() { fxD = LQ ? 1 : Math.min(devicePixelRatio || 1, 1.5); fxc.width = Math.round(innerWidth * fxD); fxc.height = Math.round(innerHeight * fxD); }
 addEventListener("resize", fxSize); fxSize();
 function fxKick() { if (!fxRaf) fxRaf = requestAnimationFrame(fxLoop); }
 function fxLoop(now) {
@@ -1347,7 +1377,9 @@ function fxLoop(now) {
     const a = u < .3 ? 1 : 1 - (u - .3) / .7;
     fxg.beginPath(); fxg.moveTo(b.pts[0][0], b.pts[0][1]);
     for (let k = 1; k < b.pts.length; k++) fxg.lineTo(b.pts[k][0], b.pts[k][1]);
-    fxg.strokeStyle = b.col; fxg.globalAlpha = .35 * a; fxg.lineWidth = b.w + 5; fxg.stroke();
+    fxg.strokeStyle = b.col;
+    if (LQ) { fxg.globalAlpha = a; fxg.lineWidth = b.w; fxg.stroke(); continue; } // Low: one stroke instead of three
+    fxg.globalAlpha = .35 * a; fxg.lineWidth = b.w + 5; fxg.stroke();
     fxg.globalAlpha = a; fxg.lineWidth = b.w; fxg.stroke();
     fxg.strokeStyle = "#fff"; fxg.globalAlpha = .8 * a; fxg.lineWidth = Math.max(1, b.w * .4); fxg.stroke();
   }
@@ -1436,7 +1468,8 @@ function rushTick() {
   rushText("r-mult", `PTS ×${pm}\nMINES ×${mm}`);
   const idle = (now - rush.t) / 1000 - rushHold();
   rushText("r-drain", h <= 0 ? "" : abHold ? "⏸ PAUSED" : idle <= 0 ? "▶ HOLD IT" : `▼ −${(rushBase() + rushAccel(h) * h).toFixed(1)}/s`);
-  if (h > 0) rushRaf = requestAnimationFrame(rushTick);
+  fpsNote("r", now);
+  if (h > 0) rushRaf = LQ ? setTimeout(() => { rushRaf = requestAnimationFrame(rushTick); }, 90) : requestAnimationFrame(rushTick);
 }
 function rushAnnounce(text, color, size) { // the big word that slams in for a moment
   const b = $("rush-banner");
@@ -2110,7 +2143,7 @@ function barTick() {
   if (scan) { if (now < scan.until) busy = true; else scan = null; draw(); }
   if (beacon) { if (now < beacon.until) busy = true; else beacon = null; draw(); }
   if (sense) { if (now < sense.until) busy = true; else sense = null; draw(); }
-  if (busy) barRaf = requestAnimationFrame(barTick);
+  if (busy) barRaf = LQ ? setTimeout(() => { barRaf = requestAnimationFrame(barTick); }, 90) : requestAnimationFrame(barTick);
 }
 function setAim(id) {
   aimId = id;
@@ -2349,8 +2382,16 @@ let fxScale = 1; // drones score half, so they help without playing the game for
 const extraMult = (res = 0) => Math.min(1.5 + (mast("tempo", 2) ? .15 : 0) + (lv("dilate") ? .1 : 0), 1 + tempo.x + (frenzyOn() ? .3 : 0) + res); // Tempo, Frenzy and Resonance add up and stop at x1.5
 const bonusMult = () => rushMult()[0] * od();
 // a square you could reach: unopened and touching something opened (or about to be)
-const isFront = (x, y, extra) => inside(x, y) && !cells.has(x + "_" + y) && !(extra && extra[x + "_" + y]) &&
-  ((x === MID && y === MID) || around(x, y).some(([a, b]) => cells.has(a + "_" + b) || (extra && extra[a + "_" + b])));
+const isFront = (x, y, extra) => { // (no arrays made here: drones and bolts ask this thousands of times)
+  if (!inside(x, y) || cells.has(x + "_" + y) || (extra && extra[x + "_" + y])) return false;
+  if (x === MID && y === MID) return true;
+  for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) {
+    if (!(dx || dy) || !inside(x + dx, y + dy)) continue;
+    const k = (x + dx) + "_" + (y + dy);
+    if (cells.has(k) || (extra && extra[k])) return true;
+  }
+  return false;
+};
 const tempo = { last: 0, stack: 0, x: 0 };
 function tempoStep() { // Quickfire, Momentum and Adrenaline: moves in quick succession
   const now = performance.now(), fast = tempo.last && now - tempo.last < (lv("dilate") ? 2400 : mast("tempo", 1) ? 1500 : 1200);
@@ -2360,7 +2401,7 @@ function tempoStep() { // Quickfire, Momentum and Adrenaline: moves in quick suc
   if (tempo.x >= .1 && tempo.stack && tempo.stack % 5 === 0) pop(`🏎️ Tempo +${Math.round(tempo.x * 100)}%`, "#fde047");
 }
 function bolt(pts, col, w = 3) { // a crackling line on the screen
-  if (fxB.length > 36) return;
+  if (fxB.length > (LQ ? 10 : 36)) return;
   const out = [];
   pts.forEach((p, i) => {
     out.push(p);
@@ -2437,12 +2478,13 @@ function afterFlag(x, y) { // passives that fire when you flag a mine
 }
 // ----- drones -----
 const drones = [];
-let droneRaf = 0;
+let droneRaf = 0, droneLast = 0;
+const droneCap = () => LQ ? 10 : 32;
 function launchDrones(l, el, nOver, durOver) {
   const n = nOver || Math.min(5, [1, 1, 2, 2, 3][el - 1] + ((lv("bay") + 1) >> 1)), dur = durOver || (10 + 4 * el) * 1000 * (1 + .15 * lv("bay")) * (1 + .08 * rl("relay")), now = performance.now();
   const ox = lastAct ? lastAct.x : Math.round(camX), oy = lastAct ? lastAct.y : Math.round(camY);
   for (let i = 0; i < n; i++) {
-    if (drones.length >= 32) break; // more than this only costs frames
+    if (drones.length >= droneCap()) break; // more than this only costs frames
     const e = abEl("div", "drone d" + l);
     e.append(abEl("span", "db", ACT.drone.icons[l - 1]));
     e.firstChild.style.animationDelay = -(Math.random() * 1.2).toFixed(2) + "s";
@@ -2455,10 +2497,13 @@ function launchDrones(l, el, nOver, durOver) {
 function droneTick() {
   droneRaf = 0;
   const now = performance.now();
+  if (LQ && now - droneLast < 45) { if (drones.length) droneRaf = requestAnimationFrame(droneTick); return; } // Low: about 20 moves a second
+  const k = 1 - Math.pow(.88, (droneLast ? Math.min(100, now - droneLast) : 16.7) / 16.7); droneLast = now;
+  fpsNote("k", now);
   for (let i = drones.length - 1; i >= 0; i--) {
     const d = drones[i];
     if (now > d.until) { const [px, py] = cellScreen(d.x, d.y); burst(px, py, skinCols(d.l), 8); d.el.remove(); drones.splice(i, 1); continue; }
-    d.x += (d.tx - d.x) * .12; d.y += (d.ty - d.y) * .12;
+    d.x += (d.tx - d.x) * k; d.y += (d.ty - d.y) * k;
     const [sx, sy] = cellScreen(d.x, d.y);
     if (d.px === undefined || Math.abs(sx - d.px) > .4 || Math.abs(sy - d.py) > .4) { d.px = sx; d.py = sy; d.el.style.transform = `translate3d(${Math.round(sx)}px,${Math.round(sy)}px,0) translate(-50%,-50%)`; }
     if (d.hit && now >= d.hit) { d.hit = 0; droneStrike(d); }
@@ -2469,11 +2514,12 @@ function droneTick() {
 function droneSeek(d, now) { // pick the nearest square on the edge of your cleared area (searched ring by ring)
   const cx = Math.round(d.x), cy = Math.round(d.y);
   let best = null, bd = 1e9;
+  const taken = new Set(); for (const o of drones) if (o !== d && o.goal) taken.add(o.goal);
   const test = (dx, dy) => {
     const px = cx + dx, py = cy + dy, dd = dx * dx + dy * dy;
-    if (dd < bd && isFront(px, py) && !drones.some(o => o !== d && o.goal === px + "_" + py)) { bd = dd; best = [px, py]; }
+    if (dd < bd && isFront(px, py) && !taken.has(px + "_" + py)) { bd = dd; best = [px, py]; }
   };
-  for (let r = 0; r <= 14 && !best; r++) {
+  for (let r = 0; r <= (LQ ? 9 : 14) && !best; r++) {
     if (!r) { test(0, 0); continue; }
     for (let k = -r; k <= r; k++) { test(k, -r); test(k, r); }
     for (let k = -r + 1; k < r; k++) { test(-r, k); test(r, k); }
@@ -4083,10 +4129,11 @@ function placeCursors(dt = 0) { // glide other players' cursors instead of jumpi
     }
     const sx = innerWidth / 2 + (c.dx - camX) * zoom, sy = innerHeight / 2 + (c.dy - camY) * zoom;
     const p = players[id] || {}, color = FLAG_COLORS[colorOf(Number(p.flag) || 0)];
-    c.el.style.transform = `translate(${sx}px,${sy}px)`;
-    c.el.querySelector("path").setAttribute("fill", color);
-    c.el.lastChild.style.background = color;
-    c.el.lastChild.textContent = (p.name ? withTitle(p, id) : "player") + abIcons(p) + (c.say && Date.now() < c.until ? ": " + c.say : "");
+    const tr = `translate(${sx}px,${sy}px)`;
+    if (c.tr !== tr) { c.tr = tr; c.el.style.transform = tr; }
+    if (c.col !== color) { c.col = color; c.el.querySelector("path").setAttribute("fill", color); c.el.lastChild.style.background = color; }
+    const lab = (p.name ? withTitle(p, id) : "player") + abIcons(p) + (c.say && Date.now() < c.until ? ": " + c.say : "");
+    if (c.lab !== lab) { c.lab = lab; c.el.lastChild.textContent = lab; } // the page only hears about a change
   }
   return moving;
 }
@@ -4331,40 +4378,13 @@ function drawMine(px, py) {
   g.beginPath(); g.arc(cx, cy, zoom * .23, 0, 7); g.fill();
   g.fillStyle = "#fff"; g.fillRect(cx - zoom * .12, cy - zoom * .12, zoom * .1, zoom * .1);
 }
-function draw() {
-  if (queued) return;
-  queued = true;
-  requestAnimationFrame(() => {
-    queued = false;
-    const now = performance.now();
-    const dt = lastFrame ? Math.min(100, now - lastFrame) : 16;
-    lastFrame = now;
-    if (tween) {
-      const p = (now - tween.t0) / tween.ms, e = easeInOut(Math.min(1, p));
-      const [fx, fy, fz] = tween.from, [tx, ty, tz] = tween.to;
-      camX = fx + (tx - fx) * e; camY = fy + (ty - fy) * e; zoom = fz * Math.pow(tz / fz, e); // zoom in log space
-      if (p >= 1) tween = null;
-    }
-    if (glide) { // after a fast drag the board keeps coasting and slows down
-      camX -= glide.vx * dt / zoom; camY -= glide.vy * dt / zoom;
-      const k = Math.exp(-dt / glide.tau); glide.vx *= k; glide.vy *= k;
-      if (Math.hypot(glide.vx, glide.vy) < .02) glide = null;
-    }
-    if (zoomGoal) { // the wheel eases toward its target, anchored on the pointer
-      const r = zoomGoal.z / zoom;
-      if (Math.abs(Math.log(r)) < .003) { zoomAt(r, zoomGoal.x, zoomGoal.y); zoomGoal = null; }
-      else zoomAt(Math.pow(r, 1 - Math.exp(-dt / 70)), zoomGoal.x, zoomGoal.y);
-    }
-    g.setTransform(Math.min(devicePixelRatio || 1, 2), 0, 0, Math.min(devicePixelRatio || 1, 2), 0, 0);
-    g.fillStyle = T.bg;
-    g.fillRect(0, 0, cv.width, cv.height);
-    g.textAlign = "center";
-    g.textBaseline = "middle";
-    g.font = `bold ${zoom * .7}px "Courier New", monospace`;
-    const left = camX - innerWidth / 2 / zoom, top = camY - innerHeight / 2 / zoom;
-    const far = zoom < 10;
-    if (far) drawOverview(left, top);
-    for (let x = Math.floor(left); !far && x < left + innerWidth / zoom; x++)
+// ----- the squares, drawn once and copied while nothing changes -----
+var boardVer = 0, layer = null, layerSig = "", layerHave = false;
+(function () { // any change to the squares bumps the version
+  for (const m of ["set", "delete", "clear"]) { const f = cells[m]; cells[m] = function () { boardVer++; return f.apply(this, arguments); }; }
+})();
+function drawCells(left, top, now, dpr) {
+    for (let x = Math.floor(left); x < left + innerWidth / zoom; x++)
       for (let y = Math.floor(top); y < top + innerHeight / zoom; y++) {
         if (!inside(x, y)) continue;
         const key = x + "_" + y, v = cells.get(key), px = (x - left) * zoom, py = (y - top) * zoom;
@@ -4387,9 +4407,11 @@ function draw() {
         g.fillStyle = T.grid; g.fillRect(px, py, zoom, zoom);
         g.fillStyle = v === BOOM ? "#f00" : T.open;
         g.fillRect(px + 1, py + 1, zoom - 1, zoom - 1);
-        const edge = Math.max(1, zoom * .06); // a faint inner edge so opened squares sit below the surface
-        g.fillStyle = "rgba(0,0,0,.07)";
-        g.fillRect(px + 1, py + 1, zoom - 1, edge); g.fillRect(px + 1, py + 1, edge, zoom - 1);
+        if (!LQ) { // a faint inner edge so opened squares sit below the surface
+          const edge = Math.max(1, zoom * .06);
+          g.fillStyle = "rgba(0,0,0,.07)";
+          g.fillRect(px + 1, py + 1, zoom - 1, edge); g.fillRect(px + 1, py + 1, edge, zoom - 1);
+        }
         if (v === BOOM) {
           if (a && a.kind === "boom" && p < 1) {
             const e = easeOut(Math.max(0, p));
@@ -4414,6 +4436,62 @@ function draw() {
           g.restore();
         }
       }
+}
+function drawBoard(left, top, now, dpr) { // returns after the squares are on the canvas
+  const pr = AB_ON ? 1 + .08 * rl("luck") + .10 * lv("treasure") + (mast("fortune", 1) ? .2 : 0) : 0; // hidden power-up icons follow this
+  const sig = anims.size ? "" : boardVer + "|" + pr + "|" + camX + "|" + camY + "|" + zoom + "|" + cv.width + "x" + cv.height + "|" + themeName + "|" + pressKey + "|" + AB_ON;
+  if (!sig) { layerHave = false; layerSig = ""; return drawCells(left, top, now, dpr); } // squares are animating: draw every frame
+  if (sig === layerSig && layerHave) { // nothing changed since the copy was taken
+    g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(layer, 0, 0); g.restore();
+    return;
+  }
+  drawCells(left, top, now, dpr);
+  if (sig === layerSig) { // the second identical frame: keep a copy (a drag or a zoom never pays for one)
+    if (!layer) layer = document.createElement("canvas");
+    if (layer.width !== cv.width || layer.height !== cv.height) { layer.width = cv.width; layer.height = cv.height; }
+    const lx = layer.getContext("2d"); lx.setTransform(1, 0, 0, 1, 0, 0); lx.clearRect(0, 0, layer.width, layer.height); lx.drawImage(cv, 0, 0);
+    layerHave = true;
+  } else { layerSig = sig; layerHave = false; }
+}
+function draw() {
+  if (queued) return;
+  queued = true;
+  requestAnimationFrame(drawFrame);
+}
+function drawFrame() {
+    queued = false;
+    const now = performance.now();
+    if (LQ && lastFrame && now - lastFrame < 28) { draw(); return; } // Low: about 30 frames a second
+    fpsNote("d", now);
+    const dt = lastFrame ? Math.min(100, now - lastFrame) : 16;
+    lastFrame = now;
+    if (tween) {
+      const p = (now - tween.t0) / tween.ms, e = easeInOut(Math.min(1, p));
+      const [fx, fy, fz] = tween.from, [tx, ty, tz] = tween.to;
+      camX = fx + (tx - fx) * e; camY = fy + (ty - fy) * e; zoom = fz * Math.pow(tz / fz, e); // zoom in log space
+      if (p >= 1) tween = null;
+    }
+    if (glide) { // after a fast drag the board keeps coasting and slows down
+      camX -= glide.vx * dt / zoom; camY -= glide.vy * dt / zoom;
+      const k = Math.exp(-dt / glide.tau); glide.vx *= k; glide.vy *= k;
+      if (Math.hypot(glide.vx, glide.vy) < .02) glide = null;
+    }
+    if (zoomGoal) { // the wheel eases toward its target, anchored on the pointer
+      const r = zoomGoal.z / zoom;
+      if (Math.abs(Math.log(r)) < .003) { zoomAt(r, zoomGoal.x, zoomGoal.y); zoomGoal = null; }
+      else zoomAt(Math.pow(r, 1 - Math.exp(-dt / 70)), zoomGoal.x, zoomGoal.y);
+    }
+    const dpr = cvDpr();
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.fillStyle = T.bg;
+    g.fillRect(0, 0, cv.width, cv.height);
+    g.textAlign = "center";
+    g.textBaseline = "middle";
+    g.font = `bold ${zoom * .7}px "Courier New", monospace`;
+    const left = camX - innerWidth / 2 / zoom, top = camY - innerHeight / 2 / zoom;
+    const far = zoom < 10;
+    if (far) drawOverview(left, top);
+    else drawBoard(left, top, now, dpr);
     let sliding = false;
     if (hoverKey && hoverKey !== pressKey) { // one soft block that slides from square to square
       const [hx, hy] = hoverKey.split("_").map(Number);
@@ -4482,9 +4560,10 @@ function draw() {
     if (now - lastHud > 120) { lastHud = now; hud(); } // the panels don't need rebuilding every frame
     else setTimeout(draw, 130 - (now - lastHud));
     if (anims.size || moving || tween || glide || zoomGoal || sliding) draw();
-  });
 }
-setInterval(draw, 500);
+let dTick = 0;
+let dBump = 0;
+setInterval(() => { if (document.hidden || (LQ && (dTick ^= 1))) return; if (++dBump % 10 === 0) boardVer++; draw(); }, 500); // a hidden tab has nothing to repaint; Low repaints every second; every few seconds the cached squares are thrown away as a safety net
 
 let down = null, timer = null;
 function cellAt(e) {
@@ -4557,6 +4636,30 @@ function setZoom(f) { zoom = Math.max(Math.min(14, fitZoom()), Math.min(64, zoom
 const muteLabel = () => $("mute").textContent = muted ? "🔇" : "🔊";
 $("mute").onclick = () => { muted = !muted; store("msMuted", muted); muteLabel(); sound("dig"); };
 muteLabel();
+const QNAME = { auto: "Auto", low: "Low", high: "High" };
+function qualUi() {
+  document.body.classList.toggle("lq", LQ);
+  const b = $("qual"); if (!b) return;
+  b.textContent = LQ ? "🐢" : "🚀";
+  b.dataset.label = qmode === "auto" ? (LQ ? "Auto: low" : "Auto: high") : QNAME[qmode];
+  b.title = "Graphics quality: " + QNAME[qmode] + (qmode === "auto" ? (LQ ? ", low right now" : ", high right now") : "") + ". Click to change.";
+}
+function applyQuality() { // a full switch: canvas sizes, drone count and the falling snow all depend on it
+  LQ = qmode === "low" || (qmode === "auto" && (autoLow || LOWSPEC()));
+  qualUi(); fxSize(); if (typeof onresize === "function") onresize();
+  while (drones.length > droneCap()) drones.pop().el.remove();
+  applyTheme(themeName);
+}
+function setQuality(m) {
+  qmode = m; store("msQ", m);
+  if (m === "auto") { autoLow = false; store("msQAuto", false); fpsBad = 0; for (const k in fpsT) delete fpsT[k]; }
+  applyQuality();
+}
+$("qual").onclick = () => {
+  setQuality({ auto: "low", low: "high", high: "auto" }[qmode]);
+  pop(qmode === "auto" ? "Quality: Auto (switches itself)" : qmode === "low" ? "🐢 Quality: Low (fewer effects)" : "🚀 Quality: High", "#facc15");
+};
+qualUi();
 const clampZoom = z => Math.max(Math.min(14, fitZoom()), Math.min(64, z));
 const aim = () => tween ? tween.to : [camX, camY, zoom]; // where the camera is headed, so quick taps stack up
 $("in").onclick = () => { const [x, y, z] = aim(); flyTo(x, y, clampZoom(z * 1.3), 180); };
@@ -4571,7 +4674,7 @@ function applyTheme(name) {
   $("theme").dataset.label = T.label.replace(/^\P{L}+/u, "");
   document.querySelectorAll(".snow").forEach(e => e.remove());
   const fx = { xmas: ["❄", 25], arctic: ["❄", 18], sakura: ["🌸", 16], ember: ["•", 22, "up"], solarflare: ["✦", 18, "up", "#fbbf24"], supernova: ["✦", 24, "", "#67e8f9"] }[name];
-  if (fx) for (let i = 0; i < fx[1]; i++) {
+  if (fx && !LQ) for (let i = 0; i < fx[1]; i++) {
     const f = document.createElement("div");
     f.className = "snow" + (fx[2] ? " " + fx[2] : ""); f.textContent = fx[0];
     f.style.cssText = `left:${Math.random() * 100}vw;font-size:${(fx[2] ? 14 : 8) + Math.random() * 12}px;animation-duration:${7 + Math.random() * 9}s;animation-delay:-${Math.random() * 12}s` + (fx[3] ? ";color:" + fx[3] : fx[2] ? ";color:#fb923c" : "");
@@ -4738,7 +4841,7 @@ $("signout").onclick = async () => {
 
 $("board").hidden = innerWidth < 600;
 onresize = () => {
-  const dpr = Math.min(devicePixelRatio || 1, 2);
+  const dpr = cvDpr();
   cv.width = innerWidth * dpr; cv.height = innerHeight * dpr;
   cv.style.width = innerWidth + "px"; cv.style.height = innerHeight + "px";
   draw();
@@ -5216,8 +5319,12 @@ if (ref) {
 
 // ===== news =====
 // To post an update: add an entry at the TOP of NEWS and change NEWS_VERSION to today's date.
-const NEWS_VERSION = "2026-12-17-cycle";
+const NEWS_VERSION = "2026-12-18-perf";
 const NEWS = [
+  { tab: "Speed", date: "Dec 18, 2026", title: "Runs better on slow laptops", items: [
+    "New 🚀/🐢 button in the bottom bar: graphics quality. Auto (the default) turns Low on by itself if the game keeps running slowly. You can also force Low or High.",
+    "Low quality: about 30 frames a second, a sharper-but-smaller picture, no particles, flashes, shakes or snow, no glows, and drones are capped at 10 and move less often. Points and abilities are exactly the same.",
+    "Everyone: the board draws covered squares from a cached picture, drones stop making garbage while they search, other players' cursors only touch the page when something changed, and the background aura is smaller."] },
   { tab: "Map cycle", date: "Dec 17, 2026", title: "Finish the map, then it gets bigger", items: [
     "The ability map no longer wipes on Monday. When somebody opens the very last square the map is COMPLETE: everyone resets (abilities, embers and rebirth upgrades) and is paid GLORY by how many squares they opened. Glory is a new permanent currency that never resets.",
     "The next map is 100 squares bigger each time (500, 600, 700 … up to 1500), so every map takes longer.",
