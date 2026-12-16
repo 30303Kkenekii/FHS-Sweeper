@@ -536,6 +536,7 @@ body.chat-open #abar{display:none}
 #rb-e{font:bold 20px "Courier New",monospace;background:#000;color:#fb923c;padding:2px 12px}
 .rb-blurb{max-width:640px;margin:4px auto}
 .rb-gobox{margin:8px 0}
+#rb-tabs{display:flex;gap:6px;justify-content:center;margin:6px 0}#rb-tabs button.on{border-style:inset;font-weight:bold;background:#e5e5e5}
 #rb-go{padding:10px 22px;font:bold 15px "Courier New",monospace;letter-spacing:1px;background:#fb923c;color:#111}
 #rb-go:disabled{background:rgba(127,127,127,.3);color:inherit;opacity:.8}
 @media (hover:hover) and (pointer:fine){#rb-go:not(:disabled):hover{transform:translateY(-2px)}}
@@ -593,6 +594,12 @@ body.chat-open #abar{display:none}
 
 #duel-hud{position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:6;display:flex;gap:14px;align-items:center;background:#c0c0c0;border:2px outset #fff;padding:4px 14px;font:bold 15px Tahoma,sans-serif;white-space:nowrap;color:#000}
 #duel-hud[hidden],#duel-count[hidden]{display:none}
+#cy-over{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:radial-gradient(circle,#000a,#000e);color:#fff;text-align:center}
+#cy-over[hidden],#cy-pay[hidden]{display:none}
+#cy-over .cy-card{padding:24px;max-width:520px;animation:dpop .3s cubic-bezier(.23,1,.32,1)}
+#cy-over h2{font:900 clamp(30px,8vw,64px) Tahoma,sans-serif;margin:0 0 10px;color:#facc15;text-shadow:0 0 30px #facc1588}
+#cy-pay{z-index:61}#cy-pay .cy-e{font:900 40px Tahoma,sans-serif;color:#ea580c}
+@media (prefers-reduced-motion:reduce){#cy-over .cy-card{animation:none}}
 #duel-hud #dh-t{min-width:64px;text-align:center;font-size:18px;font-variant-numeric:tabular-nums}
 #duel-hud .lead{color:#15803d}
 #duel-count{position:fixed;inset:0;z-index:7;display:grid;place-items:center;pointer-events:none}
@@ -600,6 +607,16 @@ body.chat-open #abar{display:none}
 @keyframes dpop{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){#duel-count b{animation:none}}
 #dl-stats{margin:8px 0;font-weight:bold}
+#dl-modes button{margin:2px;padding:4px 14px}#dl-modes button.on{border-style:inset;font-weight:bold;background:#e5e5e5}
+#dl-desc{max-width:420px;margin:8px auto}
+#dl-list,#dl-roster{max-width:400px;margin:10px auto;text-align:left}
+.dl-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:3px 8px;border-bottom:1px solid #8888}
+.dl-row.me{font-weight:bold}.dl-empty{opacity:.55;font-style:italic}.dl-none{text-align:center;opacity:.7;padding:8px}
+.dl-head{font-weight:bold;text-align:center;margin-bottom:6px}.dl-cnt{text-align:center;margin:6px}
+.dl-teams{display:grid;grid-template-columns:1fr 1fr;gap:8px}.dl-team{border:2px groove #fff;padding:4px}.dl-team.t0{background:#2563eb22}.dl-team.t1{background:#dc262622}
+#dl-roster>button{display:block;margin:6px auto}
+#duel-hud #dh-list{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;max-width:72vw;font-size:13px}#duel-hud #dh-list .me{text-decoration:underline}
+#duel-hud #dh-list[hidden],#duel-hud #dh-me[hidden],#duel-hud #dh-op[hidden]{display:none}
 #dl-prizes{text-align:left;max-width:360px;margin:6px auto;font-size:14px;line-height:1.7}
 #dl-prizes .got{color:#15803d}
 #duel-lobby button,#duel-result button{margin:4px}
@@ -691,8 +708,9 @@ body:is([data-rush="7"],[data-rush="8"],[data-rush="9"],[data-rush="10"],[data-r
 </div></div>
 <div id="rb-page" class="page" hidden><div class="wrap">
   <h2>🔥 Rebirth</h2>
+  <div id="rb-tabs"><button data-t="ember" class="on">🔥 Ember upgrades</button><button data-t="glory">🏛️ Glory tree</button></div>
   <div class="rb-top"><span id="rb-e"></span><small id="rb-info"></small> <small id="rb-sync" class="rb-sync"></small></div>
-  <p class="rb-blurb"><small>Rebirth wipes this run's abilities, skill points, actives and ultimates, and pays you echoes for the drafts you took. Spend echoes on upgrades that you keep forever and that make every run stronger and faster.</small></p>
+  <p class="rb-blurb"><small>Rebirth wipes this run's abilities, skill points, actives and ultimates, and pays you embers for the drafts you took. Spend embers on upgrades that you keep forever and that make every run stronger and faster.</small></p>
   <div class="rb-gobox"><button id="rb-go" disabled></button></div>
   <div id="rb-detail"></div>
   <div id="rb-scroll"><div id="rb-grid"><svg id="rb-lines" aria-hidden="true"></svg></div></div>
@@ -700,7 +718,7 @@ body:is([data-rush="7"],[data-rush="8"],[data-rush="9"],[data-rush="10"],[data-r
 </div></div>
 <div id="rb-modal" hidden><div class="panel">
   <h3>Rebirth now?</h3>
-  <p class="rb-lose"><b>You lose</b> every ability, skill point, active, ultimate and the draft progress of this run.<br><b>You keep</b> your echoes, every rebirth upgrade, missions, cosmetics and your score.</p>
+  <p class="rb-lose"><b>You lose</b> every ability, skill point, active, ultimate and the draft progress of this run.<br><b>You keep</b> your embers, every rebirth upgrade, Glory, missions, cosmetics and your score. (Embers and rebirth upgrades reset only when a map is completed.)</p>
   <p id="rb-gainline" class="rb-gainline"></p>
   <button id="rb-hold"><i></i><span>Hold to rebirth</span></button>
   <button id="rb-cancel">Not yet</button>
@@ -727,7 +745,7 @@ body:is([data-rush="7"],[data-rush="8"],[data-rush="9"],[data-rush="10"],[data-r
 <div id="people-page" class="page" hidden><div class="wrap">
   <h2>Players</h2><p id="people-count"></p>
   <div id="people"></div>
-  <p><button id="words-btn" hidden>Edit blocked words</button> <button id="wipe-btn" hidden>Wipe ability map</button> <button id="people-close">Back to game</button></p>
+  <p><button id="words-btn" hidden>Edit blocked words</button> <button id="wipe-btn" hidden>Wipe ability map</button> <button id="next-btn" hidden>Complete map now</button> <button id="people-close">Back to game</button></p>
 </div></div>
 <div id="pw" class="page" hidden style="z-index:7"><div class="wrap" style="max-width:280px">
   <h2>New password</h2>
@@ -741,13 +759,20 @@ body:is([data-rush="7"],[data-rush="8"],[data-rush="9"],[data-rush="10"],[data-r
   <p id="rename-msg"></p><button id="rename-save">Save name</button>
   <p><small>Your login username stays the same.</small></p>
 </div></div>
-<div id="duel-hud" hidden><span id="dh-me"></span><b id="dh-t"></b><span id="dh-op"></span></div>
+<div id="duel-hud" hidden><span id="dh-me"></span><span id="dh-list" hidden></span><b id="dh-t"></b><span id="dh-op"></span></div>
 <div id="duel-count" hidden></div>
+<div id="cy-over" hidden><div class="cy-card"><h2 id="cy-over-t"></h2><p id="cy-over-s"></p><p><b id="cy-over-n"></b></p><p id="cy-over-c"></p></div></div>
+<div id="cy-pay" class="page" hidden><div class="wrap"><h2 id="cy-pay-t"></h2><p id="cy-pay-s"></p><p class="cy-e" id="cy-pay-e"></p><button id="cy-pay-ok">Start the new map</button></div></div>
 <div id="duel-lobby" class="page" hidden><div class="wrap">
-  <h2>⚔️ 1v1 Duel</h2>
-  <p>A 25×25 board, 2½ minutes, same board for both of you. Most points wins.</p>
+  <h2>⚔️ Duels</h2>
+  <div id="dl-modes"><button data-m="1v1" class="on">1v1</button><button data-m="ffa">Free-for-all</button><button data-m="2v2">2v2</button></div>
+  <p id="dl-desc"></p>
   <div id="dl-stats"></div>
-  <button id="dl-find">Find a match</button>
+  <div id="dl-pane-1v1"><button id="dl-find">Find a match</button></div>
+  <div id="dl-pane-lobby" hidden>
+    <div id="dl-browse"><button id="dl-create">Create a lobby</button> <button id="dl-quick" hidden>Quick 2v2 (random teammates)</button><div id="dl-list"></div></div>
+    <div id="dl-roster" hidden></div>
+  </div>
   <p id="dl-status" aria-live="polite"></p>
   <div class="ab-sec">PRIZES</div><div id="dl-prizes"></div>
   <button id="dl-leave">Leave</button>
@@ -758,7 +783,7 @@ body:is([data-rush="7"],[data-rush="8"],[data-rush="9"],[data-rush="10"],[data-r
 </div></div>
 <div id="join"><div class="card">
   <h2>School Sweeper</h2>
-  <div id="maps"><button data-map="easy">Easy</button><button data-map="medium">Medium</button><button data-map="hard">Hard</button><button data-map="daily">Daily</button><button data-map="ability">Ability</button><button data-map="duel">⚔️ 1v1 Duel</button></div>
+  <div id="maps"><button data-map="easy">Easy</button><button data-map="medium">Medium</button><button data-map="hard">Hard</button><button data-map="daily">Daily</button><button data-map="ability">Ability</button><button data-map="duel">⚔️ Duels</button></div>
   <div id="modes"><button id="mode-login" class="on">Log in</button><button id="mode-new">Create account</button></div>
   <input id="name" maxlength="16" placeholder="Username" autocomplete="username">
   <input id="pass" type="password" placeholder="Password (6+ characters)" autocomplete="current-password">
@@ -775,7 +800,7 @@ body:is([data-rush="7"],[data-rush="8"],[data-rush="9"],[data-rush="10"],[data-r
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
-<script>
+<script type="text/plain" id="main-src">
 // ===== SETTINGS =====
 // Paste your Firebase config here to share one board. Leave null for solo testing.
 const FIREBASE_CONFIG = {
@@ -798,7 +823,7 @@ const MAPS = {
 const today = new Date();
 const DAY = [today.getFullYear(), today.getMonth() + 1, today.getDate()].map(n => String(n).padStart(2, "0")).join("-");
 MAPS.daily = { size: 60, seed: Number(DAY.replace(/-/g, "")), board: "daily/" + DAY };
-// the ability map: a 500x500 board with its own abilities and power-ups that wipes every Monday
+// the ability map: a board with its own abilities and power-ups; completing it resets everyone and grows it
 function weekId(d) { // ISO week (weeks start on Monday)
   const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())), day = t.getUTCDay() || 7;
   t.setUTCDate(t.getUTCDate() + 4 - day);
@@ -806,12 +831,26 @@ function weekId(d) { // ISO week (weeks start on Monday)
   return y + "-W" + String(w).padStart(2, "0");
 }
 const WEEK = weekId(today);
-MAPS.ability = { size: 500, seed: Number(WEEK.replace("-W", "")) * 7 + 13, board: "ability/" + WEEK };
+// map cycles: when the ability map is completed everything resets and the next map is 100 bigger (up to 1500)
+const AB_N = Math.max(1, (window.__AB_CYCLE && window.__AB_CYCLE.n) | 0);
+const abSizeFor = n => Math.min(1500, 500 + 100 * (n - 1));
+const abBoardOf = n => n <= 1 ? "ability/2026-W51" : "ability/c" + n; // map 1 is the board you were already playing
+const abSeedOf = n => n <= 1 ? 202651 * 7 + 13 : n * 104729 + 13;
+MAPS.ability = { size: abSizeFor(AB_N), seed: abSeedOf(AB_N), board: abBoardOf(AB_N) };
+var cycleLock = false, cycleFiring = false, cyBusy = false, cyTimer = 0;
 // 1v1 duels: a tiny private board per match, named by ?m=<uidA>_<uidB>_<time>
-const DUEL_M = (new URLSearchParams(location.search).get("m") || "").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 100);
-const DUEL_OK = /^[A-Za-z0-9-]+_[A-Za-z0-9-]+_\d+$/.test(DUEL_M);
+const DUEL_M = (new URLSearchParams(location.search).get("m") || "").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 320);
+const DUEL_P = (() => { // 1v1: uidA_uidB_time, free-for-all: f_uid_uid_uid..._time, 2v2: t_teamA1_teamA2_teamB1_teamB2_time
+  const bad = { mode: "1v1", uids: [], tm: 0, ok: false };
+  if (!/^(?:[ft]_)?[A-Za-z0-9-]+(?:_[A-Za-z0-9-]+)+_\d+$/.test(DUEL_M)) return bad;
+  const p = DUEL_M.split("_"), tm = Number(p.pop());
+  let mode = "1v1"; if (p[0] === "f" || p[0] === "t") mode = p.shift() === "f" ? "ffa" : "2v2";
+  const ok = mode === "1v1" ? p.length === 2 : mode === "ffa" ? p.length >= 3 && p.length <= 8 : p.length === 4;
+  return ok && new Set(p).size === p.length ? { mode, uids: p, tm, ok: true } : bad;
+})();
+const DUEL_OK = DUEL_P.ok;
 const strHash = t => { let h = 2166136261; for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0) % 900000 + 1000; };
-MAPS.duel = { size: 25, seed: strHash(DUEL_OK ? DUEL_M : "lobby"), board: "duel/m/" + (DUEL_OK ? DUEL_M : "lobby") };
+MAPS.duel = { size: DUEL_P.mode === "ffa" ? 25 + 6 * (DUEL_P.uids.length - 2) : DUEL_P.mode === "2v2" ? 37 : 25, seed: strHash(DUEL_OK ? DUEL_M : "lobby"), board: "duel/m/" + (DUEL_OK ? DUEL_M : "lobby") };
 const asked = new URLSearchParams(location.search).get("map");
 const MAP = Object.hasOwn(MAPS, asked) ? asked : "hard";
 const { size: SIZE, seed: SEED, board: BOARD } = MAPS[MAP];
@@ -1345,7 +1384,7 @@ const od = () => (performance.now() < perk.od ? 3 : 1) * (performance.now() < pe
 
 // Rush: every correct move adds to it. After a short hold it drains, and the higher it is the faster it drains.
 const RUSH_BASE = .8, RUSH_ACCEL = .07; // drain per second, and extra drain per point
-const rushHold = () => 1 + .4 * lv("overclock") + (mast("tech", 1) ? .8 : 0) + .06 * rl("surge");
+const rushHold = () => 1 + .4 * lv("overclock") + (mast("tech", 1) ? .8 : 0) + .06 * rl("surge") + .04 * rl("rsov");
 const rushBase = () => RUSH_BASE * (1 - .1 * lv("overclock"));
 // [streak needed, name, color, points x, mine penalty x]
 const RUSH_TIERS = [
@@ -1355,11 +1394,11 @@ const RUSH_TIERS = [
 ];
 // above GODSPEED the drain per point keeps climbing: [Rush above this, drain per second per point]
 const RUSH_PH = [[450, .40], [300, .28], [200, .20], [140, .14], [90, .10], [0, RUSH_ACCEL]];
-const rushAccel = h => { for (const [b, a] of RUSH_PH) if (h > b) return a; return RUSH_ACCEL; };
+const rushAccel = h => { for (const [b, a] of RUSH_PH) if (h > b) return b >= 90 && rl("omega") ? a * .6 : a; return RUSH_ACCEL; };
 function rushDecay(h, idle) { // the exact answer, one stretch of the curve at a time
   const base = rushBase();
   for (let i = 0; i < RUSH_PH.length; i++) {
-    const [lo, a] = RUSH_PH[i];
+    const [lo, a0] = RUSH_PH[i], a = lo >= 90 && rl("omega") ? a0 * .6 : a0;
     if (h <= lo && lo > 0) continue;
     const c = base / a, t = lo > 0 ? Math.log((h + c) / (lo + c)) / a : Infinity;
     if (idle <= t) return Math.max(0, (h + c) * Math.exp(-a * idle) - c);
@@ -1380,7 +1419,7 @@ function rushAt(now = performance.now()) { // the streak right now, after any dr
 function rushMult() { // [points x, mine penalty x] at this moment
   if (!AB_ON) return [1, 1];
   const t = tierOf(rushAt()), [, , , pm, mm] = RUSH_TIERS[t];
-  return [t ? Math.round(pm * (1 + .1 * lv("afterburner")) * 100) / 100 : 1, mm];
+  return [t ? Math.round(pm * (1 + .1 * lv("afterburner")) * (1 + .06 * rl("tlord")) * 100) / 100 : 1, mm];
 }
 const rushKick = () => { if (!rushRaf) rushRaf = requestAnimationFrame(rushTick); };
 function rushText(id, v) { if (rushShown[id] !== v) { rushShown[id] = v; $(id).textContent = v; } }
@@ -1431,6 +1470,7 @@ function rushUp(to) { // the rare, loud moment: a new tier
 }
 function rushAdd(n) {
   if (!AB_ON) return;
+  if (n > 0 && rl("rsov")) n *= 1 + .06 * rl("rsov");
   const now = performance.now(), was = tierOf(rushAt(now)), h = rushAt(now) + n, to = tierOf(h);
   rush = { h, t: now, peak: Math.max(rush.peak, h) };
   rushTier = to; document.body.dataset.rush = to;
@@ -1504,7 +1544,7 @@ let abAnnounced = null;
 function abHud() {
   if (!AB_ON) return;
   const flags = myStats().flags, di = draftInfo(), pend = di.pend, into = di.into, need = di.need, now = performance.now();
-  abText("abh-reset", "resets in " + resetIn());
+  abText("abh-reset", `map ${AB_N} · ${SIZE}×${SIZE}`);
   abBarSync();
   abText("abh-flags", pend ? `${pend} draft${pend > 1 ? "s" : ""} ready!` : `${into.toLocaleString()} / ${need.toLocaleString()} points to a draft`);
   abText("abh-sp", abState.sp ? `✦ ${abState.sp} point${abState.sp > 1 ? "s" : ""}` : "");
@@ -1910,7 +1950,7 @@ function abIntro() { // the title that slams in when you arrive
     const s = abEl("span", "", ch === " " ? " " : ch); s.style.display = "inline-block"; title.append(s);
     if (!REDUCE.matches) s.animate([{ opacity: 0, transform: "translateY(-80px) scale(2.4) rotate(-14deg)" }, { opacity: 1, transform: "none" }], { duration: 560, delay: 250 + i * 45, easing: EASE, fill: "backwards" });
   });
-  const tw = abEl("div", "ai-title"); tw.append(title, abEl("small", "", `10 trees · 60 upgrades · 21 actives · 5 ultimates · resets in ${resetIn()}`));
+  const tw = abEl("div", "ai-title"); tw.append(title, abEl("small", "", `10 trees · 60 upgrades · 21 actives · 5 ultimates · map ${AB_N}: ${SIZE}×${SIZE}`));
   box.append(topBars, tw, botBars);
   box.animate([{ opacity: 1 }, { opacity: 1, offset: .78 }, { opacity: 0 }], { duration: 2600 });
 }
@@ -2091,7 +2131,7 @@ function useActive(id) {
 let curlHits = 0;
 function runActive(id, x, y, opts = {}) {
   const A = ACT[id], l = actLv(id), el = Math.max(1, Math.min(5, effLv(l) + (opts.boost || 0))), now = performance.now(), cols = skinCols(l), main = SKIN_COL[l - 1];
-  const [pm] = rushMult(), mult = pm * od(), ms = A.cd(l) * 1000 * Math.max(.3, 1 - (rl("arts") ? .05 : 0) - .03 * rl("thief") - .08 * lv("cool") - (mast("arsenal", 1) ? .08 : 0) - (lv("armory") ? .15 : 0) - (id === "curl" ? .05 * lv("ice") + (mast("roll", 2) ? .2 : 0) + .06 * rl("quick") + (rl("rink") ? .1 : 0) : id === "storm" ? .07 * rl("sc") + (rl("cell") ? .1 : 0) : 0));
+  const [pm] = rushMult(), mult = pm * od(), ms = A.cd(l) * 1000 * Math.max(.3, 1 - (rl("arts") ? .05 : 0) - .03 * rl("thief") - .03 * rl("qcast") - (rl("apoth") ? .15 : 0) - .08 * lv("cool") - (mast("arsenal", 1) ? .08 : 0) - (lv("armory") ? .15 : 0) - (id === "curl" ? .05 * lv("ice") + (mast("roll", 2) ? .2 : 0) + .06 * rl("quick") + (rl("rink") ? .1 : 0) : id === "storm" ? .07 * rl("sc") + (rl("cell") ? .1 : 0) : 0));
   let sx = innerWidth / 2, sy = innerHeight / 2;
   if (A.target) [sx, sy] = cellScreen(x, y);
   if (id === "bomb" || id === "laser") {
@@ -2551,9 +2591,11 @@ function abBoost(points, flags, tiles, booms, bad, free) {
   }
   ultAdd(flags ? 1.2 : .6 + Math.min(2.4, tiles / 25));
   if (realMove && lv("qwager") && !qteOn && now > qteNextOk && Math.random() < (.05 + .03 * lv("qwager")) * (lv("qallin") ? 2 : 1) && $("ab-draft").hidden && $("ab-page").hidden) setTimeout(() => qteStart({}), 140);
-  m = Math.min(m, 3.5) * fateMult(); // buffs stack, but not forever (Hot Hand is the exception)
+  m = Math.min(m, 3.5 + .75 * rl("breaker")) * fateMult(); // buffs stack, but not forever (Hot Hand is the exception)
   if (boostNote.includes("JACKPOT")) m *= 6;
-  return Math.round(points * m) + extra;
+  if (realMove && rl("acrit") && Math.random() < .03 * rl("acrit")) { m *= 5; boostNote = "💥 CRITICAL HIT ×5"; }
+  if (realMove && rl("jackpot") && moveN % Math.max(20, 70 - 10 * rl("jackpot")) === 0) { extra += Math.round(Math.max(40, qAvg) * 40); boostNote = "🎰 BIG PAYOUT!"; }
+  return Math.round(points * m * rbPoints()) + extra;
 }
 function extraChips(now) {
   const out = [];
@@ -2598,7 +2640,7 @@ let zapBoost = 1;
 function ultAdd(n) {
   if (!AB_ON || !ultLv(abState.ue)) return;
   const was = ult.c;
-  if (n > 0) n *= .7 * (1 + .08 * rl("forge")) * (lv("armory") ? 1.5 : 1) * (mast("arsenal", 2) ? 1.25 : 1) * (1 + .1 * tierOf(rushAt()));
+  if (n > 0) n *= .7 * (1 + .08 * rl("forge")) * (1 + .12 * rl("hunger")) * (lv("armory") ? 1.5 : 1) * (mast("arsenal", 2) ? 1.25 : 1) * (1 + .1 * tierOf(rushAt()));
   ult.c = Math.max(0, Math.min(100, ult.c + n));
   if (was < 100 && ult.c >= 100) {
     const b = $("ult");
@@ -2879,7 +2921,7 @@ abCommit.ext = true; masteryCheck(true);
 
 // ===== rebirth: the slow-burn prestige layer =====
 var rb = null, rbLoaded = false, rbLoading = false, rbSel = null, rbBuilt = false, rbBusy = false, rbUseN = 0, rbSavedAt = 0;
-var rbDirty = false, rbState = "", rbWaitFrom = 0, rbLocalOnly = false, rbTry = 0, rbPushing = false, autoCurlAt = 0;
+var rbDirty = false, rbState = "", rbWaitFrom = 0, rbLocalOnly = false, rbTry = 0, rbPushing = false, autoCurlAt = 0, autoFlagAt = 0, autoBombAt = 0;
 // rebirth belongs to your signed-in account: never to the temporary guest id that exists before login finishes
 const rbUid = () => { try { return firebase.auth().currentUser ? firebase.auth().currentUser.uid : null; } catch (e) { return null; } };
 const rbKey = () => "msRB:" + (rbUid() || myId);
@@ -2890,9 +2932,18 @@ function rbStatus(st) {
   el.textContent = st === "ok" ? "☁ Saved to your account" : st === "wait" ? "☁ Saving..." : st === "fail" ? "⚠ Not saved yet. Retrying..." : st === "local" ? "💾 Saved on this device only (sign in to keep it)" : "";
   el.className = "rb-sync " + st;
 }
-function rbNorm(o) { o = o || {}; return { dc: o.dc | 0, n: o.n | 0, e: o.e | 0, tot: o.tot | 0, up: { ...(o.up || {}) }, v: o.v | 0, pw: o.pw || "", pe: o.pe | 0 }; }
-function rl(id) { return rb && rb.up ? rb.up[id] | 0 : 0; }
-const RB_BR = { growth: ["GROWTH", "#4ade80"], power: ["POWER", "#fb923c"], auto: ["AUTOMATION", "#22d3ee"], ice: ["CURLING CLUB", "#a3e635"], storm: ["STORM", "#facc15"], arts: ["ACTIVE ARTS", "#f97316"] };
+function rbNorm(o) {
+  o = o || {};
+  const r = { dc: o.dc | 0, n: o.n | 0, e: o.e | 0, tot: o.tot | 0, up: { ...(o.up || {}) }, v: o.v | 0, pw: o.pw || "", pe: o.pe | 0, cy: o.cy | 0, g: o.g | 0, gt: o.gt | 0, gu: { ...(o.gu || {}) } };
+  if (RB_GL) for (const id in r.up) if (RB_GL.has(id)) { // Glory upgrades were briefly bought with embers: refund them as Glory
+    const n = RBN[id]; let c = 0; for (let i = 0; i < (r.up[id] | 0); i++) c += n.c0 + n.step * i;
+    r.g += c; r.gt += c; delete r.up[id];
+  }
+  return r;
+}
+var RB_GL = null, rbTab = "ember";
+function rl(id) { if (!rb) return 0; return RB_GL && RB_GL.has(id) ? (rb.gu ? rb.gu[id] | 0 : 0) : rb.up ? rb.up[id] | 0 : 0; }
+const RB_BR = { growth: ["GROWTH", "#4ade80"], power: ["POWER", "#fb923c"], auto: ["AUTOMATION", "#22d3ee"], ice: ["CURLING CLUB", "#a3e635"], storm: ["STORM", "#facc15"], arts: ["ACTIVE ARTS", "#f97316"], apex: ["GLORY", "#f43f5e"] };
 const RB_CW = 104, RB_CH = 108, RB_COLS = 24, RB_ROWS = 8;
 // [id, branch, name, icon, max, requires, row, col, first cost, extra cost per level, effect text, flavor]
 const RB_NODES = [
@@ -2912,16 +2963,16 @@ const RB_NODES = [
   // POWER: score, Rush and loot
   ["amp", "power", "Amplify", "📈", 10, [["core", 1]], 1, 5, 1, 1, l => `all points +${3 * l}%`, "Louder."],
   ["surge", "power", "Hold the Line", "🧲", 6, [["amp", 2]], 2, 4, 2, 2, l => `Rush lasts ${6 * l}% longer before it fades`, "Keep the heat."],
-  ["tide", "power", "Echo Tide", "🌊", 10, [["amp", 3]], 2, 6, 3, 2, l => `rebirths give ${5 * l}% more echoes`, "More returns each time."],
+  ["tide", "power", "Ember Tide", "🌊", 10, [["amp", 3]], 2, 6, 3, 2, l => `rebirths give ${5 * l}% more embers`, "More returns each time."],
   ["aura", "power", "Spark Aura", "✨", 6, [["surge", 3]], 3, 4, 4, 3, l => `${3 * l}% chance each correct move adds 5 Rush`, "Sparks follow you."],
   ["legacy", "power", "Legacy", "🏛️", 10, [["amp", 5]], 3, 5, 3, 3, l => `+${(0.5 * l).toFixed(1).replace(".0", "")}% points for every rebirth you have done`, "The past pays you."],
   ["luck", "power", "Fortune's Favor", "🎰", 6, [["tide", 3]], 3, 6, 4, 3, l => `power-ups are ${8 * l}% more common`, "The map likes you."],
   ["thief", "power", "Time Thief", "⏱️", 8, [["aura", 3]], 4, 4, 5, 3, l => `ability cooldowns are ${3 * l}% shorter`, "Borrowed seconds."],
-  ["forge", "power", "Soul Forge", "⚒️", 5, [["legacy", 3]], 4, 5, 8, 4, l => `your ultimate charges ${8 * l}% faster`, "Hammered out of echoes."],
+  ["forge", "power", "Soul Forge", "⚒️", 5, [["legacy", 3]], 4, 5, 8, 4, l => `your ultimate charges ${8 * l}% faster`, "Hammered out of embers."],
   ["odm", "power", "Overdrive Engine", "🚀", 4, [["luck", 3]], 4, 6, 6, 4, l => `Overdrive is ready again ${2 * l}s sooner after it ends`, "Less waiting."],
   ["flame", "power", "Eternal Flame", "🔥", 1, [["forge", 3], ["thief", 3], ["odm", 2]], 5, 5, 60, 0, () => "a mistake never drops your Rush below 20", "It never goes out."],
-  ["vault", "power", "Echo Vault", "🏦", 5, [["flame", 1]], 6, 5, 15, 10, l => `each rebirth pays ${2 * l}% interest on your unspent echoes (up to 15)`, "Let it compound."],
-  ["grand", "power", "Grand Rebirth", "🌅", 1, [["vault", 3], ["omni", 1], ["sing", 1]], 7, 5, 200, 0, () => "+25% points forever and 50% more echoes from every rebirth", "The sun rises again."],
+  ["vault", "power", "Ember Vault", "🏦", 5, [["flame", 1]], 6, 5, 15, 10, l => `each rebirth pays ${2 * l}% interest on your unspent embers (up to 15)`, "Let it compound."],
+  ["grand", "power", "Grand Rebirth", "🌅", 1, [["vault", 3], ["omni", 1], ["sing", 1]], 7, 5, 200, 0, () => "+25% points forever and 50% more embers from every rebirth", "The sun rises again."],
   // AUTOMATION: drones, copies and auto-play
   ["pilot", "auto", "Autopilot Drone", "🛸", 1, [["core", 1]], 1, 7, 5, 0, () => "a companion drone patrols for you for as long as you keep playing", "It never gets tired."],
   ["relay", "auto", "Signal Relay", "📡", 8, [["pilot", 1]], 2, 7, 4, 2, l => `drones last ${8 * l}% longer and strike ${5 * l}% faster`, "Stronger signal."],
@@ -2943,6 +2994,30 @@ const RB_NODES = [
   ["autocurl", "ice", "Auto Curler", "🔄", 1, [["twin", 2], ["quick", 2]], 3, 12, 70, 0, () => "your equipped Curling Bomb throws itself the moment it is ready, at the edge of your cleared area", "Hands free, no drones."],
   ["skip", "ice", "Skip's Call", "📣", 5, [["autocurl", 1]], 4, 12, 8, 6, l => `a stone that flags 3 or more mines cuts its own cooldown by ${10 * l}%`, "Good ice, good call."],
   ["bonspiel", "ice", "Bonspiel", "🏆", 1, [["skip", 3], ["freeze", 3]], 5, 12, 160, 0, () => "stones open a wider path (+1 radius), survive 3 more mines and pay 50% more points", "The big tournament."],
+  // ASCENSION: the long grind. Costs are big and levels run deep; the map payouts are what feed this
+  ["asc", "apex", "Ascension", "🌅", 1, [], 0, 6, 25, 0, () => "the root of the Glory tree: the deepest, permanent upgrades in the game", "Climb."],
+  ["titan", "apex", "Titan's Might", "🗿", 25, [["asc", 1]], 1, 2, 15, 10, l => `all points +${4 * l}% (up to +100%)`, "Heavier hits."],
+  ["veteran", "apex", "Cycle Veteran", "🎖️", 5, [["asc", 1]], 1, 6, 60, 40, l => `all points +${8 * l}% for every map completed so far (counts up to 10 maps)`, "You have seen the end before."],
+  ["rsov", "apex", "Rush Sovereign", "👑", 10, [["asc", 1]], 1, 10, 30, 20, l => `Rush gains +${6 * l}% and Rush lasts ${4 * l}% longer before it fades`, "Heat bows to you."],
+  ["breaker", "apex", "Ceiling Breaker", "🔨", 6, [["titan", 5]], 2, 1, 80, 60, l => `your normal buffs can stack ${(.75 * l).toFixed(2).replace(/0$/, "")} higher (the cap goes 3.5 → ${(3.5 + .75 * l).toFixed(2).replace(/0$/, "")})`, "Nothing is the limit."],
+  ["acrit", "apex", "Critical Hits", "💥", 10, [["titan", 3]], 2, 3, 25, 15, l => `${3 * l}% chance a correct move pays ×5`, "Sometimes it just lands."],
+  ["dynasty", "apex", "Glory Dynasty", "🏯", 10, [["veteran", 2]], 2, 5, 40, 25, l => `+${10 * l}% Glory when a map is completed and +${5 * l}% embers from rebirths`, "Wealth that outlives maps."],
+  ["qcast", "apex", "Quickcast", "⚡", 10, [["veteran", 2]], 2, 7, 35, 20, l => `every active ability cools down ${3 * l}% faster`, "Always ready."],
+  ["tlord", "apex", "Tier Lord", "🔱", 8, [["rsov", 3]], 2, 10, 50, 30, l => `Rush tier bonuses pay ${6 * l}% more`, "Every tier is worth more."],
+  ["jackpot", "apex", "Jackpot", "🎰", 5, [["acrit", 2]], 3, 2, 90, 50, l => `every ${Math.max(20, 70 - 10 * l)}th correct move pays a huge bonus`, "The machine pays."],
+  ["deluge", "apex", "Skill Deluge", "🌊", 10, [["dynasty", 2]], 3, 5, 30, 20, l => `every run begins with ${3 * l} more skill points`, "Start with a flood."],
+  ["endless", "apex", "Endless Drafts", "📚", 10, [["qcast", 2]], 3, 7, 30, 18, l => `drafts need ${4 * l}% fewer points`, "The well never dries."],
+  ["hunger", "apex", "Ultimate Hunger", "🌑", 8, [["tlord", 2]], 3, 9, 40, 25, l => `your ultimate charges ${12 * l}% faster`, "It is always hungry."],
+  ["qperf", "apex", "Perfectionist", "🎯", 6, [["tlord", 2]], 3, 11, 50, 30, l => `quick-time zones ${10 * l}% wider${l >= 3 ? " and every Perfect counts for one extra Hot Hand" : ""}`, "Steady hands."],
+  ["ironclad", "apex", "Ironclad", "🛡️", 5, [["breaker", 2]], 4, 1, 70, 45, l => `mine penalties are ${15 * l}% smaller`, "Mines barely scratch you."],
+  ["autoflag", "apex", "Auto Flagger", "🤖", 5, [["deluge", 2]], 4, 4, 100, 60, l => `every ${20 - 2 * l}s while you play, flags ${2 * l + 2} hidden mines near you`, "It marks them for you."],
+  ["autobomb", "apex", "Auto Bomber", "💣", 5, [["endless", 2]], 4, 6, 120, 70, l => `every ${Math.max(10, 28 - 3 * l)}s while you play, a free Bomb blows up near you`, "Boom on a timer."],
+  ["legion", "apex", "Legion Protocol", "🛰️", 5, [["hunger", 2]], 4, 9, 90, 55, l => `+${l} companion drone${l > 1 ? "s" : ""} and companions last ${10 * l}% longer (works without the Autopilot upgrade)`, "A whole fleet."],
+  ["apoth", "apex", "Apotheosis", "☀️", 1, [["titan", 15], ["breaker", 3]], 5, 3, 1500, 0, () => "all points ×2 and every active ability cools down 15% faster", "You are the board."],
+  ["swarmgod", "apex", "Swarm God", "🐝", 1, [["legion", 3], ["autobomb", 3]], 5, 7, 2000, 0, () => "4 more companion drones, and Auto Bomber fires twice as often", "Thousands of wings."],
+  ["omega", "apex", "Omega Rush", "♾️", 1, [["tlord", 5], ["hunger", 3]], 5, 9, 1800, 0, () => "Rush above 90 drains 40% slower", "The fire never dies."],
+  ["fateweaver", "apex", "Fate Weaver", "🧵", 1, [["qperf", 3]], 5, 11, 1400, 0, () => "a quick-time event you press can never fully miss: a miss counts as a Hit", "Even failure pays."],
+  ["final", "apex", "Event Horizon", "🕳️", 1, [["apoth", 1], ["omega", 1], ["fateweaver", 1], ["swarmgod", 1]], 7, 6, 6000, 0, () => "all points ×4, and every active ability you cast adds 25 Rush", "Nothing escapes."],
   // ACTIVE ARTS: each one makes an active ability better and adds something new to it
   ["arts", "arts", "Active Arts", "🎭", 1, [["core", 1]], 0, 20, 8, 0, () => "every active ability cools down 5% faster, and the Active Arts branch opens", "Practice makes perfect."],
   ["xbomb", "arts", "Cluster Bomb", "💥", 4, [["arts", 1]], 1, 18, 10, 6, l => `Bomb throws ${l} extra smaller bomb${l > 1 ? "s" : ""} at nearby squares`, "Bombs have children."],
@@ -2970,13 +3045,16 @@ const RB_NODES = [
   ["scav", "power", "Salvage", "🧰", 6, [["odm", 2]], 5, 6, 8, 5, l => `every flag placed for you (abilities, chain lightning, drones) pays +${3 * l} points`, "Waste nothing."],
 ].map(([id, br, name, icon, max, req, r, c, c0, step, fx, flavor]) => ({ id, br, name, icon, max, req, r, c, c0, step, fx, flavor }));
 const RBN = Object.fromEntries(RB_NODES.map(n => [n.id, n]));
+RB_GL = new Set(RB_NODES.filter(n => n.br === "apex").map(n => n.id));
+const rbBal = n => n.br === "apex" ? (rb.g | 0) : rb.e;
+for (const b of document.querySelectorAll("#rb-tabs button")) b.onclick = () => { rbTab = b.dataset.t; rbSel = null; rbRender(); $("rb-scroll").scrollLeft = 0; };
 const rbCost = n => n.c0 + n.step * rl(n.id);
 const rbReqOk = n => n.req.every(([id, l]) => rl(id) >= l);
 
 // ----- slow-burn drafts: each draft needs more points than the last -----
 function draftPts(n) { // points you need to earn for draft number n (it grows 7% each time)
   if (rl("omni") && (n + 1) % 4 === 0) return 0;
-  return Math.max(150, Math.round(450 * Math.pow(1.07, n) * (1 - .03 * rl("swift"))));
+  return Math.max(150, Math.round(450 * Math.pow(1.07, n) * (1 - .03 * rl("swift") - .04 * rl("endless"))));
 }
 function draftInfo() {
   let avail = (abState.pg | 0) - (abState.pu | 0), pend = 0;
@@ -2988,13 +3066,15 @@ function spEvery() { return 40 - 2 * rl("sparks"); }
 function rbPoints() {
   if (!rb) return 1;
   const n = Math.min(100, rb.n);
-  return (1 + .03 * rl("amp")) * (1 + (rl("core") ? .01 * n : 0)) * (1 + .005 * rl("legacy") * n) * (rl("grand") ? 1.25 : 1);
+  const cyc = Math.min(10, AB_N - 1);
+  return (1 + .03 * rl("amp")) * (1 + (rl("core") ? .01 * n : 0)) * (1 + .005 * rl("legacy") * n) * (rl("grand") ? 1.25 : 1)
+    * (1 + .04 * rl("titan")) * (1 + .08 * rl("veteran") * cyc) * (rl("apoth") ? 2 : 1) * (rl("final") ? 4 : 1);
 }
 function rbMin() { return Math.max(5, 20 - 3 * rl("reborn")); }
 function rbGain() {
   const d = abState.dUsed;
   if (!d) return 0;
-  return Math.floor((Math.pow(d / 6, 1.45) + (myStats().earned || 0) / 20000) * (1 + .05 * rl("tide")) * (rl("grand") ? 1.5 : 1));
+  return Math.floor((Math.pow(d / 6, 1.45) + (myStats().earned || 0) / 20000) * (1 + .05 * rl("tide") + .05 * rl("dynasty")) * (rl("grand") ? 1.5 : 1));
 }
 function rbCan() { return AB_ON && joined && abReady && rbLoaded && !rbBusy && abState.dUsed >= rbMin() && rbGain() >= 1; }
 
@@ -3045,31 +3125,25 @@ function rbLoad() {
     else { if (local) rbDirty = true; finish(local); } // this device is ahead (it saved while offline): send it up
   }).catch(() => { rbLoading = false; rbTry++; if (rbTry < 6) return; rb = rbNorm(local); rbLocalOnly = true; rbLoaded = true; rbStatus("fail"); rbWeekly(); });
 }
-function rbDuelClaim() { // echoes won in duels are paid into your rebirth account once
+function rbDuelClaim() { // embers won in duels are paid into your rebirth account once
   if (!ref || !rbUid()) return;
   firebase.database().ref(`board2/players/${rbUid()}/duel/echoes`).get().then(sn => {
     const e = sn.val() | 0, d = e - (rb.dc | 0);
-    if (d > 0 && rb) { rb.e += d; rb.tot += d; rb.dc = e; rbSave(); setTimeout(() => pop(`⚔️ Duel rewards paid +${d} echoes`, "#fb923c"), 1400); }
+    if (d > 0 && rb) { rb.e += d; rb.tot += d; rb.dc = e; rbSave(); setTimeout(() => pop(`⚔️ Duel rewards paid +${d} embers`, "#fb923c"), 1400); }
   }).catch(() => {});
 }
-function rbWeekly() { // a week that ended before you rebirthed still pays out
-  const w = String(WEEK);
-  if (rb.pw && rb.pw !== w && rb.pe > 0) {
-    const g = rb.pe;
-    rb.e += g; rb.tot += g; rb.n++; rb.pe = 0; rb.pw = w; rbSave();
-    setTimeout(() => { rushAnnounce("WEEKLY REBIRTH", "#fb923c", 30); pop(`🔥 Last week's run paid +${g} echoes`, "#fb923c"); }, 1500);
-  } else if (rb.pw !== w) { rb.pw = w; rb.pe = 0; }
-}
+function rbWeekly() { rbCycleCheck(); }
 function rbStartCheck() {
   if (!AB_ON || !rbLoaded || !abReady || abState.hs) return;
   abState.hs = 1;
   const hs = rl("headstart");
-  if (hs) abState.sp += 2 * hs;
+  if (hs || rl("deluge")) abState.sp += 2 * hs + 3 * rl("deluge");
   if (rl("luckystart")) { perk.charm = true; perk.aegis = performance.now() + 8000; }
   abCommit();
-  if (hs || rl("luckystart")) setTimeout(() => pop(`🏁 Head start${hs ? ": +" + 2 * hs + " skill points" : ""}`, "#4ade80"), 900);
+  if (hs || rl("deluge") || rl("luckystart")) setTimeout(() => pop(`🏁 Head start${hs || rl("deluge") ? ": +" + (2 * hs + 3 * rl("deluge")) + " skill points" : ""}`, "#4ade80"), 900);
 }
-function rbBank() { // remember what this run is worth, so a weekly reset can pay it out
+function rbBank() { // (the weekly payout is gone: the map resets when it is completed)
+  return;
   if (!rbLoaded) return;
   const pe = abState.dUsed >= rbMin() ? rbGain() : 0;
   if ((pe !== rb.pe || rb.pw !== String(WEEK)) && performance.now() - rbSavedAt > 20000) { rb.pe = pe; rb.pw = String(WEEK); rbSave(); }
@@ -3083,9 +3157,19 @@ function rbTick() {
   rbStartCheck(); rbBank();
   if (rbDirty && !rbPushing && performance.now() - rbSavedAt > 4000 * Math.min(4, 1 + rbTry)) rbPush();
   const now = performance.now(), idle = !$("ab-draft").hidden || !$("ab-page").hidden || !$("rb-page").hidden;
-  if (rl("pilot") && lastAct && now - lastAct.t < 90000 && !idle && !waitLeft()) {
-    const want = Math.min(4, 1 + (rl("hive") >> 1));
-    if (drones.length < want) launchDrones(1, 1, want - drones.length, 25000 * (1 + .08 * rl("relay")));
+  if ((rl("pilot") || rl("legion")) && lastAct && now - lastAct.t < 90000 && !idle && !waitLeft()) {
+    const want = Math.min(4, 1 + (rl("hive") >> 1)) + rl("legion") + (rl("swarmgod") ? 4 : 0);
+    if (drones.length < want) launchDrones(1, 1, want - drones.length, 25000 * (1 + .08 * rl("relay") + .1 * rl("legion")));
+  }
+  if (rl("autoflag") && !idle && now > autoFlagAt && lastAct && now - lastAct.t < 90000 && !waitLeft()) {
+    autoFlagAt = now + 20000 - 2000 * rl("autoflag");
+    artFlag(Math.round(camX - .5), Math.round(camY - .5), 28, 2 * rl("autoflag") + 2, 1, "🤖");
+  }
+  if (rl("autobomb") && !idle && now > autoBombAt && lastAct && now - lastAct.t < 90000 && !waitLeft()) {
+    autoBombAt = now + 1000 * Math.max(10, 28 - 3 * rl("autobomb")) / (rl("swarmgod") ? 2 : 1);
+    const cx = Math.round(camX - .5), cy = Math.round(camY - .5), pool = [];
+    for (let dx = -12; dx <= 12; dx++) for (let dy = -12; dy <= 12; dy++) if (isFront(cx + dx, cy + dy)) pool.push([cx + dx, cy + dy]);
+    if (pool.length) { const [tx, ty] = pool[Math.floor(Math.random() * pool.length)]; runActive("bomb", tx, ty, { free: true, arts: true, boost: -1 }); }
   }
   if (rl("autocurl") && !idle && now > autoCurlAt && lastAct && now - lastAct.t < 90000 && !aimId && !waitLeft() && eqList().includes("curl") && (cd.curl || 0) <= now) {
     autoCurlAt = now + 900;
@@ -3107,7 +3191,7 @@ function rbTick() {
     } else runUlt(id);
   }
   const can = rbCan(), g = rbGain();
-  abText("abh-rbs", rb.n || rb.e ? `🔥 Rebirth ${rb.n} · ${rb.e} echoes` : "");
+  abText("abh-rbs", rb.n || rb.e || rb.g ? `🔥 Rebirth ${rb.n} · ${rb.e} embers${rb.g ? ` · 🏛️ ${rb.g} Glory` : ""}` : "");
   const b = $("abh-rb");
   if (b.hidden === can) b.hidden = !can;
   if (can) abText("abh-rb", `🔥 REBIRTH READY · +${g} ✦`);
@@ -3166,21 +3250,25 @@ function rbBuild() {
 }
 function rbRender() {
   if (!rb) return;
-  $("rb-e").textContent = `🔥 ${rb.e} echo${rb.e === 1 ? "" : "es"}`;
+  const gt = rbTab === "glory";
+  $("rb-e").textContent = gt ? `🏛️ ${rb.g | 0} Glory` : `🔥 ${rb.e} ember${rb.e === 1 ? "" : "s"}`;
+  for (const b of document.querySelectorAll("#rb-tabs button")) b.classList.toggle("on", (b.dataset.t === "glory") === gt);
+  document.querySelector(".rb-gobox").style.display = document.querySelector(".rb-blurb").style.display = gt ? "none" : "";
   rbStatus(rbState || (ref ? "ok" : "local"));
-  $("rb-info").textContent = `${rb.n} rebirth${rb.n === 1 ? "" : "s"} · ${rb.tot} echoes earned in all · this run: ${abState.dUsed} drafts`;
+  $("rb-info").textContent = gt ? `permanent, it never resets · ${rb.gt | 0} Glory earned in all · paid when a map is completed, by how much of it you opened` : `${rb.n} rebirth${rb.n === 1 ? "" : "s"} · ${rb.tot} embers earned in all · this run: ${abState.dUsed} drafts`;
   const can = rbCan(), g = rbGain(), go = $("rb-go");
   go.disabled = !can;
-  go.textContent = can ? `🔥 REBIRTH · +${g} echoes` : `🔥 Rebirth unlocks at ${rbMin()} drafts (you have ${abState.dUsed})`;
+  go.textContent = can ? `🔥 REBIRTH · +${g} embers` : `🔥 Rebirth unlocks at ${rbMin()} drafts (you have ${abState.dUsed})`;
   for (const n of RB_NODES) {
-    const l = rl(n.id), ok = rbReqOk(n), buy = ok && l < n.max && rb.e >= rbCost(n);
+    const l = rl(n.id), ok = rbReqOk(n), buy = ok && l < n.max && rbBal(n) >= rbCost(n), here = (n.br === "apex") === gt;
+    n.el.style.display = here ? "" : "none"; for (const ln of n.lines) ln[0].style.display = here ? "" : "none";
     n.el.className = "rbn" + (n.max === 1 && n.c0 >= 40 ? " cap" : "") + (l >= n.max ? " max" : l ? " own" : ok ? " open" : " locked") + (buy ? " buy" : "") + (rbSel === n.id ? " sel" : "");
     n.el.querySelector(".lvt").textContent = n.max === 1 ? (l ? "✔" : "") : `${l}/${n.max}`;
     n.el.setAttribute("aria-label", `${n.name}, level ${l} of ${n.max}${ok ? "" : ", locked"}`);
     for (const [line, pid, pl] of n.lines) line.classList.toggle("lit", rl(pid) >= pl);
   }
   const d = $("rb-detail");
-  if (!rbSel) { d.replaceChildren(abEl("div", "", "Tap an upgrade to see what it does. Echoes come from rebirthing, and every upgrade stays with you across rebirths and weeks.")); return; }
+  if (!rbSel) { d.replaceChildren(abEl("div", "", "Tap an upgrade to see what it does. Embers come from rebirthing, and every upgrade stays with you across rebirths and weeks.")); return; }
   const n = RBN[rbSel], l = rl(n.id), cost = rbCost(n), ok = rbReqOk(n);
   const lines = [abEl("b", "", `${n.icon} ${n.name}`), abEl("span", "", n.max === 1 ? (l ? " · learned" : "") : ` · level ${l} / ${n.max}`), abEl("div", "", n.flavor)];
   const fx = abEl("div", "fx");
@@ -3188,8 +3276,8 @@ function rbRender() {
   else if (l) fx.append(abEl("b", "", n.fx(l)), " → ", abEl("b", "", n.fx(l + 1)));
   else fx.append(abEl("b", "", n.fx(1)));
   lines.push(fx);
-  const btn = abEl("button", "", l >= n.max ? "Maxed" : !ok ? "Locked" : `Upgrade · ${cost} echo${cost === 1 ? "" : "es"}`);
-  btn.disabled = l >= n.max || !ok || rb.e < cost; btn.onclick = () => rbBuy(n.id);
+  const btn = abEl("button", "", l >= n.max ? "Maxed" : !ok ? "Locked" : `Upgrade · ${cost} ${n.br === "apex" ? "Glory" : cost === 1 ? "ember" : "embers"}`);
+  btn.disabled = l >= n.max || !ok || rbBal(n) < cost; btn.onclick = () => rbBuy(n.id);
   if (!ok) lines.push(abEl("div", "need", "🔒 Needs " + n.req.filter(([id, q]) => rl(id) < q).map(([id, q]) => `${RBN[id].name} level ${q}`).join(" and ")));
   d.replaceChildren(...lines, btn);
 }
@@ -3197,8 +3285,8 @@ function rbBuy(id) {
   const n = RBN[id];
   if (!rb || !n || rl(id) >= n.max || !rbReqOk(n)) return;
   const cost = rbCost(n);
-  if (rb.e < cost) return;
-  rb.e -= cost; rb.up[id] = rl(id) + 1;
+  if (rbBal(n) < cost) return;
+  if (n.br === "apex") { rb.g -= cost; rb.gu[id] = rl(id) + 1; } else { rb.e -= cost; rb.up[id] = rl(id) + 1; }
   rbSave(); sound("pick"); hud();
   const e = n.el;
   rbRender();
@@ -3224,7 +3312,7 @@ function rbHoldEnd() {
 function rbAsk() {
   if (!rbCan()) return;
   const g = rbGain(), interest = Math.min(15, Math.floor(rb.e * .02 * rl("vault")));
-  $("rb-gainline").textContent = `You will earn ${g}${interest ? " + " + interest + " interest" : ""} echoes.`;
+  $("rb-gainline").textContent = `You will earn ${g}${interest ? " + " + interest + " interest" : ""} embers.`;
   $("rb-modal").hidden = false;
   $("rb-hold").focus();
 }
@@ -3268,7 +3356,7 @@ function rbCinematic(n, gain, reset, done) {
   const t0 = performance.now() + (red ? 0 : 600), dur = red ? 1 : 900;
   const count = () => {
     const p = Math.min(1, Math.max(0, (performance.now() - t0) / dur)), e = 1 - Math.pow(1 - p, 3);
-    g.textContent = `+${Math.round(gain * e)} ✦ echoes`;
+    g.textContent = `+${Math.round(gain * e)} ✦ embers`;
     if (p < 1) requestAnimationFrame(count);
   };
   requestAnimationFrame(count);
@@ -3313,6 +3401,7 @@ function ltFlush() {
 function ownFlush() { ownTimer = 0; const o = ownPend; ownPend = {}; if (ref && Object.keys(o).length) ref.child("owners").update(o).catch(() => {}); }
 addEventListener("pagehide", () => { try { ltFlush(); ownFlush(); } catch (e) {} });
 function save(changes, points, flags, note = "", wrongFlag = false) {
+  if (cycleLock) return;
   if (DUEL_ON && !(DUEL_LIVE && DUEL_M.includes(myId))) return;
   const free = freePass; freePass = false; // a Lucky Charm made the mine in this click harmless
   const fnote = freeNote; freeNote = "";
@@ -3467,7 +3556,7 @@ function dig(starts) {
     if (pos > 0 && mast("fortune", 2) && Math.random() < .04) { pos *= 3; note = "💥 CRIT ×3!"; }
     const [pm, mm] = rushMult();
     pos = Math.round(pos * pm * od() * extraMult());
-    neg = Math.round(neg * mm * (1 - .15 * lv("armor")));
+    neg = Math.round(neg * mm * (1 - Math.min(.92, .15 * lv("armor") + .15 * rl("ironclad"))));
     const pros = lv("prospector");
     for (const f of found) { // power-ups under the squares you just opened
       ctAdd("pus"); if (lv("windfall")) { bonus += 20 * lv("windfall"); rushAdd(3 * lv("windfall")); }
@@ -3488,6 +3577,7 @@ function dig(starts) {
 
 function act(x, y, flag) { realMove = !aimId; try { return act0(x, y, flag); } finally { realMove = false; } }
 function act0(x, y, flag) {
+  if (cycleLock) return;
   lastAct = { x, y, t: performance.now() };
   if (DUEL_ON && !duelCanAct()) return;
   if (aimId) { // an active ability is waiting for a target
@@ -3736,7 +3826,7 @@ function allStats() { // lifetime totals across every map, dailies included
   total.score += Math.round(((la.score || 0) + (S.score || 0)) / AB_DIV);
   total.earned += Math.round(((la.earned || 0) + (S.earned || 0)) / AB_DIV);
   total.abil = (la.earned || 0) + (S.earned || 0);
-  total.miss = (la.miss || 0) + (S.miss || 0); total.ults = (la.ults || 0) + (S.ults || 0); total.acts = (la.acts || 0) + (S.acts || 0); total.curls = (la.curls || 0) + (S.curls || 0); total.qperf = (la.qperf || 0) + (S.qperf || 0); total.qtes = (la.qtes || 0) + (S.qtes || 0); total.duelW = (duelStats && duelStats.w) | 0; total.duelBest = (duelStats && duelStats.best) | 0; total.rebirths = rb ? rb.n : 0;
+  total.miss = (la.miss || 0) + (S.miss || 0); total.ults = (la.ults || 0) + (S.ults || 0); total.acts = (la.acts || 0) + (S.acts || 0); total.curls = (la.curls || 0) + (S.curls || 0); total.qperf = (la.qperf || 0) + (S.qperf || 0); total.qtes = (la.qtes || 0) + (S.qtes || 0); total.duelW = (duelStats && duelStats.w) | 0; total.duelBest = (duelStats && duelStats.best) | 0; total.duelFw = (duelStats && duelStats.fw) | 0; total.duelTw = (duelStats && duelStats.tw) | 0; total.rebirths = rb ? rb.n : 0;
   return total;
 }
 const unlocked = type => !!UNLOCKS[type] && UNLOCKS[type].ok(allStats());
@@ -3808,6 +3898,8 @@ const ACHIEVEMENTS = [
   { title: "Gladiator", how: "Win 10 duels", ok: p => p.duelW >= 10 },
   { title: "Arena Champion", how: "Win 30 duels", ok: p => p.duelW >= 30 },
   { title: "Untouchable", how: "Win 5 duels in a row", ok: p => p.duelBest >= 5 },
+  { title: "Last One Standing", how: "Win 3 free-for-all duels", ok: p => p.duelFw >= 3 },
+  { title: "Tag Team", how: "Win 3 2v2 duels", ok: p => p.duelTw >= 3 },
   { title: "High Roller", how: "Land 50 Perfect QTEs", ok: p => p.qperf >= 50 },
   { title: "Card Shark", how: "Land 250 Perfect QTEs", ok: p => p.qperf >= 250 },
   { title: "Sure Thing", how: "Land 1,000 Perfect QTEs", ok: p => p.qperf >= 1000 },
@@ -4938,7 +5030,7 @@ $("rename-save").onclick = async () => {
 };
 
 // ===== map dropdown and account page =====
-$("streak-text").insertAdjacentHTML("afterend", '<div id="map-head">Map</div><select id="map-pick"><option value="easy">Easy map</option><option value="medium">Medium map</option><option value="hard">Hard map</option><option value="daily">Daily challenge</option><option value="ability">Ability map (weekly)</option><option value="duel">⚔️ 1v1 Duel</option></select>');
+$("streak-text").insertAdjacentHTML("afterend", '<div id="map-head">Map</div><select id="map-pick"><option value="easy">Easy map</option><option value="medium">Medium map</option><option value="hard">Hard map</option><option value="daily">Daily challenge</option><option value="ability">Ability map (weekly)</option><option value="duel">⚔️ Duels</option></select>');
 $("map-pick").value = MAP;
 $("map-pick").onchange = () => {
   try { sessionStorage.setItem("msAuto", "1"); } catch (e) {}
@@ -5080,14 +5172,25 @@ if (ref) {
   const db = firebase.database();
   db.ref("mutes").on("value", s => { mutes = s.val() || {}; showPeople(); });
   db.ref("words").on("value", s => { extraWords = Object.values(s.val() || {}); });
-  firebase.auth().onAuthStateChanged(() => { $("words-btn").hidden = !isAdmin(); $("wipe-btn").hidden = !isAdmin(); });
+  if (AB_ON) { db.ref("abcycle").on("value", sn => { const v = sn.val(); if (v && v.n > AB_N) cycleOver(v); }); clearInterval(cyTimer); cyTimer = setInterval(cycleWatch, 3000); }
+  firebase.auth().onAuthStateChanged(() => { $("words-btn").hidden = !isAdmin(); $("wipe-btn").hidden = !isAdmin(); $("next-btn").hidden = !isAdmin() || !AB_ON; });
+  $("next-btn").onclick = async () => {
+    if (!isAdmin() || !AB_ON) return;
+    if (!confirm(`Complete map ${AB_N} right now?\n\nEveryone resets (rebirths too) and is paid Glory by how much they opened. The next map is ${abSizeFor(AB_N + 1)} x ${abSizeFor(AB_N + 1)}.`)) return;
+    if (prompt("Type NEXT to confirm") !== "NEXT") return;
+    try {
+      const TS = firebase.database.ServerValue.TIMESTAMP;
+      await db.ref("abhist/" + AB_N).set({ tot: safeTotal, by: "", bn: "admin", size: SIZE, t: TS }).catch(() => {});
+      await db.ref("abcycle").set({ n: AB_N + 1, t: TS, by: myId, bn: "the admin" });
+    } catch (e) { failed(e); alert("Couldn't. Publish the new database rules first."); }
+  };
   $("wipe-btn").onclick = async () => {
     if (!isAdmin()) return;
     if (!confirm("Wipe the ability map?\n\nThis deletes THIS WEEK's ability board: every player's abilities, score and cleared squares.")) return;
     const full = confirm("Also reset everyone's lifetime ability-map totals (ability points toward unlocks, missions, ultimates) and their Rebirth progress?\n\nOK = reset those too\nCancel = keep them");
     if (prompt("Type WIPE to confirm") !== "WIPE") return;
     try {
-      await db.ref("ability/" + WEEK).remove();
+      await db.ref(BOARD).remove();
       if (full) {
         const all = (await db.ref("board2/players").get()).val() || {}, up = {};
         for (const id in all) { if (all[id].lifetimeAbility) up[`board2/players/${id}/lifetimeAbility`] = null; if (all[id].rebirth) up[`board2/players/${id}/rebirth`] = null; }
@@ -5113,8 +5216,15 @@ if (ref) {
 
 // ===== news =====
 // To post an update: add an entry at the TOP of NEWS and change NEWS_VERSION to today's date.
-const NEWS_VERSION = "2026-12-16-gamble";
+const NEWS_VERSION = "2026-12-17-cycle";
 const NEWS = [
+  { tab: "Map cycle", date: "Dec 17, 2026", title: "Finish the map, then it gets bigger", items: [
+    "The ability map no longer wipes on Monday. When somebody opens the very last square the map is COMPLETE: everyone resets (abilities, embers and rebirth upgrades) and is paid GLORY by how many squares they opened. Glory is a new permanent currency that never resets.",
+    "The next map is 100 squares bigger each time (500, 600, 700 … up to 1500), so every map takes longer.",
+    "New Glory tree (a tab in Rebirth): 23 expensive, permanent upgrades. Titan's Might, Cycle Veteran, Critical Hits, Jackpot, Auto Bomber, Apotheosis and the end-game Event Horizon.",
+    "Renamed: rebirth embers are now EMBERS.",
+    "Duels: free-for-all lobbies (3 to 8 players) and 2v2 (pick your teammate, shuffle, or quick-match with random players).",
+    "Fixed: the Amplify, Legacy, Core and Grand Rebirth point bonuses were not being applied to your points. They are now."] },
   { tab: "Gamble", date: "Dec 16, 2026", title: "Gamble tree, Active Arts and a faster game", items: [
     "New Gamble tree: quick-time events. Hit SPACE (or tap the bar) in the green zone. Perfect hits build Hot Hand: +% to all your points, no limit. If you can hit them, this is the strongest build.",
     "New active: High Stakes. Bet your Rush on a quick-time event and double it, or lose most of it.",
@@ -5125,7 +5235,7 @@ const NEWS = [
     "Fixed: the ultimate button sat on top of the chat, and the intro colours and the spinning wheel."] },
   { tab: "1v1 Duel", date: "Dec 16, 2026", title: "1v1 Duels", items: [
     "New map: 1v1 Duel. Find a match, get the same 25×25 board as your opponent, 2½ minutes, most points wins.",
-    "Wins pay rebirth echoes and unlock 2 click effects, 2 flags and 4 titles.",
+    "Wins pay rebirth embers and unlock 2 click effects, 2 flags and 4 titles.",
     "Turned on in a new queue: you need to be on the Duel page while searching."] },
   { tab: "Latest", date: "Dec 15, 2026", title: "three metas and Redline", items: [
     "Ability map now has three builds: Drones, Storm (new rebirth branch for lightning) and the Curling Club.",
@@ -5156,8 +5266,8 @@ const NEWS = [
     "A 9th tree, so the trees make a 3 by 3 grid. Reroll your drafts, bank rerolls and add cards.",
     "New active: Curling Bomb. Scholar now adds a card at level 1."] },
   { tab: "Rebirth", date: "Dec 14, 2026", title: "Rebirth: the slow burn", items: [
-    "Drafts come from points you earn and cost more each time. Rebirth wipes the run for echoes.",
-    "Echoes buy a 33-upgrade tree you keep forever, with drones, Drone Link and Auto Ultimate."] },
+    "Drafts come from points you earn and cost more each time. Rebirth wipes the run for embers.",
+    "Embers buy a 33-upgrade tree you keep forever, with drones, Drone Link and Auto Ultimate."] },
   { tab: "Big update", date: "Dec 14, 2026", title: "Ability map: the big update", items: [
     "Ultimates (press R), 8 capstones, 2 new trees (Fortune, Fortress) and tree mastery.",
     "6 new actives, weekly missions, and 10 flags, 4 themes, 7 click effects and 6 titles."] },
@@ -5169,7 +5279,7 @@ const NEWS = [
   { tab: "Actives", date: "Dec 14, 2026", title: "Active abilities", items: [
     "Bomb, Laser, Scanner, Sweep, Aegis and Surge. Use them with 1 2 3 and upgrade them for new skins."] },
   { tab: "Ability map", date: "Dec 14, 2026", title: "The Ability Map", items: [
-    "A weekly 500 × 500 board that resets every Monday.",
+    "One big board. Complete it and everyone resets (rebirths too), then it comes back 100 bigger. Glory is paid by how much you opened.",
     "Every few flags you pick an ability. Spend skill points on your trees.",
     "Rush returns here, with hidden power-ups under safe squares."] },
   { tab: "Mercy", date: "Dec 14, 2026", title: "Mercy", items: [
@@ -5239,7 +5349,7 @@ $("play").onclick = async () => { const was = joined; await joinThenNews(); if (
 
 const fate = { stack: 0, net: 0, best: 0 };
 const fateMult = () => !AB_ON || !lv("qhot") ? 1 : 1 + (.06 + .02 * lv("qhot")) * fate.stack; // Hot Hand: every Perfect in a row adds to ALL points, with no cap
-const qteZoneW = (mul = 1) => Math.min(.6, .16 * (1 + .12 * lv("qsteady") + (mast("gamble", 1) ? .2 : 0) + .15 * rl("xstakes")) * mul);
+const qteZoneW = (mul = 1) => Math.min(.6, .16 * (1 + .12 * lv("qsteady") + (mast("gamble", 1) ? .2 : 0) + .15 * rl("xstakes") + .1 * rl("qperf")) * mul);
 function qteStart(o = {}) {
   if (qteOn || !AB_ON || !joined) return false;
   const T = o.T || 650, mw = 10, zw = qteZoneW(o.zoneMul || 1), zc = .22 + Math.random() * .56;
@@ -5265,6 +5375,7 @@ function qtePress() {
 }
 function qteEnd(res, late) {
   const q = qteOn; if (!q) return;
+  if (res === "miss" && !late && rl("fateweaver")) res = "hit";
   qteOn = null; clearTimeout(q.timer); q.anim.pause();
   q.el.dataset.res = res;
   const lab = abEl("span", "qt-res", res === "perfect" ? "PERFECT!" : res === "hit" ? "NICE" : late ? "TOO SLOW" : "MISS");
@@ -5275,7 +5386,7 @@ function qteEnd(res, late) {
   try { q.done(res); } catch (e) { console.error(e); }
 }
 function fatePerfect() { // a Perfect: Hot Hand grows
-  fate.stack += lv("qallin") ? 2 : 1; fate.net = lv("qnet"); fate.best = Math.max(fate.best, fate.stack); ctMax("qstack", fate.stack);
+  fate.stack += (lv("qallin") ? 2 : 1) + (rl("qperf") >= 3 ? 1 : 0); fate.net = lv("qnet"); fate.best = Math.max(fate.best, fate.stack); ctMax("qstack", fate.stack);
   if (fate.stack % 5 === 0) { megaCelebrate(`🖐️ HOT HAND ×${fateMult().toFixed(2)}`, "#facc15", 1); }
 }
 function fateMiss() {
@@ -5372,6 +5483,7 @@ function artFlag(x, y, r, n, mult, icon) { // flag a few more hidden mines that 
 }
 function artsAfter(id, x, y, el, mult, opts) { // what the Active Arts branch adds to a cast
   if (!AB_ON || opts.arts || !rb) return;
+  if (rl("final")) rushAdd(25);
   const ext = { free: true, arts: true }, cx = typeof x === "number" ? x : (lastAct ? lastAct.x : Math.round(camX)), cy = typeof y === "number" ? y : (lastAct ? lastAct.y : Math.round(camY));
   const later = (fn, i) => setTimeout(fn, 170 * (i + 1));
   if (id === "bomb" && rl("xbomb")) for (let i = 0; i < rl("xbomb"); i++) later(() => { const c = randFront(cx, cy, 9); if (c) runActive("bomb", c[0], c[1], { ...ext, boost: -2 }); }, i);
@@ -5391,10 +5503,74 @@ function artsCooldown(id, now, x, y) { // refunds and the Grand Finale, after th
   }
 }
 
+// ===== map cycles: complete the ability map and it resets, bigger =====
+async function fireCycle() { // the first client to see a finished board starts the next map
+  if (!ref || cycleFiring || cycleLock || !AB_ON) return;
+  cycleFiring = true;
+  try {
+    const db = firebase.database(), TS = firebase.database.ServerValue.TIMESTAMP;
+    const r = await db.ref("abcycle").transaction(cur => { const n = cur && cur.n ? cur.n : 1; if (n !== AB_N) return; return { n: n + 1, t: TS, by: myId, bn: me.name }; });
+    if (r && r.committed) await db.ref("abhist/" + AB_N).set({ tot: safeTotal, by: myId, bn: me.name, size: SIZE, t: TS }).catch(e => console.warn(e));
+  } catch (e) { console.warn("cycle:", e && e.message); }
+  cycleFiring = false;
+}
+function cycleWatch() {
+  if (!AB_ON || !joined || cycleLock || !(safeTotal > 0) || cleared < safeTotal) return;
+  fireCycle();
+}
+function cycleOver(v) { // somebody opened the last square: celebrate, then load the bigger map
+  if (cycleLock) return;
+  cycleLock = true; setAim(null);
+  try { localStorage.setItem("msCycle", JSON.stringify(v)); } catch (e) {}
+  const el = $("cy-over"), size = abSizeFor(v.n);
+  $("cy-over-t").textContent = "🏆 MAP COMPLETE!";
+  $("cy-over-s").textContent = `${v.bn ? v.bn + " opened the last square. " : ""}Everyone resets: abilities, embers and rebirths. You are paid Glory by how much of the map you opened, and Glory never resets.`;
+  $("cy-over-n").textContent = `Next: map ${v.n}, ${size} × ${size}`;
+  el.hidden = false;
+  if (!REDUCE.matches) { for (let i = 0; i < 6; i++) setTimeout(() => fxFirework(innerWidth * (.15 + Math.random() * .7), innerHeight * (.15 + Math.random() * .5)), i * 420); }
+  megaCelebrate("EVERYTHING RESETS", "#fb923c", 3); sound("tier");
+  let left = 9; const t = setInterval(() => { left--; $("cy-over-c").textContent = left > 0 ? `Loading the new map in ${left}…` : "Loading…"; if (left <= 0) { clearInterval(t); location.reload(); } }, 1000);
+  $("cy-over-c").textContent = `Loading the new map in ${left}…`;
+}
+async function rbCycleCheck() { // a map you played was completed since you last played: wipe, then pay by your share
+  if (!rb || cyBusy) return;
+  if (!AB_ON) return;
+  if (!(rb.cy > 0)) { rb.cy = AB_N; rbSave(); return; }
+  if (rb.cy >= AB_N) return;
+  if (!ref || !rbUid()) return;
+  cyBusy = true;
+  const db = firebase.database(), uid = rbUid(), dyn = 1 + .10 * rl("dynasty");
+  let total = 0, last = null;
+  for (let k = rb.cy; k < AB_N; k++) {
+    let tiles = 0, tot = 0, fin = false;
+    try {
+      const [t, h] = await Promise.all([db.ref(`${abBoardOf(k)}/players/${uid}/tiles`).get(), db.ref("abhist/" + k).get()]);
+      tiles = t.val() | 0; const hv = h.val() || {}; tot = hv.tot | 0; fin = hv.by === uid;
+    } catch (e) { cyBusy = false; return; } // try again next time
+    if (!tot) tot = Math.round(abSizeFor(k) ** 2 * .84);
+    const share = Math.min(1, tiles / tot);
+    const amt = tiles < 50 ? 0 : Math.max(5, Math.round(share * 4000 * (1 + .25 * (k - 1)) * dyn)) + (fin ? 150 * k : 0);
+    total += amt; last = { k, amt, pct: share * 100, fin, tiles };
+  }
+  rb = rbNorm({ dc: rb.dc, v: rb.v | 0, e: 0, tot: 0, n: 0, up: {}, cy: AB_N, g: (rb.g | 0) + total, gt: (rb.gt | 0) + total, gu: rb.gu });
+  rbSave(); if (!$("rb-page").hidden) rbRender(); hud();
+  cyBusy = false;
+  setTimeout(() => cyShowPay(last, total), 1200);
+}
+function cyShowPay(last, total) {
+  if (!last) return;
+  $("cy-pay-t").textContent = `🏆 Map ${last.k} was completed`;
+  $("cy-pay-s").textContent = last.tiles < 50 ? "You opened too few squares to be paid. Abilities, embers and rebirths have reset." : `You opened ${last.tiles.toLocaleString()} squares (${last.pct.toFixed(2)}% of the map).${last.fin ? " You opened the last square: bonus paid!" : ""}`;
+  $("cy-pay-e").textContent = `+${total.toLocaleString()} 🏛️ Glory`;
+  $("cy-pay").hidden = false;
+  megaCelebrate("NEW MAP", "#facc15", 2);
+}
+$("cy-pay-ok").onclick = () => { $("cy-pay").hidden = true; };
+
 // ===== 1v1 duel =====
-const DUEL_PREP = 14000, DUEL_LEN = 150000;
+const DUEL_PREP = 14000, DUEL_LEN = DUEL_P.mode === "1v1" ? 150000 : 180000;
 const DUEL_PRIZES = [[1, "Duelist title"], [3, "Swords click effect"], [10, "Gladiator title + Crossed Swords flag"], [15, "Trophy click effect"], [30, "Arena Champion title + Crown flag"]];
-const DU = { part: false, opp: null, start: 0, end: 0, over: false, go: false, vs: "", note: 0, timer: 0 };
+const DU = { mode: "1v1", uids: [], names: {}, place: 0, part: false, opp: null, start: 0, end: 0, over: false, go: false, vs: "", note: 0, timer: 0 };
 const svNow = () => Date.now() + dOff;
 const dSay = t => { const el = $("dl-status"); if (el) el.textContent = t; };
 function duelLoadStats() {
@@ -5414,7 +5590,7 @@ function duelCanAct() {
   return !DU.over && now < DU.end;
 }
 // ----- lobby and queue -----
-const dq = { on: false, ref: null, beat: 0, watch: null, cb: null, matched: false, last: [] };
+const dq = { k: "", on: false, ref: null, beat: 0, watch: null, cb: null, matched: false, last: [] };
 function duelLobbyShow() {
   if (!DUEL_ON || DUEL_LIVE || !joined) return;
   const w = duelStats.w | 0;
@@ -5423,7 +5599,11 @@ function duelLobbyShow() {
   $("dl-prizes").replaceChildren(...DUEL_PRIZES.map(([n, t]) => {
     const d = document.createElement("div"); d.className = w >= n ? "got" : "";
     d.textContent = `${w >= n ? "✓" : "🔒"} ${n} win${n > 1 ? "s" : ""}: ${t}`; return d;
-  }), Object.assign(document.createElement("div"), { textContent: "Every win also pays rebirth echoes (more for a streak)." }));
+  }), ...[[3, "fw", "Free-for-all wins", "Last One Standing title"], [3, "tw", "2v2 wins", "Tag Team title"]].map(([n, k, nm, t]) => {
+    const d = document.createElement("div"), v = duelStats[k] | 0; d.className = v >= n ? "got" : "";
+    d.textContent = `${v >= n ? "✓" : "🔒"} ${n} ${nm}: ${t} (${Math.min(v, n)}/${n})`; return d;
+  }), Object.assign(document.createElement("div"), { textContent: "Every win also pays rebirth embers (more for a streak)." }));
+  lobTab(dMode);
   if (!ref) dSay("Duels need the online database.");
 }
 function duelStop() {
@@ -5431,47 +5611,188 @@ function duelStop() {
   if (dq.watch && dq.cb) dq.watch.off("value", dq.cb);
   dq.on = false; dq.watch = dq.cb = null;
 }
-function duelList(q) {
+function duelList(q, k = "") {
   const now = svNow();
-  return Object.entries(q || {}).filter(([id, v]) => v && typeof v.t === "number" && (id === myId || now - (v.h || v.t) < 35000))
+  return Object.entries(q || {}).filter(([id, v]) => v && typeof v.t === "number" && (v.k || "") === k && (id === myId || now - (v.h || v.t) < 35000))
     .map(([id, v]) => ({ id, n: String(v.n || "?").slice(0, 16), t: v.t })).sort((a, b) => a.t - b.t || (a.id < b.id ? -1 : 1));
 }
+const dShuffle = ids => { const sd = strHash(ids.join(",")); return ids.map(id => [strHash(id + sd), id]).sort((a, b) => a[0] - b[0]).map(x => x[1]); };
 function duelQueue(q) {
   if (!dq.on || dq.matched) return;
-  const list = dq.last = duelList(q), i = list.findIndex(e => e.id === myId);
+  const quick = dq.k === "t", list = dq.last = duelList(q, dq.k), i = list.findIndex(e => e.id === myId);
   if (i < 0) return;
-  const p = list[i ^ 1];
-  if (!p) { dSay(list.length > 1 ? "Searching…" : "Searching for an opponent… (stay on this page)"); return; }
+  const need = quick ? 4 : 2;
+  if (quick) {
+    if (list.length < 4) { dSay(`Searching for 2v2 players… ${list.length} / 4 (stay on this page)`); return; }
+    if (i >= 4) { dSay("The next match is full. Waiting for the next one…"); return; }
+  } else if (!list[i ^ 1]) { dSay(list.length > 1 ? "Searching…" : "Searching for an opponent… (stay on this page)"); return; }
+  const group = quick ? list.slice(0, 4) : [list[i], list[i ^ 1]];
   dq.matched = true;
-  dSay(`⚔️ Opponent found: ${p.n}!`);
-  setTimeout(async () => { // short pause so your opponent also sees the pair before either entry disappears
-    const now = dq.last, a = now.find(e => e.id === myId), b = now.find(e => e.id === p.id);
-    if (!a || !b) { dq.matched = false; dSay("Your opponent left. Searching again…"); return; }
-    const [x, y] = [a, b].sort((m, n) => m.id < n.id ? -1 : 1);
-    const mid = `${x.id}_${y.id}_${Math.max(a.t, b.t)}`;
+  dSay(quick ? "⚔️ Four players found! Random teams…" : `⚔️ Opponent found: ${group.find(e => e.id !== myId).n}!`);
+  setTimeout(async () => { // short pause so everybody also sees the group before any entry disappears
+    const now = dq.last, ok = group.every(g => now.find(e => e.id === g.id));
+    if (!ok) { dq.matched = false; dSay("Somebody left. Searching again…"); return; }
+    const tmax = Math.max(...group.map(g => g.t));
+    let mid;
+    if (quick) mid = `t_${dShuffle(group.map(g => g.id)).join("_")}_${tmax}`;
+    else { const [x, y] = [...group].sort((m, n) => m.id < n.id ? -1 : 1); mid = `${x.id}_${y.id}_${tmax}`; }
+    const names = {}; for (const g of group) names[g.id] = g.n;
     duelStop();
     try { await dq.ref.remove(); } catch (e) {}
-    try { sessionStorage.setItem("msAuto", "1"); } catch (e) {}
-    location.search = `?map=duel&m=${mid}&vs=${encodeURIComponent(p.n)}`;
+    duelGo(mid, names, quick ? "" : group.find(e => e.id !== myId).n);
   }, 1500);
 }
-async function duelFind() {
+function duelGo(mid, names, vs) { // everybody walks into the same match page
+  try { sessionStorage.setItem("msAuto", "1"); sessionStorage.setItem("msDuelNames", JSON.stringify(names || {})); } catch (e) {}
+  location.search = `?map=duel&m=${mid}` + (vs ? `&vs=${encodeURIComponent(vs)}` : "");
+}
+async function duelFind(k = "") {
   if (dq.on) { // cancel
     duelStop(); try { await dq.ref.remove(); } catch (e) {}
-    $("dl-find").textContent = "Find a match"; dSay(""); return;
+    $("dl-find").textContent = "Find a match"; $("dl-quick").textContent = "Quick 2v2 (random teammates)"; dSay(""); return;
   }
   if (!ref) { dSay("Duels need the online database."); return; }
-  const db = firebase.database(), TS = firebase.database.ServerValue.TIMESTAMP;
+  const db = firebase.database(), TS = firebase.database.ServerValue.TIMESTAMP, btn = $(k === "t" ? "dl-quick" : "dl-find");
   try { db.ref(".info/serverTimeOffset").on("value", sn => { dOff = sn.val() || 0; }); } catch (e) {}
-  dq.ref = db.ref("duel/q/" + myId); dq.matched = false; dq.on = true;
-  $("dl-find").textContent = "Cancel search"; dSay("Joining the queue…");
-  try { await dq.ref.onDisconnect().remove(); await dq.ref.set({ n: me.name, t: TS, h: TS }); }
-  catch (e) { dq.on = false; $("dl-find").textContent = "Find a match"; dSay("Couldn't join the queue. The new database rules may not be published yet."); return; }
+  dq.ref = db.ref("duel/q/" + myId); dq.matched = false; dq.on = true; dq.k = k;
+  btn.textContent = "Cancel search"; dSay("Joining the queue…");
+  try { await dq.ref.onDisconnect().remove(); await dq.ref.set({ n: me.name, t: TS, h: TS, ...(k ? { k } : {}) }); }
+  catch (e) { dq.on = false; btn.textContent = k === "t" ? "Quick 2v2 (random teammates)" : "Find a match"; dSay("Couldn't join the queue. The new database rules may not be published yet."); return; }
   dq.beat = setInterval(() => dq.ref.update({ h: TS }).catch(() => {}), 10000);
   dq.watch = db.ref("duel/q"); dq.cb = dq.watch.on("value", sn => duelQueue(sn.val()), () => dSay("Couldn't read the queue. Check the database rules."));
 }
-$("dl-find").onclick = duelFind;
-$("dl-leave").onclick = async () => { duelStop(); try { if (dq.ref) await dq.ref.remove(); } catch (e) {} location.search = "?map=hard"; };
+// ----- lobbies: free-for-all and 2v2 -----
+const LOB = { ffa: { max: 8, min: 3, name: "Free-for-all", blurb: "3 to 8 players on one big board, 3 minutes. Most points wins. Make a lobby or join one, and the host starts it." },
+  "2v2": { max: 4, min: 4, name: "2v2", blurb: "Two teams of two, 3 minutes. Your team's points are added together. Pick your teammate by joining their team in a lobby, or press Shuffle for random teams, or use Quick 2v2 to be matched with random players." } };
+let dMode = "1v1";
+const dlob = { host: null, ref: null, cb: null, beat: 0, listRef: null, listCb: null, data: null, going: false };
+const dEl = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+function lobTab(m) {
+  if (dlob.host && m !== dMode) lobLeave(true);
+  dMode = m;
+  for (const b of $("dl-modes").children) b.classList.toggle("on", b.dataset.m === m);
+  $("dl-desc").textContent = m === "1v1" ? "A 25×25 board, 2½ minutes, same board for both of you. Most points wins." : LOB[m].blurb;
+  $("dl-pane-1v1").hidden = m !== "1v1"; $("dl-pane-lobby").hidden = m === "1v1";
+  $("dl-quick").hidden = m !== "2v2";
+  lobWatchList(m !== "1v1");
+  lobDrawList();
+}
+function lobWatchList(on) {
+  if (dlob.listRef && dlob.listCb) { dlob.listRef.off("value", dlob.listCb); dlob.listRef = dlob.listCb = null; }
+  if (!on || !ref) return;
+  try { firebase.database().ref(".info/serverTimeOffset").on("value", sn => { dOff = sn.val() || 0; }); } catch (e) {}
+  dlob.listRef = firebase.database().ref("duel/lobby");
+  dlob.listCb = dlob.listRef.on("value", sn => { dlob.all = sn.val() || {}; lobDrawList(); }, () => dSay("Couldn't read the lobbies. Check the database rules."));
+}
+function lobLive(l) { const now = svNow(); return l && !l.m && now - (l.h || l.t || 0) < 40000; }
+function lobDrawList() {
+  const box = $("dl-list"); if (!box) return;
+  if (dlob.host) { box.replaceChildren(); return; }
+  const rows = Object.entries(dlob.all || {}).filter(([h, l]) => l && l.mode === dMode && lobLive(l) && Object.keys(l.p || {}).length < (LOB[dMode] || { max: 0 }).max);
+  box.replaceChildren(...(rows.length ? rows.map(([h, l]) => {
+    const r = dEl("div", "dl-row"), n = Object.keys(l.p || {}).length;
+    r.append(dEl("span", "", `${String(l.n || "?").slice(0, 16)}'s lobby · ${n} / ${LOB[dMode].max}`));
+    const j = dEl("button", "", "Join"); j.onclick = () => lobJoin(h); r.append(j); return r;
+  }) : [dEl("div", "dl-none", "No open lobbies yet. Create one!")]));
+}
+async function lobCreate() {
+  if (!ref) return dSay("Duels need the online database.");
+  const db = firebase.database(), TS = firebase.database.ServerValue.TIMESTAMP, cfg = LOB[dMode];
+  const node = db.ref("duel/lobby/" + myId);
+  try {
+    await node.onDisconnect().remove();
+    await node.set({ mode: dMode, max: cfg.max, n: me.name, t: TS, h: TS, p: { [myId]: { n: me.name, team: 0, h: TS } } });
+  } catch (e) { dSay("Couldn't make a lobby. The new database rules may not be published yet."); return; }
+  lobEnter(myId);
+}
+async function lobJoin(host) {
+  if (!ref) return;
+  const db = firebase.database(), TS = firebase.database.ServerValue.TIMESTAMP;
+  try {
+    const l = (await db.ref("duel/lobby/" + host).get()).val();
+    if (!l || !lobLive(l)) return dSay("That lobby is gone.");
+    const p = l.p || {}, ids = Object.keys(p);
+    if (ids.length >= l.max) return dSay("That lobby is full.");
+    const team = l.mode === "2v2" ? (ids.filter(i => p[i].team === 0).length < 2 ? 0 : 1) : 0;
+    const mine = db.ref(`duel/lobby/${host}/p/${myId}`);
+    await mine.onDisconnect().remove();
+    await mine.set({ n: me.name, team, h: TS });
+  } catch (e) { return dSay("Couldn't join that lobby."); }
+  lobEnter(host);
+}
+function lobEnter(host) {
+  const db = firebase.database();
+  dlob.host = host; dlob.going = false; dMode = dlob.data && dlob.data.mode || dMode;
+  dlob.ref = db.ref("duel/lobby/" + host);
+  dlob.cb = dlob.ref.on("value", sn => lobUpdate(sn.val()), () => dSay("Couldn't read the lobby."));
+  clearInterval(dlob.beat);
+  dlob.beat = setInterval(() => { const TS = firebase.database.ServerValue.TIMESTAMP; dlob.ref.child("p/" + myId + "/h").set(TS).catch(() => {}); if (host === myId) dlob.ref.child("h").set(TS).catch(() => {}); }, 10000);
+  $("dl-browse").hidden = true; $("dl-roster").hidden = false; dSay("");
+}
+async function lobLeave(quiet) {
+  const host = dlob.host; if (!host) return;
+  clearInterval(dlob.beat);
+  if (dlob.ref && dlob.cb) dlob.ref.off("value", dlob.cb);
+  const r = dlob.ref; dlob.host = dlob.ref = dlob.cb = dlob.data = null;
+  try { if (host === myId) await r.remove(); else await r.child("p/" + myId).remove(); } catch (e) {}
+  $("dl-browse").hidden = false; $("dl-roster").hidden = true;
+  if (!quiet) { dSay(""); lobDrawList(); }
+}
+function lobValid(l) {
+  const now = svNow(), live = Object.entries(l.p || {}).filter(([, v]) => now - (v.h || 0) < 40000);
+  if (l.mode === "ffa") return { ok: live.length >= 3, ids: live.map(([i]) => i), why: live.length < 3 ? "Needs at least 3 players" : "" };
+  const a = live.filter(([, v]) => v.team === 0).map(([i]) => i).sort(), b = live.filter(([, v]) => v.team === 1).map(([i]) => i).sort();
+  return { ok: a.length === 2 && b.length === 2, ids: [...a, ...b], why: a.length === 2 && b.length === 2 ? "" : "Each team needs exactly 2 players" };
+}
+function lobUpdate(l) {
+  if (!dlob.host) return;
+  if (!l) { dSay(dlob.host === myId ? "" : "The host closed the lobby."); lobLeaveSoft(); return; }
+  dlob.data = l;
+  if (!l.p || !l.p[myId]) { dSay("You were removed from the lobby."); lobLeaveSoft(); return; }
+  if (l.m && !dlob.going) {
+    dlob.going = true; dSay("⚔️ Starting…");
+    const names = {}; for (const id in l.p) names[id] = String(l.p[id].n || "?").slice(0, 16);
+    setTimeout(() => duelGo(l.m, names, ""), 600); return;
+  }
+  const v = lobValid(l), mine = dlob.host === myId, box = $("dl-roster");
+  const head = dEl("div", "dl-head", `${LOB[l.mode].name} lobby · host ${String(l.n || "?").slice(0, 16)}`);
+  const ents = Object.entries(l.p || {}), row = ([id, p]) => {
+    const r = dEl("div", "dl-row" + (id === myId ? " me" : "")); r.append(dEl("span", "", `${id === dlob.host ? "👑 " : ""}${String(p.n || "?").slice(0, 16)}${id === myId ? " (you)" : ""}`));
+    if (mine && id !== myId) { const k = dEl("button", "", "Kick"); k.onclick = () => dlob.ref.child("p/" + id).remove().catch(() => {}); r.append(k); }
+    return r;
+  };
+  const kids = [head];
+  if (l.mode === "2v2") {
+    const cols = dEl("div", "dl-teams");
+    for (const t of [0, 1]) {
+      const c = dEl("div", "dl-team t" + t); c.append(dEl("b", "", t ? "Team B" : "Team A"));
+      const mem = ents.filter(([, p]) => p.team === t); mem.forEach(e => c.append(row(e)));
+      for (let i = mem.length; i < 2; i++) c.append(dEl("div", "dl-row dl-empty", "open slot"));
+      if ((l.p[myId] || {}).team !== t && mem.length < 2) { const b = dEl("button", "", "Join this team"); b.onclick = () => dlob.ref.child("p/" + myId + "/team").set(t).catch(() => {}); c.append(b); }
+      cols.append(c);
+    }
+    kids.push(cols);
+    if (mine) { const sh = dEl("button", "", "🔀 Shuffle teams"); sh.onclick = () => { const ids = dShuffleRnd(Object.keys(l.p)), up = {}; ids.forEach((id, i) => { up[`p/${id}/team`] = i < 2 ? 0 : 1; }); dlob.ref.update(up).catch(() => {}); }; kids.push(sh); }
+  } else ents.forEach(e => kids.push(row(e)));
+  kids.push(dEl("div", "dl-cnt", `${ents.length} / ${l.max} players`));
+  if (mine) {
+    const st = dEl("button", "dl-start", v.ok ? "▶ Start the match" : v.why); st.disabled = !v.ok;
+    st.onclick = async () => {
+      st.disabled = true; const mid = `${l.mode === "ffa" ? "f" : "t"}_${v.ids.join("_")}_${svNow()}`;
+      try { await dlob.ref.update({ m: mid }); } catch (e) { dSay("Couldn't start."); st.disabled = false; }
+    };
+    kids.push(st);
+  }
+  const lv = dEl("button", "", mine ? "Close the lobby" : "Leave the lobby"); lv.onclick = () => lobLeave(); kids.push(lv);
+  box.replaceChildren(...kids);
+}
+const dShuffleRnd = a => { const o = [...a]; for (let i = o.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [o[i], o[j]] = [o[j], o[i]]; } return o; };
+function lobLeaveSoft() { clearInterval(dlob.beat); if (dlob.ref && dlob.cb) dlob.ref.off("value", dlob.cb); dlob.host = dlob.ref = dlob.cb = dlob.data = null; $("dl-browse").hidden = false; $("dl-roster").hidden = true; lobDrawList(); }
+for (const b of document.querySelectorAll("#dl-modes button")) b.onclick = () => lobTab(b.dataset.m);
+$("dl-create").onclick = lobCreate;
+$("dl-quick").onclick = () => duelFind("t");
+$("dl-find").onclick = () => duelFind("");
+$("dl-leave").onclick = async () => { duelStop(); try { if (dq.ref) await dq.ref.remove(); } catch (e) {} await lobLeave(true); location.search = "?map=hard"; };
 $("dr-again").onclick = () => { try { sessionStorage.setItem("msAuto", "1"); } catch (e) {} location.search = "?map=duel"; };
 $("dr-view").onclick = () => { $("duel-result").hidden = true; $("duel-hud").hidden = false; };
 // ----- the match -----
@@ -5485,24 +5806,40 @@ async function duelEnter() {
   await duelLoadStats().catch(() => {});
   if (!DUEL_LIVE) { duelLobbyShow(); return; }
   try { firebase.database().ref(".info/serverTimeOffset").on("value", sn => { dOff = sn.val() || 0; }); } catch (e) {}
-  const [uA, uB, tm] = DUEL_M.split("_");
-  DU.part = myId === uA || myId === uB; DU.opp = myId === uA ? uB : uA;
-  DU.start = Number(tm) + DUEL_PREP; DU.end = DU.start + DUEL_LEN;
+  const U = DUEL_P.uids;
+  DU.mode = DUEL_P.mode; DU.uids = U; DU.part = U.includes(myId);
+  DU.opp = DU.mode === "1v1" ? U.find(u => u !== myId) : null;
+  try { DU.names = JSON.parse(sessionStorage.getItem("msDuelNames") || "{}"); } catch (e) { DU.names = {}; }
+  DU.start = DUEL_P.tm + DUEL_PREP; DU.end = DU.start + DUEL_LEN;
   DU.vs = (new URLSearchParams(location.search).get("vs") || "").slice(0, 16);
   $("duel-hud").hidden = false;
+  const multi = DU.mode !== "1v1"; $("dh-me").hidden = $("dh-op").hidden = multi; $("dh-list").hidden = !multi;
   if (DU.part) {
-    if (myId === uA) duelOpening();
+    if (myId === U[0]) duelOpening();
     else setTimeout(() => { if (!cells.size) duelOpening(); }, 4000);
   }
   clearInterval(DU.timer); DU.timer = setInterval(duelTick, 200); duelTick();
 }
 const dScore = id => (players[id] && players[id].score) | 0;
-let dCountShown = -1;
+const dName = id => (players[id] && players[id].name) || (DU.names && DU.names[id]) || "Player";
+const dTeam = id => DU.uids.indexOf(id) < 2 ? 0 : 1;
+const dTeamScore = t => DU.uids.filter(u => dTeam(u) === t).reduce((s, u) => s + dScore(u), 0);
+let dCountShown = -1, dListSig = "";
+function duelHudList() {
+  let rows;
+  if (DU.mode === "ffa") rows = DU.uids.map(u => [u, dScore(u)]).sort((a, b) => b[1] - a[1]).map(([u, sc], i) => ({ txt: `${i + 1}. ${dName(u)} ${sc}`, me: u === myId, lead: i === 0 && sc > 0 }));
+  else { const a = dTeamScore(0), b = dTeamScore(1), mt = DU.part ? dTeam(myId) : -1;
+    rows = [0, 1].map(t => ({ txt: `${t ? "B" : "A"}: ${DU.uids.filter(u => dTeam(u) === t).map(dName).join(" + ")} ${t ? b : a}`, me: mt === t, lead: (t ? b > a : a > b) })); }
+  const sig = JSON.stringify(rows); if (sig === dListSig) return; dListSig = sig;
+  $("dh-list").replaceChildren(...rows.map(r => dEl("span", (r.me ? "me " : "") + (r.lead ? "lead" : ""), r.txt)));
+}
 function duelTick() {
   const now = svNow(), left = DU.start - now;
-  const mine = dScore(myId), theirs = DU.opp ? dScore(DU.opp) : 0, oppName = (players[DU.opp] && players[DU.opp].name) || DU.vs || "Opponent";
-  $("dh-me").textContent = `${me.name} ${mine}`; $("dh-op").textContent = `${theirs} ${oppName}`;
-  $("dh-me").className = mine > theirs ? "lead" : ""; $("dh-op").className = theirs > mine ? "lead" : "";
+  if (DU.mode === "1v1") {
+    const mine = dScore(myId), theirs = DU.opp ? dScore(DU.opp) : 0, oppName = (players[DU.opp] && players[DU.opp].name) || DU.vs || "Opponent";
+    $("dh-me").textContent = `${me.name} ${mine}`; $("dh-op").textContent = `${theirs} ${oppName}`;
+    $("dh-me").className = mine > theirs ? "lead" : ""; $("dh-op").className = theirs > mine ? "lead" : "";
+  } else duelHudList();
   const c = $("duel-count");
   if (left > 0) {
     const n = Math.ceil(left / 1000);
@@ -5519,29 +5856,76 @@ async function duelFinish() {
   if (DU.over) return;
   DU.over = true;
   await new Promise(r => setTimeout(r, 1500)); // let the last scores arrive
-  const a = dScore(myId), b = DU.opp ? dScore(DU.opp) : 0, r = a > b ? "w" : a < b ? "l" : "d";
-  const opp = players[DU.opp] || {}, played = (opp.tiles | 0) > 0 && (players[myId] && (players[myId].tiles | 0) > 0);
-  const valid = DU.part && played && Math.max(a, b) >= 40;
-  $("dr-title").textContent = !DU.part ? "Duel over" : r === "w" ? "🏆 Victory!" : r === "l" ? "Defeated" : "Draw";
-  $("dr-score").textContent = `${me.name} ${a} – ${b} ${opp.name || DU.vs || "Opponent"}`;
-  $("dr-reward").textContent = !DU.part ? "" : valid ? "Saving your result…" : "No prizes: the match needs both players to dig and 40+ points for the leader.";
+  const U = DU.uids, played = id => players[id] && (players[id].tiles | 0) > 0;
+  let r, title, line, valid;
+  if (DU.mode === "1v1") {
+    const a = dScore(myId), b = DU.opp ? dScore(DU.opp) : 0, opp = players[DU.opp] || {};
+    r = a > b ? "w" : a < b ? "l" : "d";
+    valid = DU.part && played(DU.opp) && played(myId) && Math.max(a, b) >= 40;
+    title = !DU.part ? "Duel over" : r === "w" ? "🏆 Victory!" : r === "l" ? "Defeated" : "Draw";
+    line = `${me.name} ${a} – ${b} ${opp.name || DU.vs || "Opponent"}`;
+  } else if (DU.mode === "ffa") {
+    const sc = U.map(u => [u, dScore(u)]).sort((x, y) => y[1] - x[1]), mine = dScore(myId), top = sc[0][1];
+    DU.place = 1 + sc.filter(([, v]) => v > mine).length;
+    const tied = sc.filter(([, v]) => v === top).length > 1;
+    r = DU.place === 1 ? (tied ? "d" : "w") : "l";
+    valid = DU.part && U.filter(played).length >= 2 && played(myId) && top >= 40;
+    title = !DU.part ? "Match over" : r === "w" ? "🏆 You won the free-for-all!" : r === "d" ? "Shared first place" : `Place ${DU.place} of ${U.length}`;
+    line = sc.map(([u, v], i) => `${i + 1}. ${dName(u)} ${v}`).join("  ·  ");
+  } else {
+    const a = dTeamScore(0), b = dTeamScore(1), mt = DU.part ? dTeam(myId) : 0, mine = mt ? b : a, theirs = mt ? a : b;
+    r = mine > theirs ? "w" : mine < theirs ? "l" : "d";
+    valid = DU.part && U.filter(played).length >= 3 && played(myId) && Math.max(a, b) >= 40 && U.filter(u => dTeam(u) !== mt).some(played);
+    title = !DU.part ? "Match over" : r === "w" ? "🏆 Your team won!" : r === "l" ? "Your team lost" : "Draw";
+    line = `Team A ${a} – ${b} Team B  (${[0, 1].map(t => U.filter(u => dTeam(u) === t).map(dName).join(" + ")).join(" vs ")})`;
+  }
+  $("dr-title").textContent = title; $("dr-score").textContent = line;
+  $("dr-reward").textContent = !DU.part ? "" : valid ? "Saving your result…" : "No prizes: players need to dig and the leader needs 40+ points.";
   $("duel-result").hidden = false; $("duel-count").hidden = true; $("duel-hud").hidden = true;
   if (!(valid && ref)) return;
   try {
-    await ref.child("res/" + myId).set({ r, a, b }); // can only be written once per match
+    await ref.child("res/" + myId).set({ r, m: DU.mode }); // can only be written once per match
   } catch (e) { $("dr-reward").textContent = "Result already saved for this match."; return; }
   try {
     const before = duelStats.w | 0, st = duelStats, inc = firebase.database.ServerValue.increment;
-    const streak = r === "w" ? (st.s | 0) + 1 : 0, e = r === "w" ? 8 + 2 * Math.min(4, streak - 1) : r === "d" ? 2 : 1;
+    const streak = r === "w" ? (st.s | 0) + 1 : 0;
+    const big = DU.mode !== "1v1";
+    const e = r === "w" ? (big ? 10 : 8) + 2 * Math.min(4, streak - 1) : r === "d" ? 2 : (DU.mode === "ffa" && DU.place <= Math.ceil(U.length / 2) ? 3 : 1);
     const best = Math.max(st.best | 0, streak);
-    await firebase.database().ref(`board2/players/${myId}/duel`).update({ [r]: inc(1), s: streak, best, echoes: inc(e) });
-    duelStats = { ...st, [r]: (st[r] | 0) + 1, s: streak, best, echoes: (st.echoes | 0) + e };
+    const up = { [r]: inc(1), s: streak, best, echoes: inc(e) };
+    const extra = {}; if (DU.mode === "ffa" && r === "w") extra.fw = (st.fw | 0) + 1; if (DU.mode === "2v2" && r === "w") extra.tw = (st.tw | 0) + 1;
+    if (extra.fw) up.fw = inc(1); if (extra.tw) up.tw = inc(1);
+    await firebase.database().ref(`board2/players/${myId}/duel`).update(up);
+    duelStats = { ...st, [r]: (st[r] | 0) + 1, s: streak, best, echoes: (st.echoes | 0) + e, ...extra };
     const got = DUEL_PRIZES.filter(([n]) => before < n && (duelStats.w | 0) >= n).map(([, t]) => t);
     if (r === "w" && best >= 5 && (st.best | 0) < 5) got.push("Untouchable title");
-    $("dr-reward").textContent = `+${e} rebirth echoes` + (streak > 1 ? ` · ${streak} win streak` : "") + (got.length ? ` · Unlocked: ${got.join(", ")}` : "");
+    if (extra.fw === 3) got.push("Last One Standing title"); if (extra.tw === 3) got.push("Tag Team title");
+    $("dr-reward").textContent = `+${e} rebirth embers` + (streak > 1 ? ` · ${streak} win streak` : "") + (got.length ? ` · Unlocked: ${got.join(", ")}` : "");
     fxOn = fxOk(FXS.find(f => f[0] === fxName) || [0, 0, 1e9]);
   } catch (e) { $("dr-reward").textContent = "Couldn't save your prizes. Check the database rules."; }
 }
+</script>
+<script>
+// loads the main script once the map cycle is known, so the ability map always opens at the right size
+(function () {
+  var src = document.getElementById("main-src").textContent;
+  var go = function (cy) {
+    window.__AB_CYCLE = cy;
+    var s = document.createElement("script"); s.textContent = src; document.body.appendChild(s);
+  };
+  var cached = null; try { cached = JSON.parse(localStorage.getItem("msCycle")); } catch (e) {}
+  var wantAb = new URLSearchParams(location.search).get("map") === "ability";
+  if (!wantAb || window.__abCycleTest) return go(window.__abCycleTest || cached || { n: 1 });
+  var m = /databaseURL:\s*"([^"]+)"/.exec(src), done = false;
+  var fin = function (cy) {
+    if (done) return; done = true;
+    if (cy && cy.n) { try { localStorage.setItem("msCycle", JSON.stringify(cy)); } catch (e) {} }
+    go(cy && cy.n ? cy : (cached && cached.n ? cached : { n: 1 }));
+  };
+  setTimeout(function () { fin(null); }, 3500);
+  if (!m) return fin(null);
+  fetch(m[1].replace(/\/$/, "") + "/abcycle.json").then(function (r) { return r.json(); }).then(function (v) { fin(v || { n: 1 }); }).catch(function () { fin(null); });
+})();
 </script>
 </body>
 </html>
