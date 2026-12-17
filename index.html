@@ -651,6 +651,23 @@ body.lq #abh-go::after,body.lq .abn.ready::after,body.lq .skin::after,body.lq .s
 body.lq[data-rush]:not([data-rush="0"]):not([data-rush="1"]) #rush-glow{opacity:.3}
 body.lq .ic,body.lq .ico,body.lq .ui,body.lq .pu-rise,body.lq .meteor{filter:none!important}
 body.lq .mega,body.lq #ab-intro b{text-shadow:2px 2px 0 #000}
+/* ----- Rush tiers 12 to 18 ----- */
+body[data-rush="12"]{--rc:#fb7185;--g:.84;--beat:.18s}
+body[data-rush="13"]{--rc:#34d399;--g:.86;--beat:.17s}
+body[data-rush="14"]{--rc:#38bdf8;--g:.88;--beat:.16s}
+body[data-rush="15"]{--rc:#fbbf24;--g:.9;--beat:.15s}
+body[data-rush="16"]{--rc:#f97316;--g:.92;--beat:.14s}
+body[data-rush="17"]{--rc:#ffffff;--g:.95;--beat:.13s}
+body[data-rush="18"]{--rc:#fde047;--g:1;--beat:.12s}
+#rush:is([data-tier="12"],[data-tier="13"],[data-tier="14"],[data-tier="15"],[data-tier="16"],[data-tier="17"],[data-tier="18"]) #r-fill{background:linear-gradient(90deg,#ef4444,#f59e0b,#facc15,#22c55e,#22d3ee,#3b82f6,#f0abfc,#ef4444);background-size:200% 100%;animation:r-slide .45s linear infinite}
+#rush:is([data-tier="12"],[data-tier="13"],[data-tier="14"],[data-tier="15"],[data-tier="16"],[data-tier="17"],[data-tier="18"]){box-shadow:0 0 0 3px var(--rc),0 0 36px var(--rc)}
+body:is([data-rush="12"],[data-rush="13"],[data-rush="14"],[data-rush="15"],[data-rush="16"],[data-rush="17"],[data-rush="18"]) #rush-glow{animation:glow-beat var(--beat) ease-in-out infinite,glow-hue 1.8s linear infinite}
+body.lq #rush-glow{animation:none!important}
+#abh-opts{display:flex;gap:4px;margin:5px 0 2px}
+#abh-opts button{flex:1;font:11px Tahoma,Verdana,sans-serif;padding:3px 2px}
+#abh-opts button.on{background:#4ade80;color:#111}
+#abh-opts button:disabled{opacity:.7}
+@media (max-width:600px){#abh-opts button{font-size:10px;padding:3px 1px}}
 </style>
 </head>
 <body>
@@ -689,6 +706,7 @@ body.lq .mega,body.lq #ab-intro b{text-shadow:2px 2px 0 #000}
   <div class="abh-row"><span id="abh-flags"></span><span id="abh-sp"></span></div>
   <div class="abh-bar"><i id="abh-fill"></i></div>
   <button id="abh-go" hidden>⚡ CHOOSE ABILITY</button>
+  <div id="abh-opts"><button id="abh-auto" title="Picks the best card for you, quietly">🤖 Auto draft: off</button><button id="abh-hide" title="Do not pop the draft screen up. The yellow button opens it when you want to pick.">🙈 Hide popup: off</button></div>
   <div id="abh-perks"></div>
   <small class="cap">Counts 1/10 toward your total score</small>
   <small class="cap" id="abh-miss"></small>
@@ -960,7 +978,7 @@ function puAt(x, y) { // 0 = nothing hidden here, otherwise 1 to 5 (a power-up t
   if (!AB_ON) return 0;
   const r = puHash(x, y) / 4294967296;
   const nowT = performance.now();
-  if (nowT - puRateAt > 300) { puRateAt = nowT; puRateV = PU_RATE * (1 + .08 * rl("luck") + .10 * lv("treasure") + (mast("fortune", 1) ? .2 : 0)); }
+  if (nowT - puRateAt > 300) { puRateAt = nowT; puRateV = PU_RATE * (1 + .08 * rl("luck") + .10 * lv("treasure") + (mast("fortune", 1) ? .2 : 0) + .10 * rl("fortune")); }
   const rate = puRateV;
   if (r >= rate) return 0;
   const u = r / rate;
@@ -1173,7 +1191,7 @@ const easeOut = bezier(.23, 1, .32, 1), easeInOut = bezier(.77, 0, .175, 1);
 const anims = new Map();           // square -> { kind, t0, dur, delay }
 let ready = false;                 // false while the saved board loads, so it doesn't all animate
 setTimeout(() => { ready = true; }, 2500);
-let lastAct = null, lastFrame = 0, lastHud = 0, tween = null, hoverKey = "", pressKey = "";
+let mouseScr = null, lastAct = null, lastFrame = 0, lastHud = 0, tween = null, hoverKey = "", pressKey = "";
 let glide = null, zoomGoal = null, hs = null, track = null; // drag glide, smooth wheel zoom, sliding hover block
 let queued = false; // must be declared before saved squares load
 let overview = null; // small picture of the whole board, used when zoomed out
@@ -1416,16 +1434,18 @@ const od = () => (performance.now() < perk.od ? 3 : 1) * (performance.now() < pe
 
 // Rush: every correct move adds to it. After a short hold it drains, and the higher it is the faster it drains.
 const RUSH_BASE = .8, RUSH_ACCEL = .07; // drain per second, and extra drain per point
-const rushHold = () => 1 + .4 * lv("overclock") + (mast("tech", 1) ? .8 : 0) + .06 * rl("surge") + .04 * rl("rsov");
+const rushHold = () => 1 + .4 * lv("overclock") + (mast("tech", 1) ? .8 : 0) + .06 * rl("surge") + .04 * rl("rsov") + .1 * rl("anchor");
 const rushBase = () => RUSH_BASE * (1 - .1 * lv("overclock"));
 // [streak needed, name, color, points x, mine penalty x]
 const RUSH_TIERS = [
   [0, "", "#9ca3af", 1, 1], [5, "HEATING UP", "#fbbf24", 1.1, 1.25], [12, "ON FIRE", "#fb923c", 1.25, 1.5],
   [25, "BLAZING", "#ef4444", 1.5, 2], [40, "INFERNO", "#ff3d9a", 1.8, 2.75], [60, "SUPERNOVA", "#22d3ee", 2.2, 3.5], [90, "GODSPEED", "#ffffff", 3, 5],
   [140, "ASCENDED", "#fde047", 4, 6.5], [200, "MYTHIC", "#f0abfc", 5.5, 8], [300, "CELESTIAL", "#67e8f9", 7.5, 11], [450, "DIVINE", "#fca5a5", 10, 15], [700, "OMNIPOTENT", "#ffffff", 15, 25],
+  [1000, "TRANSCENDENT", "#fb7185", 18, 32], [2500, "ETERNAL", "#34d399", 21, 40], [6000, "COSMIC", "#38bdf8", 25, 50], [15000, "PRIMORDIAL", "#fbbf24", 30, 65],
+  [50000, "ABSOLUTE", "#f97316", 36, 85], [250000, "INFINITE", "#ffffff", 44, 110], [1000000, "BEYOND", "#fde047", 55, 150],
 ];
 // above GODSPEED the drain per point keeps climbing: [Rush above this, drain per second per point]
-const RUSH_PH = [[450, .40], [300, .28], [200, .20], [140, .14], [90, .10], [0, RUSH_ACCEL]];
+const RUSH_PH = [[250000, .70], [15000, .60], [2500, .50], [450, .40], [300, .28], [200, .20], [140, .14], [90, .10], [0, RUSH_ACCEL]];
 const rushAccel = h => { for (const [b, a] of RUSH_PH) if (h > b) return b >= 90 && rl("omega") ? a * .6 : a; return RUSH_ACCEL; };
 function rushDecay(h, idle) { // the exact answer, one stretch of the curve at a time
   const base = rushBase();
@@ -1491,7 +1511,7 @@ function rushRain(col, to) { // the very high tiers rain colour down the screen
 function rushUp(to) { // the rare, loud moment: a new tier
   const [, name, col] = RUSH_TIERS[to];
   if (lv("ironclad")) perk.aegis = Math.max(performance.now(), perk.aegis) + 1500 * lv("ironclad");
-  rushAnnounce(name + "!", col, 28 + to * 4);
+  rushAnnounce(name + "!", col, Math.min(84, 28 + to * 4));
   sound("tier");
   burstAt("rush", [col, "#ffffff", col], 8 + to * 4);
   if (to >= 3 && !REDUCE.matches) $("rush-flash").animate([{ opacity: 0 }, { opacity: .18 + to * .04, offset: .2 }, { opacity: 0 }], { duration: 480, easing: EASE });
@@ -1564,6 +1584,28 @@ function abCommit() {
 let abLaterT = 0;
 function abLater() { if (!abLaterT) abLaterT = setTimeout(() => { abLaterT = 0; abCommit(); }, 2500); } // batches quick changes (points)
 const abPending = () => AB_ON ? draftInfo().pend : 0;
+var abAutoOn = load("msAutoDraft", false) === true, abHideOn = load("msHideDraft", false) === true;
+function abOptsUi() {
+  const a = $("abh-auto"), h = $("abh-hide"); if (!a || !h) return;
+  a.classList.toggle("on", abAutoOn); h.classList.toggle("on", abHideOn || abAutoOn);
+  a.textContent = "🤖 Auto draft: " + (abAutoOn ? "ON" : "off"); h.textContent = "🙈 Hide popup: " + (abHideOn || abAutoOn ? "ON" : "off");
+  h.disabled = abAutoOn;
+}
+function abAutoRun() { // picks the best card for you, quietly
+  if (!abAutoOn || !AB_ON || !joined || !abReady || abBusy || !$("ab-draft").hidden || !abPending()) return;
+  const offer = abMakeOffer(); if (!offer.length) return;
+  const score = c => { // keep building what you already have: upgrades first (the deeper the better), then new abilities in a branch you use
+    if (c.kind === "sp") return 0;
+    const a = ABIL[c.id], l = lv(a.id), br = ABILITIES.filter(b => b.br === a.br).reduce((n, b) => n + lv(b.id), 0);
+    return c.kind === "up" ? 10 + 2 * l + .1 * br : 4 + .3 * br;
+  };
+  const c = offer.reduce((b, x) => score(x) > score(b) ? x : b), r = $("abhud").getBoundingClientRect();
+  const node = { __auto: true, getBoundingClientRect: () => r, style: { getPropertyValue: () => c.kind === "sp" ? "#facc15" : AB_BRANCHES[ABIL[c.id].br][1] } };
+  const done = () => { abBusy = false; hud(); if (abPending()) setTimeout(abAutoRun, 120); };
+  abBusy = true;
+  try { abChooseDo(c, node, done); } catch (e) { console.warn("auto draft:", e); setTimeout(done, 400); }
+  setTimeout(() => { if (abBusy) done(); }, 3000);
+}
 function resetIn() { // time until Monday 00:00
   const d = new Date(), dow = (d.getDay() + 6) % 7, next = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 7 - dow);
   const ms = next - d, days = Math.floor(ms / 864e5), h = Math.floor(ms % 864e5 / 36e5), m = Math.floor(ms % 36e5 / 6e4);
@@ -1590,6 +1632,7 @@ function abHud() {
     abShown.perks = chips;
     $("abh-perks").replaceChildren(...chips.split("|").filter(Boolean).map(t => abEl("span", "perk", t)));
   }
+  if (abAutoOn) abAutoRun();
   if (joined && abReady) { // a new draft pops up when you reach 10, 20, 30... flags
     if (abAnnounced === null) abAnnounced = pend;
     else if (pend > abAnnounced) { abAnnounced = pend; abMilestone(); }
@@ -1597,6 +1640,7 @@ function abHud() {
   }
 }
 function abMilestone() {
+  if (abAutoOn || abHideOn) return; // auto picks for you; hidden waits for the yellow button
   pop("⚡ ABILITY DRAFT!", "#facc15");
   burstAt("abhud", ["#22d3ee", "#fb923c", "#4ade80", "#ffffff"], 14);
   setTimeout(abOpenDraft, 900);
@@ -1646,7 +1690,9 @@ function abDraftRender() {
   b.disabled = n <= 0;
   b.textContent = `🔀 Reroll (${n} left)`;
 }
-function abOpenDraft() {
+function abOpenDraft(manual) {
+  const m = manual === true || (manual && manual.type === "click"); // the buttons always open it
+  if (!m && (abAutoOn || abHideOn)) return;
   if (!AB_ON || !abPending() || !$("ab-draft").hidden || abBusy) return;
   abPause();
   $("abd-sub").textContent = `${abState.dUsed + 1 > 1 ? "Draft #" + (abState.dUsed + 1) + " · " : ""}pick one. New abilities start at level 1, upgrades make one stronger.`;
@@ -1674,13 +1720,16 @@ function abChooseDo(c, node, closeIt) {
   if (lv("arch") && abState.dUsed % 3 === 0) { abState.sp++; setTimeout(() => pop("✦ Architect: +1 skill point", "#fde047"), 700); }
   abCommit();
   sound("pick");
-  abShock(cx, cy, col);
-  burst(cx, cy, [col, "#ffffff", "#facc15"], 34);
-  setTimeout(() => burst(cx, cy, [col, "#ffffff"], 18), 160);
-  navigator.vibrate?.([15, 30, 25]);
+  if (node.__auto) burst(cx, cy, [col, "#ffffff"], 8);
+  else {
+    abShock(cx, cy, col);
+    burst(cx, cy, [col, "#ffffff", "#facc15"], 34);
+    setTimeout(() => burst(cx, cy, [col, "#ffffff"], 18), 160);
+    navigator.vibrate?.([15, 30, 25]);
+  }
   setTimeout(() => {
     closeIt();
-    if (c.kind !== "sp") rushAnnounce(`${ABIL[c.id].name.toUpperCase()} LV ${lv(c.id)}`, col, 26);
+    if (c.kind !== "sp") { if (node.__auto) pop(`🤖 ${ABIL[c.id].name} LV ${lv(c.id)}`, col); else rushAnnounce(`${ABIL[c.id].name.toUpperCase()} LV ${lv(c.id)}`, col, 26); }
     if (abPending()) setTimeout(abOpenDraft, 450);
     else if (!$("ab-page").hidden) abRenderTree();
   }, REDUCE.matches ? 200 : 780);
@@ -2091,6 +2140,9 @@ const ACTIVES = [
   ["curl", "Curling Bomb", ["🥌", "🥌", "🧊", "💫", "🌠"], true, l => 46 - 3 * l, l => `Slide a bomb from the middle of your screen toward a square. It opens a ${2 * CURL.rad(l) + 1}-wide path, flags every mine it hits, and breaks after ${CURL.hits(l)} hit${CURL.hits(l) > 1 ? "s" : ""}.`],
   ["oc", "Redline", ["⚙️", "⚙️", "🔧", "🛠️", "🚀"], false, l => 96 - 6 * l, l => `For ${6 + 2 * l}s every cooldown runs 3× faster and all points score +30%. Cooldowns that are running right now drop by 70% at once. Drones, bolts and stones keep coming back.`],
   ["stakes", "High Stakes", ["🃏", "🃏", "♠️", "♥️", "👑"], false, l => 96 - 6 * l, l => `Bet your Rush on a quick-time event. Perfect: Rush ×${[2, 2.3, 2.6, 3, 3.5][l - 1]}. Hit: ×1.4. Miss: you keep only 40%. A Perfect also counts for Hot Hand.`],
+  ["magnet", "Magnet", ["🧲", "🧲", "🪬", "💠", "🌌"], false, l => 40 - 3 * l, l => `Open the ${[6, 8, 10, 13, 17][l - 1]} closest SAFE squares on the edge of your cleared area. It never picks a mine.`],
+  ["overcharge", "Overcharge", ["🔋", "🔋", "⚡", "🌩️", "☀️"], false, l => 62 - 4 * l, l => `Fills ${[25, 35, 45, 60, 80][l - 1]}% of your ultimate meter and gives +${8 + 4 * l} Rush.`],
+  ["payday", "Payday", ["💸", "💸", "💰", "🏦", "👑"], false, l => 76 - 5 * l, l => `Instantly pays ${[20, 30, 45, 70, 100][l - 1]}x your average move.`],
 ].map(([id, name, icons, target, cd, fx]) => ({ id, name, icons, target, cd, fx }));
 const ACT = Object.fromEntries(ACTIVES.map(a => [a.id, a]));
 const actLv = id => (abState.act || {})[id] || 1;
@@ -2164,7 +2216,7 @@ function useActive(id) {
 let curlHits = 0;
 function runActive(id, x, y, opts = {}) {
   const A = ACT[id], l = actLv(id), el = Math.max(1, Math.min(5, effLv(l) + (opts.boost || 0))), now = performance.now(), cols = skinCols(l), main = SKIN_COL[l - 1];
-  const [pm] = rushMult(), mult = pm * od(), ms = A.cd(l) * 1000 * Math.max(.3, 1 - (rl("arts") ? .05 : 0) - .03 * rl("thief") - .03 * rl("qcast") - (rl("apoth") ? .15 : 0) - .08 * lv("cool") - (mast("arsenal", 1) ? .08 : 0) - (lv("armory") ? .15 : 0) - (id === "curl" ? .05 * lv("ice") + (mast("roll", 2) ? .2 : 0) + .06 * rl("quick") + (rl("rink") ? .1 : 0) : id === "storm" ? .07 * rl("sc") + (rl("cell") ? .1 : 0) : 0));
+  const [pm] = rushMult(), mult = pm * od(), ms = A.cd(l) * 1000 * Math.max(.3, 1 - (rl("arts") ? .05 : 0) - .03 * rl("thief") - .03 * rl("qcast") - .04 * rl("cdsing") - (rl("apoth") ? .15 : 0) - .08 * lv("cool") - (mast("arsenal", 1) ? .08 : 0) - (lv("armory") ? .15 : 0) - (id === "curl" ? .05 * lv("ice") + (mast("roll", 2) ? .2 : 0) + .06 * rl("quick") + (rl("rink") ? .1 : 0) : id === "storm" ? .07 * rl("sc") + (rl("cell") ? .1 : 0) : 0));
   let sx = innerWidth / 2, sy = innerHeight / 2;
   if (A.target) [sx, sy] = cellScreen(x, y);
   if (id === "bomb" || id === "laser") {
@@ -2299,6 +2351,26 @@ function runActive(id, x, y, opts = {}) {
     perk.bulwark = el + 1; perk.bulwarkUntil = now + 30000;
     abShock(sx, sy, main, 1.4); burst(sx, sy, cols, 18); screenFlash(main, .1);
     rushAnnounce(`BULWARK ×${perk.bulwark}`, main, 30);
+  } else if (id === "magnet") {
+    const n = [6, 8, 10, 13, 17][el - 1], o = lastAct ? [lastAct.x, lastAct.y] : [Math.round(camX), Math.round(camY)], cand = [];
+    for (let dx = -16; dx <= 16; dx++) for (let dy = -16; dy <= 16; dy++) { const px = o[0] + dx, py = o[1] + dy; if (isFront(px, py) && !isMine(px, py)) cand.push([px, py, dx * dx + dy * dy]); }
+    if (!cand.length) return pop("No safe squares in reach", "#9ca3af");
+    cand.sort((a, b) => a[2] - b[2]);
+    const pick = cand.slice(0, n).map(([a, b]) => [a, b]);
+    dig(pick);
+    for (const [px, py] of pick.slice(0, 6)) bolt([[sx, sy], cellScreen(px, py)], main, 2);
+    abShock(sx, sy, main, 1); burst(sx, sy, cols, 16);
+  } else if (id === "overcharge") {
+    if (!ultLv(abState.ue)) return pop("Learn an ultimate first", "#9ca3af");
+    const was = ult.c;
+    ult.c = Math.min(100, ult.c + [25, 35, 45, 60, 80][el - 1]); rushAdd(8 + 4 * el); ultSync();
+    if (was < 100 && ult.c >= 100) pop("⚡ ULTIMATE READY (R)", ULT[abState.ue].col);
+    abShock(sx, sy, main, 1.2); burst(sx, sy, cols, 20); screenFlash(main, .1);
+  } else if (id === "payday") {
+    const pts = Math.round(Math.max(40, qAvg) * [20, 30, 45, 70, 100][el - 1] * mult);
+    save({}, pts, 0, "");
+    pop(`💸 +${pts.toLocaleString()}`, "#facc15"); rushAnnounce(`PAYDAY +${pts.toLocaleString()}`, main, 30);
+    abShock(sx, sy, main, 1.2); burst(sx, sy, cols, 24); fxCoins(18);
   } else if (id === "stakes") {
     if (rushAt() < 3) return pop("Build some Rush first: it is what you bet", "#9ca3af");
     if (!qteStart({ title: "🃏 HIGH STAKES: BET YOUR RUSH", zoneMul: .85, done: res => stakesDone(res, el) })) return pop("Finish the quick-time event first", "#9ca3af");
@@ -2480,9 +2552,14 @@ function afterFlag(x, y) { // passives that fire when you flag a mine
 const drones = [];
 let droneRaf = 0, droneLast = 0;
 const droneCap = () => LQ ? 10 : 32;
+addEventListener("pointermove", e => { if (e.isPrimary) mouseScr = { x: e.clientX, y: e.clientY }; }, { passive: true }); // anywhere on the page
+function droneAnchor() { // where the drones gather: under your mouse (or your last touch), else the middle of the screen
+  const sx = mouseScr ? mouseScr.x : innerWidth / 2, sy = mouseScr ? mouseScr.y : innerHeight / 2;
+  return [camX + (sx - innerWidth / 2) / zoom, camY + (sy - innerHeight / 2) / zoom];
+}
 function launchDrones(l, el, nOver, durOver) {
   const n = nOver || Math.min(5, [1, 1, 2, 2, 3][el - 1] + ((lv("bay") + 1) >> 1)), dur = durOver || (10 + 4 * el) * 1000 * (1 + .15 * lv("bay")) * (1 + .08 * rl("relay")), now = performance.now();
-  const ox = lastAct ? lastAct.x : Math.round(camX), oy = lastAct ? lastAct.y : Math.round(camY);
+  const ox = Math.round(camX), oy = Math.round(camY); // they start in the middle of your screen
   for (let i = 0; i < n; i++) {
     if (drones.length >= droneCap()) break; // more than this only costs frames
     const e = abEl("div", "drone d" + l);
@@ -2490,7 +2567,7 @@ function launchDrones(l, el, nOver, durOver) {
     e.firstChild.style.animationDelay = -(Math.random() * 1.2).toFixed(2) + "s";
     e.style.setProperty("--sk", SKIN_COL[l - 1]);
     document.body.append(e);
-    drones.push({ x: ox + i - n / 2, y: oy - 2, tx: ox, ty: oy, until: now + dur, next: now + 500 + i * 300, hit: 0, goal: null, el: e, l, rate: (1400 - 120 * el) * (1 - .05 * rl("relay")) });
+    drones.push({ x: ox + i - n / 2, y: oy - 2, tx: ox, ty: oy, until: now + dur, next: now + 500 + i * 300, hit: 0, goal: null, ph: Math.random() * 6.283, rr: 1.1 + Math.random() * 1.1, el: e, l, rate: (1400 - 120 * el) * (1 - .05 * rl("relay")) });
   }
   droneRaf || (droneRaf = requestAnimationFrame(droneTick));
 }
@@ -2500,9 +2577,11 @@ function droneTick() {
   if (LQ && now - droneLast < 45) { if (drones.length) droneRaf = requestAnimationFrame(droneTick); return; } // Low: about 20 moves a second
   const k = 1 - Math.pow(.88, (droneLast ? Math.min(100, now - droneLast) : 16.7) / 16.7); droneLast = now;
   fpsNote("k", now);
+  const [ax, ay] = droneAnchor();
   for (let i = drones.length - 1; i >= 0; i--) {
     const d = drones[i];
     if (now > d.until) { const [px, py] = cellScreen(d.x, d.y); burst(px, py, skinCols(d.l), 8); d.el.remove(); drones.splice(i, 1); continue; }
+    if (!d.goal) { const a = d.ph + now / 1400; d.tx = ax + Math.cos(a) * d.rr; d.ty = ay + Math.sin(a) * d.rr; } // with nothing to do, circle your mouse
     d.x += (d.tx - d.x) * k; d.y += (d.ty - d.y) * k;
     const [sx, sy] = cellScreen(d.x, d.y);
     if (d.px === undefined || Math.abs(sx - d.px) > .4 || Math.abs(sy - d.py) > .4) { d.px = sx; d.py = sy; d.el.style.transform = `translate3d(${Math.round(sx)}px,${Math.round(sy)}px,0) translate(-50%,-50%)`; }
@@ -2512,7 +2591,7 @@ function droneTick() {
   if (drones.length) droneRaf = requestAnimationFrame(droneTick);
 }
 function droneSeek(d, now) { // pick the nearest square on the edge of your cleared area (searched ring by ring)
-  const cx = Math.round(d.x), cy = Math.round(d.y);
+  const [ax, ay] = droneAnchor(), cx = Math.round(ax), cy = Math.round(ay); // they work around your mouse
   let best = null, bd = 1e9;
   const taken = new Set(); for (const o of drones) if (o !== d && o.goal) taken.add(o.goal);
   const test = (dx, dy) => {
@@ -2525,8 +2604,8 @@ function droneSeek(d, now) { // pick the nearest square on the edge of your clea
     for (let k = -r + 1; k < r; k++) { test(-r, k); test(r, k); }
   }
   d.next = now + d.rate;
-  if (!best) { if (lastAct) { d.tx = lastAct.x; d.ty = lastAct.y - 1; } return; }
-  d.tx = best[0]; d.ty = best[1]; d.goal = best.join("_"); d.hit = now + Math.min(450, 150 + Math.sqrt(bd) * 40);
+  if (!best) return;
+  d.tx = best[0]; d.ty = best[1]; d.goal = best.join("_"); d.hit = now + Math.min(650, 150 + Math.hypot(best[0] - d.x, best[1] - d.y) * 40);
 }
 function droneStrike(d) {
   const x = d.tx, y = d.ty;
@@ -2535,7 +2614,7 @@ function droneStrike(d) {
   const a = cellScreen(d.x, d.y), b = cellScreen(x, y);
   bolt([a, b], SKIN_COL[d.l - 1], 2);
   burst(b[0], b[1], skinCols(d.l), 6);
-  fxScale = .5;
+  fxScale = Math.min(.9, .5 + .1 * rl("droneprof"));
   try {
     if (isMine(x, y)) save({ [x + "_" + y]: 10 + myFlag() }, Math.round(POINTS.goodFlag * bonusMult()), 0, "🚁 flagged a mine");
     else dig([[x, y]]);
@@ -2678,6 +2757,9 @@ const ULTS = [
   ["megastorm", "Thunderlord", ["⛈️", "🌩️", "🌀"], false, "#f472b6", l => `A ${[30, 42, 58][l - 1]}-strike lightning storm tears across the edge of what you have cleared. Strikes pay triple.`],
   ["legion", "Drone Legion", ["🚁", "🛸", "🌌"], false, "#22d3ee", l => `Launch ${[6, 8, 10][l - 1]} drones for ${[12, 16, 20][l - 1]}s, working faster than normal drones.`],
   ["ascend", "Ascension", ["👑", "👑", "🌟"], false, "#facc15", l => `For ${[9, 11, 13][l - 1]}s: points ×1.6, Aegis, Frenzy digging and +15 Rush.`],
+  ["blackhole", "Black Hole", ["🕳️", "🌑", "🌌"], true, "#cbd5e1", l => `Tear open a radius-${[7, 9, 11][l - 1]} hole: everything inside opens or gets flagged for x2.5 points, and you gain 30 Rush.`],
+  ["chrono", "Chrono Loop", ["🌀", "⏳", "♾️"], false, "#2dd4bf", l => `Every cooldown resets at once. Then points are x3 for ${[5, 7, 9][l - 1]}s and you gain 20 Rush.`],
+  ["judgment", "Judgment", ["☄️", "🌠", "💫"], false, "#f87171", l => `Call down ${[14, 20, 28][l - 1]} meteors on the edge of what you have cleared. Each one clears a 3x3 area.`],
 ].map(([id, name, icons, target, col, fx]) => ({ id, name, icons, target, col, fx, cd: () => 0 }));
 const ULT = Object.fromEntries(ULTS.map(u => [u.id, u]));
 Object.assign(ACT, ULT); // aiming an ultimate uses the same machinery as an active
@@ -2686,7 +2768,7 @@ let zapBoost = 1;
 function ultAdd(n) {
   if (!AB_ON || !ultLv(abState.ue)) return;
   const was = ult.c;
-  if (n > 0) n *= .7 * (1 + .08 * rl("forge")) * (1 + .12 * rl("hunger")) * (lv("armory") ? 1.5 : 1) * (mast("arsenal", 2) ? 1.25 : 1) * (1 + .1 * tierOf(rushAt()));
+  if (n > 0) n *= .7 * (1 + .08 * rl("forge")) * (1 + .12 * rl("hunger")) * (1 + .2 * rl("overlord")) * (lv("armory") ? 1.5 : 1) * (mast("arsenal", 2) ? 1.25 : 1) * (1 + .1 * tierOf(rushAt()));
   ult.c = Math.max(0, Math.min(100, ult.c + n));
   if (was < 100 && ult.c >= 100) {
     const b = $("ult");
@@ -2765,6 +2847,29 @@ function runUlt(id, x, y) {
     perk.asc = now + secs * 1000; perk.aegis = Math.max(now, perk.aegis) + secs * 1000;
     perk.frenzy = now + secs * 1000; perk.frenzyN = 2; rushAdd(15);
     screenFlash(col, .34); abShock(sx, sy, col, 2.4); abShock(sx, sy, "#ffffff", 1.5); burst(sx, sy, cols, 48);
+  } else if (id === "blackhole") {
+    const r = [7, 9, 11][l - 1], changes = {};
+    let pts = 0, nf = 0, no = 0;
+    for (let dx = -r; dx <= r; dx++) for (let dy = -r; dy <= r; dy++) {
+      if (Math.hypot(dx, dy) > r) continue;
+      const px = x + dx, py = y + dy, k = px + "_" + py;
+      if (!inside(px, py) || cells.has(k)) continue;
+      if (isMine(px, py)) { changes[k] = 10 + myFlag(); pts += POINTS.goodFlag; nf++; }
+      else { changes[k] = OPEN; pts += Math.max(1, count(px, py)); no++; }
+    }
+    if (!nf && !no) return pop("Nothing left to clear there", "#9ca3af");
+    save(changes, Math.round(pts * mult * 2.5), 0, `🕳️ ${no} opened · ${nf} flagged · x2.5`);
+    rushAdd(30);
+    shake(); screenFlash(col, .3); abShock(sx, sy, col, 2.4); abShock(sx, sy, "#ffffff", 1.6); burst(sx, sy, cols, 54);
+  } else if (id === "chrono") {
+    const secs = [5, 7, 9][l - 1];
+    for (const k in cd) cd[k] = 0;
+    perk.od = Math.max(now, perk.od) + secs * 1000; rushAdd(20); abBarKick();
+    screenFlash(col, .3); abShock(sx, sy, col, 2.2); abShock(sx, sy, "#ffffff", 1.5); burst(sx, sy, cols, 40);
+  } else if (id === "judgment") {
+    const n = [14, 20, 28][l - 1];
+    for (let i = 0; i < n; i++) setTimeout(() => meteorDrop(ref0, 3, col), i * 130);
+    shake(); screenFlash(col, .22); abShock(sx, sy, col, 2);
   }
   ult.c = 0; ctAdd("ults"); lifeAdd("ults"); ultSync();
   if (aimId) setAim(null);
@@ -2936,6 +3041,10 @@ const FXS = [ // key, name, ability-map points needed, glyphs (null = squares), 
   ["sevens", "Triple Seven", 0, ["7"], ["#ef4444", "#facc15", "#ffffff"], 0, 200],
   ["swords", "Crossed Swords", 0, ["⚔", "✦", "·"], ["#e5e7eb", "#facc15", "#ef4444"], 3],
   ["trophy", "Trophy", 0, ["🏆", "★", "✦"], ["#facc15", "#fde68a", "#ffffff"], 15],
+  ["dragon", "Dragonfire", 2500000, ["🔥", "✹", "·"], ["#ef4444", "#f97316", "#facc15"]],
+  ["auroraveil", "Aurora Veil", 4000000, ["≋", "✦", "·"], ["#5eead4", "#a3e635", "#ffffff"]],
+  ["crownfall", "Crown Shower", 6000000, ["♛", "★", "✦"], ["#facc15", "#fde68a", "#ffffff"]],
+  ["supernova", "Supernova", 10000000, ["✺", "✹", "✦", "❂"], ["#ffffff", "#fde047", "#fb923c", "#38bdf8"]],
 ];
 const fxOk = f => f[6] ? ((allStats().qperf | 0) >= f[6]) : f[5] ? ((allStats().duelW | 0) >= f[5]) : (allStats().abil || 0) >= f[2];
 function fxClick() {
@@ -2990,7 +3099,7 @@ function rbNorm(o) {
 var RB_GL = null, rbTab = "ember";
 function rl(id) { if (!rb) return 0; return RB_GL && RB_GL.has(id) ? (rb.gu ? rb.gu[id] | 0 : 0) : rb.up ? rb.up[id] | 0 : 0; }
 const RB_BR = { growth: ["GROWTH", "#4ade80"], power: ["POWER", "#fb923c"], auto: ["AUTOMATION", "#22d3ee"], ice: ["CURLING CLUB", "#a3e635"], storm: ["STORM", "#facc15"], arts: ["ACTIVE ARTS", "#f97316"], apex: ["GLORY", "#f43f5e"] };
-const RB_CW = 104, RB_CH = 108, RB_COLS = 24, RB_ROWS = 8;
+const RB_CW = 104, RB_CH = 108, RB_COLS = 24, RB_ROWS = 10;
 // [id, branch, name, icon, max, requires, row, col, first cost, extra cost per level, effect text, flavor]
 const RB_NODES = [
   ["core", "power", "Rebirth Core", "🔥", 1, [], 0, 5, 1, 0, () => "every rebirth you have done gives +1% points (up to 100 rebirths)", "Everything starts here."],
@@ -3064,6 +3173,14 @@ const RB_NODES = [
   ["omega", "apex", "Omega Rush", "♾️", 1, [["tlord", 5], ["hunger", 3]], 5, 9, 1800, 0, () => "Rush above 90 drains 40% slower", "The fire never dies."],
   ["fateweaver", "apex", "Fate Weaver", "🧵", 1, [["qperf", 3]], 5, 11, 1400, 0, () => "a quick-time event you press can never fully miss: a miss counts as a Hit", "Even failure pays."],
   ["final", "apex", "Event Horizon", "🕳️", 1, [["apoth", 1], ["omega", 1], ["fateweaver", 1], ["swarmgod", 1]], 7, 6, 6000, 0, () => "all points ×4, and every active ability you cast adds 25 Rush", "Nothing escapes."],
+  ["gfarm", "apex", "Glory Farmer", "🌾", 10, [["final", 1]], 8, 1, 3000, 1500, l => `+${15 * l}% Glory when a map is completed`, "A bigger harvest."],
+  ["hhold", "apex", "Steady Hand", "🖐️", 10, [["final", 1]], 8, 3, 3500, 1500, l => `every Perfect adds ${(.4 * l).toFixed(1)}% more to Hot Hand`, "The streak keeps growing."],
+  ["overlord", "apex", "Overlord", "🔋", 10, [["final", 1]], 8, 5, 3000, 1200, l => `your ultimate charges ${20 * l}% faster`, "Always ready."],
+  ["anchor", "apex", "Rush Anchor", "⚓", 10, [["final", 1]], 8, 7, 3500, 1500, l => `Rush holds ${(.1 * l).toFixed(1)}s longer before it drains`, "It stays where you put it."],
+  ["droneprof", "apex", "Drone Mastery", "🤖", 5, [["final", 1]], 8, 9, 4000, 2500, l => `drone strikes score ${50 + 10 * l}% instead of 50%`, "They learn."],
+  ["gtide", "apex", "Glory Tide", "🌊", 20, [["gfarm", 3], ["hhold", 3]], 9, 2, 5000, 2000, l => `all points +${5 * l}%`, "Rising."],
+  ["cdsing", "apex", "Time Singularity", "⌛", 5, [["overlord", 3], ["anchor", 3]], 9, 5, 6000, 3000, l => `every active ability cools down ${4 * l}% faster`, "Time bends."],
+  ["fortune", "apex", "Fortunate Soul", "🍀", 10, [["droneprof", 2]], 9, 8, 3000, 1200, l => `hidden power-ups are ${10 * l}% more common`, "Luck follows."],
   // ACTIVE ARTS: each one makes an active ability better and adds something new to it
   ["arts", "arts", "Active Arts", "🎭", 1, [["core", 1]], 0, 20, 8, 0, () => "every active ability cools down 5% faster, and the Active Arts branch opens", "Practice makes perfect."],
   ["xbomb", "arts", "Cluster Bomb", "💥", 4, [["arts", 1]], 1, 18, 10, 6, l => `Bomb throws ${l} extra smaller bomb${l > 1 ? "s" : ""} at nearby squares`, "Bombs have children."],
@@ -3114,7 +3231,7 @@ function rbPoints() {
   const n = Math.min(100, rb.n);
   const cyc = Math.min(10, AB_N - 1);
   return (1 + .03 * rl("amp")) * (1 + (rl("core") ? .01 * n : 0)) * (1 + .005 * rl("legacy") * n) * (rl("grand") ? 1.25 : 1)
-    * (1 + .04 * rl("titan")) * (1 + .08 * rl("veteran") * cyc) * (rl("apoth") ? 2 : 1) * (rl("final") ? 4 : 1);
+    * (1 + .04 * rl("titan")) * (1 + .08 * rl("veteran") * cyc) * (rl("apoth") ? 2 : 1) * (rl("final") ? 4 : 1) * (1 + .05 * rl("gtide"));
 }
 function rbMin() { return Math.max(5, 20 - 3 * rl("reborn")); }
 function rbGain() {
@@ -3690,6 +3807,9 @@ const THEMES = {
     ["platinum", "Platinum", 0, "#9ca3af", "#f3f4f6", "#4b5563", "#f9fafb", "#374151", "#f9fafb", "#06b6d4", false, 400000],
     ["inferno", "🔥 Inferno", 0, "#7c2d12", "#fb923c", "#431407", "#2a0f05", "#1c0a03", "#ffedd5", "#facc15", true, 700000],
     ["abyss", "Abyss", 0, "#0c4a6e", "#0ea5e9", "#020617", "#031525", "#020b17", "#cffafe", "#22d3ee", true, 1100000],
+    ["aurora", "Aurora", 0, "#134e4a", "#5eead4", "#042f2e", "#052e2b", "#042f2e", "#ccfbf1", "#a3e635", true, 1800000],
+    ["sunset", "Sunset", 0, "#9a3412", "#fdba74", "#431407", "#3b0a0a", "#2a0a0a", "#ffedd5", "#fb7185", true, 2500000],
+    ["glacier", "Glacier", 0, "#bae6fd", "#f0f9ff", "#0369a1", "#e0f2fe", "#e0f2fe", "#0c4a6e", "#0284c7", false, 3500000],
   ].map(([key, label, need, hidden, light, shade, open, panel, text, accent, dark, abil]) => [key, {
     label, need, abil: abil || 0, hidden, light, shade, open, grid: shade, bg: panel, start: "#22c55e", pole: dark ? "#e7e5e4" : "#000",
     css: [panel, panel, text, light, accent],
@@ -3951,6 +4071,14 @@ const ACHIEVEMENTS = [
   { title: "Sure Thing", how: "Land 1,000 Perfect QTEs", ok: p => p.qperf >= 1000 },
   { title: "Millionaire", how: "1,000,000 ability-map points", ok: p => p.abil >= 1000000 },
   { title: "Mythic Grinder", how: "2,500,000 ability-map points", ok: p => p.abil >= 2500000 },
+  { title: "Deca-Millionaire", how: "10,000,000 ability-map points", ok: p => p.abil >= 10000000 },
+  { title: "Untouchable Mind", how: "25,000,000 ability-map points", ok: p => p.abil >= 25000000 },
+  { title: "Executioner", how: "Fire 150 ultimates", ok: p => p.ults >= 150 },
+  { title: "Devastator", how: "Fire 400 ultimates", ok: p => p.ults >= 400 },
+  { title: "Workhorse", how: "Use 1,000 active abilities", ok: p => p.acts >= 1000 },
+  { title: "Machine", how: "Use 3,000 active abilities", ok: p => p.acts >= 3000 },
+  { title: "Phoenix Lord", how: "Rebirth 50 times", ok: p => p.rebirths >= 50 },
+  { title: "Never Misses", how: "Land 2,500 Perfect QTEs", ok: p => p.qperf >= 2500 },
 ];
 // chosenTitle: "" = newest achievement, "none" = show rank, or an earned title
 let chosenTitle = load("msTitle", "");
@@ -4438,7 +4566,7 @@ function drawCells(left, top, now, dpr) {
       }
 }
 function drawBoard(left, top, now, dpr) { // returns after the squares are on the canvas
-  const pr = AB_ON ? 1 + .08 * rl("luck") + .10 * lv("treasure") + (mast("fortune", 1) ? .2 : 0) : 0; // hidden power-up icons follow this
+  const pr = AB_ON ? 1 + .08 * rl("luck") + .10 * lv("treasure") + (mast("fortune", 1) ? .2 : 0) + .10 * rl("fortune") : 0; // hidden power-up icons follow this
   const sig = anims.size ? "" : boardVer + "|" + pr + "|" + camX + "|" + camY + "|" + zoom + "|" + cv.width + "x" + cv.height + "|" + themeName + "|" + pressKey + "|" + AB_ON;
   if (!sig) { layerHave = false; layerSig = ""; return drawCells(left, top, now, dpr); } // squares are animating: draw every frame
   if (sig === layerSig && layerHave) { // nothing changed since the copy was taken
@@ -5319,8 +5447,17 @@ if (ref) {
 
 // ===== news =====
 // To post an update: add an entry at the TOP of NEWS and change NEWS_VERSION to today's date.
-const NEWS_VERSION = "2026-12-18-perf";
+const NEWS_VERSION = "2026-12-20-follow";
 const NEWS = [
+  { tab: "Drones & drafts", date: "Dec 20, 2026", title: "Drones follow your mouse; auto draft", items: [
+    "Drones now start in the middle of your screen and follow your mouse (or your last touch). They circle it while there is nothing to do and work on the edge of your cleared area around it. They no longer wait for you to click a square.",
+    "New toggles in the ability panel: 🤖 Auto draft picks the best card for you quietly (upgrades first), and 🙈 Hide popup stops the draft screen from jumping up when you level. The yellow CHOOSE ABILITY button still opens it."] },
+  { tab: "Beyond", date: "Dec 19, 2026", title: "More end-game: Beyond Event Horizon", items: [
+    "7 more Rush tiers past OMNIPOTENT: TRANSCENDENT, ETERNAL, COSMIC, PRIMORDIAL, ABSOLUTE, INFINITE and BEYOND (up to x55 points). The drain gets steeper too.",
+    "3 new ultimates: Black Hole (a huge hole that pays x2.5), Chrono Loop (resets every cooldown, then x3 points) and Judgment (a meteor rain).",
+    "3 new actives: Magnet (opens the closest SAFE squares), Overcharge (fills your ultimate meter) and Payday (instant points).",
+    "8 new Glory upgrades below Event Horizon: Glory Farmer, Steady Hand, Overlord, Rush Anchor, Drone Mastery, Glory Tide (up to +100% points), Time Singularity and Fortunate Soul.",
+    "4 new click effects, 3 new themes (Aurora, Sunset, Glacier) and 8 new titles for the really big numbers."] },
   { tab: "Speed", date: "Dec 18, 2026", title: "Runs better on slow laptops", items: [
     "New 🚀/🐢 button in the bottom bar: graphics quality. Auto (the default) turns Low on by itself if the game keeps running slowly. You can also force Low or High.",
     "Low quality: about 30 frames a second, a sharper-but-smaller picture, no particles, flashes, shakes or snow, no glows, and drones are capped at 10 and move less often. Points and abilities are exactly the same.",
@@ -5434,10 +5571,13 @@ $("abar").hidden = !AB_ON;
 if (AB_ON) {
   $("abhud").hidden = false; $("ab-aura").hidden = false;
   $("ab-btn").onclick = abOpenTree;
-  $("abh-go").onclick = abOpenDraft;
+  $("abh-go").onclick = () => abOpenDraft(true);
+  $("abh-auto").onclick = () => { abAutoOn = !abAutoOn; store("msAutoDraft", abAutoOn); abOptsUi(); if (abAutoOn) abAutoRun(); };
+  $("abh-hide").onclick = () => { abHideOn = !abHideOn; store("msHideDraft", abHideOn); abOptsUi(); };
+  abOptsUi();
   $("ab-close").onclick = abCloseTree;
   $("ab-x").onclick = abCloseTree;
-  $("ab-draft-go").onclick = () => abOpenDraft();
+  $("ab-draft-go").onclick = () => abOpenDraft(true);
   $("abd-reroll").onclick = () => {
     if (abBusy || rerollsLeft() <= 0) return;
     abState.rr = (abState.rr | 0) + 1; abCommit(); sound("pick"); abDraftRender();
@@ -5455,7 +5595,7 @@ $("play").onclick = async () => { const was = joined; await joinThenNews(); if (
 // ===== quick-time events: the Gamble tree =====
 
 const fate = { stack: 0, net: 0, best: 0 };
-const fateMult = () => !AB_ON || !lv("qhot") ? 1 : 1 + (.06 + .02 * lv("qhot")) * fate.stack; // Hot Hand: every Perfect in a row adds to ALL points, with no cap
+const fateMult = () => !AB_ON || !lv("qhot") ? 1 : 1 + (.06 + .02 * lv("qhot") + .004 * rl("hhold")) * fate.stack; // Hot Hand: every Perfect in a row adds to ALL points, with no cap
 const qteZoneW = (mul = 1) => Math.min(.6, .16 * (1 + .12 * lv("qsteady") + (mast("gamble", 1) ? .2 : 0) + .15 * rl("xstakes") + .1 * rl("qperf")) * mul);
 function qteStart(o = {}) {
   if (qteOn || !AB_ON || !joined) return false;
@@ -5646,7 +5786,7 @@ async function rbCycleCheck() { // a map you played was completed since you last
   if (rb.cy >= AB_N) return;
   if (!ref || !rbUid()) return;
   cyBusy = true;
-  const db = firebase.database(), uid = rbUid(), dyn = 1 + .10 * rl("dynasty");
+  const db = firebase.database(), uid = rbUid(), dyn = 1 + .10 * rl("dynasty") + .15 * rl("gfarm");
   let total = 0, last = null;
   for (let k = rb.cy; k < AB_N; k++) {
     let tiles = 0, tot = 0, fin = false;
