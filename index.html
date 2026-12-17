@@ -2590,22 +2590,46 @@ function droneTick() {
   }
   if (drones.length) droneRaf = requestAnimationFrame(droneTick);
 }
-function droneSeek(d, now) { // pick the nearest square on the edge of your cleared area (searched ring by ring)
-  const [ax, ay] = droneAnchor(), cx = Math.round(ax), cy = Math.round(ay); // they work around your mouse
+let frontCache = { t: 0, n: -1, list: [] };
+function frontList(now) { // every unopened square touching opened ground (kept for a moment, so many drones share one scan)
+  const gap = cells.size > 200000 ? 4000 : cells.size > 40000 ? 1500 : 500;
+  if (now - frontCache.t < gap && frontCache.n >= 0) return frontCache.list;
+  const seen = new Set(), list = [];
+  if (!cells.has(MID + "_" + MID)) list.push([MID, MID]);
+  for (const k of cells.keys()) {
+    const u = k.indexOf("_"), x = +k.slice(0, u), y = +k.slice(u + 1);
+    for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) {
+      if (!(dx || dy)) continue;
+      const px = x + dx, py = y + dy, pk = px + "_" + py;
+      if (seen.has(pk) || cells.has(pk) || !inside(px, py)) continue;
+      seen.add(pk); list.push([px, py]);
+    }
+  }
+  frontCache = { t: now, n: cells.size, list };
+  return list;
+}
+function droneSeek(d, now) { // always go for the unopened square closest to your cursor, however far that is
+  const [ax, ay] = droneAnchor(), cx = Math.round(ax), cy = Math.round(ay);
   let best = null, bd = 1e9;
   const taken = new Set(); for (const o of drones) if (o !== d && o.goal) taken.add(o.goal);
   const test = (dx, dy) => {
     const px = cx + dx, py = cy + dy, dd = dx * dx + dy * dy;
     if (dd < bd && isFront(px, py) && !taken.has(px + "_" + py)) { bd = dd; best = [px, py]; }
   };
-  for (let r = 0; r <= (LQ ? 9 : 14) && !best; r++) {
+  for (let r = 0; r <= 8 && !best; r++) {
     if (!r) { test(0, 0); continue; }
     for (let k = -r; k <= r; k++) { test(k, -r); test(k, r); }
     for (let k = -r + 1; k < r; k++) { test(-r, k); test(r, k); }
   }
+  if (!best) { // nothing close: the nearest one anywhere on the map
+    for (const [px, py] of frontList(now)) {
+      const dd = (px - ax) * (px - ax) + (py - ay) * (py - ay);
+      if (dd < bd && !cells.has(px + "_" + py) && !taken.has(px + "_" + py)) { bd = dd; best = [px, py]; }
+    }
+  }
   d.next = now + d.rate;
   if (!best) return;
-  d.tx = best[0]; d.ty = best[1]; d.goal = best.join("_"); d.hit = now + Math.min(650, 150 + Math.hypot(best[0] - d.x, best[1] - d.y) * 40);
+  d.tx = best[0]; d.ty = best[1]; d.goal = best.join("_"); d.hit = now + Math.min(650, 150 + Math.hypot(best[0] - d.x, best[1] - d.y) * 25);
 }
 function droneStrike(d) {
   const x = d.tx, y = d.ty;
@@ -3738,6 +3762,18 @@ function dig(starts) {
   for (const f of found) puFound(f);
 }
 
+function aimReach(id) { // how far past opened ground a ranged ability may be placed: its own size, three times, plus a margin
+  let ext = 6;
+  try { ext = areaCells(id, MID, MID).reduce((m, [a, b]) => Math.max(m, Math.abs(a - MID), Math.abs(b - MID)), 0) || 6; } catch (e) {}
+  return Math.min(60, 12 + 3 * ext);
+}
+function aimOk(id, x, y) {
+  if (!inside(x, y)) return false;
+  if (diggable(x, y)) return true;
+  const R = aimReach(id);
+  for (let dx = -R; dx <= R; dx++) for (let dy = -R; dy <= R; dy++) if (cells.has((x + dx) + "_" + (y + dy))) return true;
+  return false;
+}
 function act(x, y, flag) { realMove = !aimId; try { return act0(x, y, flag); } finally { realMove = false; } }
 function act0(x, y, flag) {
   if (cycleLock) return;
@@ -3745,7 +3781,7 @@ function act0(x, y, flag) {
   if (DUEL_ON && !duelCanAct()) return;
   if (aimId) { // an active ability is waiting for a target
     if (!joined || !inside(x, y) || waitLeft()) return;
-    if (ACT[aimId].target && aimId !== "scan" && aimId !== "curl" && !diggable(x, y)) return pop("Aim next to opened squares", "#9ca3af");
+    if (ACT[aimId].target && aimId !== "scan" && aimId !== "curl" && !aimOk(aimId, x, y)) return pop(`Aim within ${aimReach(aimId)} squares of opened ground`, "#9ca3af");
     const id = aimId; setAim(null); (ULT[id] ? runUlt : runActive)(id, x, y); return;
   }
   if (!joined || !inside(x, y) || waitLeft()) return;
@@ -4717,7 +4753,7 @@ cv.onpointermove = e => {
   sendCursor(e.clientX, e.clientY);
   if (!down) { // mouse hovering
     const [x, y] = cellAt(e), k = x + "_" + y;
-    const hk = FINE.matches && e.pointerType === "mouse" && zoom >= 12 && !cells.has(k) && diggable(x, y) ? k : "";
+    const hk = FINE.matches && e.pointerType === "mouse" && zoom >= 12 && (aimId && ACT[aimId] && ACT[aimId].target ? aimOk(aimId, x, y) : (!cells.has(k) && diggable(x, y))) ? k : "";
     if (hk !== hoverKey) { hoverKey = hk; draw(); }
     if (zoom < 12 || !cells.has(k)) hideWho();
     else if (k !== whoShown) showWho(x, y, e.clientX, e.clientY);
@@ -5447,10 +5483,11 @@ if (ref) {
 
 // ===== news =====
 // To post an update: add an entry at the TOP of NEWS and change NEWS_VERSION to today's date.
-const NEWS_VERSION = "2026-12-20-follow";
+const NEWS_VERSION = "2026-12-20-follow2";
 const NEWS = [
   { tab: "Drones & drafts", date: "Dec 20, 2026", title: "Drones follow your mouse; auto draft", items: [
     "Drones now start in the middle of your screen and follow your mouse (or your last touch). They circle it while there is nothing to do and work on the edge of your cleared area around it. They no longer wait for you to click a square.",
+    "Drones always go for the unopened square closest to your cursor, however far away it is, so they never sit idle. Ranged abilities (bombs, lasers, nukes and the like) can now be placed up to several of their own widths beyond your cleared ground.",
     "New toggles in the ability panel: 🤖 Auto draft picks the best card for you quietly (upgrades first), and 🙈 Hide popup stops the draft screen from jumping up when you level. The yellow CHOOSE ABILITY button still opens it."] },
   { tab: "Beyond", date: "Dec 19, 2026", title: "More end-game: Beyond Event Horizon", items: [
     "7 more Rush tiers past OMNIPOTENT: TRANSCENDENT, ETERNAL, COSMIC, PRIMORDIAL, ABSOLUTE, INFINITE and BEYOND (up to x55 points). The drain gets steeper too.",
