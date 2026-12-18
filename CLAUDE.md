@@ -1,0 +1,104 @@
+# CLAUDE.md: School Sweeper (infinite multiplayer Minesweeper)
+
+Handoff notes for a new Claude session. No secrets are in this file. The Firebase web config lives in `index.html` as `const FIREBASE_CONFIG`.
+
+## Standing rules from the owner (Fisher)
+
+- **Always give the full code** (the whole file), never snippets or "replace this block" edits.
+- **Never remove `const FIREBASE_CONFIG` from `index.html`.** Check that it still appears exactly once before delivering.
+- He is not comfortable with the terminal. Any instructions must be copy-paste simple and in plain words.
+- Delivered motion and UI follow the `/animate` rules: ease-out `cubic-bezier(.23,1,.32,1)`, transform/opacity only, `prefers-reduced-motion` gating, hover gating (`@media (hover:hover) and (pointer:fine)`), UI motion under 300 ms.
+- The `design-taste-frontend` skill is for company websites, not this game or its admin tools. Say its gate did not run in final reports.
+- Final reports: short, plain language, say what was and wasn't tested.
+
+## What it is
+
+An infinite, multiplayer Minesweeper built for Fisher's school (about a few hundred schoolmates, many playing at once). Everyone shares one huge board and digs together. It has accounts, a leaderboard, chat, an admin panel, and a large number of game modes and progression systems. It is **one self-contained `index.html` (about 6,200 lines)** hosted on **GitHub Pages** (repo `FHS-Sweeper`, GitHub user `30303Kkenekii`) with **Firebase** (Realtime Database and Auth) as the backend. The admin account is `realfish`.
+
+## Decision: stay on Firebase (2026-12-17)
+
+We built a full self-hosted edition (own Node server on his CasaOS PC, with server-side anti-cheat and an "updater" web page for dropping zips). Fisher weighed it and **chose to stay on Firebase**. The self-hosted kit (`sweeper-kit.zip`, folder `/home/claude/srv`, version 2.1.0) is **shelved, not deployed**. Why: self-hosting gives no real performance gain (his home upload and PC uptime are the limit), and it adds maintenance and security work. Its only real benefit is anti-cheat, because Firebase cannot hide the mine map from the page. Do not push him back toward self-hosting unless cheating becomes a real problem. The offer still open: tighten `database-rules.json` for cheap protection (below).
+
+## How the game is built
+
+### Files
+- `index.html`: the whole game. One classic (non-module) script, CSS inline. Firebase v8-style API is loaded from gstatic script tags.
+- Firebase rules live in `database-rules.json` (copy of the rules pasted into the Firebase console; rules are not deployed from the repo).
+- Old build reference: `/home/claude/work2/p/out22i.html` (latest Firebase `index.html`). Patches were applied as small Python scripts (`t*.py`, `wire.js`) in `/home/claude/work2/p/`.
+- Self-hosted edition (shelved): `/home/claude/srv` (server, anticheat, tests) and `/home/claude/kit` (updater app + kit). Its `public/index.html` equals the Firebase build except the three gstatic script tags (replaced with `fb.js`), the loader fetch, and the anti-cheat wiring.
+
+### Board and cells
+- Cells are keys like `"x_y"`. Values: OPEN = 1, BOOM = 3, flag = 10 + flagId.
+- The mine map is **computed on the client** from a hash of the coordinates and a public `SEED` (density `DENSITY = 0.16`). Nothing mine-related is stored in Firebase. Numbers are counted by hashing neighbours. This keeps the database tiny and makes digging instant.
+- Safe zone around the middle: `|x-MID|<4 && |y-MID|<4`, with `MID = SIZE>>1`.
+- Dig is a flood-fill on the client, writing the opened cells in a batch.
+
+### Boards (Firebase paths and sizes)
+| Path | Board | Size |
+|---|---|---|
+| `easy1` | easy | 100 |
+| `medium1` | medium | 250 |
+| `board2` | main/hard | 500 |
+| `daily/<YYYY-MM-DD>` | daily puzzle | 60 |
+| `ability/<year>-W<week>` | weekly ability board | 500 |
+| `ability/c<n>` | ability cycles | min(1500, 500+100(n-1)) |
+| `duel/m/<matchId>` | duels (1v1, FFA, 2v2) | 25 (1v1), 25+6(players-2) for FFA, 37 for 2v2 |
+
+Each board node has `cells`, `players`, `owners` (who opened a cell, for territory colour) and `cursors`.
+
+### Other top-level Firebase paths
+`chat/<room>/<msg>`, `presence/<uid>`, `names/<uid>`, `banned/<uid>`, `admins`, `requests`, `learners`, `mutes`, `words` (chat filter), `abwipe` and `abcycle` (ability-board reset and cycle control), `abhist`, `duel/q` (queue), `duel/lobby`, `duel/m/<id>`.
+
+### Rules model (`database-rules.json`)
+- Reads are mostly public. Writes need `auth != null` and the user not in `banned`.
+- Admin-only writes check `auth.token.email === 'realfish@sweeper.example'`. (Accounts are made with fake emails at `@sweeper.example`; players pick a username and password, there is no real email.)
+- Per-player data is limited to the player's own uid. Cell writes are write-once style (`!data.exists()`) for most boards.
+- The rules do **not** limit score growth or verify ability/rebirth/Glory values.
+
+### How multiplayer works
+- Everyone listens to the board's `cells` with child listeners (`child_added`/`child_changed`) and applies changes to a local map, so opens and flags appear live for all players.
+- Writes are batched (multi-path `update`). Clients are optimistic: they apply locally, then write.
+- `players/<uid>` holds score, flags, booms, tiles, rebirth, Glory, lifetime stats, and ability state. The leaderboard is read from there.
+- `cursors/<uid>` show where other people are looking. `presence/<uid>` plus `.info/connected` drive the online list.
+- Chat is `chat/<room>` push-ids with a client-side word filter (`words`) and admin mutes.
+- Duels: players enter `duel/q` or `duel/lobby`; a host creates `duel/m/<id>` and each match has its own small board.
+- Time sync uses `.info/serverTimeOffset`.
+
+## Features done
+
+- Boards: easy, medium, main, daily, weekly ability, duels (1v1, FFA, 2v2), flags with cosmetic ids, territory colours.
+- Progression: score, rebirth, Glory, themes, cosmetics, achievements.
+- Ability Minesweeper: 32 abilities and ultimates (bomb, laser, scan, sweep, aegis, surge, drone, storm, jackpot, rewind, beacon, frenzy, meteor, sense, echo, harvest, gambit and others), upgrade builds, a rush/streak-style tier effect, QTE and a gambling UI, intro fixes. The last `/animate` request asked for roughly 30 more upgrades, ultimates and cosmetics plus a big visual pass ("make it its own game"). Check whether that was fully delivered before assuming it is.
+- Social: chat with word filter, mutes, bans, a news page, leaderboards.
+- Admin tools for `realfish`: ban, mute, wipe/reset the ability board, cycle control, requests approval.
+- Mercy rule: with a 6+ flag streak, mistakes give no strike or lockout.
+- Patches 22 to 30 are in the Firebase build (`out22i.html`).
+
+## Decisions and why
+
+- **Single `index.html` on GitHub Pages**: Fisher deploys by pasting one file. Keep it a single file with no build step.
+- **Client-side mine formula, no stored mines**: tiny database and instant digs. Cost: a determined cheater can read the formula. Accepted.
+- **Removed the "Rush" quick-time streak** because it hurt enjoyment; he planned to ask his players whether to add it back. The Mercy rule stayed.
+- **Stayed on Firebase** (see above).
+- **Fake `@sweeper.example` emails for accounts**: no email collection, simple signup.
+- **Strong ease-out curve and reduced-motion gating on all new motion.**
+
+## Known bugs and limits
+
+- Cheating is possible: the mine map is derivable from the page, and scores, ability, rebirth and Glory values are client-claimed (and can be edited from the console). The database rules don't cap score growth.
+- Power-up positions are computed from the public seed, so they can be predicted.
+- At the school's shared IP, signup and request rate limits (if any are added) must be generous.
+- The game is one very large file; edits are risky. Always check `FIREBASE_CONFIG` count is 1, run a syntax check, and open it in a browser before delivering.
+- I have no record of other specific open bugs beyond these; ask Fisher what his players are reporting.
+
+## What Fisher wanted next
+
+1. **Optional cheap anti-cheat in Firebase rules** (offered, not yet answered): cap score growth per write, block writes to other players' data, admin-only ability-board reset. This won't hide the mines.
+2. Ask players whether to bring back the Rush streak.
+3. Keep adding features (flags, themes, animations, news, ability-mode content), always delivering the full `index.html`.
+4. A possible return to self-hosting only if cheating becomes a real problem; the kit is ready.
+
+## Testing notes
+
+- No browser or Docker runtime for the real Firebase backend in the sandbox. For the Firebase build, syntax-check the extracted script (`node --check`) and use headless Chromium for UI smoke tests where possible.
+- The shelved self-hosted edition has `npm test` (protocol, anti-cheat, and two real-browser runs) in `/home/claude/srv`.
