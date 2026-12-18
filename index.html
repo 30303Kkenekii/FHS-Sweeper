@@ -651,6 +651,34 @@ body.chat-open #abar{display:none}
 #rb-detail{text-align:left;max-width:640px;min-height:104px;margin:8px auto;padding:10px 14px;background:rgba(127,127,127,.14);border:2px solid;border-color:rgba(255,255,255,.55) rgba(0,0,0,.35) rgba(0,0,0,.35) rgba(255,255,255,.55);line-height:1.5}
 #rb-detail button{margin-top:6px;padding:6px 14px}
 #rb-detail .need{opacity:.85}
+/* houses, the School Goal and tools */
+#cupbox{margin-top:6px;padding-top:6px;border-top:2px solid rgba(127,127,127,.4);font-size:12px;cursor:pointer}
+.cup-bar{display:flex;height:10px;margin:3px 0;border:2px solid;border-color:#808080 #fff #fff #808080;background:#fff}
+.cup-bar i{display:block;height:100%}
+.cup-h{font:bold 11px Tahoma,sans-serif;letter-spacing:.05em;opacity:.8}
+.goal-bar{position:relative;height:8px;margin:3px 0;border:2px solid;border-color:#808080 #fff #fff #808080;background:#fff;overflow:hidden}
+.goal-bar i{position:absolute;inset:0;background:#000080;transform-origin:left;transform:scaleX(0);transition:transform 300ms var(--ease-out)}
+.goal-bar b{position:absolute;top:0;bottom:0;width:2px;background:#0006}
+body[data-custom] :is(.cup-bar,.goal-bar){background:var(--bg);border-color:var(--edge)}
+body[data-custom] .goal-bar i{background:var(--accent)}
+#house-pick{position:fixed;inset:0;z-index:6;display:grid;place-items:center;background:rgba(0,0,0,.45);padding:14px}
+#house-pick[hidden],#tools-menu[hidden]{display:none}
+#house-pick .panel{position:relative;width:min(420px,100%);box-sizing:border-box;padding:14px;text-align:center;animation:panel-in 200ms var(--ease-out)}
+#house-pick h3{margin:0 0 6px;font:bold 20px "Courier New",monospace}
+#house-pick p{font-size:13px;margin:0 0 10px}
+#hp-list,.hs-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}
+.hs-btn{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 6px;border-bottom-width:6px;border-bottom-color:var(--hc)}
+.hs-btn b{font-size:15px}.hs-btn small{font-size:11px;font-weight:normal}
+.hs-btn .ic{font-size:26px;line-height:1}
+@media (hover:hover) and (pointer:fine){.hs-btn:not(:disabled):hover{background:color-mix(in srgb,var(--hc) 18%,#c0c0c0)}}
+.hs-row{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;margin:4px 0;text-align:left}
+.hs-row .ov-bar i{background:var(--hc)}
+#tools-menu{left:50%;bottom:96px;transform:translateX(-50%);z-index:3;display:flex;flex-direction:column;gap:4px;width:230px;text-align:center;animation:panel-in 160ms var(--ease-out)}
+#tools-menu small{font-size:11px}
+#tools-btn.on{background:#facc15}
+body.tool-aim #c{cursor:crosshair}
+@media (max-width:600px){#tools-menu{bottom:160px}}
+@media (prefers-reduced-motion:reduce){.goal-bar i{transition:none}}
 /* player profile cards: click a name in Top scores or the Arcade leaderboard */
 #prof{position:fixed;inset:0;z-index:6;display:grid;place-items:center;background:rgba(0,0,0,.45);padding:14px}
 #prof[hidden]{display:none}
@@ -785,9 +813,9 @@ body.lq #rush-glow{animation:none!important}
   <div id="bar"><div id="fill"></div></div><small id="progress"></small>
   <div id="streak"><div id="streak-fill"></div></div><small id="streak-text"></small>
 </div>
-<div id="board" class="panel"></div>
+<div id="board" class="panel"><div id="board-list"></div><div id="cupbox" hidden></div></div>
 <div id="btns" class="panel">
-  <button id="flag" data-label="Mode" title="Switch between digging and flagging">⛏️ Dig</button><button id="out" data-label="Zoom out" title="Zoom out">−</button><button id="in" data-label="Zoom in" title="Zoom in">+</button><button id="mute" data-label="Sound" title="Turn sound on or off"></button><button id="qual" data-label="Quality" title="Graphics quality: Auto, Low or High"></button><button id="home" data-label="Start" title="Jump back to the green square">🎯</button><button id="open-stats" data-label="Leaderboard" title="All leaderboards">📊</button><button id="theme" data-label="Theme" title="Change colors">🎨</button><button id="chat-btn" data-label="Chat" title="Global and map chat">💬</button><button id="list-btn" data-label="Players" title="Who is online">👥</button><button id="find" data-label="Find last" title="Show the last safe squares" hidden>🔍</button><button id="arc-btn" data-label="Arcade" title="Classic Minesweeper and Blitz">🕹️</button><button id="ov-btn" data-label="Quests" title="Daily quests and the Overhaul Pass">📜</button><button id="news-btn" data-label="News" title="What's new">📰</button><button id="ab-btn" data-label="Abilities" title="Your ability trees" hidden>🌳</button><button id="edit" data-label="Account" title="Flags, themes, titles and password">👤</button>
+  <button id="flag" data-label="Mode" title="Switch between digging and flagging">⛏️ Dig</button><button id="out" data-label="Zoom out" title="Zoom out">−</button><button id="in" data-label="Zoom in" title="Zoom in">+</button><button id="mute" data-label="Sound" title="Turn sound on or off"></button><button id="qual" data-label="Quality" title="Graphics quality: Auto, Low or High"></button><button id="home" data-label="Start" title="Jump back to the green square">🎯</button><button id="open-stats" data-label="Leaderboard" title="All leaderboards">📊</button><button id="theme" data-label="Theme" title="Change colors">🎨</button><button id="chat-btn" data-label="Chat" title="Global and map chat">💬</button><button id="list-btn" data-label="Players" title="Who is online">👥</button><button id="find" data-label="Find last" title="Show the last safe squares" hidden>🔍</button><button id="tools-btn" data-label="Tools" title="Probe and Radar: see what's under a square" hidden>🧰</button><button id="arc-btn" data-label="Arcade" title="Classic Minesweeper and Blitz">🕹️</button><button id="ov-btn" data-label="Quests" title="Daily quests and the Overhaul Pass">📜</button><button id="news-btn" data-label="News" title="What's new">📰</button><button id="ab-btn" data-label="Abilities" title="Your ability trees" hidden>🌳</button><button id="edit" data-label="Account" title="Flags, themes, titles and password">👤</button>
 </div>
 <div id="rush-glow" aria-hidden="true"></div>
 <div id="rush" class="panel" data-tier="0" aria-hidden="true">
@@ -902,6 +930,8 @@ body.lq #rush-glow{animation:none!important}
 </div></div>
 <div id="duel-hud" hidden><span id="dh-me"></span><span id="dh-list" hidden></span><b id="dh-t"></b><span id="dh-op"></span></div>
 <div id="duel-count" hidden></div>
+<div id="tools-menu" class="panel" hidden></div>
+<div id="house-pick" hidden><div class="panel" role="dialog" aria-modal="true" aria-labelledby="hp-t"><h3 id="hp-t">🏠 Pick your house</h3><p>Every square you open counts for your house. The house that has opened the most on a map leads its <b>House Cup</b>, and everyone in the leading house gets <b>+25% pass XP</b> on that map. You can switch once a week.</p><div id="hp-list"></div><button id="hp-later">Decide later</button></div></div>
 <div id="prof" hidden><div class="panel" role="dialog" aria-modal="true" aria-labelledby="prof-name"><button id="prof-x" aria-label="Close">✕</button><div id="prof-body"></div></div></div>
 <div id="cy-over" hidden><div class="cy-card"><h2 id="cy-over-t"></h2><p id="cy-over-s"></p><p><b id="cy-over-n"></b></p><p id="cy-over-c"></p></div></div>
 <div id="cy-pay" class="page" hidden><div class="wrap"><h2 id="cy-pay-t"></h2><p id="cy-pay-s"></p><p class="cy-e" id="cy-pay-e"></p><button id="cy-pay-ok">Start the new map</button></div></div>
@@ -966,11 +996,14 @@ const MAP_CYC = window.__MAP_CYC || {};
 const mcN = m => Math.max(1, ((MAP_CYC[m] || {}).n) | 0);
 const mcMap = (m, n) => n <= 1 ? { ...BASE_MAPS[m] } : { size: BASE_MAPS[m].size, seed: BASE_MAPS[m].seed + n * 7919, board: `cyc/${m}-${n}` };
 const MAPS = { easy: mcMap("easy", mcN("easy")), medium: mcMap("medium", mcN("medium")), hard: { ...BASE_MAPS.hard } };
-const mapLabel = m => m === "easy" || m === "medium" ? `${m[0].toUpperCase() + m.slice(1)} #${mcN(m)}` : "";
+const mapLabel = m => m === "easy" || m === "medium" ? `${m[0].toUpperCase() + m.slice(1)} #${mcN(m)}` : m === "daily" ? `Daily #${DAILY_N}` : "";
 // the daily challenge: a small shared board that changes every day
 const today = new Date();
 const DAY = [today.getFullYear(), today.getMonth() + 1, today.getDate()].map(n => String(n).padStart(2, "0")).join("-");
 MAPS.daily = { size: 60, seed: Number(DAY.replace(/-/g, "")), board: "daily/" + DAY };
+const DAILY_EPOCH = Date.UTC(2026, 11, 1); // the day of Daily #1 (Dec 1, 2026): change it to renumber every daily
+const dailyNo = key => { const [y, m, d] = key.split("-").map(Number); return Math.round((Date.UTC(y, m - 1, d) - DAILY_EPOCH) / 864e5) + 1; };
+const DAILY_N = dailyNo(DAY);
 // the ability map: a board with its own abilities and power-ups; completing it resets everyone and grows it
 function weekId(d) { // ISO week (weeks start on Monday)
   const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())), day = t.getUTCDay() || 7;
@@ -1149,7 +1182,7 @@ AB_REWARDS.push(
   [150000, "Trident flag + the “Overlord” title"],
   [500000, "the “Grindset” title"]);
 AB_REWARDS.sort((a, b) => a[0] - b[0]);
-const AB_DIV = 10; // the old flat rate (1 / AB_DIV), still used to keep unlocks earned before the curve
+const AB_DIV = 10; // the flat rate (1 / AB_DIV) below 50,000 ability points
 // ability-map points toward your account total: 1/10 up to 50,000, then a slow log curve (1.5 billion -> about 56,500)
 const abCredit = x => x <= 5e4 ? x / AB_DIV : 5e4 / AB_DIV * (1 + Math.log(x / 5e4));
 const shield = () => SHIELD - 3 * lv("bastion"); // flags in a row for a shield (25 off the ability map)
@@ -3709,7 +3742,7 @@ function ltFlush() {
   if (ref && Object.keys(o).length) firebase.database().ref(`board2/players/${myId}/lifetimeAbility`).update(o).catch(() => {});
 }
 function ownFlush() { ownTimer = 0; const o = ownPend; ownPend = {}; if (ref && Object.keys(o).length) ref.child("owners").update(o).catch(() => {}); }
-addEventListener("pagehide", () => { try { ltFlush(); ownFlush(); } catch (e) {} });
+addEventListener("pagehide", () => { try { ltFlush(); ownFlush(); if (goalPend) goalPush(); } catch (e) {} });
 function save(changes, points, flags, note = "", wrongFlag = false) {
   if (cycleLock) return;
   if (DUEL_ON && !(DUEL_LIVE && DUEL_M.includes(myId))) return;
@@ -3801,7 +3834,7 @@ function save(changes, points, flags, note = "", wrongFlag = false) {
       [`players/${myId}/tiles`]: inc(tiles), [`players/${myId}/bad`]: inc(bad), [`players/${myId}/tpm`]: tpm, [`players/${myId}/title`]: myTitle(), [`players/${myId}/earned`]: earned, [`players/${myId}/chosen`]: chosenTitle,
       [`players/${myId}/streak`]: streak,
       [`players/${myId}/strikes`]: strikes, [`players/${myId}/good`]: good, [`players/${myId}/lock`]: lock,
-      [`players/${myId}/name`]: me.name, [`players/${myId}/flag`]: myFlag(), [`players/${myId}/badge`]: myBadge() };
+      [`players/${myId}/name`]: me.name, [`players/${myId}/flag`]: myFlag(), [`players/${myId}/badge`]: myBadge(), [`players/${myId}/house`]: myHouse() };
     const mine = {};
     for (const k in changes) { up["cells/" + k] = changes[k]; mine[k] = myId; owners.set(k, myId); }
     // saved separately, so the game still works if the owner rules aren't published
@@ -3829,7 +3862,7 @@ function save(changes, points, flags, note = "", wrongFlag = false) {
     for (const k in changes) setLocal(k, changes[k]);
     trFound(Object.keys(changes).filter(k => changes[k] === OPEN));
     const p = myStats();
-    players[myId] = { name: me.name, flag: myFlag(), badge: myBadge(), score: p.score + points, flags: p.flags + flags, booms: p.booms + booms,
+    players[myId] = { name: me.name, flag: myFlag(), badge: myBadge(), house: myHouse(), score: p.score + points, flags: p.flags + flags, booms: p.booms + booms,
       earned, title: myTitle(), chosen: chosenTitle, tiles: p.tiles + tiles, bad: p.bad + bad, tpm, streak, strikes, good, lock, ...(AB_ON ? { ab: abState } : {}) };
     store(BOARD + SEED, [...cells]);
     store(BOARD + SEED + "p", players);
@@ -4178,17 +4211,15 @@ function allStats() { // lifetime totals across every map, dailies included
   // the ability map counts toward your total on a curve (abCredit), so its huge multipliers can't swamp the other maps
   const la = ref ? hard.lifetimeAbility || {} : load("msLA", {}), S = ref ? abSession : {};
   for (const k of ["flags", "booms", "tiles"]) total[k] += (la[k] || 0) + (S[k] || 0);
-  const abE = (la.earned || 0) + (S.earned || 0), base = total.earned;
+  const abE = (la.earned || 0) + (S.earned || 0);
   total.score += Math.round(abCredit((la.score || 0) + (S.score || 0)));
   total.earned += Math.round(abCredit(abE));
   total.abil = abE;
-  total.shown = total.earned; // the honest number, for the Account page
-  if (OV && OV.legA == null && (!ref || (MAP === "hard" ? !!players[myId] : !!others.board2))) { OV.legA = abE; ovLater(); } // snapshot once
-  if (OV && OV.legA > 0) total.earned = Math.max(total.earned, base + Math.round(Math.min(abE, OV.legA) / AB_DIV)); // unlocks you had before the change stay
   total.miss = (la.miss || 0) + (S.miss || 0); total.ults = (la.ults || 0) + (S.ults || 0); total.acts = (la.acts || 0) + (S.acts || 0); total.curls = (la.curls || 0) + (S.curls || 0); total.qperf = (la.qperf || 0) + (S.qperf || 0); total.qtes = (la.qtes || 0) + (S.qtes || 0); total.duelW = (duelStats && duelStats.w) | 0; total.duelBest = (duelStats && duelStats.best) | 0; total.duelFw = (duelStats && duelStats.fw) | 0; total.duelTw = (duelStats && duelStats.tw) | 0; total.rebirths = rb ? rb.n : 0;
   total.quests = OV ? OV.quests | 0 : 0; total.login = OV ? OV.best | 0 : 0; total.plv = OV ? ovLevel().lv : 1;
   total.arcW = OV ? OV.arcW | 0 : 0; total.ew = OV ? OV.ew | 0 : 0; total.blitz = OV && OV.arc ? OV.arc.z | 0 : 0; total.tres = OV ? OV.tres | 0 : 0; total.coinsT = OV ? OV.coinsT | 0 : 0;
   total.adw = OV ? OV.adw | 0 : 0; total.fin = OV ? OV.fin | 0 : 0; total.mcp = OV ? OV.mcp | 0 : 0;
+  total.ht = OV ? OV.ht | 0 : 0; total.tu = OV ? OV.tu | 0 : 0; total.gg = OV ? OV.gg | 0 : 0;
   return total;
 }
 const unlocked = type => !!UNLOCKS[type] && UNLOCKS[type].ok(allStats());
@@ -4209,7 +4240,7 @@ function checkDaily() {
   dailySaved = true; // everyone who helped open squares gets credit
   if (ref) firebase.database().ref("board2/players/" + myId + "/daily").set(1).then(loadOthers).catch(() => {});
   else store("msDaily", 1);
-  pop("Daily challenge complete!", "#facc15");
+  pop(`Daily #${DAILY_N} complete!`, "#facc15");
 }
 
 // ===== achievements (the latest one you earn is your title) =====
@@ -4309,6 +4340,12 @@ const ACHIEVEMENTS = [
   { title: "Season Regular", how: "Get paid for 3 finished numbered maps", ok: p => p.mcp >= 3 },
   { title: "Daily Champion", how: "Clear 20 Daily Arcade boards", ok: p => p.adw >= 20 },
   { title: "Season Legend", how: "Get paid for 15 finished numbered maps", ok: p => p.mcp >= 15 },
+  // OVERHAUL 4: houses, the School Goal and tools
+  { title: "House Loyal", how: "Open 1,000 squares for your house", ok: p => p.ht >= 1000 },
+  { title: "Gadgeteer", how: "Use 10 tools", ok: p => p.tu >= 10 },
+  { title: "Goal Getter", how: "Help the school reach 3 Gold School Goals", ok: p => p.gg >= 3 },
+  { title: "House Hero", how: "Open 25,000 squares for your house", ok: p => p.ht >= 25000 },
+  { title: "Pillar of the School", how: "Help the school reach 20 Gold School Goals", ok: p => p.gg >= 20 },
 ];
 // chosenTitle: "" = newest achievement, "none" = show rank, or an earned title
 let chosenTitle = load("msTitle", "");
@@ -4345,6 +4382,24 @@ const BADGES = [ // [icon, name, price]: bought in the Shop, shown next to your 
   ["👾", "Invader", 350], ["🐙", "Octopus", 400], ["🌋", "Volcano", 500], ["🪐", "Planet", 900], ["🥇", "Gold Medal", 1200], ["🎩", "Top Hat", 1500],
 ];
 const badgeOf = p => { const i = p ? p.badge : null; return Number.isInteger(i) && BADGES[i] ? BADGES[i][0] + " " : ""; }; // only a known badge number, never text from another player
+// houses: four sides everyone can join; the house that has opened the most on a map leads its House Cup
+const HOUSES = [["🔥", "Blaze", "#ef4444"], ["🌊", "Tide", "#3b82f6"], ["🌿", "Grove", "#22c55e"], ["⚡", "Volt", "#eab308"]]; // [icon, name, color]: add new ones at the end
+const houseOf = p => { const h = p ? p.house : null; return Number.isInteger(h) && HOUSES[h] ? h : null; }; // only a known house number from another player
+const myHouse = () => OV && Number.isInteger(OV.house) && HOUSES[OV.house] ? OV.house : null;
+function houseCup(list = players) { // squares opened on this board, by house
+  const out = HOUSES.map(() => ({ tiles: 0, n: 0 }));
+  for (const p of Object.values(list)) { const h = houseOf(p); if (h !== null) { out[h].tiles += Math.max(0, p.tiles | 0); out[h].n++; } }
+  return out;
+}
+const houseLead = (cup = houseCup()) => cup.reduce((b, c, i) => c.tiles > (b < 0 ? 0 : cup[b].tiles) ? i : b, -1);
+const houseLeads = () => !DUEL_ON && myHouse() !== null && houseLead() === myHouse();
+// the School Goal: one shared count of squares opened today by everyone, with three reward tiers
+const GOAL_TIERS = [[20000, 30, 60, "🥉 Bronze"], [50000, 60, 120, "🥈 Silver"], [100000, 120, 250, "🥇 Gold"]]; // [squares, coins, XP, name]
+const GOAL_MIN = 50; // open this many squares yourself today to share the rewards
+var goalTiles = 0, goalPend = 0, goalT = 0, goalDay = "";
+// tools (bought in the Shop): a Probe shows whether one hidden square is a mine; a Radar counts the mines in a 5 x 5 area
+var toolMode = "", marks = new Map(), radar = null, cupSig = "";
+const TOOL_MAPS = !AB_ON && !DUEL_ON; // easy, medium, hard and daily
 const withTitle = (p, id) => badgeOf(p) + nameOf(id, p.name) + (p.title ? ` [${p.title}]` : "");
 // keeps your saved title current, including one you earned on your latest move
 let titleSent = 0;
@@ -4632,7 +4687,7 @@ function hud() {
   $("streak-text").textContent = streak >= SH ? "🛡️ Shield ready" : `Flag streak ${streak} / ${SH}` + (streak >= GRACE ? " · 🧯 mercy on" : "");
   const pct = 100 * cleared / safeTotal;
   $("fill").style.transform = `scaleX(${Math.min(1, pct / 100)})`;
-  $("progress").textContent = (MC_ON ? mapLabel(MAP) + " · " : "") + (cleared === safeTotal ? "🎉 BOARD COMPLETE!" : `${pct.toFixed(3)}% cleared`) +
+  $("progress").textContent = (mapLabel(MAP) ? mapLabel(MAP) + " · " : "") + (cleared === safeTotal ? "🎉 BOARD COMPLETE!" : `${pct.toFixed(3)}% cleared`) +
     (islands.length ? ` · 🏝️ ${islands.filter(i => i.found).length}/${islands.length} found` : "") +
     (ref ? "" : " · solo mode") + (msg ? " · " + msg : "");
 
@@ -4640,7 +4695,8 @@ function hud() {
   let topFlagger = null;
   for (const e of list) if (!topFlagger || e[1].flags > topFlagger[1].flags) topFlagger = e;
   const top = list.sort((a, b) => b[1].score - a[1].score).slice(0, 10);
-  const sig = top.map(([id, p]) => id + "|" + p.score + "|" + p.flag + "|" + withTitle(p, id)).join("/") +
+  cupHud();
+  const sig = top.map(([id, p]) => id + "|" + p.score + "|" + p.flag + "|" + p.house + "|" + withTitle(p, id)).join("/") +
     (topFlagger ? "#" + topFlagger[0] + "|" + topFlagger[1].flags + "|" + topFlagger[1].name : "");
   if (sig === hudBoardSig) return; // the Top scores box is rebuilt (11 flag pictures) only when it would look different
   hudBoardSig = sig;
@@ -4655,12 +4711,14 @@ function hud() {
     }
     return row;
   };
-  const box = $("board");
+  const box = $("board-list");
   box.replaceChildren(line("🏆", "Top scores", ""));
   top.forEach(([id, p], i) =>
     {
     const label = document.createElement("span");
+    label.style.whiteSpace = "nowrap"; // rank, flag and house stay on one line
     label.append(`${i + 1}. `, flagIcon(Number(p.flag) || 0, 18));
+    if (houseOf(p) !== null) label.append(HOUSES[houseOf(p)][0]);
     box.append(line(label, withTitle(p, id), p.score, id));
   });
   if (topFlagger && topFlagger[1].flags > 0)
@@ -4876,7 +4934,7 @@ function drawFrame() {
     const left = camX - innerWidth / 2 / zoom, top = camY - innerHeight / 2 / zoom;
     const far = zoom < 10;
     if (far) drawOverview(left, top);
-    else drawBoard(left, top, now, dpr);
+    else { drawBoard(left, top, now, dpr); if (marks.size || radar || toolMode) drawTools(left, top); }
     let sliding = false;
     if (hoverKey && hoverKey !== pressKey) { // one soft block that slides from square to square
       const [hx, hy] = hoverKey.split("_").map(Number);
@@ -5013,6 +5071,7 @@ cv.oncontextmenu = e => e.preventDefault();
 
 // zoomed out far, a tap zooms in on that spot instead of digging
 function tap([x, y], flag) {
+  if (toolMode && zoom >= 12) return useTool(x, y);
   if (zoom >= 12) return act(x, y, flag);
   flyTo(x + .5, y + .5, 32, 320);
 }
@@ -5088,14 +5147,23 @@ function applyTheme(name) {
   pickFlag(me.flag);
   draw();
 }
+const themeOk = (name, all = allStats()) => { const t = THEMES[name]; return !!t && all.earned >= (t.need || 0) && (all.abil || 0) >= (t.abil || 0) && all.plv >= (t.pl || 0) && (!t.shop || !!(OV && OV.inv["t_" + name])); };
+const FX_WORD = { fall: "falling", sway: "drifting", up: "rising", twinkle: "twinkling", rain: "raining", drift: "blowing" };
+function themeCheck() { // run once your stats are loaded: a theme you no longer qualify for goes back to Classic
+  if ((ref && MAP !== "hard" && !others.board2) || themeOk(themeName)) return; // not sure yet: your hard-map record didn't load
+  const was = THEMES[themeName].label;
+  store("msTheme", "classic"); applyTheme("classic");
+  toast(`🔒 ${was} is locked again (unlocks now use the new point totals). Back to Classic.`, "#94a3b8");
+}
 function showThemes() {
-  const all = allStats(), score = all.earned;
+  const all = allStats();
   $("themes").hidden = false;
   $("themes").replaceChildren(...Object.entries(THEMES).map(([name, t]) => {
-    const b = document.createElement("button"), need = t.need || 0, needAb = t.abil || 0, needPl = t.pl || 0, bought = !t.shop || !!(OV && OV.inv["t_" + name]);
-    b.disabled = score < need || (all.abil || 0) < needAb || all.plv < needPl || !bought;
+    const b = document.createElement("button"), need = t.need || 0, needAb = t.abil || 0, needPl = t.pl || 0, bought = !t.shop || !!(OV && OV.inv["t_" + name]), fx = THEME_FX[name];
+    b.disabled = !themeOk(name, all);
     b.className = name === themeName ? "on" : "";
-    b.textContent = b.disabled ? `🔒 ${t.label}: ${!bought ? t.shop.toLocaleString() + " coins in the 🛒 Shop" : needPl ? "Overhaul Pass level " + needPl : needAb ? needAb.toLocaleString() + " ability-map points" : need.toLocaleString() + " earned"}` : t.label;
+    b.textContent = (b.disabled ? `🔒 ${t.label}: ${!bought ? t.shop.toLocaleString() + " coins in the 🛒 Shop" : needPl ? "Overhaul Pass level " + needPl : needAb ? needAb.toLocaleString() + " ability-map points" : need.toLocaleString() + " earned"}` : t.label) + (fx ? " ✨" : "");
+    if (fx) b.title = `✨ Effects: ${FX_WORD[fx[2]]} ${[...fx[0]].slice(0, 3).join(" ")}`;
     b.onclick = () => { store("msTheme", name); applyTheme(name); showThemes(); };
     return b;
   }));
@@ -5541,7 +5609,7 @@ $("rename-save").onclick = async () => {
 };
 
 // ===== map dropdown and account page =====
-$("streak-text").insertAdjacentHTML("afterend", '<div id="map-head">Map</div><select id="map-pick"><option value="easy">Easy map #' + mcN("easy") + '</option><option value="medium">Medium map #' + mcN("medium") + '</option><option value="hard">Hard map</option><option value="daily">Daily challenge</option><option value="ability">Ability map #' + AB_N + '</option><option value="duel">⚔️ Duels</option></select>');
+$("streak-text").insertAdjacentHTML("afterend", '<div id="map-head">Map</div><select id="map-pick"><option value="easy">Easy map #' + mcN("easy") + '</option><option value="medium">Medium map #' + mcN("medium") + '</option><option value="hard">Hard map</option><option value="daily">Daily challenge #' + DAILY_N + '</option><option value="ability">Ability map #' + AB_N + '</option><option value="duel">⚔️ Duels</option></select>');
 $("map-pick").value = MAP;
 $("map-pick").onchange = () => {
   try { sessionStorage.setItem("msAuto", "1"); } catch (e) {}
@@ -5551,15 +5619,15 @@ const custom = document.createElement("div");
 custom.id = "custom";
 custom.innerHTML = '<div id="prog"></div><h3>Flag</h3>';
 const heading = text => Object.assign(document.createElement("h3"), { textContent: text });
-custom.append($("colors"), $("flags"), heading("Theme"), $("theme"), $("themes"), heading("Click effect"), fxBox, heading("Title"), $("achievements"), heading("Account"), $("pw-open"));
+custom.append($("colors"), $("flags"), heading("Theme (✨ = moving effects)"), $("theme"), $("themes"), heading("Click effect"), fxBox, heading("Title"), $("achievements"), heading("Account"), $("pw-open"));
 $("play").before(custom);
 $("maps").hidden = true;
 // the unlock rules are written as text, so read the number and the stat out of them
-const STAT_WORD = { earned: "points earned", flags: "flags", tiles: "tiles opened", booms: "mines hit", tpm: "tiles per minute", daily: "dailies", abil: "ability-map points", miss: "missions done", ults: "ultimates fired", curls: "Curling Bombs thrown", qperf: "Perfect QTEs", qtes: "QTEs played", duelW: "duels won", duelBest: "best duel win streak", acts: "abilities used", rebirths: "rebirths", quests: "daily quests done", login: "days in a row (best)", plv: "Overhaul Pass level", arcW: "Arcade wins", ew: "Expert wins", blitz: "best Blitz score", tres: "treasures found", coinsT: "coins earned", adw: "Daily Arcade wins", mcp: "numbered maps paid" };
+const STAT_WORD = { earned: "points earned", flags: "flags", tiles: "tiles opened", booms: "mines hit", tpm: "tiles per minute", daily: "dailies", abil: "ability-map points", miss: "missions done", ults: "ultimates fired", curls: "Curling Bombs thrown", qperf: "Perfect QTEs", qtes: "QTEs played", duelW: "duels won", duelBest: "best duel win streak", acts: "abilities used", rebirths: "rebirths", quests: "daily quests done", login: "days in a row (best)", plv: "Overhaul Pass level", arcW: "Arcade wins", ew: "Expert wins", blitz: "best Blitz score", tres: "treasures found", coinsT: "coins earned", adw: "Daily Arcade wins", mcp: "numbered maps paid", ht: "squares for your house", tu: "tools used", gg: "Gold School Goals" };
 function needOf(how) {
   if (/Free|Be #1/.test(how)) return null;
   const num = Number(((how.match(/[\d,]+/) || ["1"])[0]).replace(/,/g, "")) || 1;
-  const st = /daily arcade/i.test(how) ? "adw" : /finished numbered/i.test(how) ? "mcp" : /expert game/i.test(how) ? "ew" : /arcade game/i.test(how) ? "arcW" : /in blitz/i.test(how) ? "blitz" : /treasure/i.test(how) ? "tres" : /coins/i.test(how) ? "coinsT" : /quest/i.test(how) ? "quests" : /days in a row/i.test(how) ? "login" : /pass level/i.test(how) ? "plv" : /perfect qte/i.test(how) ? "qperf" : /duels? in a row/i.test(how) ? "duelBest" : /\bduels?\b/i.test(how) ? "duelW" : /curling bomb/i.test(how) ? "curls" : /rebirth/i.test(how) ? "rebirths" : /mission/i.test(how) ? "miss" : /ultimate/i.test(how) ? "ults" : /active abilit/i.test(how) ? "acts" : /ability/i.test(how) ? "abil" : /mine/i.test(how) ? "booms"
+  const st = /for your house/i.test(how) ? "ht" : /school goal/i.test(how) ? "gg" : /tools/i.test(how) ? "tu" : /daily arcade/i.test(how) ? "adw" : /finished numbered/i.test(how) ? "mcp" : /expert game/i.test(how) ? "ew" : /arcade game/i.test(how) ? "arcW" : /in blitz/i.test(how) ? "blitz" : /treasure/i.test(how) ? "tres" : /coins/i.test(how) ? "coinsT" : /quest/i.test(how) ? "quests" : /days in a row/i.test(how) ? "login" : /pass level/i.test(how) ? "plv" : /perfect qte/i.test(how) ? "qperf" : /duels? in a row/i.test(how) ? "duelBest" : /\bduels?\b/i.test(how) ? "duelW" : /curling bomb/i.test(how) ? "curls" : /rebirth/i.test(how) ? "rebirths" : /mission/i.test(how) ? "miss" : /ultimate/i.test(how) ? "ults" : /active abilit/i.test(how) ? "acts" : /ability/i.test(how) ? "abil" : /mine/i.test(how) ? "booms"
     : /tile/i.test(how) ? "tiles" : /TPM/i.test(how) ? "tpm" : /flag/i.test(how) ? "flags" : /daily|dailies/i.test(how) ? "daily" : /earn/i.test(how) ? "earned" : null;
   return st ? [st, num] : null;
 }
@@ -5579,10 +5647,8 @@ function showProgress() {
   for (const o of left) { const k = o.name; if (seen.has(k)) continue; seen.add(k); next.push(o); if (next.length >= 5) break; }
   const box = $("prog"), stat = (v, l) => { const d = document.createElement("div"), b = document.createElement("b"); b.textContent = Math.round(v).toLocaleString(); d.append(b, Object.assign(document.createElement("small"), { textContent: l })); return d; };
   const big = document.createElement("div"); big.className = "big";
-  big.append(stat(p.score, "Total score (all maps)"), stat(p.shown, "Points earned"));
-  const kept = p.earned > p.shown ? [abEl("small", "", "Ability-map points now count on a curve. Everything you unlocked before stays unlocked.")] : [];
-  if (kept.length) kept[0].style.cssText = "display:block;margin:4px 0 8px";
-  box.replaceChildren(heading("Progress"), big, ...kept, ...(next.length ? [Object.assign(document.createElement("small"), { textContent: "Closest unlocks" })] : [Object.assign(document.createElement("small"), { textContent: "Everything is unlocked. Nice." })]),
+  big.append(stat(p.score, "Total score (all maps)"), stat(p.earned, "Points earned"));
+  box.replaceChildren(heading("Progress"), big, ...(next.length ? [Object.assign(document.createElement("small"), { textContent: "Closest unlocks" })] : [Object.assign(document.createElement("small"), { textContent: "Everything is unlocked. Nice." })]),
     ...next.map(o => {
       const row = document.createElement("div"), l = document.createElement("div"), r = document.createElement("em");
       row.className = "pr"; l.style.flex = "1";
@@ -5762,6 +5828,7 @@ const OV_QUESTS = [ // [kind, text, the three sizes a quest can be]
   ["blitz", "Score {n} in one Blitz run", [100, 150, 200]],
   ["treasure", "Find {n} treasures on the main maps", [1, 2, 3]],
   ["adaily", "Clear today's Daily Arcade board (practice runs count)", [1, 1, 1]],
+  ["house", "Open {n} squares for your house (pick one in Quests → House)", [200, 400, 800]],
 ];
 const OV_QXP = 100, OV_ALLXP = 150, OV_QCOIN = 25, OV_ALLCOIN = 50, OV_LVCOIN = 50; // what quests, all three, and a pass level pay
 var OV = null; // your quest state, null until you join
@@ -5769,7 +5836,7 @@ const ovKey = d => [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(n => Str
 const ovDay = () => ovKey(new Date()); // read fresh, so quests roll over at midnight even with the page open
 const ovDayN = s => { const [y, m, d] = s.split("-").map(Number); return Math.round(Date.UTC(y, m - 1, d) / 864e5); };
 const ovFresh = () => ({ day: "", q: [], rr: 0, xp: 0, quests: 0, streak: 0, best: 0, maps: {}, clean: 0, tc: 0, px: 0, seen: "", t: 0,
-  coins: 0, coinsT: 0, inv: {}, badge: -1, frz: 0, boost: 0, arc: {}, arcW: 0, ew: 0, tres: 0, ac: 0, ax: 0, n: "", mc: {} });
+  coins: 0, coinsT: 0, inv: {}, badge: -1, frz: 0, boost: 0, arc: {}, arcW: 0, ew: 0, tres: 0, ac: 0, ax: 0, n: "", mc: {}, house: -1, hT: 0, hAsk: "", ht: 0, tl: {}, tu: 0, gd: "", gm: 0, gp: 0, gg: 0 });
 const ovNeed = l => 200 + 20 * Math.min(l - 1, 40); // XP to go from level l to l + 1
 function ovLevel(xp = OV ? OV.xp : 0) { let l = 1; while (xp >= ovNeed(l)) { xp -= ovNeed(l); l++; } return { lv: l, into: xp, need: ovNeed(l) }; }
 function ovRnd(seed) { return () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -5797,7 +5864,7 @@ function toast(text, col = "#facc15") {
   requestAnimationFrame(() => requestAnimationFrame(() => t.classList.add("on")));
   setTimeout(() => { t.classList.remove("on"); setTimeout(() => t.remove(), 260); }, 2800);
 }
-const ovXpMult = () => (OV && OV.boost > Date.now() ? 2 : 1) * (["xp", "gh"].includes((evNow() || {}).id) ? 2 : 1);
+const ovXpMult = () => (OV && OV.boost > Date.now() ? 2 : 1) * (["xp", "gh"].includes((evNow() || {}).id) ? 2 : 1) * (houseLeads() ? 1.25 : 1);
 function ovGive(xp, why) {
   const mult = ovXpMult();
   xp = Math.round(xp * mult);
@@ -5843,7 +5910,7 @@ async function ovLogin() {
     if (r && (!o || (r.t | 0) >= (o.t | 0))) o = r;
   } catch (e) { console.warn("quests:", e && e.message); }
   OV = Object.assign(ovFresh(), o || {});
-  for (const k of ["maps", "inv", "arc", "mc"]) OV[k] = { ...(OV[k] || {}) };
+  for (const k of ["maps", "inv", "arc", "mc", "tl"]) OV[k] = { ...(OV[k] || {}) };
   OV.q = Object.values(OV.q || {}).filter(q => q && q.k);
   if (OV.day && OV.q.length !== 3) OV.q = ovRoll(OV.day);
   OV.n = me.name;
@@ -5851,7 +5918,7 @@ async function ovLogin() {
   $("ov-btn").classList.toggle("fresh", OV.seen !== OV.day);
   ovUi();
   if (myBadge() !== null) save({}, 0, 0); // shows your badge on this map's leaderboard
-  mcPay();
+  mcPay(); themeCheck(); goalWatch(); toolsUi(); setTimeout(houseAsk, 1500);
 }
 function ovBump(k, v, best) { // moves every unfinished quest of this kind; best = keep the highest value instead of adding up
   if (!OV || !v) return;
@@ -5872,6 +5939,8 @@ function ovTrack(tiles, flags, gain, booms, streak) { // called by save() for ev
   ovNewDay();
   OV.maps[MAP] = 1;
   if (MC_ON) OV.mc[MAP] = MC_N; // the numbered board you played, paid out once it is completed
+  if (myHouse() !== null && tiles) { OV.ht = (OV.ht | 0) + tiles; ovBump("house", tiles); }
+  goalAdd(tiles);
   OV.clean = booms ? 0 : OV.clean + tiles;
   ovBump("tiles", tiles); ovBump("flags", flags); ovBump("gain", AB_ON ? Math.round(gain / AB_DIV) : gain); // the ability map's points are huge, so a tenth counts here
   ovBump("streak", streak, 1); ovBump("clean", OV.clean, 1); ovBump("maps", Object.keys(OV.maps).length, 1);
@@ -5910,12 +5979,17 @@ const SHOP_THEMES = Object.entries(THEMES).filter(([, t]) => t.shop);
 const BOOSTS = [ // [id, icon, name, price, what it does]
   ["frz", "🧊", "Streak Freeze", 120, "Saves your day streak if you miss a day. You can hold 2."],
   ["xp", "⚗️", "XP Booster", 200, "Double pass XP for 30 minutes."],
+  ["probe", "🔍", "Probe", 15, "Tap a hidden square to see if it's a mine. Only you see the answer. Easy, medium, hard and daily maps."],
+  ["radar", "📡", "Radar", 25, "Shows how many mines are in a 5 × 5 area for 30 seconds. Only you see it."],
 ];
+const TOOL_MAX = 20; // how many of each tool you can hold
 function shopBuy(kind, id, price, el) {
   if (!OV || OV.coins < price) return;
   if (kind === "frz" && OV.frz >= 2) return;
+  if ((kind === "probe" || kind === "radar") && (OV.tl[kind] | 0) >= TOOL_MAX) return;
   OV.coins -= price;
   if (kind === "frz") { OV.frz++; toast("🧊 Streak Freeze bought. You have " + OV.frz + ".", "#7dd3fc"); }
+  else if (kind === "probe" || kind === "radar") { OV.tl[kind] = (OV.tl[kind] | 0) + 1; toast(`${kind === "probe" ? "🔍 Probe" : "📡 Radar"} bought. Use it with the 🧰 Tools button.`, "#fde047"); toolsUi(); }
   else if (kind === "xp") { OV.boost = Math.max(Date.now(), OV.boost | 0) + 30 * 60000; toast("⚗️ Double XP for the next 30 minutes!", "#a78bfa"); }
   else if (kind === "b") { OV.inv["b" + id] = 1; OV.badge = id; toast(`${BADGES[id][0]} ${BADGES[id][1]} badge bought and on!`, "#fde047"); if (joined) save({}, 0, 0); }
   else if (kind === "t") { OV.inv["t_" + id] = 1; store("msTheme", id); applyTheme(id); toast(`🎨 ${THEMES[id].label} theme bought and on!`, "#fde047"); }
@@ -5928,9 +6002,9 @@ function shopUi() {
   const out = [abEl("h3", "", "Boosts")];
   for (const [id, icon, name, price, what] of BOOSTS) {
     const row = abEl("div", "shop-row"), info = abEl("div", "shop-info"), b = abEl("button");
-    const have = id === "frz" ? ` (you have ${OV.frz | 0})` : OV.boost > Date.now() ? ` (on for ${Math.ceil((OV.boost - Date.now()) / 60000)} more min)` : "";
+    const have = id === "frz" ? ` (you have ${OV.frz | 0})` : id !== "xp" ? ` (you have ${OV.tl[id] | 0})` : OV.boost > Date.now() ? ` (on for ${Math.ceil((OV.boost - Date.now()) / 60000)} more min)` : "";
     info.append(abEl("b", "", `${icon} ${name}${have}`), abEl("small", "", what));
-    const full = id === "frz" && OV.frz >= 2;
+    const full = (id === "frz" && OV.frz >= 2) || ((id === "probe" || id === "radar") && (OV.tl[id] | 0) >= TOOL_MAX);
     b.disabled = full || OV.coins < price;
     b.textContent = full ? "Full" : OV.coins < price ? `🔒 ${price} 🪙` : `Buy · ${price} 🪙`;
     b.onclick = () => shopBuy(id, 0, price, b);
@@ -5964,7 +6038,7 @@ function ovUi() {
   const box = $("ov-body");
   if (!OV) { box.replaceChildren(abEl("p", "", "Join the game to get your daily quests, coins and the shop.")); return; }
   const tabs = abEl("div", "ov-tabs");
-  for (const [id, label] of [["q", "📜 Quests & Pass"], ["s", "🛒 Shop"]]) {
+  for (const [id, label] of [["q", "📜 Quests & Pass"], ["h", "🏠 House"], ["s", "🛒 Shop"]]) {
     const b = abEl("button", ovTab === id ? "on" : "", label);
     b.setAttribute("role", "tab"); b.setAttribute("aria-selected", ovTab === id);
     b.onclick = () => { ovTab = id; ovUi(); };
@@ -5973,6 +6047,7 @@ function ovUi() {
   const wallet = abEl("div", "ov-lv");
   wallet.append(abEl("b", "", `🪙 ${OV.coins.toLocaleString()}`), abEl("small", "", OV.boost > Date.now() ? "⚗️ Double XP is on" : `${OV.frz | 0} 🧊 Streak Freeze${OV.frz === 1 ? "" : "s"}`));
   if (ovTab === "s") { box.replaceChildren(tabs, wallet, ...shopUi()); return; }
+  if (ovTab === "h") { box.replaceChildren(tabs, ...houseUi()); return; }
   const L = ovLevel(), head = abEl("div", "ov-lv");
   head.append(abEl("b", "", "Pass level " + L.lv), abEl("small", "", `${L.into.toLocaleString()} / ${L.need.toLocaleString()} XP`));
   const streak = abEl("p", "", OV.streak > 1 ? `🔥 ${OV.streak} days in a row (best ${OV.best}). Come back tomorrow for a bigger bonus.` : `📅 Day 1. Play tomorrow to start a streak (best ${OV.best}).`);
@@ -5991,7 +6066,7 @@ function ovUi() {
     r.append(abEl("span", "", "🔒 Level " + l), abEl("small", "", ovRewards(l).join(", ")));
     return r;
   });
-  box.replaceChildren(tabs, wallet, head, ovBar(L.into / L.need), streak, evLine, abEl("h3", "", "Today's quests"), ...qs,
+  box.replaceChildren(tabs, wallet, head, ovBar(L.into / L.need), streak, evLine, ...goalUi(), abEl("h3", "", "Today's quests"), ...qs,
     abEl("p", "", `Finish all three for +${OV_ALLXP} bonus XP and +${OV_ALLCOIN} 🪙. Every pass level pays ${OV_LVCOIN} 🪙. Quests done in all: ${OV.quests}.`),
     abEl("h3", "", next.length ? "Coming up on your pass" : "You have every pass reward. Legend."), ...next);
 }
@@ -6115,7 +6190,7 @@ function arcNew(mode = arcMode) {
   }
   arcSize(); arcDraw(); arcHud(); arcModesUi();
   arcMsg(mode === "z" ? "⚡ BLITZ: open as many squares as you can in 90 seconds. A mine costs you 5 seconds. Clear the board for +25 and a fresh one."
-    : mode === "d" ? (arc.counts ? "📅 TODAY'S DAILY: the same board for everyone. You get ONE scored try, and the clock starts on your first click." : OV ? "📅 You've had today's scored try. This run is practice and doesn't count. New board tomorrow!" : "📅 Join the game to post a Daily time.")
+    : mode === "d" ? (arc.counts ? `📅 DAILY ARCADE #${dailyNo(arc.dk)}: the same board for everyone. You get ONE scored try, and the clock starts on your first click.` : OV ? "📅 You've had today's scored try. This run is practice and doesn't count. New board tomorrow!" : "📅 Join the game to post a Daily time.")
     : "Click any square to start. The first click is always safe.");
 }
 function arcAround(i, f) { const { w, h } = arc, x = i % w, y = (i / w) | 0; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { if (!dx && !dy) continue; const a = x + dx, b = y + dy; if (a >= 0 && b >= 0 && a < w && b < h) f(b * w + a); } }
@@ -6346,6 +6421,211 @@ $("arc-btn").onclick = () => {
 $("arc-close").onclick = () => { $("arc-page").hidden = true; };
 addEventListener("resize", () => { if (arc && !$("arc-page").hidden) { arcSize(); arcDraw(); } });
 
+// ===== HOUSES =====
+function cupHud() { // the House Cup and School Goal under Top scores (rebuilt only when a number in it changes)
+  const box = $("cupbox"); if (!box) return;
+  if (DUEL_ON || !joined) { box.hidden = true; return; }
+  const cup = houseCup(), tot = cup.reduce((a, c) => a + c.tiles, 0), lead = houseLead(cup), t = goalTier();
+  const sig = cup.map(c => c.tiles).join(",") + "|" + lead + "|" + myHouse() + "|" + goalTiles;
+  if (sig === cupSig) return;
+  cupSig = sig; box.hidden = false;
+  const bar = abEl("div", "cup-bar");
+  if (tot) cup.forEach((c, i) => { if (c.tiles) { const seg = abEl("i"); seg.style.cssText = `width:${100 * c.tiles / tot}%;background:${HOUSES[i][2]}`; seg.title = `${HOUSES[i][0]} ${HOUSES[i][1]}: ${c.tiles.toLocaleString()} squares`; bar.append(seg); } });
+  const who = lead < 0 ? (myHouse() === null ? "Pick a house to join in" : "No squares yet. Go!") : `${HOUSES[lead][0]} ${HOUSES[lead][1]} leads${lead === myHouse() ? " (that's you: +25% XP)" : ""}`;
+  const gb = abEl("div", "goal-bar"), gi = abEl("i");
+  gi.style.transform = `scaleX(${Math.min(1, goalTiles / GOAL_TIERS[2][0])})`;
+  gb.append(gi);
+  for (const [need] of GOAL_TIERS.slice(0, 2)) { const m = abEl("b"); m.style.left = (100 * need / GOAL_TIERS[2][0]) + "%"; gb.append(m); }
+  box.replaceChildren(abEl("div", "cup-h", "🏠 HOUSE CUP · THIS MAP"), bar, abEl("div", "", who),
+    abEl("div", "cup-h", "🏫 SCHOOL GOAL · TODAY"), gb, abEl("div", "", `${goalTiles.toLocaleString()} / ${(GOAL_TIERS[t] || GOAL_TIERS[2])[0].toLocaleString()} squares` + (t > 0 ? ` · ${GOAL_TIERS[t - 1][3]} reached` : "")));
+}
+$("cupbox").onclick = () => { ovTab = "h"; $("ov-btn").click(); };
+function houseCanSwitch() { return myHouse() === null || Date.now() - (OV.hT | 0) >= 7 * 864e5; }
+function housePick(h) {
+  if (!OV || !HOUSES[h] || h === myHouse() || !houseCanSwitch()) return;
+  const first = myHouse() === null;
+  OV.house = h; OV.hT = Date.now(); OV.hAsk = OV.day;
+  $("house-pick").hidden = true;
+  sound("tier"); megaCelebrate(`${HOUSES[h][0]} ${HOUSES[h][1].toUpperCase()}!`, HOUSES[h][2], 1);
+  toast(`${HOUSES[h][0]} You're in ${HOUSES[h][1]}! Every square you open now counts for your house.` + (first ? "" : " (next switch in 7 days)"), HOUSES[h][2]);
+  if (joined) save({}, 0, 0);
+  cupSig = ""; ovLater(); ovUi(); hud();
+}
+function houseButtons(onPick) {
+  const cup = houseCup(), lead = houseLead(cup), ok = houseCanSwitch();
+  return HOUSES.map(([icon, name, col], i) => {
+    const b = abEl("button", "hs-btn" + (i === myHouse() ? " on" : ""));
+    b.style.setProperty("--hc", col);
+    b.append(abEl("span", "ic", icon), abEl("b", "", name + (i === lead ? " 👑" : "")), abEl("small", "", `${cup[i].n} here · ${cup[i].tiles.toLocaleString()} squares`));
+    b.disabled = i === myHouse() || !ok;
+    b.onclick = () => onPick(i);
+    return b;
+  });
+}
+function houseAsk(tries = 0) { // once a day until you pick: wait for the news and other pages to close first
+  if (!OV || myHouse() !== null || OV.hAsk === OV.day || AB_ON || DUEL_ON) return;
+  const busy = newsUnseen() || !$("join").hidden || [...document.querySelectorAll(".page")].some(p => !p.hidden) || !$("prof").hidden || !$("cy-over").hidden;
+  if (busy) { if (tries < 60) setTimeout(() => houseAsk(tries + 1), 2000); return; }
+  OV.hAsk = OV.day; ovLater();
+  $("hp-list").replaceChildren(...houseButtons(housePick));
+  $("house-pick").hidden = false;
+}
+$("hp-later").onclick = () => { $("house-pick").hidden = true; };
+$("house-pick").addEventListener("click", e => { if (e.target === $("house-pick")) $("house-pick").hidden = true; });
+function houseUi() {
+  const mine = myHouse(), cup = houseCup(), lead = houseLead(cup), top = Math.max(1, ...cup.map(c => c.tiles));
+  const out = [];
+  if (mine === null) out.push(abEl("h3", "", "🏠 Pick your house"), abEl("p", "", "Every square you open counts for your house on the map you're on. The leading house gets +25% pass XP there. You can switch once a week."));
+  else {
+    const left = 7 * 864e5 - (Date.now() - (OV.hT | 0));
+    out.push(abEl("h3", "", `${HOUSES[mine][0]} You're in ${HOUSES[mine][1]}`),
+      abEl("p", "", `You've opened ${(OV.ht | 0).toLocaleString()} squares for your house. ${houseLeads() ? "Your house leads this map: +25% pass XP here!" : "Lead the cup on a map to get +25% pass XP there."}`),
+      abEl("small", "", left > 0 ? `You can switch house in ${Math.ceil(left / 864e5)} day${Math.ceil(left / 864e5) === 1 ? "" : "s"}.` : "You can switch house now."));
+  }
+  const grid = abEl("div", "hs-grid"); grid.append(...houseButtons(housePick)); out.push(grid);
+  out.push(abEl("h3", "", DUEL_ON ? "House Cup" : `House Cup on ${mapLabel(MAP) || MAP + " map"}`));
+  const rows = HOUSES.map((h, i) => i).sort((a, b) => cup[b].tiles - cup[a].tiles).map((i, r) => {
+    const row = abEl("div", "hs-row"); row.style.setProperty("--hc", HOUSES[i][2]);
+    const mid = abEl("div"); mid.append(abEl("small", "", `${HOUSES[i][1]} · ${cup[i].n} player${cup[i].n === 1 ? "" : "s"}`), ovBar(cup[i].tiles / top));
+    row.append(abEl("span", "", `${r + 1}. ${HOUSES[i][0]}${i === lead ? "👑" : ""}`), mid, abEl("b", "", cup[i].tiles.toLocaleString()));
+    return row;
+  });
+  out.push(...rows, abEl("small", "", "Each map has its own cup, counted from the squares its players opened. Numbered maps start a new cup when they reset."));
+  return out;
+}
+
+// ===== the School Goal =====
+const goalKey = () => ovKey(new Date(evClock()));
+const goalTier = () => GOAL_TIERS.filter(t => goalTiles >= t[0]).length;
+function goalDayCheck() { const d = goalKey(); if (OV && OV.gd !== d) { OV.gd = d; OV.gm = 0; OV.gp = 0; } }
+function goalAdd(tiles) { // every square you open (not in duels) counts
+  if (!OV || DUEL_ON || !tiles) return;
+  goalDayCheck();
+  OV.gm += tiles;
+  if (!ref) goalTiles += tiles; // solo: a goal of your own
+  else { goalPend += tiles; if (!goalT) goalT = setTimeout(goalPush, 15000); }
+  goalPay();
+}
+function goalPush() { // one write every 15 s at most; the rules accept up to 5,000 squares a write
+  goalT = 0;
+  const n = Math.min(5000, goalPend);
+  goalPend -= n;
+  if (n > 0 && ref) firebase.database().ref(`goal/${goalKey()}/tiles`).set(firebase.database.ServerValue.increment(n)).catch(() => {});
+  if (goalPend > 0) goalT = setTimeout(goalPush, 15000);
+}
+function goalWatch() { // follows today's count, and moves to the new day at midnight
+  const d = goalKey();
+  if (!ref || d === goalDay) return;
+  if (goalDay) firebase.database().ref(`goal/${goalDay}/tiles`).off();
+  goalDay = d; goalTiles = 0;
+  firebase.database().ref(`goal/${d}/tiles`).on("value", sn => { goalTiles = sn.val() | 0; goalPay(); cupHud(); }, () => {});
+}
+setInterval(goalWatch, 60000);
+function goalPay() { // pays each tier reached once, if you opened at least GOAL_MIN squares today
+  if (!OV) return;
+  goalDayCheck();
+  if (OV.gm < GOAL_MIN) return;
+  let paid = false;
+  while ((OV.gp | 0) < GOAL_TIERS.length && goalTiles >= GOAL_TIERS[OV.gp | 0][0]) {
+    const [need, c, x, name] = GOAL_TIERS[OV.gp | 0];
+    OV.gp = (OV.gp | 0) + 1; paid = true;
+    ovCoins(c);
+    ovGive(x, `🏫 School Goal ${name}: the school opened ${need.toLocaleString()} squares today · +${c} 🪙`);
+    if (OV.gp === GOAL_TIERS.length) { OV.gg = (OV.gg | 0) + 1; megaCelebrate("SCHOOL GOAL!", "#facc15", 2); sound("tier"); }
+  }
+  if (paid) { cupSig = ""; ovLater(); }
+}
+function goalUi() {
+  const t = goalTier(), next = GOAL_TIERS[t], gb = abEl("div", "goal-bar"), gi = abEl("i");
+  gi.style.transform = `scaleX(${Math.min(1, goalTiles / GOAL_TIERS[2][0])})`; gb.append(gi);
+  for (const [need] of GOAL_TIERS.slice(0, 2)) { const m = abEl("b"); m.style.left = (100 * need / GOAL_TIERS[2][0]) + "%"; gb.append(m); }
+  const me = OV.gd === goalKey() ? OV.gm | 0 : 0;
+  return [abEl("h3", "", "🏫 School Goal"), gb,
+    abEl("p", "", `${goalTiles.toLocaleString()} squares opened by everyone today. ` + (next ? `Next: ${next[3]} at ${next[0].toLocaleString()} (+${next[1]} 🪙, +${next[2]} XP).` : "Gold reached. Amazing work, everyone!")),
+    abEl("small", "", me >= GOAL_MIN ? `You've opened ${me.toLocaleString()} today, so you get every tier the school reaches.` : `Open ${GOAL_MIN - me} more square${GOAL_MIN - me === 1 ? "" : "s"} today to share the rewards.`)];
+}
+
+// ===== tools: Probe and Radar =====
+function toolsUi() {
+  const b = $("tools-btn");
+  b.hidden = !TOOL_MAPS || !OV;
+  if (b.hidden) return;
+  const n = (OV.tl.probe | 0) + (OV.tl.radar | 0);
+  b.dataset.label = n ? `Tools (${n})` : "Tools";
+  b.classList.toggle("on", !!toolMode);
+  document.body.classList.toggle("tool-aim", !!toolMode);
+}
+function toolsMenu() {
+  const m = $("tools-menu");
+  if (!m.hidden) { m.hidden = true; return; }
+  const pick = (id, icon, name, what) => {
+    const have = OV.tl[id] | 0, b = abEl("button", toolMode === id ? "on" : "", `${icon} ${name} (${have})`);
+    b.title = what; b.disabled = !have;
+    b.onclick = () => { toolMode = toolMode === id ? "" : id; m.hidden = true; toolsUi(); draw(); if (toolMode) pop(id === "probe" ? "🔍 Tap a hidden square to probe it" : "📡 Tap the middle of the area to scan", "#facc15"); };
+    return b;
+  };
+  const shop = abEl("button", "", "🛒 Buy more in the Shop");
+  shop.onclick = () => { m.hidden = true; ovTab = "s"; $("ov-btn").click(); };
+  m.replaceChildren(abEl("b", "", "🧰 Tools"), pick("probe", "🔍", "Probe", "Is this square a mine?"), pick("radar", "📡", "Radar", "How many mines in a 5 × 5 area?"),
+    ...(toolMode ? [Object.assign(abEl("button", "", "✖ Stop aiming"), { onclick: () => { toolMode = ""; m.hidden = true; toolsUi(); draw(); } })] : []),
+    shop, abEl("small", "", "Only you see what tools show. Zoom in to use them."));
+  m.hidden = false;
+}
+$("tools-btn").onclick = toolsMenu;
+addEventListener("keydown", e => { if (e.key === "Escape" && (toolMode || !$("tools-menu").hidden)) { toolMode = ""; $("tools-menu").hidden = true; toolsUi(); draw(); } });
+function useTool(x, y) {
+  const mode = toolMode, k = x + "_" + y;
+  if (!OV || !(OV.tl[mode] > 0) || !inside(x, y)) { toolMode = ""; toolsUi(); return; }
+  if (mode === "probe") {
+    if (cells.has(k)) { pop("Pick a square that's still hidden", "#94a3b8"); return; }
+    const mine = isMine(x, y);
+    marks.set(k, mine ? "m" : "s");
+    pop(mine ? "🔍 Probe: that's a MINE" : "🔍 Probe: that square is safe", mine ? "#ef4444" : "#22c55e");
+    sound(mine ? "wrong" : "found");
+  } else {
+    let n = 0;
+    for (let dx = -2; dx <= 2; dx++) for (let dy = -2; dy <= 2; dy++) if (inside(x + dx, y + dy) && isMine(x + dx, y + dy)) n++;
+    radar = { x, y, n, until: Date.now() + 30000 };
+    setTimeout(() => { if (radar && Date.now() >= radar.until) { radar = null; draw(); } }, 30100);
+    pop(`📡 Radar: ${n} mine${n === 1 ? "" : "s"} in this 5 × 5 area`, "#38bdf8");
+    sound("found");
+  }
+  OV.tl[mode]--; OV.tu = (OV.tu | 0) + 1;
+  toolMode = ""; toolsUi(); ovLater(); draw();
+}
+function drawTools(left, top) { // private markers from your tools, and where a tool would land
+  g.save();
+  g.textAlign = "center"; g.textBaseline = "middle";
+  for (const [k, m] of marks) {
+    if (cells.has(k)) { marks.delete(k); continue; } // opened or flagged since
+    const [x, y] = k.split("_").map(Number), px = (x - left) * zoom, py = (y - top) * zoom;
+    if (px < -zoom || py < -zoom || px > innerWidth || py > innerHeight) continue;
+    g.fillStyle = m === "m" ? "rgba(239,68,68,.85)" : "rgba(34,197,94,.85)";
+    g.beginPath(); g.arc(px + zoom / 2, py + zoom / 2, zoom * .3, 0, 6.283); g.fill();
+    g.fillStyle = "#fff"; g.font = `bold ${Math.round(zoom * .4)}px Tahoma, sans-serif`;
+    g.fillText(m === "m" ? "!" : "✓", px + zoom / 2, py + zoom / 2 + 1);
+  }
+  const area = (cx, cy, fill, stroke) => {
+    const px = (cx - 2 - left) * zoom, py = (cy - 2 - top) * zoom;
+    g.fillStyle = fill; g.fillRect(px, py, zoom * 5, zoom * 5);
+    g.strokeStyle = stroke; g.lineWidth = 2; g.setLineDash([6, 4]); g.strokeRect(px + 1, py + 1, zoom * 5 - 2, zoom * 5 - 2); g.setLineDash([]);
+  };
+  if (radar && Date.now() < radar.until) {
+    area(radar.x, radar.y, "rgba(56,189,248,.12)", "rgba(56,189,248,.9)");
+    const px = (radar.x - left) * zoom, py = (radar.y - 2 - top) * zoom;
+    g.font = `bold ${Math.max(12, Math.round(zoom * .5))}px "Courier New", monospace`;
+    const label = `📡 ${radar.n}`, w = g.measureText(label).width + 10;
+    g.fillStyle = "#000"; g.fillRect(px + zoom / 2 - w / 2, py - zoom * .7, w, zoom * .6);
+    g.fillStyle = "#38bdf8"; g.fillText(label, px + zoom / 2, py - zoom * .4);
+  }
+  if (toolMode && hoverKey) {
+    const [hx, hy] = hoverKey.split("_").map(Number);
+    if (toolMode === "radar") area(hx, hy, "rgba(250,204,21,.14)", "rgba(250,204,21,.9)");
+    else { g.strokeStyle = "rgba(250,204,21,.95)"; g.lineWidth = 3; g.strokeRect((hx - left) * zoom + 2, (hy - top) * zoom + 2, zoom - 4, zoom - 4); }
+  }
+  g.restore();
+}
+
 // ===== player profiles =====
 const profCache = {}; // uid -> { t, v }: their board2 player record, kept for a minute
 let profFor = "";
@@ -6358,7 +6638,8 @@ function profDraw(id, a) {
   const h = abEl("h3", "", badgeOf(p) + nameOf(id, name)); h.id = "prof-name";
   const cell = (v, l) => { const d = abEl("div"); d.append(abEl("b", "", String(v)), abEl("small", "", l)); return d; };
   const secs = ms => ms ? (ms / 1000).toFixed(1) + "s" : "–", arc = (ov && ov.arc) || {};
-  const out = [h, abEl("p", "", (title ? `“${title}” · ` : "") + `${rankName(here.score)} on this map`)];
+  const hh = [here.house, a && a.house, ov && ov.house].find(v => Number.isInteger(v) && HOUSES[v]);
+  const out = [h, abEl("p", "", (hh !== undefined ? `${HOUSES[hh][0]} ${HOUSES[hh][1]} · ` : "") + (title ? `“${title}” · ` : "") + `${rankName(here.score)} on this map`)];
   const grid = (head, cells) => { out.push(abEl("div", "pf-sec", head)); const g = abEl("div", "pf-grid"); g.append(...cells); out.push(g); };
   grid(MC_ON ? mapLabel(MAP).toUpperCase() : "THIS MAP", [cell((here.score | 0).toLocaleString(), "score"), cell((here.tiles | 0).toLocaleString(), "tiles"), cell((here.flags | 0).toLocaleString(), "flags")]);
   if (ov) {
@@ -6390,8 +6671,16 @@ addEventListener("keydown", e => { if (e.key === "Escape" && !$("prof").hidden) 
 
 // ===== news =====
 // To post an update: add an entry at the TOP of NEWS and change NEWS_VERSION to today's date.
-const NEWS_VERSION = "2026-12-23-overhaul3";
+const NEWS_VERSION = "2026-12-24-overhaul4";
 const NEWS = [
+  { tab: "OVERHAUL 4", date: "Dec 24, 2026", title: "OVERHAUL 4: Houses, the School Goal and Tools", items: [
+    "🏠 HOUSES: join 🔥 Blaze, 🌊 Tide, 🌿 Grove or ⚡ Volt. Every square you open counts for your house on the map you're on. Each map has its own House Cup (under Top scores, and in Quests → 🏠 House), and everyone in the leading house gets +25% pass XP on that map. You can switch once a week.",
+    "🏫 SCHOOL GOAL: every square anyone opens today adds to one shared count. Hit 20,000 for Bronze, 50,000 for Silver and 100,000 for Gold, and everyone who opened at least 50 squares that day gets coins and XP for each tier.",
+    "🧰 TOOLS: buy a 🔍 Probe (15 🪙) to see if a hidden square is a mine, or a 📡 Radar (25 🪙) to count the mines in a 5 × 5 area. Only you see the answer. Use them with the new 🧰 Tools button on the easy, medium, hard and daily maps. The normal game is exactly the same.",
+    "📅 The daily challenge is numbered now (Daily #1 was Dec 1), and so is the Daily Arcade.",
+    "🔒 Unlocks now follow the new point totals. If you were using a theme, flag or title you no longer qualify for, it goes back to the default. Earn it again!",
+    "✨ Themes with moving effects are marked with ✨ in the theme menu (hover one to see what it does).",
+    "5 new titles and a new daily quest: open squares for your house."] },
   { tab: "OVERHAUL 3", date: "Dec 23, 2026", title: "OVERHAUL 3: Numbered maps, Daily Arcade, living themes", items: [
     "🗺️ NUMBERED MAPS: the easy and medium maps now reset when they're finished. Open the last square and everyone moves to a brand new board with new mines: Easy #2, Easy #3 and so on. The number shows in the map menu and under your score.",
     "🏁 When a numbered map is finished, everyone who dug on it gets coins and XP for how much of it they opened, and whoever opens the last square gets 50 bonus coins. Your lifetime stats from every board are kept.",
