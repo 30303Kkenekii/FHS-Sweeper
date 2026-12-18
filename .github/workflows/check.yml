@@ -1,0 +1,13 @@
+name: Check index.html
+on: [push, pull_request]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: FIREBASE_CONFIG appears exactly once
+        run: test "$(grep -c 'const FIREBASE_CONFIG' index.html)" = 1
+      - name: Script has no syntax errors
+        run: |
+          python3 -c "import re;open('a.js','w').write('\n'.join(re.findall(r'<script>(.*?)</script>',open('index.html').read(),re.S)))"
+          node --check a.js

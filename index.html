@@ -3669,11 +3669,6 @@ function save(changes, points, flags, note = "", wrongFlag = false) {
       store("msLA", la);
     }
   }
-  if (MAP === "daily" && ref) { // daily boards reset, so keep lifetime totals on your account
-    const inc = firebase.database.ServerValue.increment;
-    firebase.database().ref(`board2/players/${myId}/lifetimeDaily`).update({ earned: inc(gain),
-      flags: inc(flags), booms: inc(booms), tiles: inc(tiles) }).then(loadOthers).catch(() => {});
-  }
   const tpm = Math.max(myStats().tpm, recent.reduce((sum, r) => sum + r.tiles, 0));
   if (ref) {
     const inc = firebase.database.ServerValue.increment;
@@ -3686,7 +3681,18 @@ function save(changes, points, flags, note = "", wrongFlag = false) {
     for (const k in changes) { up["cells/" + k] = changes[k]; mine[k] = myId; owners.set(k, myId); }
     // saved separately, so the game still works if the owner rules aren't published
     if (Object.keys(mine).length) { Object.assign(ownPend, mine); if (!ownTimer) ownTimer = setTimeout(ownFlush, 350); }
-    ref.update(up).catch(() => { msg = "Someone beat you to it"; setTimeout(() => { msg = ""; hud(); }, 2000); });
+    ref.update(up).then(() => {
+      if (MAP !== "daily") return; // daily boards reset, so keep lifetime totals on your account (only once the dig was accepted)
+      const inc = firebase.database.ServerValue.increment;
+      firebase.database().ref(`board2/players/${myId}/lifetimeDaily`).update({ earned: inc(gain), flags: inc(flags), booms: inc(booms), tiles: inc(tiles) })
+        .then(() => { clearTimeout(dailyLoadT); dailyLoadT = setTimeout(loadOthers, 12000); }).catch(() => {}); // one reload after a burst of digs, not one per click
+    }, () => {
+      if (AB_ON && (points || flags || booms || tiles)) { // the dig was refused, so take back the lifetime totals counted for it
+        ltAdd({ earned: -gain, score: -points, flags: -flags, booms: -booms, tiles: -tiles });
+        for (const [k, v] of Object.entries({ earned: gain, score: points, flags, booms, tiles })) abSession[k] -= v;
+      }
+      msg = "Someone beat you to it"; setTimeout(() => { msg = ""; hud(); }, 2000);
+    });
   } else {
     for (const k in changes) setLocal(k, changes[k]);
     const p = myStats();
@@ -3698,7 +3704,7 @@ function save(changes, points, flags, note = "", wrongFlag = false) {
   }
   if (AB_ON && joined) { const hn = performance.now(); if (hn - lastHudSave > 140) { lastHudSave = hn; hud(); } else if (!hudSoon) hudSoon = setTimeout(() => { hudSoon = 0; lastHudSave = performance.now(); hud(); }, 150); }
 }
-var lastHudSave = 0, hudSoon = 0;
+var lastHudSave = 0, hudSoon = 0, dailyLoadT = 0;
 
 function dig(starts) {
   if (AB_ON && starts.length === 1) { // Wide Dig and Frenzy: a click also opens a few safe neighbours
