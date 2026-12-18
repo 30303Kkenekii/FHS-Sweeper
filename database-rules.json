@@ -1,0 +1,258 @@
+{
+  "rules": {
+    "easy1": {
+      ".read": true,
+      "cells": {
+        "$cell": {
+          ".write": "auth != null && !root.child('banned').child(auth.uid).exists() && !data.exists()",
+          ".validate": "newData.isNumber()"
+        }
+      },
+      "players": {
+        "$id": {
+          ".write": "(auth != null && !root.child('banned').child(auth.uid).exists() && auth.uid === $id) || (auth != null && auth.token.email === 'realfish@sweeper.example')"
+        }
+      },
+      "owners": {
+        "$cell": {
+          ".write": "auth != null && !root.child('banned').child(auth.uid).exists() && !data.exists()",
+          ".validate": "newData.val() === auth.uid"
+        }
+      },
+      "cursors": {
+        "$id": {
+          ".write": "(auth != null && !root.child('banned').child(auth.uid).exists() && auth.uid === $id) || (auth != null && auth.token.email === 'realfish@sweeper.example')"
+        }
+      }
+    },
+    "medium1": {
+      ".read": true,
+      "cells": {
+        "$cell": {
+          ".write": "auth != null && !root.child('banned').child(auth.uid).exists() && !data.exists()",
+          ".validate": "newData.isNumber()"
+        }
+      },
+      "players": {
+        "$id": {
+          ".write": "(auth != null && !root.child('banned').child(auth.uid).exists() && auth.uid === $id) || (auth != null && auth.token.email === 'realfish@sweeper.example')"
+        }
+      },
+      "owners": {
+        "$cell": {
+          ".write": "auth != null && !root.child('banned').child(auth.uid).exists() && !data.exists()",
+          ".validate": "newData.val() === auth.uid"
+        }
+      },
+      "cursors": {
+        "$id": {
+          ".write": "(auth != null && !root.child('banned').child(auth.uid).exists() && auth.uid === $id) || (auth != null && auth.token.email === 'realfish@sweeper.example')"
+        }
+      }
+    },
+    "board2": {
+      ".read": true,
+      "cells": {
+        "$cell": {
+          ".write": "auth != null && !root.child('banned').child(auth.uid).exists() && !data.exists()",
+          ".validate": "newData.isNumber()"
+        }
+      },
+      "players": {
+        "$id": {
+          ".write": "(auth != null && !root.child('banned').child(auth.uid).exists() && auth.uid === $id) || (auth != null && auth.token.email === 'realfish@sweeper.example')"
+        }
+      },
+      "owners": {
+        "$cell": {
+          ".write": "auth != null && !root.child('banned').child(auth.uid).exists() && !data.exists()",
+          ".validate": "newData.val() === auth.uid"
+        }
+      },
+      "cursors": {
+        "$id": {
+          ".write": "(auth != null && !root.child('banned').child(auth.uid).exists() && auth.uid === $id) || (auth != null && auth.token.email === 'realfish@sweeper.example')"
+        }
+      }
+    },
+    "daily": {
+      "$day": {
+        ".read": true,
+        "cells": {
+          "$cell": {
+            ".write": "auth != null && !root.child('banned').child(auth.uid).exists() && !data.exists()",
+            ".validate": "newData.isNumber()"
+          }
+        },
+        "players": {
+          "$id": {
+            ".write": "(auth != null && !root.child('banned').child(auth.uid).exists() && auth.uid === $id) || (auth != null && auth.token.email === 'realfish@sweeper.example')"
+          }
+        },
+        "owners": {
+          "$cell": {
+            ".write": "auth != null && !root.child('banned').child(auth.uid).exists() && !data.exists()",
+            ".validate": "newData.val() === auth.uid"
+          }
+        },
+        "cursors": {
+          "$id": {
+            ".write": "(auth != null && !root.child('banned').child(auth.uid).exists() && auth.uid === $id) || (auth != null && auth.token.email === 'realfish@sweeper.example')"
+          }
+        }
+      }
+    },
+    "chat": {
+      "$room": {
+        ".read": true,
+        "$msg": {
+          ".write": "(auth != null && !data.exists() && !root.child('banned').child(auth.uid).exists() && (!root.child('mutes').child(auth.uid).exists() || root.child('mutes').child(auth.uid).val() < now)) || (auth != null && auth.token.email === 'realfish@sweeper.example')",
+          ".validate": "newData.child('u').val() === auth.uid && newData.child('n').isString() && (newData.child('n').val().toLowerCase() + '@sweeper.example') === auth.token.email && newData.child('m').isString() && newData.child('m').val().length <= 120 && newData.child('t').val() === now"
+        }
+      }
+    },
+    "presence": {
+      ".read": "auth != null",
+      "$id": {
+        ".write": "(auth != null && !root.child('banned').child(auth.uid).exists() && auth.uid === $id) || (auth != null && auth.token.email === 'realfish@sweeper.example')"
+      }
+    },
+    "names": {
+      ".read": true,
+      "$id": {
+        ".write": "(auth != null && auth.token.email === 'realfish@sweeper.example') || (auth != null && auth.uid === $id && root.child('requests').child($id).exists())",
+        ".validate": "newData.isString() && newData.val().length <= 16"
+      }
+    },
+    "banned": {
+      ".read": true,
+      "$id": {
+        ".write": "auth != null && auth.token.email === 'realfish@sweeper.example'"
+      }
+    },
+    "admins": {
+      ".read": true,
+      "$id": {
+        ".write": "auth != null && auth.token.email === 'realfish@sweeper.example' && auth.uid === $id"
+      }
+    },
+    "requests": {
+      ".read": true,
+      "$id": {
+        ".write": "(auth != null && auth.token.email === 'realfish@sweeper.example') || (auth != null && auth.uid === $id && !newData.exists())"
+      }
+    },
+    "learners": {
+      ".read": true,
+      "$id": {
+        ".write": "auth != null && auth.token.email === 'realfish@sweeper.example'"
+      }
+    },
+    "mutes": {
+      ".read": true,
+      "$id": {
+        ".write": "auth != null && auth.token.email === 'realfish@sweeper.example'"
+      }
+    },
+    "words": {
+      ".read": true,
+      ".write": "auth != null && auth.token.email === 'realfish@sweeper.example'"
+    },
+    "ability": {
+      "$week": {
+        ".read": true,
+        "cells": {
+          "$cell": {
+            ".write": "auth != null && !root.child('banned').child(auth.uid).exists() && !data.exists()",
+            ".validate": "newData.isNumber()"
+          }
+        },
+        "players": {
+          "$id": {
+            ".write": "(auth != null && !root.child('banned').child(auth.uid).exists() && auth.uid === $id) || (auth != null && auth.token.email === 'realfish@sweeper.example')"
+          }
+        },
+        "owners": {
+          "$cell": {
+            ".write": "auth != null && !root.child('banned').child(auth.uid).exists() && !data.exists()",
+            ".validate": "newData.val() === auth.uid"
+          }
+        },
+        "cursors": {
+          "$id": {
+            ".write": "(auth != null && !root.child('banned').child(auth.uid).exists() && auth.uid === $id) || (auth != null && auth.token.email === 'realfish@sweeper.example')"
+          }
+        },
+        ".write": "auth != null && auth.token.email === 'realfish@sweeper.example'"
+      }
+    },
+    "abwipe": {
+      ".read": true,
+      ".write": "auth != null && auth.token.email === 'realfish@sweeper.example'"
+    },
+    "duel": {
+      "q": {
+        ".read": true,
+        "$uid": {
+          ".write": "auth != null && !root.child('banned').child(auth.uid).exists() && auth.uid === $uid",
+          ".validate": "newData.child('n').isString() && newData.child('n').val().length <= 16 && newData.child('h').val() === now && (newData.child('t').val() === now || (data.exists() && newData.child('t').val() === data.child('t').val()))"
+        }
+      },
+      "m": {
+        "$mid": {
+          ".read": true,
+          "cells": {
+            "$cell": {
+              ".write": "auth != null && !root.child('banned').child(auth.uid).exists() && $mid.contains(auth.uid) && !data.exists()",
+              ".validate": "newData.isNumber()"
+            }
+          },
+          "players": {
+            "$id": {
+              ".write": "(auth != null && !root.child('banned').child(auth.uid).exists() && $mid.contains(auth.uid) && auth.uid === $id) || (auth != null && auth.token.email === 'realfish@sweeper.example')"
+            }
+          },
+          "owners": {
+            "$cell": {
+              ".write": "auth != null && !root.child('banned').child(auth.uid).exists() && $mid.contains(auth.uid) && !data.exists()",
+              ".validate": "newData.val() === auth.uid"
+            }
+          },
+          "cursors": {
+            "$id": {
+              ".write": "(auth != null && !root.child('banned').child(auth.uid).exists() && $mid.contains(auth.uid) && auth.uid === $id) || (auth != null && auth.token.email === 'realfish@sweeper.example')"
+            }
+          },
+          "res": {
+            "$id": {
+              ".write": "auth != null && !root.child('banned').child(auth.uid).exists() && $mid.contains(auth.uid) && auth.uid === $id && !data.exists()"
+            }
+          }
+        }
+      },
+      "lobby": {
+        ".read": true,
+        "$host": {
+          ".write": "auth != null && !root.child('banned').child(auth.uid).exists() && auth.uid === $host",
+          "p": {
+            "$uid": {
+              ".write": "auth != null && !root.child('banned').child(auth.uid).exists() && auth.uid === $uid",
+              ".validate": "newData.child('n').isString() && newData.child('n').val().length <= 16"
+            }
+          }
+        }
+      }
+    },
+    "abcycle": {
+      ".read": true,
+      ".write": "auth != null && !root.child('banned').child(auth.uid).exists() && (auth.token.email === 'realfish@sweeper.example' || (newData.child('t').val() === now && ((!data.exists() && newData.child('n').val() === 2) || (data.exists() && newData.child('n').val() === data.child('n').val() + 1 && now > data.child('t').val() + 600000))))",
+      ".validate": "newData.hasChildren(['n','t'])"
+    },
+    "abhist": {
+      ".read": true,
+      "$k": {
+        ".write": "auth != null && !root.child('banned').child(auth.uid).exists() && !data.exists()"
+      }
+    }
+  }
+}
