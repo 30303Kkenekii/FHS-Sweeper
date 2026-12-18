@@ -73,6 +73,8 @@ Each board node has `cells`, `players`, `owners` (who opened a cell, for territo
 - Admin tools for `realfish`: ban, mute, wipe/reset the ability board, cycle control, requests approval.
 - Mercy rule: with a 6+ flag streak, mistakes give no strike or lockout.
 - OVERHAUL update (2026-12-21): daily quests (3/day, one free swap), day streaks, the Overhaul Pass (endless levels from XP; rewards are 7 themes and 14 titles). Code is the `// ===== OVERHAUL` section; state saves to localStorage `msOV_<uid>` and `board2/players/<uid>/ov` (no rule changes needed). `hud()` now skips rebuilding the Top scores box and stats line when nothing changed. Fixed duplicate theme keys (`aurora2`, `sunset2`).
+- OVERHAUL 2 (2026-12-22): Arcade (classic Beginner/Intermediate/Expert + 90 s Blitz, own canvas `#arc-cv`, bests in `ov.arc`, leaderboard read from `board2/players/*/ov`), coins (`ov.coins`) and the Shop tab (16 name badges shown via `badgeOf()` in `withTitle`, saved as `players/<uid>/badge` on each board; Streak Freeze; XP Booster; 4 coin themes), live events (every 2 h from 8:00 to 22:00 local, 20 min, `evAt()`; points only on easy/medium/hard/daily), treasures (`trAt()`, about 1 in 230 safe squares, paid only after the board accepts the dig), toasts (`toast()`). Arcade rewards are capped per day (300 coins, 500 XP). `ov` is pushed to Firebase at most every 20 s.
+- Syntax check: the main game is inside `<script type="text/plain" id="main-src">`; check every non-src script block (the GitHub workflow does this).
 - Patches 22 to 30 are in the Firebase build (`out22i.html`).
 
 ## Decisions and why

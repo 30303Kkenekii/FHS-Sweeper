@@ -222,6 +222,39 @@ body,.panel,.page,#join .card{transition:background-color 250ms ease,color 250ms
 .ov-q button{padding:1px 6px;font-size:12px}
 .ov-rw{display:flex;justify-content:space-between;gap:8px;padding:2px 0}
 @media (prefers-reduced-motion:reduce){.ov-bar i{transition:none}}
+.ov-tabs{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin:6px 0 8px}
+.ov-tabs button.on{border-color:#000 #fff #fff #000;background:#a8a8a8;font-weight:bold}
+[data-theme=dark] .ov-tabs button.on,body[data-custom] .ov-tabs button.on{background:#555}
+.ov-ev{font-weight:bold}
+.ov-rw.me{font-weight:bold;background:rgba(250,204,21,.25)}
+.shop-row{display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;margin:6px 0;padding:6px 8px;border:2px solid;border-color:#fff #808080 #808080 #fff}
+.shop-info{display:flex;flex-direction:column;gap:2px}
+.shop-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px;margin:6px 0 10px}
+.shop-grid button{font-size:13px;padding:6px 4px}
+#arc-page .wrap{max-width:780px}
+#arc-top{display:flex;align-items:center;justify-content:space-between;gap:8px;max-width:440px;margin:8px auto 6px;padding:4px 10px;background:#000;color:#f33;font:bold 17px "Courier New",monospace;border:2px solid;border-color:#808080 #fff #fff #808080}
+#arc-face{font-size:22px;padding:0 10px;line-height:1.25}
+#arc-scroll{overflow:auto;max-width:100%}
+#arc-cv{display:block;margin:0 auto;touch-action:manipulation;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;border:3px solid;border-color:#808080 #fff #fff #808080}
+#arc-msg{min-height:1.3em;font-weight:bold}
+#arc-flagmode{margin-bottom:4px}
+/* toasts and the live event banner: short notes that slide in from the top, above every page */
+#toasts{position:fixed;left:50%;top:50px;transform:translateX(-50%);z-index:11;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none;width:max-content;max-width:min(340px,calc(100vw - 16px))}
+.toast{padding:6px 12px;font:bold 13px Tahoma,Verdana,sans-serif;background:#c0c0c0;color:#111;border:2px solid;border-color:#fff #000 #000 #fff;border-left:6px solid var(--tc);box-shadow:3px 3px 0 rgba(0,0,0,.35);opacity:0;transform:translateY(-8px) scale(.97);transition:opacity 240ms var(--ease-out),transform 240ms var(--ease-out)}
+.toast.on{opacity:1;transform:none}
+#ev-banner{position:fixed;left:50%;top:8px;z-index:3;pointer-events:none;padding:6px 14px;font:bold 14px "Courier New",monospace;white-space:nowrap;background:#111;color:var(--ec,#facc15);border:2px solid var(--ec,#facc15);box-shadow:0 0 14px var(--ec,#facc15);opacity:0;transform:translate(-50%,-8px);transition:opacity 240ms var(--ease-out),transform 240ms var(--ease-out)}
+#ev-banner.on{opacity:1;transform:translate(-50%,0)}
+@media (max-width:600px){
+  #toasts{left:auto;right:6px;top:calc(44px + env(safe-area-inset-top,0px));transform:none;align-items:flex-end;max-width:calc(100vw - 192px)}
+  .toast{font-size:11px;padding:5px 8px}
+  #ev-banner{left:auto;right:6px;top:calc(6px + env(safe-area-inset-top,0px));max-width:calc(100vw - 192px);white-space:normal;font-size:11px;padding:5px 8px;transform:translateY(-8px)}
+  #ev-banner.on{transform:none}
+}
+@media (prefers-reduced-motion:reduce){ /* fades only */
+  .toast,.toast.on{transform:none}
+  #ev-banner,#ev-banner.on{transform:translateX(-50%)}
+}
+@media (prefers-reduced-motion:reduce) and (max-width:600px){#ev-banner,#ev-banner.on{transform:none}}
 #news-list{text-align:left}
 .ntabs{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin:6px 0 4px}
 .ntabs button{padding:3px 9px;font-size:12px;position:relative}
@@ -684,6 +717,7 @@ body.lq #rush-glow{animation:none!important}
 </head>
 <body>
 <canvas id="c"></canvas>
+<div id="ev-banner" aria-live="polite"></div><div id="toasts" aria-live="polite"></div>
 <div id="who" hidden></div>
 <button id="swap" title="Press Q">⛏️ DIG (Q)</button>
 <div id="chat" class="panel" hidden>
@@ -702,7 +736,7 @@ body.lq #rush-glow{animation:none!important}
 </div>
 <div id="board" class="panel"></div>
 <div id="btns" class="panel">
-  <button id="flag" data-label="Mode" title="Switch between digging and flagging">⛏️ Dig</button><button id="out" data-label="Zoom out" title="Zoom out">−</button><button id="in" data-label="Zoom in" title="Zoom in">+</button><button id="mute" data-label="Sound" title="Turn sound on or off"></button><button id="qual" data-label="Quality" title="Graphics quality: Auto, Low or High"></button><button id="home" data-label="Start" title="Jump back to the green square">🎯</button><button id="open-stats" data-label="Leaderboard" title="All leaderboards">📊</button><button id="theme" data-label="Theme" title="Change colors">🎨</button><button id="chat-btn" data-label="Chat" title="Global and map chat">💬</button><button id="list-btn" data-label="Players" title="Who is online">👥</button><button id="find" data-label="Find last" title="Show the last safe squares" hidden>🔍</button><button id="ov-btn" data-label="Quests" title="Daily quests and the Overhaul Pass">📜</button><button id="news-btn" data-label="News" title="What's new">📰</button><button id="ab-btn" data-label="Abilities" title="Your ability trees" hidden>🌳</button><button id="edit" data-label="Account" title="Flags, themes, titles and password">👤</button>
+  <button id="flag" data-label="Mode" title="Switch between digging and flagging">⛏️ Dig</button><button id="out" data-label="Zoom out" title="Zoom out">−</button><button id="in" data-label="Zoom in" title="Zoom in">+</button><button id="mute" data-label="Sound" title="Turn sound on or off"></button><button id="qual" data-label="Quality" title="Graphics quality: Auto, Low or High"></button><button id="home" data-label="Start" title="Jump back to the green square">🎯</button><button id="open-stats" data-label="Leaderboard" title="All leaderboards">📊</button><button id="theme" data-label="Theme" title="Change colors">🎨</button><button id="chat-btn" data-label="Chat" title="Global and map chat">💬</button><button id="list-btn" data-label="Players" title="Who is online">👥</button><button id="find" data-label="Find last" title="Show the last safe squares" hidden>🔍</button><button id="arc-btn" data-label="Arcade" title="Classic Minesweeper and Blitz">🕹️</button><button id="ov-btn" data-label="Quests" title="Daily quests and the Overhaul Pass">📜</button><button id="news-btn" data-label="News" title="What's new">📰</button><button id="ab-btn" data-label="Abilities" title="Your ability trees" hidden>🌳</button><button id="edit" data-label="Account" title="Flags, themes, titles and password">👤</button>
 </div>
 <div id="rush-glow" aria-hidden="true"></div>
 <div id="rush" class="panel" data-tier="0" aria-hidden="true">
@@ -779,9 +813,19 @@ body.lq #rush-glow{animation:none!important}
   <p><button id="close-stats">Back to game</button></p>
 </div></div>
 <div id="ov-page" class="page" hidden><div class="wrap">
-  <h2>📜 Quests &amp; Overhaul Pass</h2><p><small>New quests every day. Finish them and play every day to level up your pass and unlock themes and titles.</small></p>
+  <h2>📜 Quests, Pass &amp; Shop</h2><p><small>New quests every day. Finish them and play every day to level up your pass, earn coins and unlock themes, titles and badges.</small></p>
   <div id="ov-body"></div>
   <p><button id="ov-close">Back to game</button></p>
+</div></div>
+<div id="arc-page" class="page" hidden><div class="wrap">
+  <h2>🕹️ Arcade</h2><p><small>Classic Minesweeper and Blitz, just for you. Best times go on the Arcade leaderboard, and wins pay coins and pass XP.</small></p>
+  <div id="arc-modes" class="ov-tabs" role="tablist"><button data-m="b">Beginner</button><button data-m="i">Intermediate</button><button data-m="e">Expert</button><button data-m="z">⚡ Blitz</button></div>
+  <div id="arc-top"><b id="arc-hud-l"></b><button id="arc-face" aria-label="New game">🙂</button><b id="arc-hud-r"></b></div>
+  <div id="arc-scroll"><canvas id="arc-cv"></canvas></div>
+  <p id="arc-msg"></p>
+  <p><button id="arc-flagmode"></button><br><small>Right click (or hold on a phone) to flag. Click a number to open around it. Keys: Q flag mode, R restart.</small></p>
+  <div id="arc-board"></div>
+  <p><button id="arc-close">Back to game</button></p>
 </div></div>
 <div id="news-page" class="page" hidden><div class="wrap">
   <h2>What's new</h2><p><small>Updates to School Sweeper, newest first.</small></p>
@@ -3639,6 +3683,7 @@ function save(changes, points, flags, note = "", wrongFlag = false) {
     }
   } else if (bad && AB_ON) points = Math.round(points * (1 - .2 * lv("forgive")));
   if (AB_ON && joined) { points = abBoost(points, flags, tiles, booms, bad, free); if (boostNote) { note = boostNote; boostNote = ""; } }
+  points = evPoints(points, flags); // live events (double points, flag fever)
   const oldRank = rankName(myStats().score), newRank = rankName(myStats().score + points);
   if (Object.keys(changes).length) {
     if (note) setTimeout(() => pop(note, "#facc15"), 200);
@@ -3694,12 +3739,14 @@ function save(changes, points, flags, note = "", wrongFlag = false) {
       [`players/${myId}/tiles`]: inc(tiles), [`players/${myId}/bad`]: inc(bad), [`players/${myId}/tpm`]: tpm, [`players/${myId}/title`]: myTitle(), [`players/${myId}/earned`]: earned, [`players/${myId}/chosen`]: chosenTitle,
       [`players/${myId}/streak`]: streak,
       [`players/${myId}/strikes`]: strikes, [`players/${myId}/good`]: good, [`players/${myId}/lock`]: lock,
-      [`players/${myId}/name`]: me.name, [`players/${myId}/flag`]: myFlag() };
+      [`players/${myId}/name`]: me.name, [`players/${myId}/flag`]: myFlag(), [`players/${myId}/badge`]: myBadge() };
     const mine = {};
     for (const k in changes) { up["cells/" + k] = changes[k]; mine[k] = myId; owners.set(k, myId); }
     // saved separately, so the game still works if the owner rules aren't published
     if (Object.keys(mine).length) { Object.assign(ownPend, mine); if (!ownTimer) ownTimer = setTimeout(ownFlush, 350); }
+    const opened = Object.keys(changes).filter(k => changes[k] === OPEN);
     ref.update(up).then(() => {
+      trFound(opened); // treasures are paid only once the board has taken your dig
       if (MAP !== "daily") return; // daily boards reset, so keep lifetime totals on your account (only once the dig was accepted)
       const inc = firebase.database.ServerValue.increment;
       firebase.database().ref(`board2/players/${myId}/lifetimeDaily`).update({ earned: inc(gain), flags: inc(flags), booms: inc(booms), tiles: inc(tiles) })
@@ -3713,8 +3760,9 @@ function save(changes, points, flags, note = "", wrongFlag = false) {
     });
   } else {
     for (const k in changes) setLocal(k, changes[k]);
+    trFound(Object.keys(changes).filter(k => changes[k] === OPEN));
     const p = myStats();
-    players[myId] = { name: me.name, flag: myFlag(), score: p.score + points, flags: p.flags + flags, booms: p.booms + booms,
+    players[myId] = { name: me.name, flag: myFlag(), badge: myBadge(), score: p.score + points, flags: p.flags + flags, booms: p.booms + booms,
       earned, title: myTitle(), chosen: chosenTitle, tiles: p.tiles + tiles, bad: p.bad + bad, tpm, streak, strikes, good, lock, ...(AB_ON ? { ab: abState } : {}) };
     store(BOARD + SEED, [...cells]);
     store(BOARD + SEED + "p", players);
@@ -3878,8 +3926,13 @@ const THEMES = {
     ["royal", "👑 Royal", 0, "#1e3a8a", "#fcd34d", "#0b1a45", "#eff6ff", "#172554", "#fef3c7", "#f59e0b", false, 0, 40],
     ["prism", "🌈 Prism", 0, "#7c3aed", "#f0abfc", "#312e81", "#fdf4ff", "#1e1b4b", "#fdf4ff", "#ec4899", false, 0, 50],
     ["starfield", "🌌 Starfield", 0, "#0f172a", "#334155", "#020617", "#0b1120", "#020617", "#e0e7ff", "#818cf8", true, 0, 60],
-  ].map(([key, label, need, hidden, light, shade, open, panel, text, accent, dark, abil, pl]) => [key, {
-    label, need, abil: abil || 0, pl: pl || 0, hidden, light, shade, open, grid: shade, bg: panel, start: "#22c55e", pole: dark ? "#e7e5e4" : "#000",
+    // Shop themes: the last number is the price in coins
+    ["bubblegum", "🍭 Bubblegum", 0, "#f472b6", "#fbcfe8", "#be185d", "#fdf2f8", "#831843", "#fdf2f8", "#ec4899", false, 0, 0, 500],
+    ["volcano", "🌋 Volcano", 0, "#292524", "#57534e", "#0c0a09", "#1c1917", "#0c0a09", "#fed7aa", "#ef4444", true, 0, 0, 800],
+    ["cosmic", "🪐 Cosmic", 0, "#312e81", "#6366f1", "#1e1b4b", "#0f0d2e", "#0a0820", "#e0e7ff", "#a855f7", true, 0, 0, 1200],
+    ["jade", "🐉 Jade Dragon", 0, "#065f46", "#34d399", "#022c22", "#ecfdf5", "#022c22", "#d1fae5", "#10b981", false, 0, 0, 1800],
+  ].map(([key, label, need, hidden, light, shade, open, panel, text, accent, dark, abil, pl, shop]) => [key, {
+    label, need, abil: abil || 0, pl: pl || 0, shop: shop || 0, hidden, light, shade, open, grid: shade, bg: panel, start: "#22c55e", pole: dark ? "#e7e5e4" : "#000",
     css: [panel, panel, text, light, accent],
     nums: dark ? ["", "#6ea8ff", "#6fd66f", "#ff6b6b", "#b39dff", "#ffab66", "#55d6d6", "#ffffff", "#aaaaaa"]
       : ["", "#1d4ed8", "#15803d", "#dc2626", "#6d28d9", "#92400e", "#0e7490", "#111827", "#4b5563"],
@@ -4062,6 +4115,7 @@ function allStats() { // lifetime totals across every map, dailies included
   total.abil = (la.earned || 0) + (S.earned || 0);
   total.miss = (la.miss || 0) + (S.miss || 0); total.ults = (la.ults || 0) + (S.ults || 0); total.acts = (la.acts || 0) + (S.acts || 0); total.curls = (la.curls || 0) + (S.curls || 0); total.qperf = (la.qperf || 0) + (S.qperf || 0); total.qtes = (la.qtes || 0) + (S.qtes || 0); total.duelW = (duelStats && duelStats.w) | 0; total.duelBest = (duelStats && duelStats.best) | 0; total.duelFw = (duelStats && duelStats.fw) | 0; total.duelTw = (duelStats && duelStats.tw) | 0; total.rebirths = rb ? rb.n : 0;
   total.quests = OV ? OV.quests | 0 : 0; total.login = OV ? OV.best | 0 : 0; total.plv = OV ? ovLevel().lv : 1;
+  total.arcW = OV ? OV.arcW | 0 : 0; total.ew = OV ? OV.ew | 0 : 0; total.blitz = OV && OV.arc ? OV.arc.z | 0 : 0; total.tres = OV ? OV.tres | 0 : 0; total.coinsT = OV ? OV.coinsT | 0 : 0;
   return total;
 }
 const unlocked = type => !!UNLOCKS[type] && UNLOCKS[type].ok(allStats());
@@ -4163,6 +4217,19 @@ const ACHIEVEMENTS = [
   { title: "Every Single Day", how: "Play 30 days in a row", ok: p => p.login >= 30 },
   { title: "Pass Master", how: "Reach Overhaul Pass level 50", ok: p => p.plv >= 50 },
   { title: "Overhaul Legend", how: "Reach Overhaul Pass level 60", ok: p => p.plv >= 60 },
+  // OVERHAUL 2: Arcade, treasures and coins
+  { title: "Arcade Rookie", how: "Win 1 Arcade game", ok: p => p.arcW >= 1 },
+  { title: "Treasure Hunter", how: "Find 10 treasures", ok: p => p.tres >= 10 },
+  { title: "Blitz Runner", how: "Score 150 in Blitz", ok: p => p.blitz >= 150 },
+  { title: "Expert Sweeper", how: "Win 1 Expert game", ok: p => p.ew >= 1 },
+  { title: "Big Spender", how: "Earn 5,000 coins", ok: p => p.coinsT >= 5000 },
+  { title: "Arcade Regular", how: "Win 25 Arcade games", ok: p => p.arcW >= 25 },
+  { title: "Blitz Machine", how: "Score 300 in Blitz", ok: p => p.blitz >= 300 },
+  { title: "Pirate King", how: "Find 100 treasures", ok: p => p.tres >= 100 },
+  { title: "Expert Elite", how: "Win 10 Expert games", ok: p => p.ew >= 10 },
+  { title: "Arcade Legend", how: "Win 100 Arcade games", ok: p => p.arcW >= 100 },
+  { title: "Tycoon", how: "Earn 50,000 coins", ok: p => p.coinsT >= 50000 },
+  { title: "Blitz God", how: "Score 500 in Blitz", ok: p => p.blitz >= 500 },
 ];
 // chosenTitle: "" = newest achievement, "none" = show rank, or an earned title
 let chosenTitle = load("msTitle", "");
@@ -4190,7 +4257,13 @@ const titleButtons = [
 });
 // only updates the existing buttons, so clicks aren't lost when the page refreshes
 // a player's name with their title, used everywhere names appear
-const withTitle = (p, id) => nameOf(id, p.name) + (p.title ? ` [${p.title}]` : "");
+const BADGES = [ // [icon, name, price]: bought in the Shop, shown next to your name for everyone
+  ["⭐", "Star", 100], ["🍕", "Pizza", 120], ["🐸", "Frog", 150], ["🔥", "Fire", 180], ["⚡", "Bolt", 180], ["🎯", "Bullseye", 200],
+  ["🍀", "Clover", 220], ["🦊", "Fox", 250], ["🧠", "Big Brain", 300], ["💀", "Skull", 300], ["🚀", "Rocket", 350], ["🌈", "Rainbow", 400],
+  ["🐉", "Dragon", 600], ["🦄", "Unicorn", 700], ["💎", "Diamond", 800], ["🏆", "Trophy", 2000],
+];
+const badgeOf = p => { const i = p ? p.badge : null; return Number.isInteger(i) && BADGES[i] ? BADGES[i][0] + " " : ""; }; // only a known badge number, never text from another player
+const withTitle = (p, id) => badgeOf(p) + nameOf(id, p.name) + (p.title ? ` [${p.title}]` : "");
 // keeps your saved title current, including one you earned on your latest move
 let titleSent = 0;
 function syncTitle() {
@@ -4645,6 +4718,12 @@ function drawCells(left, top, now, dpr) {
         } else {
           const n = count(x, y);
           if (n) { g.fillStyle = T.nums[n]; g.fillText(n, px + zoom / 2, py + zoom / 2 + 1); }
+          const tr = zoom >= 12 ? trAt(x, y) : 0; // an opened treasure square keeps its icon
+          if (tr) {
+            g.save(); g.globalAlpha = .75; g.font = `${Math.round(zoom * (n ? .4 : .62))}px sans-serif`;
+            g.fillText(TREASURES[tr - 1][0], n ? px + zoom * .78 : px + zoom / 2, n ? py + zoom * .26 : py + zoom / 2 + 1);
+            g.restore();
+          }
           const pu = AB_ON && zoom >= 12 ? puAt(x, y) : 0; // a found power-up leaves its icon behind
           if (pu) {
             g.save(); g.globalAlpha = .8; g.font = `${Math.round(zoom * (n ? .4 : .64))}px sans-serif`;
@@ -4912,10 +4991,10 @@ function showThemes() {
   const all = allStats(), score = all.earned;
   $("themes").hidden = false;
   $("themes").replaceChildren(...Object.entries(THEMES).map(([name, t]) => {
-    const b = document.createElement("button"), need = t.need || 0, needAb = t.abil || 0, needPl = t.pl || 0;
-    b.disabled = score < need || (all.abil || 0) < needAb || all.plv < needPl;
+    const b = document.createElement("button"), need = t.need || 0, needAb = t.abil || 0, needPl = t.pl || 0, bought = !t.shop || !!(OV && OV.inv["t_" + name]);
+    b.disabled = score < need || (all.abil || 0) < needAb || all.plv < needPl || !bought;
     b.className = name === themeName ? "on" : "";
-    b.textContent = b.disabled ? `🔒 ${t.label}: ${needPl ? "Overhaul Pass level " + needPl : needAb ? needAb.toLocaleString() + " ability-map points" : need.toLocaleString() + " earned"}` : t.label;
+    b.textContent = b.disabled ? `🔒 ${t.label}: ${!bought ? t.shop.toLocaleString() + " coins in the 🛒 Shop" : needPl ? "Overhaul Pass level " + needPl : needAb ? needAb.toLocaleString() + " ability-map points" : need.toLocaleString() + " earned"}` : t.label;
     b.onclick = () => { store("msTheme", name); applyTheme(name); showThemes(); };
     return b;
   }));
@@ -5371,11 +5450,11 @@ custom.append($("colors"), $("flags"), heading("Theme"), $("theme"), $("themes")
 $("play").before(custom);
 $("maps").hidden = true;
 // the unlock rules are written as text, so read the number and the stat out of them
-const STAT_WORD = { earned: "points earned", flags: "flags", tiles: "tiles opened", booms: "mines hit", tpm: "tiles per minute", daily: "dailies", abil: "ability-map points", miss: "missions done", ults: "ultimates fired", curls: "Curling Bombs thrown", qperf: "Perfect QTEs", qtes: "QTEs played", duelW: "duels won", duelBest: "best duel win streak", acts: "abilities used", rebirths: "rebirths", quests: "daily quests done", login: "days in a row (best)", plv: "Overhaul Pass level" };
+const STAT_WORD = { earned: "points earned", flags: "flags", tiles: "tiles opened", booms: "mines hit", tpm: "tiles per minute", daily: "dailies", abil: "ability-map points", miss: "missions done", ults: "ultimates fired", curls: "Curling Bombs thrown", qperf: "Perfect QTEs", qtes: "QTEs played", duelW: "duels won", duelBest: "best duel win streak", acts: "abilities used", rebirths: "rebirths", quests: "daily quests done", login: "days in a row (best)", plv: "Overhaul Pass level", arcW: "Arcade wins", ew: "Expert wins", blitz: "best Blitz score", tres: "treasures found", coinsT: "coins earned" };
 function needOf(how) {
   if (/Free|Be #1/.test(how)) return null;
   const num = Number(((how.match(/[\d,]+/) || ["1"])[0]).replace(/,/g, "")) || 1;
-  const st = /quest/i.test(how) ? "quests" : /days in a row/i.test(how) ? "login" : /pass level/i.test(how) ? "plv" : /perfect qte/i.test(how) ? "qperf" : /duels? in a row/i.test(how) ? "duelBest" : /\bduels?\b/i.test(how) ? "duelW" : /curling bomb/i.test(how) ? "curls" : /rebirth/i.test(how) ? "rebirths" : /mission/i.test(how) ? "miss" : /ultimate/i.test(how) ? "ults" : /active abilit/i.test(how) ? "acts" : /ability/i.test(how) ? "abil" : /mine/i.test(how) ? "booms"
+  const st = /expert game/i.test(how) ? "ew" : /arcade game/i.test(how) ? "arcW" : /in blitz/i.test(how) ? "blitz" : /treasure/i.test(how) ? "tres" : /coins/i.test(how) ? "coinsT" : /quest/i.test(how) ? "quests" : /days in a row/i.test(how) ? "login" : /pass level/i.test(how) ? "plv" : /perfect qte/i.test(how) ? "qperf" : /duels? in a row/i.test(how) ? "duelBest" : /\bduels?\b/i.test(how) ? "duelW" : /curling bomb/i.test(how) ? "curls" : /rebirth/i.test(how) ? "rebirths" : /mission/i.test(how) ? "miss" : /ultimate/i.test(how) ? "ults" : /active abilit/i.test(how) ? "acts" : /ability/i.test(how) ? "abil" : /mine/i.test(how) ? "booms"
     : /tile/i.test(how) ? "tiles" : /TPM/i.test(how) ? "tpm" : /flag/i.test(how) ? "flags" : /daily|dailies/i.test(how) ? "daily" : /earn/i.test(how) ? "earned" : null;
   return st ? [st, num] : null;
 }
@@ -5383,6 +5462,7 @@ function showProgress() {
   const p = allStats(), items = [];
   UNLOCKS.forEach((u, i) => { const n = needOf(u.how); if (n && !u.ok(p)) items.push([FLAG_TYPES[i] + " flag", ...n]); });
   for (const t of Object.values(THEMES)) {
+    if (t.shop) continue; // bought with coins, not earned
     if (t.pl) { if (p.plv < t.pl) items.push([t.label + " theme", "plv", t.pl]); }
     else if (t.abil && (p.abil || 0) < t.abil) items.push([t.label + " theme", "abil", t.abil]);
     else if (!t.abil && t.need && p.earned < t.need) items.push([t.label + " theme", "earned", t.need]);
@@ -5542,7 +5622,7 @@ if (ref) {
   }
 }
 
-// ===== OVERHAUL: daily quests, day streaks and the Overhaul Pass =====
+// ===== OVERHAUL: daily quests, day streaks, the Overhaul Pass, coins and the shop =====
 // saved on this device and on your account (board2/players/<you>/ov, which the rules already let you write)
 const OV_QUESTS = [ // [kind, text, the three sizes a quest can be]
   ["tiles", "Open {n} tiles", [150, 300, 600]],
@@ -5554,12 +5634,17 @@ const OV_QUESTS = [ // [kind, text, the three sizes a quest can be]
   ["daily", "Open {n} tiles on the daily map", [25, 50, 80]],
   ["maps", "Play on {n} different maps", [2, 2, 3]],
   ["abil", "Open {n} tiles on the ability map", [150, 300, 500]],
+  ["arcade", "Win {n} games in the Arcade (any size)", [1, 2, 3]],
+  ["blitz", "Score {n} in one Blitz run", [100, 150, 200]],
+  ["treasure", "Find {n} treasures on the main maps", [1, 2, 3]],
 ];
-const OV_QXP = 100, OV_ALLXP = 150; // XP for one quest, and the bonus for finishing all three
+const OV_QXP = 100, OV_ALLXP = 150, OV_QCOIN = 25, OV_ALLCOIN = 50, OV_LVCOIN = 50; // what quests, all three, and a pass level pay
 var OV = null; // your quest state, null until you join
 const ovKey = d => [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(n => String(n).padStart(2, "0")).join("-");
 const ovDay = () => ovKey(new Date()); // read fresh, so quests roll over at midnight even with the page open
-const ovFresh = () => ({ day: "", q: [], rr: 0, xp: 0, quests: 0, streak: 0, best: 0, maps: {}, clean: 0, tc: 0, px: 0, seen: "", t: 0 });
+const ovDayN = s => { const [y, m, d] = s.split("-").map(Number); return Math.round(Date.UTC(y, m - 1, d) / 864e5); };
+const ovFresh = () => ({ day: "", q: [], rr: 0, xp: 0, quests: 0, streak: 0, best: 0, maps: {}, clean: 0, tc: 0, px: 0, seen: "", t: 0,
+  coins: 0, coinsT: 0, inv: {}, badge: -1, frz: 0, boost: 0, arc: {}, arcW: 0, ew: 0, tres: 0, ac: 0, ax: 0, n: "" });
 const ovNeed = l => 200 + 20 * Math.min(l - 1, 40); // XP to go from level l to l + 1
 function ovLevel(xp = OV ? OV.xp : 0) { let l = 1; while (xp >= ovNeed(l)) { xp -= ovNeed(l); l++; } return { lv: l, into: xp, need: ovNeed(l) }; }
 function ovRnd(seed) { return () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -5568,7 +5653,7 @@ function ovRoll(day) { // three different quests, the same on every device for t
   while (out.length < 3) { const q = OV_QUESTS[pool.splice(Math.floor(r() * pool.length), 1)[0]]; out.push({ k: q[0], n: q[2][Math.floor(r() * 3)], p: 0, d: 0 }); }
   return out;
 }
-const ovText = q => { const d = OV_QUESTS.find(o => o[0] === q.k); return d ? d[1].replace("{n}", q.n.toLocaleString()) : q.k; };
+const ovText = q => { const d = OV_QUESTS.find(o => o[0] === q.k); return d ? d[1].replace("{n}", q.n.toLocaleString()).replace(/\b1 (\w+?)s\b/, "1 $1") : q.k; }; // "1 games" reads "1 game"
 function ovRewards(lv) { // what a pass level unlocks: titles and themes
   const out = [];
   for (const a of ACHIEVEMENTS) { const m = /pass level (\d+)/i.exec(a.how); if (m && +m[1] === lv) out.push(`“${a.title}” title`); }
@@ -5576,27 +5661,53 @@ function ovRewards(lv) { // what a pass level unlocks: titles and themes
   return out;
 }
 const ovRewardLevels = () => [...new Set([...ACHIEVEMENTS.map(a => +((/pass level (\d+)/i.exec(a.how) || [])[1] || 0)), ...Object.values(THEMES).map(t => t.pl || 0)])].filter(Boolean).sort((a, b) => a - b);
+
+// toasts: short notes at the top of the screen (above every page), for rewards and events
+function toast(text, col = "#facc15") {
+  const box = $("toasts");
+  if (box.children.length >= 4) box.firstChild.remove();
+  const t = abEl("div", "toast", text);
+  t.style.setProperty("--tc", col);
+  box.append(t);
+  requestAnimationFrame(() => requestAnimationFrame(() => t.classList.add("on")));
+  setTimeout(() => { t.classList.remove("on"); setTimeout(() => t.remove(), 260); }, 2800);
+}
+const ovXpMult = () => (OV && OV.boost > Date.now() ? 2 : 1) * (["xp", "gh"].includes((evNow() || {}).id) ? 2 : 1);
 function ovGive(xp, why) {
+  const mult = ovXpMult();
+  xp = Math.round(xp * mult);
   const before = ovLevel().lv;
   OV.xp += xp;
   const lv = ovLevel().lv;
-  if (why) setTimeout(() => pop(`${why} · +${xp} XP`, "#facc15"), 250);
-  if (lv > before) setTimeout(() => {
-    sound("tier");
-    megaCelebrate("PASS LEVEL " + lv, "#facc15", 1);
-    const got = ovRewards(lv);
-    if (got.length) setTimeout(() => pop("🎁 Unlocked: " + got.join(", "), "#7dd3fc"), 900);
-    showAchievements();
-  }, 700);
+  if (why) toast(`${why} · +${xp} XP` + (mult > 1 ? ` (x${mult})` : ""), "#facc15");
+  if (lv > before) {
+    ovCoins(OV_LVCOIN * (lv - before));
+    setTimeout(() => {
+      sound("tier");
+      megaCelebrate("PASS LEVEL " + lv, "#facc15", 1);
+      const got = ovRewards(lv);
+      toast(`🎁 Level ${lv}: +${OV_LVCOIN * (lv - before)} 🪙` + (got.length ? ", " + got.join(", ") : ""), "#7dd3fc");
+      showAchievements();
+    }, 700);
+  }
+}
+function ovCoins(n, why) { // coins: earned from quests, treasures, pass levels and the Arcade, spent in the Shop
+  if (!OV || !n) return;
+  OV.coins += n; OV.coinsT += n;
+  if (why) toast(`${why} · +${n} 🪙`, "#fde047");
 }
 function ovNewDay() { // a new day: new quests, and your day streak grows (or starts again)
   const day = ovDay();
   if (OV.day === day) return;
-  const y = new Date(); y.setDate(y.getDate() - 1);
-  OV.streak = OV.day === ovKey(y) ? OV.streak + 1 : 1;
+  const gap = OV.day ? ovDayN(day) - ovDayN(OV.day) : 99;
+  let froze = 0;
+  if (gap > 1 && gap - 1 <= (OV.frz | 0)) { froze = gap - 1; OV.frz -= froze; } // Streak Freezes cover the days you missed
+  OV.streak = gap === 1 || froze ? OV.streak + 1 : 1;
   OV.best = Math.max(OV.best, OV.streak);
-  Object.assign(OV, { day, q: ovRoll(day), rr: 0, maps: {}, clean: 0, px: 0 });
+  Object.assign(OV, { day, q: ovRoll(day), rr: 0, maps: {}, clean: 0, px: 0, ac: 0, ax: 0 });
+  if (froze) setTimeout(() => toast(`🧊 ${froze > 1 ? froze + " Streak Freezes" : "A Streak Freeze"} saved your streak!`, "#7dd3fc"), 400);
   ovGive(40 + 10 * Math.min(OV.streak - 1, 10), OV.streak > 1 ? `🔥 Day ${OV.streak} in a row` : "📅 Daily login");
+  ovCoins(10 + 2 * Math.min(OV.streak - 1, 10));
   $("ov-btn").classList.add("fresh");
   ovLater();
 }
@@ -5607,33 +5718,37 @@ async function ovLogin() {
     if (r && (!o || (r.t | 0) >= (o.t | 0))) o = r;
   } catch (e) { console.warn("quests:", e && e.message); }
   OV = Object.assign(ovFresh(), o || {});
-  OV.maps = { ...(OV.maps || {}) };
+  for (const k of ["maps", "inv", "arc"]) OV[k] = { ...(OV[k] || {}) };
   OV.q = Object.values(OV.q || {}).filter(q => q && q.k);
   if (OV.day && OV.q.length !== 3) OV.q = ovRoll(OV.day);
+  OV.n = me.name;
   ovNewDay();
   $("ov-btn").classList.toggle("fresh", OV.seen !== OV.day);
   ovUi();
+  if (myBadge() !== null) save({}, 0, 0); // shows your badge on this map's leaderboard
+}
+function ovBump(k, v, best) { // moves every unfinished quest of this kind; best = keep the highest value instead of adding up
+  if (!OV || !v) return;
+  for (const q of OV.q) {
+    if (q.d || q.k !== k) continue;
+    q.p = Math.min(q.n, best ? Math.max(q.p, v) : q.p + v);
+    if (q.p < q.n) continue;
+    q.d = 1; OV.quests++;
+    ovCoins(OV_QCOIN);
+    ovGive(OV_QXP, `✅ ${ovText(q)} · +${OV_QCOIN} 🪙`);
+    sound("tier");
+    if ($("ov-btn").offsetParent) burstAt("ov-btn", ["#facc15", "#4ade80", "#ffffff"], 14);
+    if (OV.q.every(o => o.d)) setTimeout(() => { ovCoins(OV_ALLCOIN); ovGive(OV_ALLXP, `🏆 All 3 quests done · +${OV_ALLCOIN} 🪙`); }, 1100);
+  }
 }
 function ovTrack(tiles, flags, gain, booms, streak) { // called by save() for every move you make
   if (!OV || !joined) return;
   ovNewDay();
   OV.maps[MAP] = 1;
   OV.clean = booms ? 0 : OV.clean + tiles;
-  const add = { tiles, flags, gain: AB_ON ? Math.round(gain / AB_DIV) : gain, daily: MAP === "daily" ? tiles : 0, abil: AB_ON ? tiles : 0, big: tiles >= 25 ? 1 : 0 };
-  for (const q of OV.q) {
-    if (q.d) continue;
-    if (q.k === "streak") q.p = Math.max(q.p, streak);
-    else if (q.k === "clean") q.p = Math.max(q.p, OV.clean);
-    else if (q.k === "maps") q.p = Object.keys(OV.maps).length;
-    else q.p += add[q.k] || 0;
-    q.p = Math.min(q.p, q.n);
-    if (q.p < q.n) continue;
-    q.d = 1; OV.quests++;
-    ovGive(OV_QXP, "✅ Quest done");
-    sound("tier");
-    burstAt("ov-btn", ["#facc15", "#4ade80", "#ffffff"], 14);
-    if (OV.q.every(o => o.d)) setTimeout(() => ovGive(OV_ALLXP, "🏆 All 3 quests done"), 1100);
-  }
+  ovBump("tiles", tiles); ovBump("flags", flags); ovBump("gain", AB_ON ? Math.round(gain / AB_DIV) : gain);
+  ovBump("streak", streak, 1); ovBump("clean", OV.clean, 1); ovBump("maps", Object.keys(OV.maps).length, 1);
+  ovBump("daily", MAP === "daily" ? tiles : 0); ovBump("abil", AB_ON ? tiles : 0); ovBump("big", tiles >= 25 ? 1 : 0);
   OV.tc += tiles; // a little XP just for playing: 10 for every 100 tiles, up to 200 a day
   while (OV.tc >= 100) { OV.tc -= 100; if (OV.px < 200) { OV.px += 10; ovGive(10); } }
   ovLater();
@@ -5642,7 +5757,7 @@ let ovT = 0;
 function ovLater() {
   OV.t = Date.now();
   store("msOV_" + myId, OV);
-  if (!ovT) ovT = setTimeout(ovPush, 3000);
+  if (!ovT) ovT = setTimeout(ovPush, 20000); // everyone on the hard map downloads this, so it goes up at most every 20 s (and when the tab closes)
   if (!$("ov-page").hidden) ovUi();
 }
 function ovPush() { ovT = 0; if (ref && OV && joined) firebase.database().ref(`board2/players/${myId}/ov`).set(OV).catch(() => {}); }
@@ -5661,15 +5776,85 @@ function ovBar(frac) { // a bar that fills from the left when the page opens
   requestAnimationFrame(() => requestAnimationFrame(() => { fill.style.transform = `scaleX(${Math.max(0, Math.min(1, frac))})`; }));
   return bar;
 }
+
+// ----- the shop -----
+function myBadge() { return OV && OV.badge >= 0 && OV.inv["b" + OV.badge] ? OV.badge : null; }
+const SHOP_THEMES = Object.entries(THEMES).filter(([, t]) => t.shop);
+const BOOSTS = [ // [id, icon, name, price, what it does]
+  ["frz", "🧊", "Streak Freeze", 120, "Saves your day streak if you miss a day. You can hold 2."],
+  ["xp", "⚗️", "XP Booster", 200, "Double pass XP for 30 minutes."],
+];
+function shopBuy(kind, id, price, el) {
+  if (!OV || OV.coins < price) return;
+  if (kind === "frz" && OV.frz >= 2) return;
+  OV.coins -= price;
+  if (kind === "frz") { OV.frz++; toast("🧊 Streak Freeze bought. You have " + OV.frz + ".", "#7dd3fc"); }
+  else if (kind === "xp") { OV.boost = Math.max(Date.now(), OV.boost | 0) + 30 * 60000; toast("⚗️ Double XP for the next 30 minutes!", "#a78bfa"); }
+  else if (kind === "b") { OV.inv["b" + id] = 1; OV.badge = id; toast(`${BADGES[id][0]} ${BADGES[id][1]} badge bought and on!`, "#fde047"); if (joined) save({}, 0, 0); }
+  else if (kind === "t") { OV.inv["t_" + id] = 1; store("msTheme", id); applyTheme(id); toast(`🎨 ${THEMES[id].label} theme bought and on!`, "#fde047"); }
+  sound("pick");
+  if (el && !REDUCE.matches) { const r = el.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height / 2, ["#fde047", "#ffffff", "#facc15"], 12); }
+  ovLater(); ovUi();
+}
+function shopWear(id) { OV.badge = id; sound("pick"); if (joined) save({}, 0, 0); ovLater(); ovUi(); }
+function shopUi() {
+  const out = [abEl("h3", "", "Boosts")];
+  for (const [id, icon, name, price, what] of BOOSTS) {
+    const row = abEl("div", "shop-row"), info = abEl("div", "shop-info"), b = abEl("button");
+    const have = id === "frz" ? ` (you have ${OV.frz | 0})` : OV.boost > Date.now() ? ` (on for ${Math.ceil((OV.boost - Date.now()) / 60000)} more min)` : "";
+    info.append(abEl("b", "", `${icon} ${name}${have}`), abEl("small", "", what));
+    const full = id === "frz" && OV.frz >= 2;
+    b.disabled = full || OV.coins < price;
+    b.textContent = full ? "Full" : OV.coins < price ? `🔒 ${price} 🪙` : `Buy · ${price} 🪙`;
+    b.onclick = () => shopBuy(id, 0, price, b);
+    row.append(info, b); out.push(row);
+  }
+  out.push(abEl("h3", "", "Name badges"), abEl("small", "", "Your badge shows next to your name on every leaderboard and on your cursor, for everyone."));
+  const grid = abEl("div", "shop-grid"), none = abEl("button", myBadge() === null ? "on" : "", "No badge");
+  none.onclick = () => shopWear(-1);
+  grid.append(none);
+  BADGES.forEach(([icon, name, price], i) => {
+    const own = !!OV.inv["b" + i], b = abEl("button", myBadge() === i ? "on" : "");
+    b.textContent = own ? `${icon} ${name}${myBadge() === i ? " ✓" : ""}` : `${icon} ${name} · ${price} 🪙`;
+    b.disabled = !own && OV.coins < price;
+    b.onclick = () => own ? shopWear(i) : shopBuy("b", i, price, b);
+    grid.append(b);
+  });
+  out.push(grid, abEl("h3", "", "Shop themes"));
+  const tg = abEl("div", "shop-grid");
+  for (const [key, t] of SHOP_THEMES) {
+    const own = !!OV.inv["t_" + key], b = abEl("button", themeName === key ? "on" : "");
+    b.textContent = own ? `${t.label}${themeName === key ? " ✓" : ""}` : `${t.label} · ${t.shop.toLocaleString()} 🪙`;
+    b.disabled = !own && OV.coins < t.shop;
+    b.onclick = () => { if (own) { store("msTheme", key); applyTheme(key); sound("pick"); ovUi(); } else shopBuy("t", key, t.shop, b); };
+    tg.append(b);
+  }
+  out.push(tg, abEl("p", "", "Earn coins from quests, day streaks, pass levels, treasures and the Arcade."));
+  return out;
+}
+let ovTab = "q";
 function ovUi() {
   const box = $("ov-body");
-  if (!OV) { box.replaceChildren(abEl("p", "", "Join the game to get your daily quests.")); return; }
+  if (!OV) { box.replaceChildren(abEl("p", "", "Join the game to get your daily quests, coins and the shop.")); return; }
+  const tabs = abEl("div", "ov-tabs");
+  for (const [id, label] of [["q", "📜 Quests & Pass"], ["s", "🛒 Shop"]]) {
+    const b = abEl("button", ovTab === id ? "on" : "", label);
+    b.setAttribute("role", "tab"); b.setAttribute("aria-selected", ovTab === id);
+    b.onclick = () => { ovTab = id; ovUi(); };
+    tabs.append(b);
+  }
+  const wallet = abEl("div", "ov-lv");
+  wallet.append(abEl("b", "", `🪙 ${OV.coins.toLocaleString()}`), abEl("small", "", OV.boost > Date.now() ? "⚗️ Double XP is on" : `${OV.frz | 0} 🧊 Streak Freeze${OV.frz === 1 ? "" : "s"}`));
+  if (ovTab === "s") { box.replaceChildren(tabs, wallet, ...shopUi()); return; }
   const L = ovLevel(), head = abEl("div", "ov-lv");
   head.append(abEl("b", "", "Pass level " + L.lv), abEl("small", "", `${L.into.toLocaleString()} / ${L.need.toLocaleString()} XP`));
   const streak = abEl("p", "", OV.streak > 1 ? `🔥 ${OV.streak} days in a row (best ${OV.best}). Come back tomorrow for a bigger bonus.` : `📅 Day 1. Play tomorrow to start a streak (best ${OV.best}).`);
+  const ev = evNow(), nx = evNext();
+  const evLine = abEl("p", "ov-ev", ev ? `⏰ LIVE NOW: ${ev.name}: ${ev.what}. Ends in ${evFmt(ev.end - evClock())}.`
+    : nx ? `⏰ Next event: ${nx.name} at ${new Date(nx.start).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}. Events run every 2 hours from 8 AM to 10 PM, for 20 minutes.` : "");
   const qs = OV.q.map((q, i) => {
     const card = abEl("div", "ov-q" + (q.d ? " done" : "")), row = abEl("div", "ov-row");
-    row.append(abEl("span", "", (q.d ? "✅ " : "🎯 ") + ovText(q)), abEl("small", "", q.d ? `+${OV_QXP} XP` : `${q.p.toLocaleString()} / ${q.n.toLocaleString()}`));
+    row.append(abEl("span", "", (q.d ? "✅ " : "🎯 ") + ovText(q)), abEl("small", "", q.d ? `+${OV_QXP} XP · +${OV_QCOIN} 🪙` : `${q.p.toLocaleString()} / ${q.n.toLocaleString()}`));
     card.append(row, ovBar(q.p / q.n));
     if (!q.d && !OV.rr) { const b = abEl("button", "", "🔀 Swap this quest (1 free swap a day)"); b.onclick = () => ovSwap(i); card.append(b); }
     return card;
@@ -5679,8 +5864,8 @@ function ovUi() {
     r.append(abEl("span", "", "🔒 Level " + l), abEl("small", "", ovRewards(l).join(", ")));
     return r;
   });
-  box.replaceChildren(head, ovBar(L.into / L.need), streak, abEl("h3", "", "Today's quests"), ...qs,
-    abEl("p", "", `Finish all three for +${OV_ALLXP} bonus XP. Quests done in all: ${OV.quests}.`),
+  box.replaceChildren(tabs, wallet, head, ovBar(L.into / L.need), streak, evLine, abEl("h3", "", "Today's quests"), ...qs,
+    abEl("p", "", `Finish all three for +${OV_ALLXP} bonus XP and +${OV_ALLCOIN} 🪙. Every pass level pays ${OV_LVCOIN} 🪙. Quests done in all: ${OV.quests}.`),
     abEl("h3", "", next.length ? "Coming up on your pass" : "You have every pass reward. Legend."), ...next);
 }
 $("ov-btn").onclick = () => {
@@ -5692,10 +5877,333 @@ $("ov-btn").onclick = () => {
 $("ov-close").onclick = () => { $("ov-page").hidden = true; };
 addEventListener("keydown", e => { if (e.key === "Escape" && !$("ov-page").hidden) $("ov-close").click(); });
 
+// ===== live events: every 2 hours from 8 AM to 10 PM, a 20 minute event for everyone at once =====
+const EVENTS = [
+  { id: "x2", name: "💰 DOUBLE POINTS", col: "#facc15", what: "every point on the main maps counts twice" },
+  { id: "flag", name: "🚩 FLAG FEVER", col: "#fb923c", what: "correct flags pay triple on the main maps" },
+  { id: "xp", name: "✨ XP FRENZY", col: "#c4b5fd", what: "all pass XP counts double" },
+  { id: "gold", name: "🪙 TREASURE HUNT", col: "#fde047", what: "treasures pay triple coins" },
+  { id: "gh", name: "🌟 GOLDEN HOUR", col: "#f59e0b", what: "double points AND double XP" },
+];
+const EV_LEN = 20 * 60000;
+const evClock = () => Date.now() + timeOffset; // the server's clock once you're online, so everyone's event starts together
+function evAt(t) { // the event running at time t, or null
+  const d = new Date(t), h = d.getHours();
+  if (h % 2 || h < 8 || h > 22) return null;
+  const start = new Date(d.getFullYear(), d.getMonth(), d.getDate(), h).getTime();
+  if (t - start >= EV_LEN) return null;
+  const pick = strHash("ev" + ovKey(d) + "|" + h) % 9; // golden hour is the rare one
+  return { ...EVENTS[pick < 2 ? 0 : pick < 4 ? 1 : pick < 6 ? 2 : pick < 8 ? 3 : 4], start, end: start + EV_LEN };
+}
+const evNow = () => evAt(evClock());
+function evNext() {
+  const now = evClock(), d = new Date(now); d.setMinutes(0, 0, 0);
+  for (let i = 1; i <= 26; i++) { const e = evAt(d.getTime() + i * 3600000); if (e) return e; }
+  return null;
+}
+const evFmt = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
+const EV_MAPS = !AB_ON && !DUEL_ON; // events change points only on the easy, medium, hard and daily maps
+function evPoints(points, flags) { // called by save(): event bonuses on the points of one move
+  const ev = points > 0 && EV_MAPS ? evNow() : null;
+  if (!ev) return points;
+  if (ev.id === "x2" || ev.id === "gh") return points * 2;
+  if (ev.id === "flag" && flags) return points * 3;
+  return points;
+}
+let evCur = "";
+function evTick() {
+  const ev = evNow(), id = ev ? ev.id + ev.start : "", b = $("ev-banner");
+  if (ev) { b.textContent = `${ev.name} · ${evFmt(ev.end - evClock())}`; b.style.setProperty("--ec", ev.col); b.title = ev.what; }
+  if (id === evCur) return;
+  evCur = id;
+  const here = !!ev && (EV_MAPS || ev.id === "xp"); // the banner shows only where the event changes something
+  b.classList.toggle("on", here);
+  if (here && joined) { toast(`${ev.name} has started: ${ev.what}!`, ev.col); sound("tier"); }
+  if (!$("ov-page").hidden) ovUi();
+}
+setInterval(evTick, 1000); evTick();
+
+// ===== treasures: hidden under about 1 in 230 safe squares of the easy, medium, hard and daily maps =====
+const TREASURES = [ // [icon, name]
+  ["💰", "a coin pouch"], ["⭐", "an XP star"], ["💎", "a diamond"], ["🎁", "a mystery gift"],
+];
+const TR_C = EV_MAPS ? new Uint8Array(SIZE * SIZE) : null;
+function trAt(x, y) { // 0 = nothing, 1-4 = the treasure under this square (the same for everyone)
+  if (!TR_C || !inside(x, y)) return 0;
+  const i = y * SIZE + x;
+  let c = TR_C[i];
+  if (!c) {
+    let h = Math.imul(x, 2246822519) ^ Math.imul(y, 3266489917) ^ Math.imul(SEED, 668265263) ^ 0x5bd1e995;
+    h = Math.imul(h ^ (h >>> 15), 2654435761); h = (h ^ (h >>> 13)) >>> 0;
+    const r = (h >>> 8) % 10;
+    c = h % 230 === 0 && !isMine(x, y) ? 2 + (r < 5 ? 0 : r < 8 ? 1 : r < 9 ? 2 : 3) : 1;
+    TR_C[i] = c;
+  }
+  return c - 1;
+}
+function trFound(keys) { // you opened these squares and the board took them: pay for any treasure under them
+  if (!TR_C || !OV || !joined) return;
+  const gold = (evNow() || {}).id === "gold" ? 3 : 1;
+  for (const k of keys) {
+    const [x, y] = k.split("_").map(Number), t = trAt(x, y);
+    if (!t) continue;
+    OV.tres++;
+    const [icon, name] = TREASURES[t - 1];
+    if (t === 1) ovCoins(20 * gold, `${icon} Treasure! ${name}`);
+    else if (t === 2) ovGive(60, `${icon} Treasure! ${name}`);
+    else if (t === 3) ovCoins(100 * gold, `${icon} TREASURE! ${name}`);
+    else { ovCoins((10 + Math.floor(Math.random() * 71)) * gold, `${icon} Treasure! ${name}`); ovGive(30); }
+    sound("found");
+    burst(tapX, tapY, ["#fde047", "#facc15", "#ffffff"], 18);
+    ovBump("treasure", 1);
+    ovLater();
+  }
+}
+
+// ===== ARCADE: classic Minesweeper and Blitz, on their own little board =====
+const ARC_MODES = { // [label, columns, rows, mines, coins, XP]
+  b: ["Beginner", 9, 9, 10, 15, 30],
+  i: ["Intermediate", 16, 16, 40, 40, 80],
+  e: ["Expert", 30, 16, 99, 100, 200],
+  z: ["⚡ Blitz", 16, 16, 52, 0, 0],
+};
+const ARC_BLITZ_MS = 90000, ARC_COIN_CAP = 300, ARC_XP_CAP = 500; // Arcade rewards stop for the day at these
+const acv = $("arc-cv"), ag = acv.getContext("2d");
+let arc = null, arcMode = "b", arcFlag = false, arcCell = 24, arcIv = 0, arcPress = -1, arcLb = "b", arcData = null, arcDataAt = 0;
+function arcNew(mode = arcMode) {
+  arcMode = mode;
+  const [, w, h, m] = ARC_MODES[mode];
+  arc = { w, h, m, mine: new Uint8Array(w * h), st: new Uint8Array(w * h), cnt: new Int8Array(w * h), laid: false, open: 0, flags: 0, t0: 0, ms: 0, over: false, won: false, score: 0, pen: 0, boards: 0, boom: -1 };
+  clearInterval(arcIv);
+  arcSize(); arcDraw(); arcHud(); arcModesUi();
+  arcMsg(mode === "z" ? "⚡ BLITZ: open as many squares as you can in 90 seconds. A mine costs you 5 seconds. Clear the board for +25 and a fresh one." : "Click any square to start. The first click is always safe.");
+}
+function arcAround(i, f) { const { w, h } = arc, x = i % w, y = (i / w) | 0; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { if (!dx && !dy) continue; const a = x + dx, b = y + dy; if (a >= 0 && b >= 0 && a < w && b < h) f(b * w + a); } }
+function arcLay(first) { // the mines go down after your first click, never on or next to it
+  const { w, h } = arc, fx = first % w, fy = (first / w) | 0, spots = [];
+  for (let i = 0; i < w * h; i++) if (Math.abs(i % w - fx) > 1 || Math.abs(((i / w) | 0) - fy) > 1) spots.push(i);
+  shuffle(spots);
+  arc.mine.fill(0);
+  for (let k = 0; k < arc.m; k++) arc.mine[spots[k]] = 1;
+  for (let i = 0; i < w * h; i++) { let n = 0; arcAround(i, j => { n += arc.mine[j]; }); arc.cnt[i] = n; }
+  arc.laid = true;
+}
+function arcOpen(i) { // opens a square (and the empty area around it); false if it was a mine
+  if (arc.st[i]) return true;
+  if (arc.mine[i]) { arc.st[i] = 3; arc.boom = i; return false; }
+  const q = [i];
+  while (q.length) {
+    const j = q.pop();
+    if (arc.st[j]) continue;
+    arc.st[j] = 1; arc.open++;
+    if (arcMode === "z") arc.score++;
+    if (!arc.cnt[j]) arcAround(j, k => { if (!arc.st[k] && !arc.mine[k]) q.push(k); });
+  }
+  return true;
+}
+const arcNow = () => performance.now();
+const arcLeft = () => ARC_BLITZ_MS - (arcNow() - arc.t0) - arc.pen;
+function arcClick(i, flag) {
+  if (!arc || arc.over || i < 0) return;
+  if (flag) {
+    if (arc.st[i] === 0) { arc.st[i] = 2; arc.flags++; sound("flag"); }
+    else if (arc.st[i] === 2) { arc.st[i] = 0; arc.flags--; }
+    arcDraw(); arcHud(); return;
+  }
+  if (arc.st[i] === 2) return;
+  if (!arc.laid) { arcLay(i); if (!arc.t0) { arc.t0 = arcNow(); clearInterval(arcIv); arcIv = setInterval(arcTick, 100); } }
+  let ok = true;
+  const before = arc.open;
+  if (arc.st[i] === 1) { // a number with that many flags around it opens the rest
+    let f = 0; arcAround(i, j => { if (arc.st[j] === 2) f++; });
+    if (f === arc.cnt[i]) arcAround(i, j => { if (!arcOpen(j)) ok = false; });
+  } else ok = arcOpen(i);
+  if (arc.open > before) sound("dig");
+  if (!ok) arcBoom();
+  if (!arc.over && arc.open === arc.w * arc.h - arc.m) arcCleared();
+  arcDraw(); arcHud();
+}
+function arcShake() { if (!REDUCE.matches) acv.animate([{ transform: "translateX(0)" }, { transform: "translateX(-6px)" }, { transform: "translateX(5px)" }, { transform: "translateX(-3px)" }, { transform: "translateX(0)" }], { duration: 240, easing: EASE }); }
+function arcBoom() {
+  arcShake();
+  if (arcMode === "z") { arc.pen += 5000; sound("wrong"); arcMsg("💥 Mine! −5 seconds. Keep going!"); return; }
+  arc.over = true; arc.ms = Math.round(arcNow() - arc.t0); clearInterval(arcIv); sound("mine");
+  for (let i = 0; i < arc.w * arc.h; i++) if (arc.mine[i] && arc.st[i] === 0) arc.st[i] = 4; // show the mines you missed
+  arcMsg("💥 Boom! Press 🙂 or pick a size to try again.");
+}
+function arcCleared() {
+  if (arcMode === "z") { // Blitz: a bonus and a fresh board, the clock keeps running
+    arc.score += 25; arc.boards++;
+    const keep = { score: arc.score, t0: arc.t0, pen: arc.pen, boards: arc.boards };
+    arc.mine.fill(0); arc.st.fill(0); arc.laid = false; arc.open = 0; arc.flags = 0; arc.boom = -1;
+    Object.assign(arc, keep);
+    sound("tier"); arcMsg(`🧹 Board cleared! +25. Board ${arc.boards + 1}, go!`);
+    if (!REDUCE.matches) { const r = acv.getBoundingClientRect(); fxFirework(r.left + r.width / 2, r.top + r.height / 2, 30); }
+    return;
+  }
+  arc.over = arc.won = true; clearInterval(arcIv);
+  const ms = arc.ms = Math.round(arcNow() - arc.t0), [label, , , , coins, xp] = ARC_MODES[arcMode];
+  for (let i = 0; i < arc.w * arc.h; i++) if (arc.mine[i] && arc.st[i] === 0) { arc.st[i] = 2; arc.flags++; }
+  let line = `🎉 ${label} cleared in ${(ms / 1000).toFixed(1)}s!`;
+  if (OV) {
+    const best = OV.arc[arcMode], nb = !best || ms < best;
+    if (nb) { OV.arc[arcMode] = ms; line += " 🏆 NEW BEST!"; }
+    OV.arcW++; if (arcMode === "e") OV.ew++;
+    arcReward(coins, xp, `🕹️ ${label} win`);
+    ovBump("arcade", 1); ovLater();
+    if (nb || arcMode === "e") { sound("tier"); megaCelebrate(nb ? "NEW BEST!" : "EXPERT!", "#4ade80", 1); }
+  } else line += " Join the game to save your bests and earn coins.";
+  sound("found");
+  if (!REDUCE.matches) { const r = acv.getBoundingClientRect(); fxFirework(r.left + r.width / 2, r.top + r.height / 2, 40); }
+  arcMsg(line); arcBoardUi();
+}
+function arcTick() {
+  if (!arc || arc.over) return clearInterval(arcIv);
+  if (arcMode === "z" && arcLeft() <= 0) { // time's up
+    arc.over = true; clearInterval(arcIv);
+    let line = `⏱ Time! You scored ${arc.score}.`;
+    if (OV) {
+      const nb = arc.score > (OV.arc.z | 0);
+      if (nb) { OV.arc.z = arc.score; line += " 🏆 NEW BEST!"; megaCelebrate("NEW BEST " + arc.score, "#22d3ee", 1); sound("tier"); }
+      arcReward(Math.floor(arc.score / 5), Math.floor(arc.score / 2), `⚡ Blitz ${arc.score}`);
+      ovBump("blitz", arc.score, 1); ovLater();
+    }
+    arcMsg(line); arcBoardUi(); arcDraw();
+  }
+  arcHud();
+}
+function arcReward(coins, xp, why) { // Arcade pays until the day's limit, so it can't replace the real game
+  if (!OV) return;
+  const c = Math.max(0, Math.min(coins, ARC_COIN_CAP - (OV.ac | 0))), x = Math.max(0, Math.min(xp, ARC_XP_CAP - (OV.ax | 0)));
+  OV.ac = (OV.ac | 0) + c; OV.ax = (OV.ax | 0) + x;
+  ovCoins(c);
+  if (x) ovGive(x, why + (c ? ` · +${c} 🪙` : ""));
+  else toast(why + ": today's Arcade rewards are used up (they come back tomorrow)", "#94a3b8");
+  ovLater();
+}
+function arcMsg(t) { $("arc-msg").textContent = t; }
+function arcHud() {
+  if (!arc) return;
+  const best = OV ? OV.arc[arcMode] : 0, run = !arc.t0 ? 0 : arc.over ? arc.ms : arcNow() - arc.t0;
+  $("arc-face").textContent = arc.over ? (arc.won || arcMode === "z" ? "😎" : "😵") : "🙂";
+  if (arcMode === "z") {
+    const left = arc.t0 ? Math.max(0, arcLeft()) : ARC_BLITZ_MS;
+    $("arc-hud-l").textContent = `⏱ ${(left / 1000).toFixed(1)}s`;
+    $("arc-hud-r").textContent = `⭐ ${arc.score}` + (best ? ` · best ${best}` : "");
+  } else {
+    $("arc-hud-l").textContent = `💣 ${arc.m - arc.flags}`;
+    $("arc-hud-r").textContent = `⏱ ${(run / 1000).toFixed(1)}s` + (best ? ` · best ${(best / 1000).toFixed(1)}s` : "");
+  }
+  $("arc-flagmode").textContent = arcFlag ? "🚩 Flag mode: ON" : "⛏️ Dig mode";
+  $("arc-flagmode").classList.toggle("on", arcFlag);
+}
+function arcModesUi() {
+  $("arc-modes").querySelectorAll("button").forEach(b => { b.className = b.dataset.m === arcMode ? "on" : ""; });
+}
+function arcSize() {
+  const room = Math.max(200, Math.min(($("arc-page").querySelector(".wrap").clientWidth || 340) - 4, 760));
+  arcCell = Math.max(16, Math.min(32, Math.floor(room / arc.w)));
+  const dpr = Math.min(2, devicePixelRatio || 1);
+  acv.width = arc.w * arcCell * dpr; acv.height = arc.h * arcCell * dpr;
+  acv.style.width = arc.w * arcCell + "px"; acv.style.height = arc.h * arcCell + "px";
+  ag.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+function arcDraw() { // the little board, in your theme's colors
+  if (!arc) return;
+  const s = arcCell, light = T.light || "#fff", shade = T.shade || "#808080";
+  ag.textAlign = "center"; ag.textBaseline = "middle";
+  ag.font = `bold ${Math.round(s * .62)}px Tahoma, Verdana, sans-serif`;
+  for (let i = 0; i < arc.w * arc.h; i++) {
+    const x = (i % arc.w) * s, y = ((i / arc.w) | 0) * s, st = arc.st[i];
+    if (st === 0 || st === 2) {
+      if (i === arcPress && st === 0) { ag.fillStyle = T.grid; ag.fillRect(x, y, s, s); ag.fillStyle = T.hidden; ag.fillRect(x + 1, y + 1, s - 1, s - 1); continue; }
+      ag.fillStyle = T.hidden; ag.fillRect(x, y, s, s);
+      const e = Math.max(2, Math.round(s * .1));
+      ag.fillStyle = light; ag.fillRect(x, y, s, e); ag.fillRect(x, y, e, s);
+      ag.fillStyle = shade; ag.fillRect(x, y + s - e, s, e); ag.fillRect(x + s - e, y, e, s);
+      if (st === 2) { drawFlag(ag, x, y, s, myFlag()); if (arc.over && !arc.won && !arc.mine[i]) { ag.strokeStyle = "#dc2626"; ag.lineWidth = 2; ag.beginPath(); ag.moveTo(x + 4, y + 4); ag.lineTo(x + s - 4, y + s - 4); ag.moveTo(x + s - 4, y + 4); ag.lineTo(x + 4, y + s - 4); ag.stroke(); } }
+      continue;
+    }
+    ag.fillStyle = T.grid; ag.fillRect(x, y, s, s);
+    ag.fillStyle = st === 3 ? "#f00" : T.open; ag.fillRect(x + 1, y + 1, s - 1, s - 1);
+    if (st >= 3) { // a mine
+      ag.fillStyle = "#000"; ag.beginPath(); ag.arc(x + s / 2, y + s / 2, s * .27, 0, 6.283); ag.fill();
+      ag.fillStyle = "#fff"; ag.fillRect(x + s * .38, y + s * .36, s * .1, s * .1);
+    } else if (arc.cnt[i]) { ag.fillStyle = T.nums[arc.cnt[i]]; ag.fillText(arc.cnt[i], x + s / 2, y + s / 2 + 1); }
+  }
+}
+function arcIndex(e) {
+  const r = acv.getBoundingClientRect(), x = Math.floor((e.clientX - r.left - acv.clientLeft) / arcCell), y = Math.floor((e.clientY - r.top - acv.clientTop) / arcCell);
+  return arc && x >= 0 && y >= 0 && x < arc.w && y < arc.h ? y * arc.w + x : -1;
+}
+let arcHold = 0, arcHeld = false;
+acv.addEventListener("contextmenu", e => e.preventDefault());
+acv.addEventListener("pointerdown", e => {
+  if (!arc || arc.over) return;
+  const i = arcIndex(e);
+  arcHeld = false; arcPress = e.button === 0 ? i : -1; arcDraw();
+  clearTimeout(arcHold);
+  if (e.pointerType !== "mouse") arcHold = setTimeout(() => { arcHeld = true; arcPress = -1; arcClick(i, true); if (navigator.vibrate) navigator.vibrate(15); }, 380); // hold to flag on touch
+});
+acv.addEventListener("pointerup", e => {
+  clearTimeout(arcHold);
+  const i = arcIndex(e); arcPress = -1;
+  if (arcHeld) return;
+  arcClick(i, e.button === 2 || arcFlag);
+  arcDraw();
+});
+acv.addEventListener("pointercancel", () => { clearTimeout(arcHold); arcHeld = true; if (arcPress >= 0) { arcPress = -1; arcDraw(); } }); // a scroll, not a tap
+acv.addEventListener("pointerleave", () => { clearTimeout(arcHold); if (arcPress >= 0) { arcPress = -1; arcDraw(); } });
+$("arc-modes").querySelectorAll("button").forEach(b => { b.onclick = () => { arcNew(b.dataset.m); arcLb = b.dataset.m; arcBoardUi(); }; });
+$("arc-face").onclick = () => arcNew();
+$("arc-flagmode").onclick = () => { arcFlag = !arcFlag; arcHud(); };
+addEventListener("keydown", e => { // while the Arcade is open its keys win: Q or F flags, R restarts, Escape closes
+  if ($("arc-page").hidden || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+  const k = e.key.toLowerCase();
+  if (k === "q" || k === "f") { arcFlag = !arcFlag; arcHud(); }
+  else if (k === "r" && !e.repeat) arcNew();
+  else if (k === "escape") $("arc-close").click();
+  else return;
+  e.preventDefault(); e.stopImmediatePropagation();
+}, true);
+async function arcBoardUi() { // best times and Blitz scores of everyone, from the hard map's player list
+  if (ref && Date.now() - arcDataAt > 60000) {
+    arcDataAt = Date.now();
+    try { arcData = (await firebase.database().ref("board2/players").get()).val() || {}; } catch (e) { arcData = arcData || {}; }
+  }
+  const src = { ...(arcData || (MAP === "hard" ? players : others.board2) || {}) };
+  if (OV) src[myId] = { ...(src[myId] || {}), name: me.name, ov: OV };
+  const rows = Object.entries(src).map(([id, p]) => [id, p, p && p.ov && p.ov.arc ? p.ov.arc[arcLb] : 0]).filter(r => r[2] > 0);
+  rows.sort((a, b) => arcLb === "z" ? b[2] - a[2] : a[2] - b[2]);
+  const tabs = abEl("div", "ov-tabs");
+  for (const m of Object.keys(ARC_MODES)) { const b = abEl("button", m === arcLb ? "on" : "", ARC_MODES[m][0]); b.onclick = () => { arcLb = m; arcBoardUi(); }; tabs.append(b); }
+  const list = rows.slice(0, 10).map(([id, p, v], i) => {
+    const r = abEl("div", "ov-rw" + (id === myId ? " me" : ""));
+    r.append(abEl("span", "", `${i + 1}. ${withTitle({ name: p.name || p.ov.n || "player", badge: p.ov.badge, title: p.title }, id)}`), abEl("b", "", arcLb === "z" ? String(v) : (v / 1000).toFixed(1) + "s"));
+    return r;
+  });
+  $("arc-board").replaceChildren(abEl("h3", "", "🏆 Arcade leaderboard"), tabs, ...(list.length ? list : [abEl("p", "", "No scores yet. Be the first!")]));
+}
+$("arc-btn").onclick = () => {
+  $("arc-page").hidden = false; $("arc-page").scrollTop = 0;
+  if (!arc) arcNew("b"); else { arcSize(); arcDraw(); arcHud(); }
+  arcLb = arcMode; arcBoardUi();
+};
+$("arc-close").onclick = () => { $("arc-page").hidden = true; };
+addEventListener("resize", () => { if (arc && !$("arc-page").hidden) { arcSize(); arcDraw(); } });
+
 // ===== news =====
 // To post an update: add an entry at the TOP of NEWS and change NEWS_VERSION to today's date.
-const NEWS_VERSION = "2026-12-21-overhaul";
+const NEWS_VERSION = "2026-12-22-overhaul2";
 const NEWS = [
+  { tab: "OVERHAUL 2", date: "Dec 22, 2026", title: "OVERHAUL 2: Arcade, Shop, Live Events and Treasure", items: [
+    "🕹️ ARCADE: a new button in the bottom bar. Classic Minesweeper (Beginner, Intermediate and Expert) with a timer and your best times, plus ⚡ BLITZ: open as many squares as you can in 90 seconds. Every mode has its own leaderboard, and wins pay coins and pass XP.",
+    "🪙 COINS: earn them from quests, day streaks, pass levels, treasures and the Arcade.",
+    "🛒 SHOP (a tab on the Quests page): 16 name badges that show next to your name on every leaderboard and on your cursor, 4 shop-only themes, 🧊 Streak Freezes that save your day streak if you miss a day, and ⚗️ XP Boosters (double XP for 30 minutes).",
+    "⏰ LIVE EVENTS: every 2 hours from 8 AM to 10 PM, a 20-minute event starts for everyone at once: 💰 Double Points, 🚩 Flag Fever (triple flag points), ✨ XP Frenzy, 🪙 Treasure Hunt (triple treasure coins), or the rare 🌟 Golden Hour (double points AND double XP). A banner at the top shows the time left.",
+    "💎 TREASURE: about 1 in 230 safe squares on the easy, medium, hard and daily maps hides a coin pouch, an XP star, a diamond or a mystery gift. Whoever opens it gets it, and the icon stays on the board.",
+    "📜 3 new quest types (Arcade wins, Blitz scores, treasures), quests now pay 25 coins each, and 12 new titles.",
+    "Rewards now pop up as little notes at the top of the screen, so you see them even with a page open."] },
   { tab: "OVERHAUL", date: "Dec 21, 2026", title: "THE OVERHAUL UPDATE", items: [
     "📜 Daily quests: a new Quests button in the bottom bar. You get 3 quests every day (open tiles, place flags, keep a clean run, play the daily map and more). Each one pays XP, and finishing all three pays a bonus. Don't like one? You get one free swap a day.",
     "🔥 Day streaks: play on days in a row to grow your streak. The daily login bonus gets bigger every day, up to 11 days.",
