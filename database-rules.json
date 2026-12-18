@@ -253,6 +253,48 @@
       "$k": {
         ".write": "auth != null && !root.child('banned').child(auth.uid).exists() && !data.exists()"
       }
+    },
+    "cyc": {
+      "$b": {
+        ".read": true,
+        "cells": {
+          "$cell": {
+            ".write": "auth != null && !root.child('banned').child(auth.uid).exists() && !data.exists()",
+            ".validate": "newData.isNumber()"
+          }
+        },
+        "players": {
+          "$id": {
+            ".write": "(auth != null && !root.child('banned').child(auth.uid).exists() && auth.uid === $id) || (auth != null && auth.token.email === 'realfish@sweeper.example')"
+          }
+        },
+        "owners": {
+          "$cell": {
+            ".write": "auth != null && !root.child('banned').child(auth.uid).exists() && !data.exists()",
+            ".validate": "newData.val() === auth.uid"
+          }
+        },
+        "cursors": {
+          "$id": {
+            ".write": "(auth != null && !root.child('banned').child(auth.uid).exists() && auth.uid === $id) || (auth != null && auth.token.email === 'realfish@sweeper.example')"
+          }
+        }
+      }
+    },
+    "mapcycle": {
+      ".read": true,
+      "$m": {
+        ".write": "auth != null && !root.child('banned').child(auth.uid).exists() && ($m === 'easy' || $m === 'medium') && (auth.token.email === 'realfish@sweeper.example' || (newData.child('t').val() === now && ((!data.exists() && newData.child('n').val() === 2) || (data.exists() && newData.child('n').val() === data.child('n').val() + 1 && now > data.child('t').val() + 900000))))",
+        ".validate": "newData.hasChildren(['n','t'])"
+      }
+    },
+    "maphist": {
+      ".read": true,
+      "$m": {
+        "$k": {
+          ".write": "auth != null && !root.child('banned').child(auth.uid).exists() && !data.exists()"
+        }
+      }
     }
   }
 }

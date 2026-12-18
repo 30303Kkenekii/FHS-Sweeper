@@ -242,12 +242,23 @@ body,.panel,.page,#join .card{transition:background-color 250ms ease,color 250ms
 #toasts{position:fixed;left:50%;top:50px;transform:translateX(-50%);z-index:11;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none;width:max-content;max-width:min(340px,calc(100vw - 16px))}
 .toast{padding:6px 12px;font:bold 13px Tahoma,Verdana,sans-serif;background:#c0c0c0;color:#111;border:2px solid;border-color:#fff #000 #000 #fff;border-left:6px solid var(--tc);box-shadow:3px 3px 0 rgba(0,0,0,.35);opacity:0;transform:translateY(-8px) scale(.97);transition:opacity 240ms var(--ease-out),transform 240ms var(--ease-out)}
 .toast.on{opacity:1;transform:none}
-#ev-banner{position:fixed;left:50%;top:8px;z-index:3;pointer-events:none;padding:6px 14px;font:bold 14px "Courier New",monospace;white-space:nowrap;background:#111;color:var(--ec,#facc15);border:2px solid var(--ec,#facc15);box-shadow:0 0 14px var(--ec,#facc15);opacity:0;transform:translate(-50%,-8px);transition:opacity 240ms var(--ease-out),transform 240ms var(--ease-out)}
+/* the live event: a small window like the score box, with an LED timer and a bar that empties as the event runs out */
+#ev-banner{left:50%;top:8px;z-index:3;pointer-events:none;padding:4px 6px 0;white-space:nowrap;opacity:0;transform:translate(-50%,-8px);transition:opacity 240ms var(--ease-out),transform 240ms var(--ease-out)}
 #ev-banner.on{opacity:1;transform:translate(-50%,0)}
+.ev-r{display:flex;align-items:center;gap:7px;font:bold 13px Tahoma,Verdana,sans-serif}
+.ev-tag{background:#000080;color:#fff;font-size:10px;letter-spacing:.06em;padding:2px 5px}
+.ev-tag::before{content:"● ";color:#f87171}
+.ev-w{font:11px Tahoma,Verdana,sans-serif;opacity:.8}
+#ev-time{font:bold 15px "Courier New",monospace;font-variant-numeric:tabular-nums;background:#000;color:var(--ec,#facc15);padding:0 5px;text-shadow:0 0 6px var(--ec,#facc15)}
+.ev-bar{height:4px;margin:4px -6px 0;background:#808080}
+.ev-bar i{display:block;height:100%;background:var(--ec,#facc15);transform-origin:left}
+body[data-custom] .ev-tag{background:var(--accent)}
+@media (max-width:1300px){.ev-w{display:none}} /* keeps the window between the score box and Top scores */
 @media (max-width:600px){
-  #toasts{left:auto;right:6px;top:calc(44px + env(safe-area-inset-top,0px));transform:none;align-items:flex-end;max-width:calc(100vw - 192px)}
+  #toasts{left:auto;right:6px;top:calc(62px + env(safe-area-inset-top,0px));transform:none;align-items:flex-end;max-width:calc(100vw - 192px)}
   .toast{font-size:11px;padding:5px 8px}
-  #ev-banner{left:auto;right:6px;top:calc(6px + env(safe-area-inset-top,0px));max-width:calc(100vw - 192px);white-space:normal;font-size:11px;padding:5px 8px;transform:translateY(-8px)}
+  #ev-banner{left:auto;right:6px;top:calc(6px + env(safe-area-inset-top,0px));box-sizing:border-box;max-width:calc(100vw - 210px);padding:3px 5px 0;transform:translateY(-8px)}
+  .ev-r{flex-wrap:wrap;gap:4px 6px;font-size:11px}.ev-w{display:none}#ev-time{font-size:13px}.ev-bar{margin:3px -5px 0}
   #ev-banner.on{transform:none}
 }
 @media (prefers-reduced-motion:reduce){ /* fades only */
@@ -268,6 +279,31 @@ body,.panel,.page,#join .card{transition:background-color 250ms ease,color 250ms
 #news-page:not([hidden]) .entry{animation:panel-in 260ms var(--ease-out) backwards;animation-delay:calc(var(--i) * 70ms + 60ms)}
 .snow.up{top:auto;bottom:-20px;animation-name:spark;animation-timing-function:ease-out}
 @keyframes spark{from{opacity:.9;transform:translateY(0)}to{opacity:0;transform:translateY(-105vh)}}
+/* theme effects: particles and a glow layer that sit over the board but under every panel */
+#tfx{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+#tfx::before{content:"";position:absolute;inset:0;opacity:0}
+.snow.sway{animation-name:sway}
+@keyframes sway{25%{transform:translate(22px,26vh) rotate(80deg)}50%{transform:translate(-16px,52vh) rotate(170deg)}75%{transform:translate(20px,78vh) rotate(260deg)}to{transform:translate(0,105vh) rotate(350deg)}}
+.snow.twinkle{opacity:0;animation-name:twinkle;animation-timing-function:ease-in-out}
+@keyframes twinkle{0%,100%{opacity:0;transform:scale(.4)}50%{opacity:.85;transform:scale(1)}}
+.snow.rain{font-family:"Courier New",monospace;opacity:.5;animation-name:rain}
+@keyframes rain{to{transform:translateY(105vh)}}
+.snow.drift{left:-20px;opacity:.6;animation-name:drift}
+@keyframes drift{to{transform:translate(105vw,6vh)}}
+body:is([data-theme=inferno],[data-theme=volcano],[data-theme=ember],[data-theme=redline],[data-theme=sunset2],[data-theme=solarflare]) #tfx::before{background:radial-gradient(ellipse 75% 45% at 50% 105%,#f9731638,transparent 70%);animation:tg-pulse 3.2s ease-in-out infinite alternate}
+body:is([data-theme=aurora],[data-theme=aurora2],[data-theme=lagoon],[data-theme=jade]) #tfx::before{inset:-10% -60% 55% -60%;background:linear-gradient(100deg,transparent 20%,#5eead42e 35%,#a3e63522 45%,#22d3ee28 55%,transparent 70%);animation:tg-sway 14s ease-in-out infinite alternate}
+body:is([data-theme=neonpulse],[data-theme=neon],[data-theme=blueprint]) #tfx::before{box-shadow:inset 0 0 90px color-mix(in srgb,var(--accent) 45%,transparent);animation:tg-pulse 1.6s ease-in-out infinite alternate}
+body:is([data-theme=casino],[data-theme=gold],[data-theme=royal],[data-theme=platinum],[data-theme=copper]) #tfx::before{inset:0 -20%;background:linear-gradient(105deg,transparent 44%,#ffffff40 50%,transparent 56%);animation:tg-sweep 7s cubic-bezier(.23,1,.32,1) infinite}
+body:is([data-theme=void],[data-theme=abyss],[data-theme=starfield],[data-theme=cosmic],[data-theme=midnight],[data-theme=supernova],[data-theme=obsidian]) #tfx::before{background:radial-gradient(ellipse at center,transparent 55%,#00000066);opacity:1}
+body[data-theme=matrix] #tfx::before{background:repeating-linear-gradient(0deg,transparent 0 2px,#00ff410f 2px 3px);opacity:1}
+body:is([data-theme=frost],[data-theme=glacier],[data-theme=arctic],[data-theme=xmas]) #tfx::before{box-shadow:inset 0 0 70px #e0f2fe88;opacity:1}
+body:is([data-theme=prism],[data-theme=bubblegum],[data-theme=candy]) #tfx::before{inset:-50%;background:conic-gradient(#f0abfc14,#93c5fd14,#86efac14,#fde04714,#fca5a514,#f0abfc14);opacity:1;animation:tg-spin 30s linear infinite}
+@keyframes tg-pulse{from{opacity:.4}to{opacity:1}}
+@keyframes tg-sway{from{opacity:.55;transform:translateX(-12%)}to{opacity:1;transform:translateX(12%)}}
+@keyframes tg-sweep{0%,70%{opacity:1;transform:translateX(-70%)}to{opacity:1;transform:translateX(70%)}}
+@keyframes tg-spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){#tfx::before{animation:none!important;opacity:.7!important}}
+body.lq #tfx::before{animation:none!important}
 @media (prefers-reduced-motion:reduce){
   @keyframes btn-in{from{opacity:0}}
   @keyframes badge{from{opacity:.4}}
@@ -615,6 +651,20 @@ body.chat-open #abar{display:none}
 #rb-detail{text-align:left;max-width:640px;min-height:104px;margin:8px auto;padding:10px 14px;background:rgba(127,127,127,.14);border:2px solid;border-color:rgba(255,255,255,.55) rgba(0,0,0,.35) rgba(0,0,0,.35) rgba(255,255,255,.55);line-height:1.5}
 #rb-detail button{margin-top:6px;padding:6px 14px}
 #rb-detail .need{opacity:.85}
+/* player profile cards: click a name in Top scores or the Arcade leaderboard */
+#prof{position:fixed;inset:0;z-index:6;display:grid;place-items:center;background:rgba(0,0,0,.45);padding:14px}
+#prof[hidden]{display:none}
+#prof .panel{position:relative;width:min(340px,100%);box-sizing:border-box;text-align:left;padding:14px;animation:panel-in 200ms var(--ease-out)}
+#prof h3{margin:0 30px 2px 0;font:bold 20px "Courier New",monospace;overflow-wrap:anywhere}
+#prof p{margin:0;font-size:13px}
+#prof-x{position:absolute;top:6px;right:6px;padding:2px 8px}
+.pf-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;margin-top:10px}
+.pf-grid div{background:rgba(127,127,127,.14);border:2px solid;border-color:rgba(0,0,0,.25) rgba(255,255,255,.5) rgba(255,255,255,.5) rgba(0,0,0,.25);padding:4px 6px;min-width:0}
+.pf-grid b{display:block;font:bold 15px "Courier New",monospace;overflow:hidden;text-overflow:ellipsis}
+.pf-grid small{font-size:10px;line-height:1.1;display:block}
+.pf-sec{margin:10px 0 0;font:bold 11px Tahoma,sans-serif;letter-spacing:.05em;opacity:.75}
+#board .row[data-id],#arc-board .ov-rw[data-id]{cursor:pointer}
+@media (hover:hover) and (pointer:fine){#board .row[data-id]:hover,#arc-board .ov-rw[data-id]:hover{background:rgba(127,127,127,.22)}}
 #rb-modal{position:fixed;inset:0;z-index:6;display:grid;place-items:center;background:rgba(0,0,0,.55);padding:14px}
 #rb-modal[hidden]{display:none}
 #rb-modal:not([hidden]){animation:rb-fade 180ms var(--ease-out)}
@@ -717,7 +767,8 @@ body.lq #rush-glow{animation:none!important}
 </head>
 <body>
 <canvas id="c"></canvas>
-<div id="ev-banner" aria-live="polite"></div><div id="toasts" aria-live="polite"></div>
+<div id="tfx" aria-hidden="true"></div>
+<div id="ev-banner" class="panel"><div class="ev-r"><span class="ev-tag">LIVE</span><span id="ev-name"></span><span class="ev-w" id="ev-what"></span><b id="ev-time"></b></div><div class="ev-bar"><i id="ev-fill"></i></div></div><div id="toasts" aria-live="polite"></div>
 <div id="who" hidden></div>
 <button id="swap" title="Press Q">⛏️ DIG (Q)</button>
 <div id="chat" class="panel" hidden>
@@ -775,7 +826,7 @@ body.lq #rush-glow{animation:none!important}
   <div id="ab-tip" role="tooltip"></div>
   <div class="ab-sec">UPGRADE ULTIMATES <span id="ult-info"></span></div><small>Fill the meter by playing well, then press R. Learn or upgrade an ultimate here (3 skill points each), and equip it in your loadout at the top.</small><div id="ab-ults"></div>
   <div class="ab-sec">UPGRADE ACTIVE ABILITIES <span id="act-eq"></span></div><small>Upgrades cost 2 skill points and change the skin. Equip them in your loadout at the top, then use them with the buttons or the number keys.</small><div id="ab-actives"></div>
-  <div class="ab-sec">WEEKLY MISSIONS <span id="ms-info"></span></div><div id="ab-missions"></div>
+  <div class="ab-sec">MISSIONS <span id="ms-info"></span></div><div id="ab-missions"></div>
   <div class="ab-sec">YOUR ABILITIES</div><div id="ab-active"></div>
   <div class="ab-sec">REWARDS (ability-map points earned, all weeks)</div><div id="ab-rewards"></div>
   <div class="ab-sec">POWER-UPS HIDDEN ON THE MAP</div><div id="ab-pus"></div>
@@ -819,7 +870,7 @@ body.lq #rush-glow{animation:none!important}
 </div></div>
 <div id="arc-page" class="page" hidden><div class="wrap">
   <h2>🕹️ Arcade</h2><p><small>Classic Minesweeper and Blitz, just for you. Best times go on the Arcade leaderboard, and wins pay coins and pass XP.</small></p>
-  <div id="arc-modes" class="ov-tabs" role="tablist"><button data-m="b">Beginner</button><button data-m="i">Intermediate</button><button data-m="e">Expert</button><button data-m="z">⚡ Blitz</button></div>
+  <div id="arc-modes" class="ov-tabs" role="tablist"><button data-m="b">Beginner</button><button data-m="i">Intermediate</button><button data-m="e">Expert</button><button data-m="z">⚡ Blitz</button><button data-m="d">📅 Daily</button></div>
   <div id="arc-top"><b id="arc-hud-l"></b><button id="arc-face" aria-label="New game">🙂</button><b id="arc-hud-r"></b></div>
   <div id="arc-scroll"><canvas id="arc-cv"></canvas></div>
   <p id="arc-msg"></p>
@@ -851,6 +902,7 @@ body.lq #rush-glow{animation:none!important}
 </div></div>
 <div id="duel-hud" hidden><span id="dh-me"></span><span id="dh-list" hidden></span><b id="dh-t"></b><span id="dh-op"></span></div>
 <div id="duel-count" hidden></div>
+<div id="prof" hidden><div class="panel" role="dialog" aria-modal="true" aria-labelledby="prof-name"><button id="prof-x" aria-label="Close">✕</button><div id="prof-body"></div></div></div>
 <div id="cy-over" hidden><div class="cy-card"><h2 id="cy-over-t"></h2><p id="cy-over-s"></p><p><b id="cy-over-n"></b></p><p id="cy-over-c"></p></div></div>
 <div id="cy-pay" class="page" hidden><div class="wrap"><h2 id="cy-pay-t"></h2><p id="cy-pay-s"></p><p class="cy-e" id="cy-pay-e"></p><button id="cy-pay-ok">Start the new map</button></div></div>
 <div id="duel-lobby" class="page" hidden><div class="wrap">
@@ -904,11 +956,17 @@ const FIREBASE_CONFIG = {
   measurementId: "G-ED79B09GDQ"
 };
 // maps: add ?map=easy, ?map=medium or ?map=hard to the link
-const MAPS = {
+const BASE_MAPS = { // the first board of each map (their players still count toward your lifetime totals)
   easy:   { size: 100, seed: 11111, board: "easy1" },
   medium: { size: 250, seed: 22222, board: "medium1" },
   hard:   { size: 500, seed: 30303, board: "board2" }, // your original map
 };
+// easy and medium reset when completed: map #1 is easy1/medium1, then cyc/easy-2, cyc/easy-3... each with a new seed
+const MAP_CYC = window.__MAP_CYC || {};
+const mcN = m => Math.max(1, ((MAP_CYC[m] || {}).n) | 0);
+const mcMap = (m, n) => n <= 1 ? { ...BASE_MAPS[m] } : { size: BASE_MAPS[m].size, seed: BASE_MAPS[m].seed + n * 7919, board: `cyc/${m}-${n}` };
+const MAPS = { easy: mcMap("easy", mcN("easy")), medium: mcMap("medium", mcN("medium")), hard: { ...BASE_MAPS.hard } };
+const mapLabel = m => m === "easy" || m === "medium" ? `${m[0].toUpperCase() + m.slice(1)} #${mcN(m)}` : "";
 // the daily challenge: a small shared board that changes every day
 const today = new Date();
 const DAY = [today.getFullYear(), today.getMonth() + 1, today.getDate()].map(n => String(n).padStart(2, "0")).join("-");
@@ -945,6 +1003,8 @@ const asked = new URLSearchParams(location.search).get("map");
 const MAP = Object.hasOwn(MAPS, asked) ? asked : "hard";
 const { size: SIZE, seed: SEED, board: BOARD } = MAPS[MAP];
 const AB_ON = MAP === "ability";
+const MC_ON = MAP === "easy" || MAP === "medium", MC_N = MC_ON ? mcN(MAP) : 0;
+const MC_LIVE = MC_ON && MC_N > 1; // a numbered board: its stats are also kept in board2/players/<you>/lifetimeMaps
 const DUEL_ON = MAP === "duel", DUEL_LIVE = DUEL_ON && DUEL_OK;
 var duelStats = {}, dOff = 0;
 // ===== ability map data =====
@@ -1016,7 +1076,7 @@ const ABILITIES = [
   ["qallin", "gamble", "All In", "🃏", 1, ["qhot", 2], 2, 1, () => "QTEs come 2× as often, Perfect hits count double for Hot Hand and pay +50%, and a miss costs 20% of your Rush", "Everything on the table.", { ult: true, req2: ["qnet", 2] }],
 ].map(([id, br, name, icon, max, req, r, c, fx, flavor, x = {}]) => ({ id, br, name, icon, max, req, r, c, fx, flavor, ...x }));
 const ABIL = Object.fromEntries(ABILITIES.map(a => [a.id, a]));
-// your abilities this week (saved in your player record on this week's board)
+// your abilities on this ability map (saved in your player record on its board)
 let abState = { abil: {}, sp: 0, dUsed: 0 };
 const lv = id => AB_ON ? abState.abil[id] || 0 : 0;
 let abReady = false, freePass = false, warpNext = false;
@@ -1089,7 +1149,9 @@ AB_REWARDS.push(
   [150000, "Trident flag + the “Overlord” title"],
   [500000, "the “Grindset” title"]);
 AB_REWARDS.sort((a, b) => a[0] - b[0]);
-const AB_DIV = 10; // 1 / AB_DIV of your ability-map points count toward your account total
+const AB_DIV = 10; // the old flat rate (1 / AB_DIV), still used to keep unlocks earned before the curve
+// ability-map points toward your account total: 1/10 up to 50,000, then a slow log curve (1.5 billion -> about 56,500)
+const abCredit = x => x <= 5e4 ? x / AB_DIV : 5e4 / AB_DIV * (1 + Math.log(x / 5e4));
 const shield = () => SHIELD - 3 * lv("bastion"); // flags in a row for a shield (25 off the ability map)
 let abLoadTimer = 0;
 const DENSITY = 0.16;    // fraction of mines
@@ -1875,7 +1937,7 @@ function abNode(a) {
 function abRenderTree() {
   const stats = allStats();
   $("ab-sp").textContent = `✦ ${abState.sp} skill point${abState.sp === 1 ? "" : "s"}`;
-  $("ab-info").textContent = `Resets in ${resetIn()} · ${abState.dUsed} draft${abState.dUsed === 1 ? "" : "s"} used`;
+  $("ab-info").textContent = `Map #${AB_N} · ${abState.dUsed} draft${abState.dUsed === 1 ? "" : "s"} used`;
   $("ab-draft-go").hidden = !abPending();
   const box = $("ab-branches");
   box.replaceChildren(...Object.entries(AB_BRANCHES).map(([br, [label, color]], i) => {
@@ -2715,7 +2777,7 @@ function ctMax(k, v) { if (v > getCt(k)) { abState.ct = { ...(abState.ct || {}),
 function flushCt() { if (!ctDirty || !AB_ON || !abReady) return; ctDirty = false; ctAt = performance.now(); abCommit(); }
 addEventListener("pagehide", flushCt);
 
-// lifetime counters that survive the weekly reset (missions done, ultimates fired, actives used)
+// lifetime counters that survive the map reset (missions done, ultimates fired, actives used)
 function lifeAdd(k, n = 1) {
   if (!AB_ON) return;
   if (ref) {
@@ -2997,7 +3059,7 @@ function abRenderUlts() {
   }));
 }
 
-// ----- weekly missions -----
+// ----- missions (a new set every Monday) -----
 const MISSIONS = [ // id, text, how far you are, targets (easy, medium, hard), skill points
   ["flags", n => `Place ${n} correct flags`, () => myStats().flags, [90, 140, 200], 2],
   ["tiles", n => `Open ${n} tiles`, () => myStats().tiles, [500, 800, 1200], 2],
@@ -3033,7 +3095,7 @@ function missionCheck() {
 }
 function abRenderMissions() {
   const ms = missionsNow(), done = ms.filter(m => (abState.mc || {})[m.id]).length;
-  $("ms-info").textContent = `· ${done} / ${ms.length} done · resets in ${resetIn()}`;
+  $("ms-info").textContent = `· ${done} / ${ms.length} done · new missions in ${resetIn()}`;
   $("ab-missions").replaceChildren(...ms.map(m => {
     const ok = !!(abState.mc || {})[m.id], have = Math.min(m.target, Math.max(0, Math.floor(m.get()))), row = abEl("div", "ab-rw" + (ok ? " done" : "")), left = abEl("div");
     left.append(abEl("span", "", `${ok ? "✅" : ["🟢", "🟡", "🔴"][m.tier]} ${m.text} · +${m.reward} ✦`));
@@ -3194,7 +3256,7 @@ const RB_NODES = [
   ["sparks", "growth", "Spark of Insight", "💡", 8, [["swift", 2]], 2, 2, 2, 1, l => `a skill point every ${40 - 2 * l} flags you place instead of 40`, "Ideas come faster."],
   ["headstart", "growth", "Head Start", "🏁", 8, [["sparks", 2]], 3, 1, 3, 2, l => `start every run with ${2 * l} skill points`, "Skip the slow part."],
   ["keeper", "growth", "Keepsake", "🧳", 5, [["swift", 4]], 3, 3, 4, 3, l => `keep your best passive at up to level ${l} when you rebirth`, "Take one thing with you."],
-  ["tithe", "growth", "Tithe", "📜", 3, [["headstart", 2]], 4, 0, 4, 3, l => `weekly missions pay +${l} skill point${l > 1 ? "s" : ""}`, "The work pays more."],
+  ["tithe", "growth", "Tithe", "📜", 3, [["headstart", 2]], 4, 0, 4, 3, l => `missions pay +${l} skill point${l > 1 ? "s" : ""}`, "The work pays more."],
   ["mass", "growth", "Mass Production", "🏭", 5, [["headstart", 3], ["keeper", 2]], 4, 2, 6, 4, l => `${6 * l}% chance a draft pick upgrades twice`, "Two for one."],
   ["well", "growth", "Wellspring", "⛲", 5, [["mass", 3]], 5, 2, 8, 5, l => `drafts offer ${(l + 1) >> 1} more choice${(l + 1) >> 1 > 1 ? "s" : ""}`, "So many options."],
   ["edu", "growth", "Prodigy", "🎓", 1, [["keeper", 3], ["mass", 2]], 5, 3, 40, 0, () => "capstone upgrades and ultimates cost 1 less skill point", "A natural."],
@@ -3747,6 +3809,11 @@ function save(changes, points, flags, note = "", wrongFlag = false) {
     const opened = Object.keys(changes).filter(k => changes[k] === OPEN);
     ref.update(up).then(() => {
       trFound(opened); // treasures are paid only once the board has taken your dig
+      if (MC_LIVE) { // numbered boards reset too, so keep their totals on your account
+        const inc = firebase.database.ServerValue.increment;
+        firebase.database().ref(`board2/players/${myId}/lifetimeMaps`).update({ earned: inc(gain), score: inc(points), flags: inc(flags), booms: inc(booms), tiles: inc(tiles) })
+          .then(() => { clearTimeout(dailyLoadT); dailyLoadT = setTimeout(loadOthers, 12000); }).catch(() => {});
+      }
       if (MAP !== "daily") return; // daily boards reset, so keep lifetime totals on your account (only once the dig was accepted)
       const inc = firebase.database.ServerValue.increment;
       firebase.database().ref(`board2/players/${myId}/lifetimeDaily`).update({ earned: inc(gain), flags: inc(flags), booms: inc(booms), tiles: inc(tiles) })
@@ -4087,8 +4154,8 @@ function isFirst() { // top score on any map
 const others = {}; // leaderboards of the other two maps
 async function loadOthers() {
   try { await duelLoadStats(); } catch (e) {}
-  for (const m of Object.values(MAPS)) {
-    if (m.board === BOARD || m === MAPS.daily || m === MAPS.ability || m === MAPS.duel) continue;
+  for (const m of Object.values(BASE_MAPS)) { // numbered easy/medium boards count through lifetimeMaps instead
+    if (m.board === BOARD) continue;
     try {
       others[m.board] = (ref ? (await firebase.database().ref(m.board + "/players").get()).val()
         : load(m.board + m.seed + "p", {})) || {};
@@ -4098,7 +4165,7 @@ async function loadOthers() {
 // your totals across every map (best TPM is the highest of them)
 function allStats() { // lifetime totals across every map, dailies included
   const keys = ["score", "earned", "flags", "booms", "tiles"], total = myStats();
-  if (MAP === "daily" || AB_ON) for (const k of keys) total[k] = 0; // already in the lifetime totals
+  if (MAP === "daily" || AB_ON || MC_LIVE) for (const k of keys) total[k] = 0; // already in the lifetime totals
   for (const list of Object.values(others)) {
     const p = list[myId] || {};
     for (const k of keys) total[k] += (k === "earned" ? Math.max(p.earned || 0, p.score || 0) : p[k]) || 0;
@@ -4106,16 +4173,22 @@ function allStats() { // lifetime totals across every map, dailies included
   }
   const hard = (MAP === "hard" ? players[myId] : (others.board2 || {})[myId]) || {};
   for (const [k, v] of Object.entries(hard.lifetimeDaily || {})) total[k] = (total[k] || 0) + v;
+  for (const [k, v] of Object.entries(hard.lifetimeMaps || {})) total[k] = (total[k] || 0) + v;
   total.daily = ref ? hard.daily || 0 : load("msDaily", 0);
-  // the ability map counts a tenth of its score toward your total (every week, all added up)
+  // the ability map counts toward your total on a curve (abCredit), so its huge multipliers can't swamp the other maps
   const la = ref ? hard.lifetimeAbility || {} : load("msLA", {}), S = ref ? abSession : {};
   for (const k of ["flags", "booms", "tiles"]) total[k] += (la[k] || 0) + (S[k] || 0);
-  total.score += Math.round(((la.score || 0) + (S.score || 0)) / AB_DIV);
-  total.earned += Math.round(((la.earned || 0) + (S.earned || 0)) / AB_DIV);
-  total.abil = (la.earned || 0) + (S.earned || 0);
+  const abE = (la.earned || 0) + (S.earned || 0), base = total.earned;
+  total.score += Math.round(abCredit((la.score || 0) + (S.score || 0)));
+  total.earned += Math.round(abCredit(abE));
+  total.abil = abE;
+  total.shown = total.earned; // the honest number, for the Account page
+  if (OV && OV.legA == null && (!ref || (MAP === "hard" ? !!players[myId] : !!others.board2))) { OV.legA = abE; ovLater(); } // snapshot once
+  if (OV && OV.legA > 0) total.earned = Math.max(total.earned, base + Math.round(Math.min(abE, OV.legA) / AB_DIV)); // unlocks you had before the change stay
   total.miss = (la.miss || 0) + (S.miss || 0); total.ults = (la.ults || 0) + (S.ults || 0); total.acts = (la.acts || 0) + (S.acts || 0); total.curls = (la.curls || 0) + (S.curls || 0); total.qperf = (la.qperf || 0) + (S.qperf || 0); total.qtes = (la.qtes || 0) + (S.qtes || 0); total.duelW = (duelStats && duelStats.w) | 0; total.duelBest = (duelStats && duelStats.best) | 0; total.duelFw = (duelStats && duelStats.fw) | 0; total.duelTw = (duelStats && duelStats.tw) | 0; total.rebirths = rb ? rb.n : 0;
   total.quests = OV ? OV.quests | 0 : 0; total.login = OV ? OV.best | 0 : 0; total.plv = OV ? ovLevel().lv : 1;
   total.arcW = OV ? OV.arcW | 0 : 0; total.ew = OV ? OV.ew | 0 : 0; total.blitz = OV && OV.arc ? OV.arc.z | 0 : 0; total.tres = OV ? OV.tres | 0 : 0; total.coinsT = OV ? OV.coinsT | 0 : 0;
+  total.adw = OV ? OV.adw | 0 : 0; total.fin = OV ? OV.fin | 0 : 0; total.mcp = OV ? OV.mcp | 0 : 0;
   return total;
 }
 const unlocked = type => !!UNLOCKS[type] && UNLOCKS[type].ok(allStats());
@@ -4163,14 +4236,14 @@ const ACHIEVEMENTS = [
   { title: "Grandmaster", how: "Earn 40,000 points on the ability map", ok: p => p.abil >= 40000 },
   { title: "Ascended", how: "Earn 100,000 points on the ability map", ok: p => p.abil >= 100000 },
   { title: "Apex", how: "Earn 250,000 points on the ability map", ok: p => p.abil >= 250000 },
-  { title: "Contractor", how: "Complete 3 weekly missions", ok: p => p.miss >= 3 },
-  { title: "Operative", how: "Complete 12 weekly missions", ok: p => p.miss >= 12 },
+  { title: "Contractor", how: "Complete 3 ability missions", ok: p => p.miss >= 3 },
+  { title: "Operative", how: "Complete 12 ability missions", ok: p => p.miss >= 12 },
   { title: "Finisher", how: "Fire 10 ultimates", ok: p => p.ults >= 10 },
   { title: "Warlord", how: "Fire 50 ultimates", ok: p => p.ults >= 50 },
   { title: "Spellslinger", how: "Earn 2,500 points on the ability map", ok: p => p.abil >= 2500 },
   { title: "Build Crafter", how: "Earn 6,000 points on the ability map", ok: p => p.abil >= 6000 },
   { title: "Curler", how: "Use 250 active abilities", ok: p => p.acts >= 250 },
-  { title: "Mission Control", how: "Complete 12 weekly missions", ok: p => p.miss >= 12 },
+  { title: "Mission Control", how: "Complete 12 ability missions", ok: p => p.miss >= 12 },
   { title: "Nuclear Option", how: "Fire 25 ultimates", ok: p => p.ults >= 25 },
   { title: "Arcane Engine", how: "Earn 75,000 points on the ability map", ok: p => p.abil >= 75000 },
   { title: "Overlord", how: "Earn 150,000 points on the ability map", ok: p => p.abil >= 150000 },
@@ -4230,6 +4303,12 @@ const ACHIEVEMENTS = [
   { title: "Arcade Legend", how: "Win 100 Arcade games", ok: p => p.arcW >= 100 },
   { title: "Tycoon", how: "Earn 50,000 coins", ok: p => p.coinsT >= 50000 },
   { title: "Blitz God", how: "Score 500 in Blitz", ok: p => p.blitz >= 500 },
+  // OVERHAUL 3: numbered maps and the Daily Arcade
+  { title: "Daily Racer", how: "Clear 3 Daily Arcade boards", ok: p => p.adw >= 3 },
+  { title: "Map Closer", how: "Open the last square of a numbered map", ok: p => p.fin >= 1 },
+  { title: "Season Regular", how: "Get paid for 3 finished numbered maps", ok: p => p.mcp >= 3 },
+  { title: "Daily Champion", how: "Clear 20 Daily Arcade boards", ok: p => p.adw >= 20 },
+  { title: "Season Legend", how: "Get paid for 15 finished numbered maps", ok: p => p.mcp >= 15 },
 ];
 // chosenTitle: "" = newest achievement, "none" = show rank, or an earned title
 let chosenTitle = load("msTitle", "");
@@ -4261,6 +4340,9 @@ const BADGES = [ // [icon, name, price]: bought in the Shop, shown next to your 
   ["⭐", "Star", 100], ["🍕", "Pizza", 120], ["🐸", "Frog", 150], ["🔥", "Fire", 180], ["⚡", "Bolt", 180], ["🎯", "Bullseye", 200],
   ["🍀", "Clover", 220], ["🦊", "Fox", 250], ["🧠", "Big Brain", 300], ["💀", "Skull", 300], ["🚀", "Rocket", 350], ["🌈", "Rainbow", 400],
   ["🐉", "Dragon", 600], ["🦄", "Unicorn", 700], ["💎", "Diamond", 800], ["🏆", "Trophy", 2000],
+  // OVERHAUL 3 (always add new badges at the end: players' saved badges are numbers)
+  ["🍩", "Donut", 120], ["🐱", "Cat", 150], ["🧊", "Ice Cube", 200], ["🎮", "Gamer", 250], ["🎃", "Pumpkin", 250], ["🌙", "Moon", 300],
+  ["👾", "Invader", 350], ["🐙", "Octopus", 400], ["🌋", "Volcano", 500], ["🪐", "Planet", 900], ["🥇", "Gold Medal", 1200], ["🎩", "Top Hat", 1500],
 ];
 const badgeOf = p => { const i = p ? p.badge : null; return Number.isInteger(i) && BADGES[i] ? BADGES[i][0] + " " : ""; }; // only a known badge number, never text from another player
 const withTitle = (p, id) => badgeOf(p) + nameOf(id, p.name) + (p.title ? ` [${p.title}]` : "");
@@ -4550,7 +4632,7 @@ function hud() {
   $("streak-text").textContent = streak >= SH ? "🛡️ Shield ready" : `Flag streak ${streak} / ${SH}` + (streak >= GRACE ? " · 🧯 mercy on" : "");
   const pct = 100 * cleared / safeTotal;
   $("fill").style.transform = `scaleX(${Math.min(1, pct / 100)})`;
-  $("progress").textContent = (cleared === safeTotal ? "🎉 BOARD COMPLETE!" : `${pct.toFixed(3)}% cleared`) +
+  $("progress").textContent = (MC_ON ? mapLabel(MAP) + " · " : "") + (cleared === safeTotal ? "🎉 BOARD COMPLETE!" : `${pct.toFixed(3)}% cleared`) +
     (islands.length ? ` · 🏝️ ${islands.filter(i => i.found).length}/${islands.length} found` : "") +
     (ref ? "" : " · solo mode") + (msg ? " · " + msg : "");
 
@@ -4565,6 +4647,7 @@ function hud() {
   const line = (left, name, right, id) => {
     const row = document.createElement("div");
     row.className = "row" + (id === myId ? " me" : "");
+    if (id) { row.dataset.id = id; row.tabIndex = 0; row.title = "See their profile"; }
     for (const [tag, text] of [["span", left], ["b", name], ["span", right]]) {
       const el = document.createElement(tag);
       el.append(text); // text is added as text, so names cannot inject HTML
@@ -4967,6 +5050,22 @@ const aim = () => tween ? tween.to : [camX, camY, zoom]; // where the camera is 
 $("in").onclick = () => { const [x, y, z] = aim(); flyTo(x, y, clampZoom(z * 1.3), 180); };
 $("out").onclick = () => { const [x, y, z] = aim(); flyTo(x, y, clampZoom(z / 1.3), 180); };
 $("home").onclick = () => flyTo(MID + .5, MID + .5, aim()[2], 380);
+// ambient particles per theme: [characters, how many, motion (fall, sway, up, twinkle, rain, drift), colors, smallest size in px]
+const THEME_FX = {
+  xmas: ["❄", 25, "fall"], arctic: ["❄", 18, "fall"], glacier: ["❄✦", 16, "fall", ["#7dd3fc", "#0ea5e9"]], frost: ["❄", 18, "sway", ["#7dd3fc", "#e0f2fe"]],
+  sakura: ["🌸", 16, "sway"], rosewood: ["❀", 12, "sway", ["#fb7185", "#fecdd3"]], lavender: ["✿", 14, "sway", ["#8b5cf6", "#c4b5fd"]], candy: ["●", 16, "fall", ["#fb7185", "#f9a8d4", "#fde047", "#86efac"]],
+  bubblegum: ["○", 18, "up", ["#ec4899", "#f472b6"]], forest: ["🍃", 12, "sway"], mint: ["•", 16, "up", ["#10b981", "#6ee7b7"]], jade: ["✦", 18, "twinkle", ["#34d399", "#6ee7b7"]],
+  ember: ["•", 22, "up", ["#fb923c"]], inferno: ["•", 30, "up", ["#facc15", "#fb923c", "#ef4444"]], volcano: ["•", 28, "up", ["#ef4444", "#f97316", "#fbbf24"]], redline: ["•", 20, "up", ["#ef4444", "#f97316"]],
+  solarflare: ["✦", 18, "up", ["#fbbf24"]], sunset: ["•", 12, "up", ["#fb923c", "#fdba74"]], sunset2: ["•", 16, "up", ["#fdba74", "#fb7185"]], copper: ["✦", 12, "twinkle", ["#fdba74"]],
+  supernova: ["✦", 24, "fall", ["#67e8f9"]], starfield: ["✦·", 44, "twinkle", ["#e0e7ff", "#a5b4fc", "#ffffff"]], cosmic: ["✦·✧", 36, "twinkle", ["#c4b5fd", "#e0e7ff", "#f0abfc"]],
+  midnight: ["·✦", 28, "twinkle", ["#bfdbfe", "#ffffff"]], void: ["·", 22, "twinkle", ["#f43f5e", "#e4e4e7"]], obsidian: ["◆", 10, "twinkle", ["#fde68a"]],
+  ocean: ["○", 16, "up", ["#0284c7", "#38bdf8"]], abyss: ["○", 22, "up", ["#67e8f9", "#22d3ee"]], lagoon: ["○", 14, "up", ["#14b8a6", "#5eead4"]], coral: ["○", 14, "up", ["#f43f5e", "#fb7185"]],
+  matrix: ["01アカサタナハマヤラ", 26, "rain", ["#4ade80", "#22c55e"]], desert: ["·", 28, "drift", ["#c2410c", "#d4a35f"]],
+  casino: ["♠♥♦♣", 14, "fall", ["#fef3c7", "#f59e0b", "#ef4444"], 16], gold: ["✦", 18, "twinkle", ["#facc15", "#ca8a04"]], royal: ["♛✦", 12, "twinkle", ["#f59e0b", "#fcd34d"]],
+  platinum: ["✦", 14, "twinkle", ["#06b6d4", "#9ca3af"]], prism: ["◆", 16, "fall", ["#f472b6", "#60a5fa", "#4ade80", "#facc15", "#a78bfa"], 12],
+  aurora: ["✦", 10, "twinkle", ["#10b981", "#5eead4"]], aurora2: ["✦·", 22, "twinkle", ["#a3e635", "#5eead4"]], neonpulse: ["+", 16, "twinkle", ["#e879f9", "#22d3ee"]],
+  neon: ["+", 14, "twinkle", ["#22d3ee", "#a5f3fc"]], blueprint: ["+", 18, "twinkle", ["#93c5fd"]], overhaul: ["⚙", 8, "fall", ["#64748b"]],
+};
 function applyTheme(name) {
   themeName = name; T = THEMES[name];
   document.body.dataset.theme = name;
@@ -4975,12 +5074,14 @@ function applyTheme(name) {
   $("theme").textContent = "🎨";
   $("theme").dataset.label = T.label.replace(/^\P{L}+/u, "");
   document.querySelectorAll(".snow").forEach(e => e.remove());
-  const fx = { xmas: ["❄", 25], arctic: ["❄", 18], sakura: ["🌸", 16], ember: ["•", 22, "up"], solarflare: ["✦", 18, "up", "#fbbf24"], supernova: ["✦", 24, "", "#67e8f9"] }[name];
+  const fx = THEME_FX[name];
   if (fx && !LQ) for (let i = 0; i < fx[1]; i++) {
-    const f = document.createElement("div");
-    f.className = "snow" + (fx[2] ? " " + fx[2] : ""); f.textContent = fx[0];
-    f.style.cssText = `left:${Math.random() * 100}vw;font-size:${(fx[2] ? 14 : 8) + Math.random() * 12}px;animation-duration:${7 + Math.random() * 9}s;animation-delay:-${Math.random() * 12}s` + (fx[3] ? ";color:" + fx[3] : fx[2] ? ";color:#fb923c" : "");
-    document.body.append(f);
+    const f = document.createElement("div"), mode = fx[2], ch = [...fx[0]], cols = fx[3];
+    f.className = "snow" + (mode === "fall" ? "" : " " + mode); f.textContent = ch[i % ch.length];
+    const secs = mode === "rain" ? 3 + Math.random() * 4 : mode === "twinkle" ? 2.5 + Math.random() * 4 : 7 + Math.random() * 9;
+    f.style.cssText = (mode === "drift" ? `top:${Math.random() * 100}vh` : `left:${Math.random() * 100}vw` + (mode === "twinkle" ? `;top:${Math.random() * 100}vh` : "")) +
+      `;font-size:${(fx[4] || (mode === "fall" || mode === "sway" ? 8 : 12)) + Math.random() * 12}px;animation-duration:${secs}s;animation-delay:-${Math.random() * 12}s` + (cols ? ";color:" + cols[i % cols.length] : "");
+    $("tfx").append(f);
   }
   if (ready && !REDUCE.matches) cv.animate([{ opacity: .45 }, { opacity: 1 }], { duration: 260, easing: "cubic-bezier(.23,1,.32,1)" });
   overview = null;
@@ -5333,7 +5434,7 @@ if (ref) {
   db.ref("banned").on("value", s => { banned = s.val() || {}; showPeople(); });
   firebase.auth().onAuthStateChanged(() => { if (isAdmin()) db.ref("admins/" + myId).set(true).catch(e => console.error(e)); });
 }
-const ALL_BOARDS = Object.values(MAPS).map(m => m.board);
+const ALL_BOARDS = [...new Set([...Object.values(BASE_MAPS), ...Object.values(MAPS)].map(m => m.board))];
 const failed = e => alert("That didn't work. Check the Firebase rules.\n" + e.message);
 
 async function rename(p) {
@@ -5367,6 +5468,10 @@ async function moveStats(p) {
     if (old.lifetimeDaily || now.lifetimeDaily) {
       merged.lifetimeDaily = {};
       for (const k of ["earned", "flags", "booms", "tiles"]) merged.lifetimeDaily[k] = (old.lifetimeDaily?.[k] || 0) + (now.lifetimeDaily?.[k] || 0);
+    }
+    if (old.lifetimeMaps || now.lifetimeMaps) {
+      merged.lifetimeMaps = {};
+      for (const k of ["earned", "score", "flags", "booms", "tiles"]) merged.lifetimeMaps[k] = (old.lifetimeMaps?.[k] || 0) + (now.lifetimeMaps?.[k] || 0);
     }
     if (old.lifetimeAbility || now.lifetimeAbility) {
       merged.lifetimeAbility = {};
@@ -5436,7 +5541,7 @@ $("rename-save").onclick = async () => {
 };
 
 // ===== map dropdown and account page =====
-$("streak-text").insertAdjacentHTML("afterend", '<div id="map-head">Map</div><select id="map-pick"><option value="easy">Easy map</option><option value="medium">Medium map</option><option value="hard">Hard map</option><option value="daily">Daily challenge</option><option value="ability">Ability map (weekly)</option><option value="duel">⚔️ Duels</option></select>');
+$("streak-text").insertAdjacentHTML("afterend", '<div id="map-head">Map</div><select id="map-pick"><option value="easy">Easy map #' + mcN("easy") + '</option><option value="medium">Medium map #' + mcN("medium") + '</option><option value="hard">Hard map</option><option value="daily">Daily challenge</option><option value="ability">Ability map #' + AB_N + '</option><option value="duel">⚔️ Duels</option></select>');
 $("map-pick").value = MAP;
 $("map-pick").onchange = () => {
   try { sessionStorage.setItem("msAuto", "1"); } catch (e) {}
@@ -5450,11 +5555,11 @@ custom.append($("colors"), $("flags"), heading("Theme"), $("theme"), $("themes")
 $("play").before(custom);
 $("maps").hidden = true;
 // the unlock rules are written as text, so read the number and the stat out of them
-const STAT_WORD = { earned: "points earned", flags: "flags", tiles: "tiles opened", booms: "mines hit", tpm: "tiles per minute", daily: "dailies", abil: "ability-map points", miss: "missions done", ults: "ultimates fired", curls: "Curling Bombs thrown", qperf: "Perfect QTEs", qtes: "QTEs played", duelW: "duels won", duelBest: "best duel win streak", acts: "abilities used", rebirths: "rebirths", quests: "daily quests done", login: "days in a row (best)", plv: "Overhaul Pass level", arcW: "Arcade wins", ew: "Expert wins", blitz: "best Blitz score", tres: "treasures found", coinsT: "coins earned" };
+const STAT_WORD = { earned: "points earned", flags: "flags", tiles: "tiles opened", booms: "mines hit", tpm: "tiles per minute", daily: "dailies", abil: "ability-map points", miss: "missions done", ults: "ultimates fired", curls: "Curling Bombs thrown", qperf: "Perfect QTEs", qtes: "QTEs played", duelW: "duels won", duelBest: "best duel win streak", acts: "abilities used", rebirths: "rebirths", quests: "daily quests done", login: "days in a row (best)", plv: "Overhaul Pass level", arcW: "Arcade wins", ew: "Expert wins", blitz: "best Blitz score", tres: "treasures found", coinsT: "coins earned", adw: "Daily Arcade wins", mcp: "numbered maps paid" };
 function needOf(how) {
   if (/Free|Be #1/.test(how)) return null;
   const num = Number(((how.match(/[\d,]+/) || ["1"])[0]).replace(/,/g, "")) || 1;
-  const st = /expert game/i.test(how) ? "ew" : /arcade game/i.test(how) ? "arcW" : /in blitz/i.test(how) ? "blitz" : /treasure/i.test(how) ? "tres" : /coins/i.test(how) ? "coinsT" : /quest/i.test(how) ? "quests" : /days in a row/i.test(how) ? "login" : /pass level/i.test(how) ? "plv" : /perfect qte/i.test(how) ? "qperf" : /duels? in a row/i.test(how) ? "duelBest" : /\bduels?\b/i.test(how) ? "duelW" : /curling bomb/i.test(how) ? "curls" : /rebirth/i.test(how) ? "rebirths" : /mission/i.test(how) ? "miss" : /ultimate/i.test(how) ? "ults" : /active abilit/i.test(how) ? "acts" : /ability/i.test(how) ? "abil" : /mine/i.test(how) ? "booms"
+  const st = /daily arcade/i.test(how) ? "adw" : /finished numbered/i.test(how) ? "mcp" : /expert game/i.test(how) ? "ew" : /arcade game/i.test(how) ? "arcW" : /in blitz/i.test(how) ? "blitz" : /treasure/i.test(how) ? "tres" : /coins/i.test(how) ? "coinsT" : /quest/i.test(how) ? "quests" : /days in a row/i.test(how) ? "login" : /pass level/i.test(how) ? "plv" : /perfect qte/i.test(how) ? "qperf" : /duels? in a row/i.test(how) ? "duelBest" : /\bduels?\b/i.test(how) ? "duelW" : /curling bomb/i.test(how) ? "curls" : /rebirth/i.test(how) ? "rebirths" : /mission/i.test(how) ? "miss" : /ultimate/i.test(how) ? "ults" : /active abilit/i.test(how) ? "acts" : /ability/i.test(how) ? "abil" : /mine/i.test(how) ? "booms"
     : /tile/i.test(how) ? "tiles" : /TPM/i.test(how) ? "tpm" : /flag/i.test(how) ? "flags" : /daily|dailies/i.test(how) ? "daily" : /earn/i.test(how) ? "earned" : null;
   return st ? [st, num] : null;
 }
@@ -5474,8 +5579,10 @@ function showProgress() {
   for (const o of left) { const k = o.name; if (seen.has(k)) continue; seen.add(k); next.push(o); if (next.length >= 5) break; }
   const box = $("prog"), stat = (v, l) => { const d = document.createElement("div"), b = document.createElement("b"); b.textContent = Math.round(v).toLocaleString(); d.append(b, Object.assign(document.createElement("small"), { textContent: l })); return d; };
   const big = document.createElement("div"); big.className = "big";
-  big.append(stat(p.score, "Total score (all maps)"), stat(p.earned, "Points earned (what unlocks use)"));
-  box.replaceChildren(heading("Progress"), big, ...(next.length ? [Object.assign(document.createElement("small"), { textContent: "Closest unlocks" })] : [Object.assign(document.createElement("small"), { textContent: "Everything is unlocked. Nice." })]),
+  big.append(stat(p.score, "Total score (all maps)"), stat(p.shown, "Points earned"));
+  const kept = p.earned > p.shown ? [abEl("small", "", "Ability-map points now count on a curve. Everything you unlocked before stays unlocked.")] : [];
+  if (kept.length) kept[0].style.cssText = "display:block;margin:4px 0 8px";
+  box.replaceChildren(heading("Progress"), big, ...kept, ...(next.length ? [Object.assign(document.createElement("small"), { textContent: "Closest unlocks" })] : [Object.assign(document.createElement("small"), { textContent: "Everything is unlocked. Nice." })]),
     ...next.map(o => {
       const row = document.createElement("div"), l = document.createElement("div"), r = document.createElement("em");
       row.className = "pr"; l.style.flex = "1";
@@ -5581,8 +5688,25 @@ if (ref) {
   db.ref("mutes").on("value", s => { mutes = s.val() || {}; showPeople(); });
   db.ref("words").on("value", s => { extraWords = Object.values(s.val() || {}); });
   if (AB_ON) { db.ref("abcycle").on("value", sn => { const v = sn.val(); if (v && v.n > AB_N) cycleOver(v); }); clearInterval(cyTimer); cyTimer = setInterval(cycleWatch, 3000); }
-  firebase.auth().onAuthStateChanged(() => { $("words-btn").hidden = !isAdmin(); $("wipe-btn").hidden = !isAdmin(); $("next-btn").hidden = !isAdmin() || !AB_ON; });
+  db.ref("mapcycle").on("value", sn => { // keeps the map numbers fresh everywhere, and moves you on when your board is done
+    const v = sn.val() || {};
+    try { localStorage.setItem("msMapCyc", JSON.stringify(v)); } catch (e) {}
+    ["easy", "medium"].forEach((m, i) => { const n = Math.max(1, (v[m] || {}).n | 0); $("map-pick").options[i].textContent = `${m === "easy" ? "Easy" : "Medium"} map #${n}`; });
+    if (MC_ON && v[MAP] && v[MAP].n > MC_N) mapOver(v[MAP]);
+  });
+  if (MC_ON) { clearInterval(cyTimer); cyTimer = setInterval(cycleWatch, 3000); }
+  firebase.auth().onAuthStateChanged(() => { $("words-btn").hidden = !isAdmin(); $("wipe-btn").hidden = !isAdmin(); $("next-btn").hidden = !isAdmin() || !(AB_ON || MC_ON); });
   $("next-btn").onclick = async () => {
+    if (isAdmin() && MC_ON) {
+      if (!confirm(`Complete ${mapLabel(MAP)} right now?\n\nEveryone moves to #${MC_N + 1}, a brand new board. Players are paid coins and XP by how much of this one they opened.`)) return;
+      if (prompt("Type NEXT to confirm") !== "NEXT") return;
+      try {
+        const TS = firebase.database.ServerValue.TIMESTAMP;
+        await db.ref(`maphist/${MAP}/${MC_N}`).set(mcHist("", "the admin", TS)).catch(() => {});
+        await db.ref("mapcycle/" + MAP).set({ n: MC_N + 1, t: TS, by: myId, bn: "the admin" });
+      } catch (e) { failed(e); alert("Couldn't. Publish the new database rules first."); }
+      return;
+    }
     if (!isAdmin() || !AB_ON) return;
     if (!confirm(`Complete map ${AB_N} right now?\n\nEveryone resets (rebirths too) and is paid Glory by how much they opened. The next map is ${abSizeFor(AB_N + 1)} x ${abSizeFor(AB_N + 1)}.`)) return;
     if (prompt("Type NEXT to confirm") !== "NEXT") return;
@@ -5594,7 +5718,7 @@ if (ref) {
   };
   $("wipe-btn").onclick = async () => {
     if (!isAdmin()) return;
-    if (!confirm("Wipe the ability map?\n\nThis deletes THIS WEEK's ability board: every player's abilities, score and cleared squares.")) return;
+    if (!confirm("Wipe the ability map?\n\nThis deletes the current ability board: every player's abilities, score and cleared squares.")) return;
     const full = confirm("Also reset everyone's lifetime ability-map totals (ability points toward unlocks, missions, ultimates) and their Rebirth progress?\n\nOK = reset those too\nCancel = keep them");
     if (prompt("Type WIPE to confirm") !== "WIPE") return;
     try {
@@ -5637,6 +5761,7 @@ const OV_QUESTS = [ // [kind, text, the three sizes a quest can be]
   ["arcade", "Win {n} games in the Arcade (any size)", [1, 2, 3]],
   ["blitz", "Score {n} in one Blitz run", [100, 150, 200]],
   ["treasure", "Find {n} treasures on the main maps", [1, 2, 3]],
+  ["adaily", "Clear today's Daily Arcade board (practice runs count)", [1, 1, 1]],
 ];
 const OV_QXP = 100, OV_ALLXP = 150, OV_QCOIN = 25, OV_ALLCOIN = 50, OV_LVCOIN = 50; // what quests, all three, and a pass level pay
 var OV = null; // your quest state, null until you join
@@ -5644,7 +5769,7 @@ const ovKey = d => [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(n => Str
 const ovDay = () => ovKey(new Date()); // read fresh, so quests roll over at midnight even with the page open
 const ovDayN = s => { const [y, m, d] = s.split("-").map(Number); return Math.round(Date.UTC(y, m - 1, d) / 864e5); };
 const ovFresh = () => ({ day: "", q: [], rr: 0, xp: 0, quests: 0, streak: 0, best: 0, maps: {}, clean: 0, tc: 0, px: 0, seen: "", t: 0,
-  coins: 0, coinsT: 0, inv: {}, badge: -1, frz: 0, boost: 0, arc: {}, arcW: 0, ew: 0, tres: 0, ac: 0, ax: 0, n: "" });
+  coins: 0, coinsT: 0, inv: {}, badge: -1, frz: 0, boost: 0, arc: {}, arcW: 0, ew: 0, tres: 0, ac: 0, ax: 0, n: "", mc: {} });
 const ovNeed = l => 200 + 20 * Math.min(l - 1, 40); // XP to go from level l to l + 1
 function ovLevel(xp = OV ? OV.xp : 0) { let l = 1; while (xp >= ovNeed(l)) { xp -= ovNeed(l); l++; } return { lv: l, into: xp, need: ovNeed(l) }; }
 function ovRnd(seed) { return () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -5718,7 +5843,7 @@ async function ovLogin() {
     if (r && (!o || (r.t | 0) >= (o.t | 0))) o = r;
   } catch (e) { console.warn("quests:", e && e.message); }
   OV = Object.assign(ovFresh(), o || {});
-  for (const k of ["maps", "inv", "arc"]) OV[k] = { ...(OV[k] || {}) };
+  for (const k of ["maps", "inv", "arc", "mc"]) OV[k] = { ...(OV[k] || {}) };
   OV.q = Object.values(OV.q || {}).filter(q => q && q.k);
   if (OV.day && OV.q.length !== 3) OV.q = ovRoll(OV.day);
   OV.n = me.name;
@@ -5726,6 +5851,7 @@ async function ovLogin() {
   $("ov-btn").classList.toggle("fresh", OV.seen !== OV.day);
   ovUi();
   if (myBadge() !== null) save({}, 0, 0); // shows your badge on this map's leaderboard
+  mcPay();
 }
 function ovBump(k, v, best) { // moves every unfinished quest of this kind; best = keep the highest value instead of adding up
   if (!OV || !v) return;
@@ -5745,8 +5871,9 @@ function ovTrack(tiles, flags, gain, booms, streak) { // called by save() for ev
   if (!OV || !joined) return;
   ovNewDay();
   OV.maps[MAP] = 1;
+  if (MC_ON) OV.mc[MAP] = MC_N; // the numbered board you played, paid out once it is completed
   OV.clean = booms ? 0 : OV.clean + tiles;
-  ovBump("tiles", tiles); ovBump("flags", flags); ovBump("gain", AB_ON ? Math.round(gain / AB_DIV) : gain);
+  ovBump("tiles", tiles); ovBump("flags", flags); ovBump("gain", AB_ON ? Math.round(gain / AB_DIV) : gain); // the ability map's points are huge, so a tenth counts here
   ovBump("streak", streak, 1); ovBump("clean", OV.clean, 1); ovBump("maps", Object.keys(OV.maps).length, 1);
   ovBump("daily", MAP === "daily" ? tiles : 0); ovBump("abil", AB_ON ? tiles : 0); ovBump("big", tiles >= 25 ? 1 : 0);
   OV.tc += tiles; // a little XP just for playing: 10 for every 100 tiles, up to 200 a day
@@ -5879,11 +6006,11 @@ addEventListener("keydown", e => { if (e.key === "Escape" && !$("ov-page").hidde
 
 // ===== live events: every 2 hours from 8 AM to 10 PM, a 20 minute event for everyone at once =====
 const EVENTS = [
-  { id: "x2", name: "💰 DOUBLE POINTS", col: "#facc15", what: "every point on the main maps counts twice" },
-  { id: "flag", name: "🚩 FLAG FEVER", col: "#fb923c", what: "correct flags pay triple on the main maps" },
-  { id: "xp", name: "✨ XP FRENZY", col: "#c4b5fd", what: "all pass XP counts double" },
-  { id: "gold", name: "🪙 TREASURE HUNT", col: "#fde047", what: "treasures pay triple coins" },
-  { id: "gh", name: "🌟 GOLDEN HOUR", col: "#f59e0b", what: "double points AND double XP" },
+  { id: "x2", name: "💰 Double Points", col: "#facc15", what: "every point on the main maps counts twice" },
+  { id: "flag", name: "🚩 Flag Fever", col: "#fb923c", what: "correct flags pay triple on the main maps" },
+  { id: "xp", name: "✨ XP Frenzy", col: "#c4b5fd", what: "all pass XP counts double" },
+  { id: "gold", name: "🪙 Treasure Hunt", col: "#fde047", what: "treasures pay triple coins" },
+  { id: "gh", name: "🌟 Golden Hour", col: "#f59e0b", what: "double points AND double XP" },
 ];
 const EV_LEN = 20 * 60000;
 const evClock = () => Date.now() + timeOffset; // the server's clock once you're online, so everyone's event starts together
@@ -5913,7 +6040,11 @@ function evPoints(points, flags) { // called by save(): event bonuses on the poi
 let evCur = "";
 function evTick() {
   const ev = evNow(), id = ev ? ev.id + ev.start : "", b = $("ev-banner");
-  if (ev) { b.textContent = `${ev.name} · ${evFmt(ev.end - evClock())}`; b.style.setProperty("--ec", ev.col); b.title = ev.what; }
+  if (ev) {
+    const left = ev.end - evClock();
+    $("ev-time").textContent = evFmt(left); $("ev-fill").style.transform = `scaleX(${Math.max(0, Math.min(1, left / EV_LEN))})`;
+    if (id !== evCur) { $("ev-name").textContent = ev.name; $("ev-what").textContent = ev.what; b.style.setProperty("--ec", ev.col); }
+  }
   if (id === evCur) return;
   evCur = id;
   const here = !!ev && (EV_MAPS || ev.id === "xp"); // the banner shows only where the event changes something
@@ -5966,7 +6097,10 @@ const ARC_MODES = { // [label, columns, rows, mines, coins, XP]
   i: ["Intermediate", 16, 16, 40, 40, 80],
   e: ["Expert", 30, 16, 99, 100, 200],
   z: ["⚡ Blitz", 16, 16, 52, 0, 0],
+  d: ["📅 Daily", 16, 16, 40, 60, 120], // the same board for everyone today, one scored try
 };
+const arcDay = () => ovKey(new Date(evClock()));
+const arcBest = m => !OV ? 0 : m === "d" ? (OV.arc.dk === arcDay() ? OV.arc.d | 0 : 0) : OV.arc[m];
 const ARC_BLITZ_MS = 90000, ARC_COIN_CAP = 300, ARC_XP_CAP = 500; // Arcade rewards stop for the day at these
 const acv = $("arc-cv"), ag = acv.getContext("2d");
 let arc = null, arcMode = "b", arcFlag = false, arcCell = 24, arcIv = 0, arcPress = -1, arcLb = "b", arcData = null, arcDataAt = 0;
@@ -5975,14 +6109,21 @@ function arcNew(mode = arcMode) {
   const [, w, h, m] = ARC_MODES[mode];
   arc = { w, h, m, mine: new Uint8Array(w * h), st: new Uint8Array(w * h), cnt: new Int8Array(w * h), laid: false, open: 0, flags: 0, t0: 0, ms: 0, over: false, won: false, score: 0, pen: 0, boards: 0, boom: -1 };
   clearInterval(arcIv);
+  if (mode === "d") { // a fixed board: the middle square is always empty and opened for you; the clock starts on your first click
+    arc.dk = arcDay(); arc.counts = !!OV && OV.arc.dt !== arc.dk;
+    arcLay(((h >> 1) * w) + (w >> 1), ovRnd(strHash("arcd|" + arc.dk))); arcOpen(((h >> 1) * w) + (w >> 1));
+  }
   arcSize(); arcDraw(); arcHud(); arcModesUi();
-  arcMsg(mode === "z" ? "⚡ BLITZ: open as many squares as you can in 90 seconds. A mine costs you 5 seconds. Clear the board for +25 and a fresh one." : "Click any square to start. The first click is always safe.");
+  arcMsg(mode === "z" ? "⚡ BLITZ: open as many squares as you can in 90 seconds. A mine costs you 5 seconds. Clear the board for +25 and a fresh one."
+    : mode === "d" ? (arc.counts ? "📅 TODAY'S DAILY: the same board for everyone. You get ONE scored try, and the clock starts on your first click." : OV ? "📅 You've had today's scored try. This run is practice and doesn't count. New board tomorrow!" : "📅 Join the game to post a Daily time.")
+    : "Click any square to start. The first click is always safe.");
 }
 function arcAround(i, f) { const { w, h } = arc, x = i % w, y = (i / w) | 0; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { if (!dx && !dy) continue; const a = x + dx, b = y + dy; if (a >= 0 && b >= 0 && a < w && b < h) f(b * w + a); } }
-function arcLay(first) { // the mines go down after your first click, never on or next to it
+function arcLay(first, rnd) { // the mines go down after your first click, never on or next to it (rnd: a seeded board)
   const { w, h } = arc, fx = first % w, fy = (first / w) | 0, spots = [];
   for (let i = 0; i < w * h; i++) if (Math.abs(i % w - fx) > 1 || Math.abs(((i / w) | 0) - fy) > 1) spots.push(i);
-  shuffle(spots);
+  if (rnd) for (let i = spots.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [spots[i], spots[j]] = [spots[j], spots[i]]; }
+  else shuffle(spots);
   arc.mine.fill(0);
   for (let k = 0; k < arc.m; k++) arc.mine[spots[k]] = 1;
   for (let i = 0; i < w * h; i++) { let n = 0; arcAround(i, j => { n += arc.mine[j]; }); arc.cnt[i] = n; }
@@ -6011,7 +6152,11 @@ function arcClick(i, flag) {
     arcDraw(); arcHud(); return;
   }
   if (arc.st[i] === 2) return;
-  if (!arc.laid) { arcLay(i); if (!arc.t0) { arc.t0 = arcNow(); clearInterval(arcIv); arcIv = setInterval(arcTick, 100); } }
+  if (!arc.laid) arcLay(i);
+  if (!arc.t0) {
+    arc.t0 = arcNow(); clearInterval(arcIv); arcIv = setInterval(arcTick, 100);
+    if (arcMode === "d" && arc.counts) { OV.arc.dt = arc.dk; ovLater(); } // your scored try starts now, even if you reload
+  }
   let ok = true;
   const before = arc.open;
   if (arc.st[i] === 1) { // a number with that many flags around it opens the rest
@@ -6029,7 +6174,7 @@ function arcBoom() {
   if (arcMode === "z") { arc.pen += 5000; sound("wrong"); arcMsg("💥 Mine! −5 seconds. Keep going!"); return; }
   arc.over = true; arc.ms = Math.round(arcNow() - arc.t0); clearInterval(arcIv); sound("mine");
   for (let i = 0; i < arc.w * arc.h; i++) if (arc.mine[i] && arc.st[i] === 0) arc.st[i] = 4; // show the mines you missed
-  arcMsg("💥 Boom! Press 🙂 or pick a size to try again.");
+  arcMsg(arcMode === "d" && arc.counts ? "💥 Boom! That was today's scored try. Practice runs are still open, and there's a new board tomorrow." : "💥 Boom! Press 🙂 or pick a size to try again.");
 }
 function arcCleared() {
   if (arcMode === "z") { // Blitz: a bonus and a fresh board, the clock keeps running
@@ -6044,7 +6189,16 @@ function arcCleared() {
   arc.over = arc.won = true; clearInterval(arcIv);
   const ms = arc.ms = Math.round(arcNow() - arc.t0), [label, , , , coins, xp] = ARC_MODES[arcMode];
   for (let i = 0; i < arc.w * arc.h; i++) if (arc.mine[i] && arc.st[i] === 0) { arc.st[i] = 2; arc.flags++; }
-  let line = `🎉 ${label} cleared in ${(ms / 1000).toFixed(1)}s!`;
+  let line = `🎉 ${label.replace(/^\P{L}+/u, "")} cleared in ${(ms / 1000).toFixed(1)}s!`;
+  if (arcMode === "d") { // only your first try of the day counts
+    if (arc.counts) {
+      OV.arc.d = ms; OV.arc.dk = arc.dk; OV.arcW++; OV.adw = (OV.adw | 0) + 1;
+      arcReward(coins, xp, "📅 Daily Arcade win"); ovBump("arcade", 1); ovLater();
+      line += " That's your time on today's board."; sound("tier"); megaCelebrate("DAILY CLEARED", "#4ade80", 1);
+    } else line += " (practice, it doesn't count)";
+    if (OV) { ovBump("adaily", 1); ovLater(); }
+    sound("found"); arcMsg(line); arcLb = "d"; arcBoardUi(); return;
+  }
   if (OV) {
     const best = OV.arc[arcMode], nb = !best || ms < best;
     if (nb) { OV.arc[arcMode] = ms; line += " 🏆 NEW BEST!"; }
@@ -6084,7 +6238,7 @@ function arcReward(coins, xp, why) { // Arcade pays until the day's limit, so it
 function arcMsg(t) { $("arc-msg").textContent = t; }
 function arcHud() {
   if (!arc) return;
-  const best = OV ? OV.arc[arcMode] : 0, run = !arc.t0 ? 0 : arc.over ? arc.ms : arcNow() - arc.t0;
+  const best = arcBest(arcMode), run = !arc.t0 ? 0 : arc.over ? arc.ms : arcNow() - arc.t0;
   $("arc-face").textContent = arc.over ? (arc.won || arcMode === "z" ? "😎" : "😵") : "🙂";
   if (arcMode === "z") {
     const left = arc.t0 ? Math.max(0, arcLeft()) : ARC_BLITZ_MS;
@@ -6158,7 +6312,7 @@ $("arc-modes").querySelectorAll("button").forEach(b => { b.onclick = () => { arc
 $("arc-face").onclick = () => arcNew();
 $("arc-flagmode").onclick = () => { arcFlag = !arcFlag; arcHud(); };
 addEventListener("keydown", e => { // while the Arcade is open its keys win: Q or F flags, R restarts, Escape closes
-  if ($("arc-page").hidden || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+  if ($("arc-page").hidden || !$("prof").hidden || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
   const k = e.key.toLowerCase();
   if (k === "q" || k === "f") { arcFlag = !arcFlag; arcHud(); }
   else if (k === "r" && !e.repeat) arcNew();
@@ -6173,12 +6327,12 @@ async function arcBoardUi() { // best times and Blitz scores of everyone, from t
   }
   const src = { ...(arcData || (MAP === "hard" ? players : others.board2) || {}) };
   if (OV) src[myId] = { ...(src[myId] || {}), name: me.name, ov: OV };
-  const rows = Object.entries(src).map(([id, p]) => [id, p, p && p.ov && p.ov.arc ? p.ov.arc[arcLb] : 0]).filter(r => r[2] > 0);
+  const day = arcDay(), rows = Object.entries(src).map(([id, p]) => [id, p, !(p && p.ov && p.ov.arc) ? 0 : arcLb !== "d" ? p.ov.arc[arcLb] : p.ov.arc.dk === day ? p.ov.arc.d : 0]).filter(r => r[2] > 0);
   rows.sort((a, b) => arcLb === "z" ? b[2] - a[2] : a[2] - b[2]);
   const tabs = abEl("div", "ov-tabs");
   for (const m of Object.keys(ARC_MODES)) { const b = abEl("button", m === arcLb ? "on" : "", ARC_MODES[m][0]); b.onclick = () => { arcLb = m; arcBoardUi(); }; tabs.append(b); }
   const list = rows.slice(0, 10).map(([id, p, v], i) => {
-    const r = abEl("div", "ov-rw" + (id === myId ? " me" : ""));
+    const r = abEl("div", "ov-rw" + (id === myId ? " me" : "")); r.dataset.id = id; r.tabIndex = 0;
     r.append(abEl("span", "", `${i + 1}. ${withTitle({ name: p.name || p.ov.n || "player", badge: p.ov.badge, title: p.title }, id)}`), abEl("b", "", arcLb === "z" ? String(v) : (v / 1000).toFixed(1) + "s"));
     return r;
   });
@@ -6192,10 +6346,63 @@ $("arc-btn").onclick = () => {
 $("arc-close").onclick = () => { $("arc-page").hidden = true; };
 addEventListener("resize", () => { if (arc && !$("arc-page").hidden) { arcSize(); arcDraw(); } });
 
+// ===== player profiles =====
+const profCache = {}; // uid -> { t, v }: their board2 player record, kept for a minute
+let profFor = "";
+function profDraw(id, a) {
+  profFor = id;
+  const here = players[id] || {}, ov = (id === myId && OV) || (a && a.ov) || null;
+  const name = here.name || (a && a.name) || (ov && ov.n) || "player";
+  const p = { name, badge: Number.isInteger(here.badge) ? here.badge : a ? a.badge : ov ? ov.badge : null };
+  const title = here.title || (a && a.title) || "";
+  const h = abEl("h3", "", badgeOf(p) + nameOf(id, name)); h.id = "prof-name";
+  const cell = (v, l) => { const d = abEl("div"); d.append(abEl("b", "", String(v)), abEl("small", "", l)); return d; };
+  const secs = ms => ms ? (ms / 1000).toFixed(1) + "s" : "–", arc = (ov && ov.arc) || {};
+  const out = [h, abEl("p", "", (title ? `“${title}” · ` : "") + `${rankName(here.score)} on this map`)];
+  const grid = (head, cells) => { out.push(abEl("div", "pf-sec", head)); const g = abEl("div", "pf-grid"); g.append(...cells); out.push(g); };
+  grid(MC_ON ? mapLabel(MAP).toUpperCase() : "THIS MAP", [cell((here.score | 0).toLocaleString(), "score"), cell((here.tiles | 0).toLocaleString(), "tiles"), cell((here.flags | 0).toLocaleString(), "flags")]);
+  if (ov) {
+    grid("OVERHAUL", [cell(ovLevel(ov.xp | 0).lv, "pass level"), cell(ov.best | 0, "best day streak"), cell(ov.quests | 0, "quests done"), cell(ov.tres | 0, "treasures"), cell((ov.coinsT | 0).toLocaleString(), "coins earned"), cell(ov.mcp | 0, "maps finished")]);
+    grid("ARCADE", [cell(ov.arcW | 0, "wins"), cell(secs(arc.b), "Beginner"), cell(secs(arc.i), "Intermediate"), cell(secs(arc.e), "Expert"), cell(arc.z | 0, "Blitz best"), cell(arc.dk === arcDay() ? secs(arc.d) : "–", "today's Daily")]);
+  }
+  if (a && a.duel) grid("DUELS", [cell(a.duel.w | 0, "wins"), cell(a.duel.best | 0, "best streak"), cell(a.duel.echoes | 0, "embers")]);
+  if (!ov && ref && !a) out.push(abEl("p", "pf-sec", "Loading…"));
+  $("prof-body").replaceChildren(...out);
+}
+async function openProfile(id) {
+  if (!id) return;
+  const c = profCache[id], fresh = c && Date.now() - c.t < 60000;
+  $("prof").hidden = false; profDraw(id, fresh ? c.v : null); $("prof-x").focus();
+  if (!ref || fresh) return;
+  try {
+    const v = (await firebase.database().ref(`board2/players/${id}`).get()).val() || {};
+    profCache[id] = { t: Date.now(), v };
+    if (!$("prof").hidden && profFor === id) profDraw(id, v);
+  } catch (e) { if (profFor === id) profDraw(id, {}); }
+}
+for (const box of [$("board"), $("arc-board")]) {
+  box.addEventListener("click", e => { const r = e.target.closest("[data-id]"); if (r) openProfile(r.dataset.id); });
+  box.addEventListener("keydown", e => { const r = e.target.closest("[data-id]"); if (r && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); openProfile(r.dataset.id); } });
+}
+$("prof-x").onclick = () => { $("prof").hidden = true; };
+$("prof").addEventListener("click", e => { if (e.target === $("prof")) $("prof").hidden = true; });
+addEventListener("keydown", e => { if (e.key === "Escape" && !$("prof").hidden) { $("prof").hidden = true; e.stopImmediatePropagation(); } }, true);
+
 // ===== news =====
 // To post an update: add an entry at the TOP of NEWS and change NEWS_VERSION to today's date.
-const NEWS_VERSION = "2026-12-22-overhaul2";
+const NEWS_VERSION = "2026-12-23-overhaul3";
 const NEWS = [
+  { tab: "OVERHAUL 3", date: "Dec 23, 2026", title: "OVERHAUL 3: Numbered maps, Daily Arcade, living themes", items: [
+    "🗺️ NUMBERED MAPS: the easy and medium maps now reset when they're finished. Open the last square and everyone moves to a brand new board with new mines: Easy #2, Easy #3 and so on. The number shows in the map menu and under your score.",
+    "🏁 When a numbered map is finished, everyone who dug on it gets coins and XP for how much of it they opened, and whoever opens the last square gets 50 bonus coins. Your lifetime stats from every board are kept.",
+    "📊 Ability-map points now count toward your account total on a curve instead of a flat tenth. The first 50,000 still count a tenth; after that each extra point counts less (1.5 billion ability points is about 56,500). Everything you unlocked before stays unlocked.",
+    "📅 DAILY ARCADE: a new Arcade mode. The same 16 × 16 board for everyone, every day. You get one scored try (the clock starts on your first click) and a daily leaderboard. Practice runs are free after that.",
+    "👤 PROFILES: click a name in Top scores or the Arcade leaderboard to see their pass level, day streak, Arcade times, treasures, duel wins and more.",
+    "🎨 Living themes: about 40 themes now have their own effects: embers and heat glow (Inferno, Volcano, Ember), bubbles (Ocean, Abyss, Lagoon, Coral), twinkling stars (Starfield, Cosmic, Midnight), falling code (Matrix), blowing sand (Desert), aurora light (Aurora, Jade), a gold shine (Casino, Gold, Royal) and more. They switch off in low quality mode and when your device asks for less motion.",
+    "⏰ The live event banner got a new look that matches the rest of the game: a little window with an LED timer and a bar that runs down.",
+    "🛒 12 new badges in the Shop, 5 new titles, and a new daily quest: clear the Daily Arcade board.",
+    "📰 This page now groups updates from the same day into one tab.",
+    "The ability map no longer says \"weekly\": its missions still change every Monday, but the map itself only resets when it's finished."] },
   { tab: "OVERHAUL 2", date: "Dec 22, 2026", title: "OVERHAUL 2: Arcade, Shop, Live Events and Treasure", items: [
     "🕹️ ARCADE: a new button in the bottom bar. Classic Minesweeper (Beginner, Intermediate and Expert) with a timer and your best times, plus ⚡ BLITZ: open as many squares as you can in 90 seconds. Every mode has its own leaderboard, and wins pay coins and pass XP.",
     "🪙 COINS: earn them from quests, day streaks, pass levels, treasures and the Arcade.",
@@ -6300,23 +6507,27 @@ const NEWS = [
     "Chat and mutes, a phone layout, accounts, Easy, Medium, Hard and Daily maps, leaderboards and titles."] },
 ];
 var newsSel = 0;
+// updates from the same day share one tab (named after the day when there are several)
+const NEWS_DAYS = NEWS.reduce((g, n) => { const last = g[g.length - 1]; if (last && last[0].date === n.date) last.push(n); else g.push([n]); return g; }, []);
 function renderNews() {
-  const tabs = document.createElement("div"), box = document.createElement("div");
+  const tabs = document.createElement("div");
   tabs.className = "ntabs"; tabs.setAttribute("role", "tablist");
-  NEWS.forEach((n, i) => {
+  NEWS_DAYS.forEach((day, i) => {
     const b = document.createElement("button");
-    b.textContent = n.tab; b.setAttribute("role", "tab"); b.setAttribute("aria-selected", i === newsSel);
+    b.textContent = day.length > 1 ? day[0].date.replace(/, \d{4}$/, "") + ` (${day.length})` : day[0].tab;
+    b.setAttribute("role", "tab"); b.setAttribute("aria-selected", i === newsSel);
     b.className = (i === newsSel ? "on " : "") + (i === 0 ? "new" : "");
     b.onclick = () => { newsSel = i; renderNews(); };
     tabs.append(b);
   });
-  const n = NEWS[newsSel], d = document.createElement("div"), h = document.createElement("h3"), ul = document.createElement("ul");
-  d.className = "entry"; d.style.setProperty("--i", 0);
-  h.textContent = n.title + " ";
-  const small = document.createElement("small"); small.textContent = n.date; h.append(small);
-  for (const text of n.items) { const li = document.createElement("li"); li.textContent = text; ul.append(li); }
-  d.append(h, ul);
-  $("news-list").replaceChildren(tabs, d);
+  const entries = NEWS_DAYS[newsSel].map((n, i) => {
+    const d = document.createElement("div"), h = document.createElement("h3"), ul = document.createElement("ul"), small = document.createElement("small");
+    d.className = "entry"; d.style.setProperty("--i", Math.min(i, 3));
+    h.textContent = n.title + " "; small.textContent = n.date; h.append(small);
+    for (const text of n.items) { const li = document.createElement("li"); li.textContent = text; ul.append(li); }
+    d.append(h, ul); return d;
+  });
+  $("news-list").replaceChildren(tabs, ...entries);
 }
 function openNews() {
   newsSel = 0; renderNews();
@@ -6527,22 +6738,59 @@ async function fireCycle() { // the first client to see a finished board starts 
   cycleFiring = false;
 }
 function cycleWatch() {
-  if (!AB_ON || !joined || cycleLock || !(safeTotal > 0) || cleared < safeTotal) return;
-  fireCycle();
+  if (!(AB_ON || MC_ON) || !joined || cycleLock || !(safeTotal > 0) || cleared < safeTotal) return;
+  AB_ON ? fireCycle() : fireMapCycle();
+}
+// ===== numbered maps: complete easy or medium and the next board starts =====
+const mcHist = (by, bn, t) => ({ tot: safeTotal, by, bn, t, size: SIZE,
+  top: Object.values(players).filter(p => p.name && p.tiles > 0).sort((a, b) => b.tiles - a.tiles).slice(0, 3).map(p => ({ n: String(p.name).slice(0, 16), k: p.tiles | 0 })) });
+var mcWait = 0;
+async function fireMapCycle() {
+  if (!ref || cycleFiring || cycleLock || !MC_ON || Date.now() < mcWait) return;
+  cycleFiring = true;
+  try {
+    const db = firebase.database(), TS = firebase.database.ServerValue.TIMESTAMP;
+    const r = await db.ref("mapcycle/" + MAP).transaction(cur => { const n = cur && cur.n ? cur.n : 1; if (n !== MC_N) return; return { n: n + 1, t: TS, by: myId, bn: me.name }; });
+    if (r && r.committed) await db.ref(`maphist/${MAP}/${MC_N}`).set(mcHist(myId, me.name, TS)).catch(e => console.warn(e));
+  } catch (e) { mcWait = Date.now() + 60000; console.warn("map cycle:", e && e.message); } // rules not published yet, or too soon after the last map
+  cycleFiring = false;
+}
+function mapOver(v) { // somebody opened the last square of a numbered map
+  if (cycleLock) return;
+  cycleLock = true; setAim(null);
+  overScreen(`🏆 ${mapLabel(MAP).toUpperCase()} COMPLETE!`, `${v.bn ? v.bn + " opened the last square. " : ""}You get coins and XP for how much of it you opened. Your lifetime stats stay.`,
+    `Next: ${MAP === "easy" ? "Easy" : "Medium"} #${v.n}, a brand new board`, "NEW BOARD");
+}
+async function mcPay() { // a numbered map you played was completed since: pay coins and XP by your share of it
+  if (!ref || !MC_ON || !OV) return;
+  const was = (OV.mc[MAP] | 0) || 1; // never marked: you may have played map #1 before numbers existed
+  if (was >= MC_N) return;
+  OV.mc[MAP] = MC_N; ovLater(); // marked first, so it can only pay once
+  try {
+    const db = firebase.database(), [t, h] = await Promise.all([db.ref(`${mcMap(MAP, was).board}/players/${myId}/tiles`).get(), db.ref(`maphist/${MAP}/${was}`).get()]);
+    const tiles = t.val() | 0, hv = h.val() || {}, tot = hv.tot || Math.round(SIZE * SIZE * (1 - DENSITY));
+    if (!tiles) return;
+    const share = Math.min(1, tiles / tot), coins = Math.min(250, 10 + Math.round(600 * share)) + (hv.by === myId ? 50 : 0), xp = Math.min(500, 25 + Math.round(1500 * share));
+    ovCoins(coins); OV.mcp = (OV.mcp | 0) + 1; if (hv.by === myId) OV.fin = (OV.fin | 0) + 1;
+    setTimeout(() => ovGive(xp, `🏁 ${mapLabel(MAP).replace(/#\d+/, "#" + was)} complete · you opened ${(100 * share).toFixed(1)}%${hv.by === myId ? " and the last square" : ""} · +${coins} 🪙`), 900);
+  } catch (e) { console.warn("map pay:", e && e.message); }
+}
+function overScreen(title, sub, next, big) { // the full-screen "map complete" card, then a reload into the new map
+  const el = $("cy-over");
+  $("cy-over-t").textContent = title; $("cy-over-s").textContent = sub; $("cy-over-n").textContent = next;
+  el.hidden = false;
+  if (!REDUCE.matches) { for (let i = 0; i < 6; i++) setTimeout(() => fxFirework(innerWidth * (.15 + Math.random() * .7), innerHeight * (.15 + Math.random() * .5)), i * 420); }
+  megaCelebrate(big, "#fb923c", 3); sound("tier");
+  let left = 9; const t = setInterval(() => { left--; $("cy-over-c").textContent = left > 0 ? `Loading the new map in ${left}…` : "Loading…"; if (left <= 0) { clearInterval(t); location.reload(); } }, 1000);
+  $("cy-over-c").textContent = `Loading the new map in ${left}…`;
 }
 function cycleOver(v) { // somebody opened the last square: celebrate, then load the bigger map
   if (cycleLock) return;
   cycleLock = true; setAim(null);
   try { localStorage.setItem("msCycle", JSON.stringify(v)); } catch (e) {}
-  const el = $("cy-over"), size = abSizeFor(v.n);
-  $("cy-over-t").textContent = "🏆 MAP COMPLETE!";
-  $("cy-over-s").textContent = `${v.bn ? v.bn + " opened the last square. " : ""}Everyone resets: abilities, embers and rebirths. You are paid Glory by how much of the map you opened, and Glory never resets.`;
-  $("cy-over-n").textContent = `Next: map ${v.n}, ${size} × ${size}`;
-  el.hidden = false;
-  if (!REDUCE.matches) { for (let i = 0; i < 6; i++) setTimeout(() => fxFirework(innerWidth * (.15 + Math.random() * .7), innerHeight * (.15 + Math.random() * .5)), i * 420); }
-  megaCelebrate("EVERYTHING RESETS", "#fb923c", 3); sound("tier");
-  let left = 9; const t = setInterval(() => { left--; $("cy-over-c").textContent = left > 0 ? `Loading the new map in ${left}…` : "Loading…"; if (left <= 0) { clearInterval(t); location.reload(); } }, 1000);
-  $("cy-over-c").textContent = `Loading the new map in ${left}…`;
+  const size = abSizeFor(v.n);
+  overScreen("🏆 MAP COMPLETE!", `${v.bn ? v.bn + " opened the last square. " : ""}Everyone resets: abilities, embers and rebirths. You are paid Glory by how much of the map you opened, and Glory never resets.`,
+    `Next: map ${v.n}, ${size} × ${size}`, "EVERYTHING RESETS");
 }
 async function rbCycleCheck() { // a map you played was completed since you last played: wipe, then pay by your share
   if (!rb || cyBusy) return;
@@ -6918,25 +7166,27 @@ async function duelFinish() {
 }
 </script>
 <script>
-// loads the main script once the map cycle is known, so the ability map always opens at the right size
+// loads the main script once the map cycles are known, so the ability, easy and medium maps open on the right board
 (function () {
-  var src = document.getElementById("main-src").textContent;
-  var go = function (cy) {
-    window.__AB_CYCLE = cy;
+  var src = document.getElementById("main-src").textContent, q = new URLSearchParams(location.search).get("map");
+  var ld = function (k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
+  var keep = function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+  var cy = window.__abCycleTest || ld("msCycle"), mc = window.__mapCycTest || ld("msMapCyc") || {};
+  var go = function () {
+    window.__AB_CYCLE = cy && cy.n ? cy : { n: 1 }; window.__MAP_CYC = mc;
     var s = document.createElement("script"); s.textContent = src; document.body.appendChild(s);
   };
-  var cached = null; try { cached = JSON.parse(localStorage.getItem("msCycle")); } catch (e) {}
-  var wantAb = new URLSearchParams(location.search).get("map") === "ability";
-  if (!wantAb || window.__abCycleTest) return go(window.__abCycleTest || cached || { n: 1 });
+  var path = q === "ability" ? "abcycle" : q === "easy" || q === "medium" ? "mapcycle" : "";
   var m = /databaseURL:\s*"([^"]+)"/.exec(src), done = false;
-  var fin = function (cy) {
+  if (!path || window.__abCycleTest || window.__mapCycTest || !m) return go();
+  var fin = function (v) { // v is null when the fetch failed: then the cached numbers are used
     if (done) return; done = true;
-    if (cy && cy.n) { try { localStorage.setItem("msCycle", JSON.stringify(cy)); } catch (e) {} }
-    go(cy && cy.n ? cy : (cached && cached.n ? cached : { n: 1 }));
+    if (v && !v.error && path === "abcycle") { cy = v.n ? v : { n: 1 }; keep("msCycle", cy); }
+    if (v && !v.error && path === "mapcycle") { mc = v; keep("msMapCyc", mc); }
+    go();
   };
   setTimeout(function () { fin(null); }, 3500);
-  if (!m) return fin(null);
-  fetch(m[1].replace(/\/$/, "") + "/abcycle.json").then(function (r) { return r.json(); }).then(function (v) { fin(v || { n: 1 }); }).catch(function () { fin(null); });
+  fetch(m[1].replace(/\/$/, "") + "/" + path + ".json").then(function (r) { return r.json(); }).then(function (v) { fin(v || {}); }).catch(function () { fin(null); });
 })();
 </script>
 </body>

@@ -39,6 +39,7 @@ We built a full self-hosted edition (own Node server on his CasaOS PC, with serv
 | `easy1` | easy | 100 |
 | `medium1` | medium | 250 |
 | `board2` | main/hard | 500 |
+| `cyc/easy-<n>`, `cyc/medium-<n>` | numbered easy/medium boards (#1 is still `easy1`/`medium1`; seed = base + n·7919) | 100 / 250 |
 | `daily/<YYYY-MM-DD>` | daily puzzle | 60 |
 | `ability/<year>-W<week>` | weekly ability board | 500 |
 | `ability/c<n>` | ability cycles | min(1500, 500+100(n-1)) |
@@ -47,7 +48,7 @@ We built a full self-hosted edition (own Node server on his CasaOS PC, with serv
 Each board node has `cells`, `players`, `owners` (who opened a cell, for territory colour) and `cursors`.
 
 ### Other top-level Firebase paths
-`chat/<room>/<msg>`, `presence/<uid>`, `names/<uid>`, `banned/<uid>`, `admins`, `requests`, `learners`, `mutes`, `words` (chat filter), `abwipe` and `abcycle` (ability-board reset and cycle control), `abhist`, `duel/q` (queue), `duel/lobby`, `duel/m/<id>`.
+`chat/<room>/<msg>`, `presence/<uid>`, `names/<uid>`, `banned/<uid>`, `admins`, `requests`, `learners`, `mutes`, `words` (chat filter), `abwipe` and `abcycle` (ability-board reset and cycle control), `abhist`, `mapcycle/<easy|medium>` ({n,t,by,bn}: the current numbered board), `maphist/<map>/<n>` (who finished it, top 3), `duel/q` (queue), `duel/lobby`, `duel/m/<id>`.
 
 ### Rules model (`database-rules.json`)
 - Reads are mostly public. Writes need `auth != null` and the user not in `banned`.
@@ -74,6 +75,7 @@ Each board node has `cells`, `players`, `owners` (who opened a cell, for territo
 - Mercy rule: with a 6+ flag streak, mistakes give no strike or lockout.
 - OVERHAUL update (2026-12-21): daily quests (3/day, one free swap), day streaks, the Overhaul Pass (endless levels from XP; rewards are 7 themes and 14 titles). Code is the `// ===== OVERHAUL` section; state saves to localStorage `msOV_<uid>` and `board2/players/<uid>/ov` (no rule changes needed). `hud()` now skips rebuilding the Top scores box and stats line when nothing changed. Fixed duplicate theme keys (`aurora2`, `sunset2`).
 - OVERHAUL 2 (2026-12-22): Arcade (classic Beginner/Intermediate/Expert + 90 s Blitz, own canvas `#arc-cv`, bests in `ov.arc`, leaderboard read from `board2/players/*/ov`), coins (`ov.coins`) and the Shop tab (16 name badges shown via `badgeOf()` in `withTitle`, saved as `players/<uid>/badge` on each board; Streak Freeze; XP Booster; 4 coin themes), live events (every 2 h from 8:00 to 22:00 local, 20 min, `evAt()`; points only on easy/medium/hard/daily), treasures (`trAt()`, about 1 in 230 safe squares, paid only after the board accepts the dig), toasts (`toast()`). Arcade rewards are capped per day (300 coins, 500 XP). `ov` is pushed to Firebase at most every 20 s.
+- OVERHAUL 3 (2026-12-23 in the news): numbered easy/medium maps (`MC_ON`, `MC_N`, `mcMap()`, `fireMapCycle()`, `mapOver()`, `mcPay()`; the loader fetches `mapcycle.json` before start, cached in localStorage `msMapCyc`; stats on numbered boards also go to `board2/players/<uid>/lifetimeMaps`; `loadOthers` only reads the first boards in `BASE_MAPS`). Ability points count toward totals through `abCredit()` (x/10 up to 50k, then log); unlocks keep the old rate for points earned before the change via the one-time snapshot `ov.legA`. News tabs group same-day entries (`NEWS_DAYS`). Event banner is a `.panel` window. Theme effects: `THEME_FX` particles plus a `#tfx::before` glow per theme (off in LQ and reduced motion). Daily Arcade (mode `d`, one scored try, `ov.arc.d/dk/dt`), player profiles (`openProfile()`), 12 more badges, 5 titles, quest `adaily`. **Fisher must paste the new `database-rules.json` (adds `cyc`, `mapcycle`, `maphist`) or easy/medium stay on #1.**
 - Syntax check: the main game is inside `<script type="text/plain" id="main-src">`; check every non-src script block (the GitHub workflow does this).
 - Patches 22 to 30 are in the Firebase build (`out22i.html`).
 
