@@ -5979,8 +5979,8 @@ const SHOP_THEMES = Object.entries(THEMES).filter(([, t]) => t.shop);
 const BOOSTS = [ // [id, icon, name, price, what it does]
   ["frz", "🧊", "Streak Freeze", 120, "Saves your day streak if you miss a day. You can hold 2."],
   ["xp", "⚗️", "XP Booster", 200, "Double pass XP for 30 minutes."],
-  ["probe", "🔍", "Probe", 15, "Tap a hidden square to see if it's a mine. Only you see the answer. Easy, medium, hard and daily maps."],
-  ["radar", "📡", "Radar", 25, "Shows how many mines are in a 5 × 5 area for 30 seconds. Only you see it."],
+  ["probe", "🔍", "Probe", 60, "Tap a hidden square to see if it's a mine. Only you see the answer. Easy, medium, hard and daily maps."],
+  ["radar", "📡", "Radar", 100, "Shows how many mines are in a 5 × 5 area for 30 seconds. Only you see it."],
 ];
 const TOOL_MAX = 20; // how many of each tool you can hold
 function shopBuy(kind, id, price, el) {
@@ -6676,7 +6676,7 @@ const NEWS = [
   { tab: "OVERHAUL 4", date: "Dec 24, 2026", title: "OVERHAUL 4: Houses, the School Goal and Tools", items: [
     "🏠 HOUSES: join 🔥 Blaze, 🌊 Tide, 🌿 Grove or ⚡ Volt. Every square you open counts for your house on the map you're on. Each map has its own House Cup (under Top scores, and in Quests → 🏠 House), and everyone in the leading house gets +25% pass XP on that map. You can switch once a week.",
     "🏫 SCHOOL GOAL: every square anyone opens today adds to one shared count. Hit 20,000 for Bronze, 50,000 for Silver and 100,000 for Gold, and everyone who opened at least 50 squares that day gets coins and XP for each tier.",
-    "🧰 TOOLS: buy a 🔍 Probe (15 🪙) to see if a hidden square is a mine, or a 📡 Radar (25 🪙) to count the mines in a 5 × 5 area. Only you see the answer. Use them with the new 🧰 Tools button on the easy, medium, hard and daily maps. The normal game is exactly the same.",
+    "🧰 TOOLS: buy a 🔍 Probe (60 🪙) to see if a hidden square is a mine, or a 📡 Radar (100 🪙) to count the mines in a 5 × 5 area. Only you see the answer. Use them with the new 🧰 Tools button on the easy, medium, hard and daily maps. The normal game is exactly the same.",
     "📅 The daily challenge is numbered now (Daily #1 was Dec 1), and so is the Daily Arcade.",
     "🔒 Unlocks now follow the new point totals. If you were using a theme, flag or title you no longer qualify for, it goes back to the default. Earn it again!",
     "✨ Themes with moving effects are marked with ✨ in the theme menu (hover one to see what it does).",
