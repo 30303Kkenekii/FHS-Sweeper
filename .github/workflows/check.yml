@@ -7,7 +7,13 @@ jobs:
       - uses: actions/checkout@v4
       - name: FIREBASE_CONFIG appears exactly once
         run: test "$(grep -c 'const FIREBASE_CONFIG' index.html)" = 1
-      - name: Script has no syntax errors
+      - name: Every script block has no syntax errors (the main game is in the text/plain block)
         run: |
-          python3 -c "import re;open('a.js','w').write('\n'.join(re.findall(r'<script>(.*?)</script>',open('index.html').read(),re.S)))"
-          node --check a.js
+          python3 -c "
+          import re
+          blocks = re.findall(r'<script(?![^>]*\bsrc=)[^>]*>(.*?)</script>', open('index.html').read(), re.S)
+          assert len(blocks) >= 2, 'expected the main game block and the loader'
+          for i, b in enumerate(blocks): open(f'block{i}.js', 'w').write(b)
+          print(len(blocks), 'blocks')
+          "
+          for f in block*.js; do node --check "$f"; done
