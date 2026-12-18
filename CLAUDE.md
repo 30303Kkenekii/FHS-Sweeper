@@ -72,6 +72,7 @@ Each board node has `cells`, `players`, `owners` (who opened a cell, for territo
 - Social: chat with word filter, mutes, bans, a news page, leaderboards.
 - Admin tools for `realfish`: ban, mute, wipe/reset the ability board, cycle control, requests approval.
 - Mercy rule: with a 6+ flag streak, mistakes give no strike or lockout.
+- OVERHAUL update (2026-12-21): daily quests (3/day, one free swap), day streaks, the Overhaul Pass (endless levels from XP; rewards are 7 themes and 14 titles). Code is the `// ===== OVERHAUL` section; state saves to localStorage `msOV_<uid>` and `board2/players/<uid>/ov` (no rule changes needed). `hud()` now skips rebuilding the Top scores box and stats line when nothing changed. Fixed duplicate theme keys (`aurora2`, `sunset2`).
 - Patches 22 to 30 are in the Firebase build (`out22i.html`).
 
 ## Decisions and why
