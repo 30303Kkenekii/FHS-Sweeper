@@ -295,6 +295,15 @@
           ".write": "auth != null && !root.child('banned').child(auth.uid).exists() && !data.exists()"
         }
       }
+    },
+    "goal": {
+      ".read": true,
+      "$day": {
+        "tiles": {
+          ".write": "auth != null && !root.child('banned').child(auth.uid).exists() && $day.matches(/^[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]$/)",
+          ".validate": "newData.isNumber() && newData.val() >= (data.exists() ? data.val() : 0) && newData.val() <= (data.exists() ? data.val() : 0) + 5000"
+        }
+      }
     }
   }
 }
