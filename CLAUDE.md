@@ -80,6 +80,12 @@ Each board node has `cells`, `players`, `owners` (who opened a cell, for territo
 - Tool prices (2026-12-19): Probe 60 coins, Radar 100.
 - Bug reports (2026-12-19): players press 🐞 Report a bug (top of the News page, or the Account page) and write `bugs/<pushId>` = {uid, name, text, t, map, scr, ua, v, err} together with `bugt/<uid>` (both server timestamps) in one `update`. Rules: only the admin reads `bugs`; one report a minute per player; every field length-checked; no extra fields. The admin sees and deletes them from Players -> 🐞 Bug reports; the Players button gets a red dot while reports are waiting. `lastErr` holds the last page error and is sent as `err`. **Fisher must paste the new `database-rules.json` (adds `bugs`, `bugt`) or reports fail to send.**
 - News dates: everything from Overhaul Day is one post, "THE OVERHAUL" (Dec 19, 2026); older posts run back to Dec 9, two or three per day; `Earlier` stays last. Same-date posts share one tab, labelled with their names joined by " · ".
+- Anti-cheat (2026-12-19), four layers:
+  1. **Locked code**: the loader runs main-src inside `(function () { ... })()`, so nothing in the game is reachable from the console (`isMine`, `OV`, `act`, `players`, `ref` are all undefined there). Stops copy-paste cheat scripts. Tests that reach into the game use a copy with the wrap removed (replace the loader's wrapped `s.textContent` with `s.textContent = src;`).
+  2. **Fair-play check on every honest screen**: `fairWhy(p)` / `fair(p)` (hoisted; `var fairAt/fairN`, `var cellsReady` set by a `cells` `once("value")`). On non-ability, non-duel maps a player is hidden from Top scores, the 📊 leaderboard (with "N hidden" in the totals) and the House Cup when: score > 40·tiles + 150·flags + 10000, tiles > 1.1·open squares + 200, flags > 1.1·flag squares + 100, or non-numbers. Arcade hides times faster than `ARC_REAL` (b 0.5 s, i 5 s, e 20 s, d 5 s) and Blitz over 1500.
+  3. **Rules**: `owners/$cell` must be your uid AND the cell must exist (no fake territory), with `.indexOn: ".value"` on owners (easy1, medium1, board2, daily, ability, cyc). School Goal is per-player: `goal/<day>/u/<uid>` (own counter, only up, max `GOAL_CAP` = 5000); the total is the old frozen `goal/<day>/tiles` plus the sum of `u`.
+  4. **Admin 🕵️ Cheat check** (Players page): board scan for impossible squares (a mine saved as opened, or a flag on a safe square; owners says who), the player list with ⚠ (impossible) and 🎯 (never missed in 1500+ squares), Count real squares (owners query vs claimed), Erase stats on this map, Ban (`removeAccount`).
+  Still possible: x-ray and bots for someone who digs the formula out of the page source and writes to Firebase by hand, coins/XP/badges (only on their own account), and moderate fakes under the limits (find them with Count real squares).
 - Syntax check: the main game is inside `<script type="text/plain" id="main-src">`; check every non-src script block (the GitHub workflow does this).
 - Patches 22 to 30 are in the Firebase build (`out22i.html`).
 
@@ -102,14 +108,14 @@ Each board node has `cells`, `players`, `owners` (who opened a cell, for territo
 
 ## What Fisher wanted next
 
-1. **Optional cheap anti-cheat in Firebase rules** (offered, not yet answered): cap score growth per write, block writes to other players' data, admin-only ability-board reset. This won't hide the mines.
+1. Anti-cheat done on 2026-12-19 (see Features). Score growth is not capped in the rules on purpose: a wrong cap would reject honest digs (cells and stats save in one write).
 2. Ask players whether to bring back the Rush streak.
 3. Keep adding features (flags, themes, animations, news, ability-mode content), always delivering the full `index.html`.
-4. A possible return to self-hosting only if cheating becomes a real problem; the kit is ready.
+4. Anti-cheat layers are in (see Features). A possible return to self-hosting only if cheating becomes a real problem; the kit is ready.
 
 ## Testing notes
 
-- **Rules can be tested for real** with the Firebase Database emulator: Java is installed; download `https://storage.googleapis.com/firebase-preview-drop/emulator/firebase-database-emulator-v4.11.2.jar`, run `java -jar <jar> --host 127.0.0.1 --port 9000`, then test with npm `@firebase/rules-unit-testing` (`authenticatedContext(uid, {email})`; use `{".sv":"timestamp"}` for server time). The `bugs`, `bugt` and `goal` rules were tested this way (2026-12-19).
+- **Rules can be tested for real** (39 checks passed on 2026-12-19, owners and goal included) with the Firebase Database emulator: Java is installed; download `https://storage.googleapis.com/firebase-preview-drop/emulator/firebase-database-emulator-v4.11.2.jar`, run `java -jar <jar> --host 127.0.0.1 --port 9000`, then test with npm `@firebase/rules-unit-testing` (`authenticatedContext(uid, {email})`; use `{".sv":"timestamp"}` for server time). The `bugs`, `bugt` and `goal` rules were tested this way (2026-12-19).
 
 - No browser or Docker runtime for the real Firebase backend in the sandbox. For the Firebase build, syntax-check the extracted script (`node --check`) and use headless Chromium for UI smoke tests where possible.
 - The shelved self-hosted edition has `npm test` (protocol, anti-cheat, and two real-browser runs) in `/home/claude/srv`.

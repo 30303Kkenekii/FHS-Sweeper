@@ -133,7 +133,8 @@ body[data-custom] .page{background:var(--bg)}
 @media (max-width:600px){#btns{grid-template-columns:repeat(5,1fr)!important}#btns button::after{font-size:9px!important}}
 #pw-open[hidden],#bug-open[hidden]{display:none}
 #bug-text{font-family:inherit;resize:vertical;display:block}
-#bug-admin{text-align:left;margin-top:18px}
+#bug-admin,#cc-body{text-align:left;margin-top:18px}
+#cc-body .bug-r button{font-size:12px;padding:3px 8px;margin:4px 6px 0 0}
 .bug-r{border-top:1px solid #8886;padding:8px 0}.bug-r p{margin:4px 0;white-space:pre-wrap;overflow-wrap:anywhere}.bug-r small{display:block;opacity:.75;overflow-wrap:anywhere}
 .cursor{z-index:1!important} /* names slide under the menus */
 .panel,#swap{z-index:3}
@@ -917,7 +918,7 @@ body.lq #rush-glow{animation:none!important}
 <div id="people-page" class="page" hidden><div class="wrap">
   <h2>Players</h2><p id="people-count"></p>
   <div id="people"></div>
-  <p><button id="words-btn" hidden>Edit blocked words</button> <button id="wipe-btn" hidden>Wipe ability map</button> <button id="next-btn" hidden>Complete map now</button> <button id="bugs-btn" hidden>🐞 Bug reports</button> <button id="people-close">Back to game</button></p>
+  <p><button id="words-btn" hidden>Edit blocked words</button> <button id="wipe-btn" hidden>Wipe ability map</button> <button id="next-btn" hidden>Complete map now</button> <button id="bugs-btn" hidden>🐞 Bug reports</button> <button id="cc-btn" hidden>🕵️ Cheat check</button> <button id="people-close">Back to game</button></p>
 </div></div>
 <div id="pw" class="page" hidden style="z-index:7"><div class="wrap" style="max-width:280px">
   <h2>New password</h2>
@@ -937,6 +938,12 @@ body.lq #rush-glow{animation:none!important}
   <textarea id="bug-text" maxlength="1000" rows="6" placeholder="Example: On Easy #3 I clicked a 2 and the squares around it didn't open."></textarea>
   <p id="bug-msg" aria-live="polite"></p><button id="bug-send">Send report</button> <button id="bug-close">Close</button>
   <div id="bug-admin" hidden></div>
+</div></div>
+<div id="cc-page" class="page" hidden><div class="wrap" style="max-width:640px">
+  <h2>🕵️ Cheat check</h2>
+  <p><small>Only you see this page. It checks the map you're on.</small></p>
+  <div id="cc-body"></div>
+  <p><button id="cc-close">Back to game</button></p>
 </div></div>
 <div id="duel-hud" hidden><span id="dh-me"></span><span id="dh-list" hidden></span><b id="dh-t"></b><span id="dh-op"></span></div>
 <div id="duel-count" hidden></div>
@@ -1469,6 +1476,7 @@ function setLocal(k, v) {
 }
 
 let ref = null;
+var cellsReady = false; // true once every square of this board has loaded
 if (FIREBASE_CONFIG) {
   try {
     firebase.initializeApp(FIREBASE_CONFIG);
@@ -1485,6 +1493,7 @@ if (FIREBASE_CONFIG) {
     ref.child("cells").on("child_added", got, failed);
     ref.child("cells").on("child_changed", got);
     ref.child("cells").on("child_removed", s => setLocal(s.key, null));
+    ref.child("cells").once("value", () => { cellsReady = true; draw(); }, () => {}); // fires after the first full load, no extra download
     ref.child("players").on("child_added", s => { players[s.key] = s.val(); if (s.key === myId) abSync(); draw(); }, failed);
     ref.child("players").on("child_changed", s => { players[s.key] = s.val(); if (s.key === myId) abSync(); draw(); });
     ref.child("players").on("child_removed", s => { delete players[s.key]; draw(); });
@@ -1495,6 +1504,7 @@ if (FIREBASE_CONFIG) {
   }
 }
 if (!ref) {
+  cellsReady = true;
   for (const [k, v] of load(BOARD + SEED, [])) setLocal(k, v);
   players = load(BOARD + SEED + "p", {});
   abSync();
@@ -4399,13 +4409,15 @@ const houseOf = p => { const h = p ? p.house : null; return Number.isInteger(h) 
 const myHouse = () => OV && Number.isInteger(OV.house) && HOUSES[OV.house] ? OV.house : null;
 function houseCup(list = players) { // squares opened on this board, by house
   const out = HOUSES.map(() => ({ tiles: 0, n: 0 }));
-  for (const p of Object.values(list)) { const h = houseOf(p); if (h !== null) { out[h].tiles += Math.max(0, p.tiles | 0); out[h].n++; } }
+  for (const p of Object.values(list)) { const h = houseOf(p); if (h !== null && fair(p)) { out[h].tiles += Math.max(0, p.tiles | 0); out[h].n++; } }
   return out;
 }
 const houseLead = (cup = houseCup()) => cup.reduce((b, c, i) => c.tiles > (b < 0 ? 0 : cup[b].tiles) ? i : b, -1);
 const houseLeads = () => !DUEL_ON && myHouse() !== null && houseLead() === myHouse();
 // the School Goal: one shared count of squares opened today by everyone, with three reward tiers
 const GOAL_TIERS = [[20000, 30, 60, "🥉 Bronze"], [50000, 60, 120, "🥈 Silver"], [100000, 120, 250, "🥇 Gold"]]; // [squares, coins, XP, name]
+const GOAL_CAP = 5000; // most squares one player adds to the School Goal in a day
+var goalMine = 0;
 const GOAL_MIN = 50; // open this many squares yourself today to share the rewards
 var goalTiles = 0, goalPend = 0, goalT = 0, goalDay = "";
 // tools (bought in the Shop): a Probe shows whether one hidden square is a mine; a Radar counts the mines in a 5 x 5 area
@@ -4614,6 +4626,33 @@ function startCursors() {
   ref.child("cursors").on("child_removed", removeCursor);
 }
 
+// ===== fair play: every honest player's screen checks the numbers it shows, so a cheater can't switch it off for others =====
+// shortcut: only impossible numbers are caught here; a cheater who stays under them shows up in the admin's 🕵️ Cheat check.
+var fairAt = -1e9, fairN = { open: 0, flags: 0 }; // var: hud() can run before this line
+function boardCounts() { // opened squares and flags on this board (recounted at most every 5 s)
+  if (performance.now() - fairAt > 5000) {
+    fairAt = performance.now();
+    let open = 0, flags = 0;
+    for (const v of cells.values()) { if (v === OPEN) open++; else if (v >= 10) flags++; }
+    fairN = { open, flags };
+  }
+  return fairN;
+}
+function fairWhy(p) { // why this player's numbers on this map can't come from real play, or "" when they can
+  if (!p || AB_ON || DUEL_ON) return ""; // ability and duel maps have their own multipliers and resets
+  const s = Number(p.score || 0), t = Number(p.tiles || 0), f = Number(p.flags || 0);
+  if (![s, t, f].every(Number.isFinite)) return "numbers that aren't numbers";
+  if (t < 0 || f < 0) return "negative squares or flags";
+  // a square pays at most 8 (x2 in an event) and a flag at most about 60 with every streak and event, so 40 and 150 leave lots of room
+  if (s > 40 * t + 150 * f + 10000) return `${s.toLocaleString()} points from ${t.toLocaleString()} squares and ${f.toLocaleString()} flags`;
+  if (!cellsReady) return "";
+  const n = boardCounts();
+  if (t > n.open * 1.1 + 200) return `${t.toLocaleString()} squares, but only ${n.open.toLocaleString()} are open on this map`;
+  if (f > n.flags * 1.1 + 100) return `${f.toLocaleString()} flags, but only ${n.flags.toLocaleString()} are on this map`;
+  return "";
+}
+function fair(p) { return !fairWhy(p); }
+
 // ===== leaderboards page =====
 let recent = [], board = 0;
 const BOARDS = [
@@ -4628,11 +4667,12 @@ const BOARDS = [
 ];
 function showStats() {
   showAchievements();
-  const all = Object.entries(players).filter(([, p]) => p.name)
+  const named = Object.entries(players).filter(([, p]) => p.name), all = named.filter(([, p]) => fair(p))
     .map(([id, p]) => [id, { score: 0, flags: 0, booms: 0, tiles: 0, bad: 0, tpm: 0, ...p }]);
   const { value, unit = "" } = BOARDS[board];
   const total = key => all.reduce((sum, [, p]) => sum + p[key], 0).toLocaleString();
-  $("totals").textContent = `${all.length} players · ${total("tiles")} tiles · ${total("flags")} flags · ${total("booms")} mines hit`;
+  $("totals").textContent = `${all.length} players · ${total("tiles")} tiles · ${total("flags")} flags · ${total("booms")} mines hit` +
+    (named.length > all.length ? ` · ${named.length - all.length} hidden by the fair-play check` : "");
   [...$("tabs").children].forEach((b, i) => b.classList.toggle("on", i === board));
   const ranked = all.filter(([, p]) => value(p) !== 0).sort((a, b) => value(b[1]) - value(a[1]));
   $("rows").replaceChildren(...ranked.slice(0, 50).map(([id, p], i) => {
@@ -4702,7 +4742,7 @@ function hud() {
     (islands.length ? ` · 🏝️ ${islands.filter(i => i.found).length}/${islands.length} found` : "") +
     (ref ? "" : " · solo mode") + (msg ? " · " + msg : "");
 
-  const list = Object.entries(players).filter(([, p]) => p.name);
+  const list = Object.entries(players).filter(([, p]) => p.name && fair(p));
   let topFlagger = null;
   for (const e of list) if (!topFlagger || e[1].flags > topFlagger[1].flags) topFlagger = e;
   const top = list.sort((a, b) => b[1].score - a[1].score).slice(0, 10);
@@ -5662,7 +5702,7 @@ function bugDraw() {
   }));
 }
 if (ref) firebase.auth().onAuthStateChanged(() => {
-  $("bugs-btn").hidden = !isAdmin();
+  $("bugs-btn").hidden = $("cc-btn").hidden = !isAdmin();
   if (!isAdmin() || bugOn) return;
   bugOn = true;
   firebase.database().ref("bugs").limitToLast(100).on("value", s => {
@@ -5673,6 +5713,76 @@ if (ref) firebase.auth().onAuthStateChanged(() => {
     bugDraw();
   }, e => console.error(e));
 });
+
+// ===== admin: 🕵️ Cheat check =====
+// In normal play a mine is never saved as an opened square, and a flag never stays on a safe square,
+// so those squares can only come from someone writing to the database by hand. Owners says who saved each one.
+const ccKeyXY = k => k.split("_").map(Number);
+const ccImpossible = (k, v) => { const [x, y] = ccKeyXY(k); return (v === OPEN && isMine(x, y)) || (v >= 10 && !isMine(x, y)); };
+const ccName = id => nameOf(id, (players[id] || {}).name || "unknown player");
+function ccRow(title, text, buttons = []) {
+  const d = abEl("div", "bug-r");
+  d.append(abEl("b", "", title), abEl("p", "", text));
+  for (const [label, run] of buttons) { const b = abEl("button", "", label); b.onclick = () => run(b); d.append(b); }
+  return d;
+}
+async function ccCount(id, out) { // the squares this player really saved on this map, from owners
+  out.textContent = "Counting…";
+  try {
+    const own = (await ref.child("owners").orderByValue().equalTo(id).get()).val() || {};
+    let open = 0, flags = 0, booms = 0, bad = 0;
+    for (const k in own) { const v = cells.get(k); if (v === undefined) continue; if (ccImpossible(k, v)) bad++; else if (v === OPEN) open++; else if (v === BOOM) booms++; else if (v >= 10) flags++; }
+    const p = players[id] || {}, t = p.tiles | 0, f = p.flags | 0;
+    out.textContent = `Really saved on this map: ${open.toLocaleString()} squares, ${flags.toLocaleString()} flags, ${booms} mines hit` + (bad ? `, ${bad} IMPOSSIBLE squares` : "") +
+      `. Claims ${t.toLocaleString()} squares and ${f.toLocaleString()} flags.` + (t > open * 1.2 + 100 || f > flags * 1.2 + 50 ? " ⚠ Claims a lot more than they saved." : " Looks consistent.") +
+      " (Squares from before territory colours existed aren't counted.)";
+  } catch (e) { out.textContent = "Couldn't count: " + e.message; }
+}
+function ccWipe(id) {
+  if (!confirm(`Erase ${ccName(id)}'s score, squares and flags on this map? (Their account and other maps stay.)`)) return;
+  ref.child("players/" + id).remove().then(() => { toast("🧹 Stats erased on this map", "#22c55e"); ccOpen(); }).catch(failed);
+}
+const ccBan = id => removeAccount({ id, name: (players[id] || {}).name || "" }).then(() => ccOpen()).catch(failed);
+async function ccScan(btn) {
+  const box = $("cc-scan");
+  if (AB_ON || DUEL_ON) return box.replaceChildren(abEl("p", "", "The board scan works on the easy, medium, hard and daily maps."));
+  if (!cellsReady) return box.replaceChildren(abEl("p", "", "The map is still loading. Try again in a few seconds."));
+  btn.disabled = true; box.replaceChildren(abEl("p", "", "Scanning…"));
+  const bad = [];
+  for (const [k, v] of cells) if (ccImpossible(k, v)) bad.push(k);
+  const keys = bad.slice(0, 300), owner = {};
+  await Promise.all(keys.map(async k => { try { owner[k] = (await ref.child("owners/" + k).get()).val() || ""; } catch (e) { owner[k] = ""; } }));
+  const by = {};
+  for (const k of keys) (by[owner[k]] = by[owner[k]] || []).push(k);
+  const rows = Object.entries(by).sort((a, b) => b[1].length - a[1].length).map(([id, ks]) => id
+    ? ccRow(`${ccName(id)}: ${ks.length} impossible square${ks.length > 1 ? "s" : ""}`, "For example " + ks.slice(0, 4).join(", ") + ". These can't come from playing the game.", [["Erase their stats on this map", () => ccWipe(id)], ["Ban", () => ccBan(id)]])
+    : ccRow(`Nobody saved as owner: ${ks.length} square${ks.length > 1 ? "s" : ""}`, "Probably from before territory colours existed, or written without an owner. For example " + ks.slice(0, 4).join(", ") + "."));
+  box.replaceChildren(abEl("p", "", bad.length ? `Found ${bad.length} impossible squares (mines saved as opened, or flags on safe squares)${bad.length > 300 ? "; showing the first 300" : ""}.` : "✅ No impossible squares on this map."), ...rows);
+  btn.disabled = false;
+}
+function ccOpen() {
+  if (!isAdmin()) return;
+  $("cc-page").hidden = false;
+  const scan = abEl("div"); scan.id = "cc-scan";
+  const scanBtn = abEl("button", "", "🔎 Scan this map for impossible squares"); scanBtn.onclick = () => ccScan(scanBtn);
+  const list = Object.entries(players).filter(([, p]) => p && p.name).map(([id, p]) => {
+    const why = fairWhy(p), t = p.tiles | 0, perfect = !AB_ON && !DUEL_ON && t >= 1500 && !(p.booms | 0) && !(p.bad | 0);
+    return { id, p, why, perfect, rank: (why ? 2 : 0) + (perfect ? 1 : 0) };
+  }).sort((a, b) => b.rank - a.rank || (b.p.score || 0) - (a.p.score || 0)).slice(0, 60);
+  const rows = list.map(({ id, p, why, perfect }) => {
+    const info = `${(+p.score || 0).toLocaleString()} points · ${(p.tiles | 0).toLocaleString()} squares · ${(p.flags | 0).toLocaleString()} flags · ${p.booms | 0} mines hit · ${p.bad | 0} wrong flags`;
+    const note = abEl("small", "", (why ? "⚠ Impossible: " + why + ". Hidden from everyone's leaderboards. " : "") +
+      (perfect ? "🎯 Never hit a mine or placed a wrong flag. Bots look like this; very careful players can too. " : ""));
+    const r = ccRow(`${ccName(id)}${why ? " ⚠" : perfect ? " 🎯" : ""}`, info, [["Count real squares", () => ccCount(id, note)], ["Erase their stats on this map", () => ccWipe(id)], ["Ban", () => ccBan(id)]]);
+    r.insertBefore(note, r.querySelector("button"));
+    return r;
+  });
+  $("cc-body").replaceChildren(
+    abEl("h3", "", "Board scan"), abEl("p", "", "Finds squares that can't happen in real play and who saved them. Cheaters who write to the database by hand show up here."), scanBtn, scan,
+    abEl("h3", "", `Players on this map (${list.length})`), abEl("p", "", "⚠ = numbers that real play can't reach (everyone's screen already hides them). 🎯 = never missed. Use Count real squares before you erase or ban."), ...rows);
+}
+$("cc-btn").onclick = ccOpen;
+$("cc-close").onclick = () => { $("cc-page").hidden = true; };
 
 // ===== map dropdown and account page =====
 $("streak-text").insertAdjacentHTML("afterend", '<div id="map-head">Map</div><select id="map-pick"><option value="easy">Easy map #' + mcN("easy") + '</option><option value="medium">Medium map #' + mcN("medium") + '</option><option value="hard">Hard map</option><option value="daily">Daily challenge #' + DAILY_N + '</option><option value="ability">Ability map #' + AB_N + '</option><option value="duel">⚔️ Duels</option></select>');
@@ -6241,6 +6351,8 @@ const ARC_MODES = { // [label, columns, rows, mines, coins, XP]
   d: ["📅 Daily", 16, 16, 40, 60, 120], // the same board for everyone today, one scored try
 };
 const arcDay = () => ovKey(new Date(evClock()));
+const ARC_REAL = { b: 500, i: 5000, e: 20000, d: 5000, z: 1500 }; // fastest real times (ms; world records are about 0.5 s, 7 s and 26 s) and the most a Blitz can score
+const arcReal = (m, v) => m === "z" ? v <= ARC_REAL.z : v >= ARC_REAL[m];
 const arcBest = m => !OV ? 0 : m === "d" ? (OV.arc.dk === arcDay() ? OV.arc.d | 0 : 0) : OV.arc[m];
 const ARC_BLITZ_MS = 90000, ARC_COIN_CAP = 300, ARC_XP_CAP = 500; // Arcade rewards stop for the day at these
 const acv = $("arc-cv"), ag = acv.getContext("2d");
@@ -6468,7 +6580,7 @@ async function arcBoardUi() { // best times and Blitz scores of everyone, from t
   }
   const src = { ...(arcData || (MAP === "hard" ? players : others.board2) || {}) };
   if (OV) src[myId] = { ...(src[myId] || {}), name: me.name, ov: OV };
-  const day = arcDay(), rows = Object.entries(src).map(([id, p]) => [id, p, !(p && p.ov && p.ov.arc) ? 0 : arcLb !== "d" ? p.ov.arc[arcLb] : p.ov.arc.dk === day ? p.ov.arc.d : 0]).filter(r => r[2] > 0);
+  const day = arcDay(), rows = Object.entries(src).map(([id, p]) => [id, p, !(p && p.ov && p.ov.arc) ? 0 : arcLb !== "d" ? p.ov.arc[arcLb] : p.ov.arc.dk === day ? p.ov.arc.d : 0]).filter(r => r[2] > 0 && arcReal(arcLb, r[2]));
   rows.sort((a, b) => arcLb === "z" ? b[2] - a[2] : a[2] - b[2]);
   const tabs = abEl("div", "ov-tabs");
   for (const m of Object.keys(ARC_MODES)) { const b = abEl("button", m === arcLb ? "on" : "", ARC_MODES[m][0]); b.onclick = () => { arcLb = m; arcBoardUi(); }; tabs.append(b); }
@@ -6572,19 +6684,23 @@ function goalAdd(tiles) { // every square you open (not in duels) counts
   else { goalPend += tiles; if (!goalT) goalT = setTimeout(goalPush, 15000); }
   goalPay();
 }
-function goalPush() { // one write every 15 s at most; the rules accept up to 5,000 squares a write
+function goalPush() { // one write every 15 s at most, into your own counter for today (the rules cap it at GOAL_CAP)
   goalT = 0;
-  const n = Math.min(5000, goalPend);
-  goalPend -= n;
-  if (n > 0 && ref) firebase.database().ref(`goal/${goalKey()}/tiles`).set(firebase.database.ServerValue.increment(n)).catch(() => {});
-  if (goalPend > 0) goalT = setTimeout(goalPush, 15000);
+  const n = Math.min(goalPend, GOAL_CAP - goalMine);
+  goalPend = 0; // squares past your cap for the day don't count
+  if (n > 0 && ref) { goalMine += n; firebase.database().ref(`goal/${goalKey()}/u/${myId}`).set(firebase.database.ServerValue.increment(n)).catch(() => {}); }
 }
 function goalWatch() { // follows today's count, and moves to the new day at midnight
   const d = goalKey();
   if (!ref || d === goalDay) return;
-  if (goalDay) firebase.database().ref(`goal/${goalDay}/tiles`).off();
-  goalDay = d; goalTiles = 0;
-  firebase.database().ref(`goal/${d}/tiles`).on("value", sn => { goalTiles = sn.val() | 0; goalPay(); cupHud(); }, () => {});
+  if (goalDay) firebase.database().ref(`goal/${goalDay}`).off();
+  goalDay = d; goalTiles = goalMine = 0;
+  firebase.database().ref(`goal/${d}`).on("value", sn => { // the school total = everyone's own counter (+ the old shared count from before)
+    const v = sn.val() || {}, u = v.u || {};
+    goalMine = Math.min(GOAL_CAP, u[myId] | 0);
+    goalTiles = (v.tiles | 0) + Object.values(u).reduce((a, n) => a + Math.min(GOAL_CAP, Math.max(0, n | 0)), 0);
+    goalPay(); cupHud();
+  }, () => {});
 }
 setInterval(goalWatch, 60000);
 function goalPay() { // pays each tier reached once, if you opened at least GOAL_MIN squares today
@@ -6737,7 +6853,7 @@ addEventListener("keydown", e => { if (e.key === "Escape" && !$("prof").hidden) 
 
 // ===== news =====
 // To post an update: add an entry at the TOP of NEWS and change NEWS_VERSION to today's date.
-const NEWS_VERSION = "2026-12-19-overhaul";
+const NEWS_VERSION = "2026-12-19-fairplay";
 const NEWS = [
   { tab: "OVERHAUL", date: "Dec 19, 2026", title: "THE OVERHAUL: the biggest update yet", items: [
     "📜 Daily quests: a new Quests button in the bottom bar. You get 3 quests every day (open tiles, place flags, keep a clean run, play the daily map and more). Each one pays XP, and finishing all three pays a bonus. Don't like one? You get one free swap a day.",
@@ -6772,6 +6888,8 @@ const NEWS = [
     "✨ Themes with moving effects are marked with ✨ in the theme menu (hover one to see what it does).",
     "5 new titles and a new daily quest: open squares for your house.",
     "🐞 Found something broken? Press 🐞 Report a bug at the top of this page or on your 👤 Account page. Say what you were doing and what went wrong. Only the admin can read reports.",
+    "🛡️ FAIR PLAY: scores, squares and Arcade times that can't come from real play are hidden from every leaderboard and the House Cup, and the admin has new tools to spot cheaters and ban them.",
+    "🏫 The School Goal now counts up to 5,000 squares per player per day, so it really takes the whole school.",
   ] },
   { tab: "Drones & drafts", date: "Dec 18, 2026", title: "Drones follow your mouse; auto draft", items: [
     "Drones now start in the middle of your screen and follow your mouse (or your last touch). They circle it while there is nothing to do and work on the edge of your cleared area around it. They no longer wait for you to click a square.",
@@ -7527,7 +7645,7 @@ async function duelFinish() {
   var cy = window.__abCycleTest || ld("msCycle"), mc = window.__mapCycTest || ld("msMapCyc") || {};
   var go = function () {
     window.__AB_CYCLE = cy && cy.n ? cy : { n: 1 }; window.__MAP_CYC = mc;
-    var s = document.createElement("script"); s.textContent = src; document.body.appendChild(s);
+    var s = document.createElement("script"); s.textContent = "(function () {\n" + src + "\n})();"; document.body.appendChild(s); // inside a function: the console can't reach the game's variables
   };
   var path = q === "ability" ? "abcycle" : q === "easy" || q === "medium" ? "mapcycle" : "";
   var m = /databaseURL:\s*"([^"]+)"/.exec(src), done = false;
