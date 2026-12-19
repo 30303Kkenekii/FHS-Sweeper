@@ -6737,21 +6737,24 @@ addEventListener("keydown", e => { if (e.key === "Escape" && !$("prof").hidden) 
 
 // ===== news =====
 // To post an update: add an entry at the TOP of NEWS and change NEWS_VERSION to today's date.
-const NEWS_VERSION = "2026-12-19-bugs";
+const NEWS_VERSION = "2026-12-19-overhaul";
 const NEWS = [
-  { tab: "Bug reports", date: "Dec 19, 2026", title: "Report bugs straight to the admin", items: [
-    "🐞 Found something broken? Press 🐞 Report a bug at the top of this page or on your 👤 Account page. Say what you were doing and what went wrong. Only the admin can read reports.",
-    "📰 The update dates on this page are fixed: every OVERHAUL update landed today, Overhaul Day.",
-  ] },
-  { tab: "OVERHAUL 4", date: "Dec 19, 2026", title: "OVERHAUL 4: Houses, the School Goal and Tools", items: [
-    "🏠 HOUSES: join 🔥 Blaze, 🌊 Tide, 🌿 Grove or ⚡ Volt. Every square you open counts for your house on the map you're on. Each map has its own House Cup (under Top scores, and in Quests → 🏠 House), and everyone in the leading house gets +25% pass XP on that map. You can switch once a week.",
-    "🏫 SCHOOL GOAL: every square anyone opens today adds to one shared count. Hit 20,000 for Bronze, 50,000 for Silver and 100,000 for Gold, and everyone who opened at least 50 squares that day gets coins and XP for each tier.",
-    "🧰 TOOLS: buy a 🔍 Probe (60 🪙) to see if a hidden square is a mine, or a 📡 Radar (100 🪙) to count the mines in a 5 × 5 area. Only you see the answer. Use them with the new 🧰 Tools button on the easy, medium, hard and daily maps. The normal game is exactly the same.",
-    "📅 The daily challenge is numbered now (Daily #1 was Dec 1), and so is the Daily Arcade.",
-    "🔒 Unlocks now follow the new point totals. If you were using a theme, flag or title you no longer qualify for, it goes back to the default. Earn it again!",
-    "✨ Themes with moving effects are marked with ✨ in the theme menu (hover one to see what it does).",
-    "5 new titles and a new daily quest: open squares for your house."] },
-  { tab: "OVERHAUL 3", date: "Dec 19, 2026", title: "OVERHAUL 3: Numbered maps, Daily Arcade, living themes", items: [
+  { tab: "OVERHAUL", date: "Dec 19, 2026", title: "THE OVERHAUL: the biggest update yet", items: [
+    "📜 Daily quests: a new Quests button in the bottom bar. You get 3 quests every day (open tiles, place flags, keep a clean run, play the daily map and more). Each one pays XP, and finishing all three pays a bonus. Don't like one? You get one free swap a day.",
+    "🔥 Day streaks: play on days in a row to grow your streak. The daily login bonus gets bigger every day, up to 11 days.",
+    "🎖️ The Overhaul Pass: XP from quests, streaks and just playing (10 XP per 100 tiles) levels up your pass. It goes on forever and unlocks rewards along the way.",
+    "🎨 7 new pass themes: Overhaul, Lagoon, Lavender, Neon Pulse, Royal, Prism and Starfield.",
+    "🏅 14 new titles for quests, day streaks and pass levels.",
+    "Your quests and pass are saved on your account, so they follow you to any computer.",
+    "Faster: the Top scores box and your stats line are only redrawn when something in them actually changes, instead of several times a second.",
+    "Fixed: two themes shared a name with newer ones, so the cheaper Aurora and Sunset themes had disappeared. They're back, and the expensive versions are now called Aurora Night and Sunset Blaze.",
+    "🕹️ ARCADE: a new button in the bottom bar. Classic Minesweeper (Beginner, Intermediate and Expert) with a timer and your best times, plus ⚡ BLITZ: open as many squares as you can in 90 seconds. Every mode has its own leaderboard, and wins pay coins and pass XP.",
+    "🪙 COINS: earn them from quests, day streaks, pass levels, treasures and the Arcade.",
+    "🛒 SHOP (a tab on the Quests page): 16 name badges that show next to your name on every leaderboard and on your cursor, 4 shop-only themes, 🧊 Streak Freezes that save your day streak if you miss a day, and ⚗️ XP Boosters (double XP for 30 minutes).",
+    "⏰ LIVE EVENTS: every 2 hours from 8 AM to 10 PM, a 20-minute event starts for everyone at once: 💰 Double Points, 🚩 Flag Fever (triple flag points), ✨ XP Frenzy, 🪙 Treasure Hunt (triple treasure coins), or the rare 🌟 Golden Hour (double points AND double XP). A banner at the top shows the time left.",
+    "💎 TREASURE: about 1 in 230 safe squares on the easy, medium, hard and daily maps hides a coin pouch, an XP star, a diamond or a mystery gift. Whoever opens it gets it, and the icon stays on the board.",
+    "📜 3 new quest types (Arcade wins, Blitz scores, treasures), quests now pay 25 coins each, and 12 new titles.",
+    "Rewards now pop up as little notes at the top of the screen, so you see them even with a page open.",
     "🗺️ NUMBERED MAPS: the easy and medium maps now reset when they're finished. Open the last square and everyone moves to a brand new board with new mines: Easy #2, Easy #3 and so on. The number shows in the map menu and under your score.",
     "🏁 When a numbered map is finished, everyone who dug on it gets coins and XP for how much of it they opened, and whoever opens the last square gets 50 bonus coins. Your lifetime stats from every board are kept.",
     "📊 Ability-map points now count toward your account total on a curve instead of a flat tenth. The first 50,000 still count a tenth; after that each extra point counts less (1.5 billion ability points is about 56,500). Everything you unlocked before stays unlocked.",
@@ -6760,25 +6763,16 @@ const NEWS = [
     "🎨 Living themes: about 40 themes now have their own effects: embers and heat glow (Inferno, Volcano, Ember), bubbles (Ocean, Abyss, Lagoon, Coral), twinkling stars (Starfield, Cosmic, Midnight), falling code (Matrix), blowing sand (Desert), aurora light (Aurora, Jade), a gold shine (Casino, Gold, Royal) and more. They switch off in low quality mode and when your device asks for less motion.",
     "⏰ The live event banner got a new look that matches the rest of the game: a little window with an LED timer and a bar that runs down.",
     "🛒 12 new badges in the Shop, 5 new titles, and a new daily quest: clear the Daily Arcade board.",
-    "📰 This page now groups updates from the same day into one tab.",
-    "The ability map no longer says \"weekly\": its missions still change every Monday, but the map itself only resets when it's finished."] },
-  { tab: "OVERHAUL 2", date: "Dec 19, 2026", title: "OVERHAUL 2: Arcade, Shop, Live Events and Treasure", items: [
-    "🕹️ ARCADE: a new button in the bottom bar. Classic Minesweeper (Beginner, Intermediate and Expert) with a timer and your best times, plus ⚡ BLITZ: open as many squares as you can in 90 seconds. Every mode has its own leaderboard, and wins pay coins and pass XP.",
-    "🪙 COINS: earn them from quests, day streaks, pass levels, treasures and the Arcade.",
-    "🛒 SHOP (a tab on the Quests page): 16 name badges that show next to your name on every leaderboard and on your cursor, 4 shop-only themes, 🧊 Streak Freezes that save your day streak if you miss a day, and ⚗️ XP Boosters (double XP for 30 minutes).",
-    "⏰ LIVE EVENTS: every 2 hours from 8 AM to 10 PM, a 20-minute event starts for everyone at once: 💰 Double Points, 🚩 Flag Fever (triple flag points), ✨ XP Frenzy, 🪙 Treasure Hunt (triple treasure coins), or the rare 🌟 Golden Hour (double points AND double XP). A banner at the top shows the time left.",
-    "💎 TREASURE: about 1 in 230 safe squares on the easy, medium, hard and daily maps hides a coin pouch, an XP star, a diamond or a mystery gift. Whoever opens it gets it, and the icon stays on the board.",
-    "📜 3 new quest types (Arcade wins, Blitz scores, treasures), quests now pay 25 coins each, and 12 new titles.",
-    "Rewards now pop up as little notes at the top of the screen, so you see them even with a page open."] },
-  { tab: "OVERHAUL", date: "Dec 19, 2026", title: "THE OVERHAUL UPDATE", items: [
-    "📜 Daily quests: a new Quests button in the bottom bar. You get 3 quests every day (open tiles, place flags, keep a clean run, play the daily map and more). Each one pays XP, and finishing all three pays a bonus. Don't like one? You get one free swap a day.",
-    "🔥 Day streaks: play on days in a row to grow your streak. The daily login bonus gets bigger every day, up to 11 days.",
-    "🎖️ The Overhaul Pass: XP from quests, streaks and just playing (10 XP per 100 tiles) levels up your pass. It goes on forever and unlocks rewards along the way.",
-    "🎨 7 new pass themes: Overhaul, Lagoon, Lavender, Neon Pulse, Royal, Prism and Starfield.",
-    "🏅 14 new titles for quests, day streaks and pass levels.",
-    "Your quests and pass are saved on your account, so they follow you to any computer.",
-    "Faster: the Top scores box and your stats line are only redrawn when something in them actually changes, instead of several times a second.",
-    "Fixed: two themes shared a name with newer ones, so the cheaper Aurora and Sunset themes had disappeared. They're back, and the expensive versions are now called Aurora Night and Sunset Blaze."] },
+    "The ability map no longer says \"weekly\": its missions still change every Monday, but the map itself only resets when it's finished.",
+    "🏠 HOUSES: join 🔥 Blaze, 🌊 Tide, 🌿 Grove or ⚡ Volt. Every square you open counts for your house on the map you're on. Each map has its own House Cup (under Top scores, and in Quests → 🏠 House), and everyone in the leading house gets +25% pass XP on that map. You can switch once a week.",
+    "🏫 SCHOOL GOAL: every square anyone opens today adds to one shared count. Hit 20,000 for Bronze, 50,000 for Silver and 100,000 for Gold, and everyone who opened at least 50 squares that day gets coins and XP for each tier.",
+    "🧰 TOOLS: buy a 🔍 Probe (60 🪙) to see if a hidden square is a mine, or a 📡 Radar (100 🪙) to count the mines in a 5 × 5 area. Only you see the answer. Use them with the new 🧰 Tools button on the easy, medium, hard and daily maps. The normal game is exactly the same.",
+    "📅 The daily challenge is numbered now (Daily #1 was Dec 1), and so is the Daily Arcade.",
+    "🔒 Unlocks now follow the new point totals. If you were using a theme, flag or title you no longer qualify for, it goes back to the default. Earn it again!",
+    "✨ Themes with moving effects are marked with ✨ in the theme menu (hover one to see what it does).",
+    "5 new titles and a new daily quest: open squares for your house.",
+    "🐞 Found something broken? Press 🐞 Report a bug at the top of this page or on your 👤 Account page. Say what you were doing and what went wrong. Only the admin can read reports.",
+  ] },
   { tab: "Drones & drafts", date: "Dec 18, 2026", title: "Drones follow your mouse; auto draft", items: [
     "Drones now start in the middle of your screen and follow your mouse (or your last touch). They circle it while there is nothing to do and work on the edge of your cleared area around it. They no longer wait for you to click a square.",
     "Drones always go for the unopened square closest to your cursor, however far away it is, so they never sit idle. Ranged abilities (bombs, lasers, nukes and the like) can now be placed up to several of their own widths beyond your cleared ground.",
@@ -6873,7 +6867,7 @@ function renderNews() {
   tabs.className = "ntabs"; tabs.setAttribute("role", "tablist");
   NEWS_DAYS.forEach((day, i) => {
     const b = document.createElement("button");
-    b.textContent = day.length > 1 ? day[0].date.replace(/, \d{4}$/, "") + ` (${day.length})` : day[0].tab;
+    b.textContent = day.map(n => n.tab).join(" · "); // tabs keep the update names, even when a day has several
     b.setAttribute("role", "tab"); b.setAttribute("aria-selected", i === newsSel);
     b.className = (i === newsSel ? "on " : "") + (i === 0 ? "new" : "");
     b.onclick = () => { newsSel = i; renderNews(); };
