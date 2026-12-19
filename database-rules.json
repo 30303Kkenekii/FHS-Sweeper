@@ -304,6 +304,29 @@
           ".validate": "newData.isNumber() && newData.val() >= (data.exists() ? data.val() : 0) && newData.val() <= (data.exists() ? data.val() : 0) + 5000"
         }
       }
+    },
+    "bugs": {
+      ".read": "auth != null && auth.token.email === 'realfish@sweeper.example'",
+      "$id": {
+        ".write": "auth != null && (auth.token.email === 'realfish@sweeper.example' || (!data.exists() && !root.child('banned').child(auth.uid).exists()))",
+        ".validate": "newData.hasChildren(['uid', 'text', 't']) && newData.parent().parent().child('bugt').child(auth.uid).val() === now",
+        "uid": { ".validate": "newData.val() === auth.uid" },
+        "text": { ".validate": "newData.isString() && newData.val().length >= 5 && newData.val().length <= 1000" },
+        "t": { ".validate": "newData.val() === now" },
+        "name": { ".validate": "newData.isString() && newData.val().length <= 40" },
+        "map": { ".validate": "newData.isString() && newData.val().length <= 40" },
+        "scr": { ".validate": "newData.isString() && newData.val().length <= 20" },
+        "ua": { ".validate": "newData.isString() && newData.val().length <= 200" },
+        "v": { ".validate": "newData.isString() && newData.val().length <= 40" },
+        "err": { ".validate": "newData.isString() && newData.val().length <= 300" },
+        "$other": { ".validate": false }
+      }
+    },
+    "bugt": {
+      "$uid": {
+        ".write": "auth != null && auth.uid === $uid",
+        ".validate": "newData.val() === now && (!data.exists() || now - data.val() >= 60000)"
+      }
     }
   }
 }
