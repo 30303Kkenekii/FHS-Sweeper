@@ -25,7 +25,7 @@ button:active,button.on{border-color:#808080 #fff #fff #808080;background:#d8d8d
 #join[hidden],#board[hidden]{display:none}
 #join .card{padding:18px;width:300px;text-align:center;margin:auto}
 h2{font:bold 26px "Courier New",monospace;margin:0 0 12px}
-input{width:100%;box-sizing:border-box;font-size:16px;padding:10px;border:3px solid;border-color:#808080 #fff #fff #808080;background:#fff}
+input,textarea{width:100%;box-sizing:border-box;font-size:16px;padding:10px;border:3px solid;border-color:#808080 #fff #fff #808080;background:#fff}
 #colors{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin-top:12px}
 #colors button{height:26px;margin:0;padding:0}
 #colors button.on{border-color:#000}
@@ -52,7 +52,7 @@ body[data-theme=dark]{background:#222;color:#eee}
 [data-theme=dark] :is(button:active,button.on){background:#4a4a4a;border-color:#111 #555 #555 #111}
 [data-theme=dark] #join{background:#222e}
 [data-theme=dark] #stats-page{background:#222}
-[data-theme=dark] :is(input,#rows,.me,#bar){background:#1a1a1a;color:#eee;border-color:#111 #555 #555 #111}
+[data-theme=dark] :is(input,textarea,#rows,.me,#bar){background:#1a1a1a;color:#eee;border-color:#111 #555 #555 #111}
 [data-theme=dark] small{color:#aaa}
 [data-theme=dark] #fill{background:#4f8cff}
 /* futuristic: the original navy and indigo look */
@@ -62,7 +62,7 @@ body[data-theme=future]{background:#0f172a;color:#e2e8f0;font-family:system-ui,s
 [data-theme=future] :is(button:hover,button.on){background:#6366f1}
 [data-theme=future] #join{background:#0f172ad9}
 [data-theme=future] #stats-page{background:#0f172a}
-[data-theme=future] :is(input,#rows){background:#0f172a;color:#fff;border:1px solid #475569;border-radius:9px}
+[data-theme=future] :is(input,textarea,#rows){background:#0f172a;color:#fff;border:1px solid #475569;border-radius:9px}
 [data-theme=future] .me{background:#6366f140}
 [data-theme=future] :is(#score,h2){font-family:system-ui,sans-serif}
 [data-theme=future] #score{color:#facc15;background:none}
@@ -117,7 +117,7 @@ body[data-custom]{background:var(--bg);color:var(--text)}
 body[data-custom] :is(.panel,#join .card,button){background:var(--panel);color:var(--text);border-color:var(--edge)}
 body[data-custom] :is(button.on,button:active,.me){background:var(--accent);color:#fff}
 body[data-custom] :is(#join,#stats-page){background:var(--bg)}
-body[data-custom] :is(input,#rows,#bar){background:var(--bg);color:var(--text);border-color:var(--edge)}
+body[data-custom] :is(input,textarea,#rows,#bar){background:var(--bg);color:var(--text);border-color:var(--edge)}
 body[data-custom] :is(small,#score){color:var(--text)}
 body[data-custom] #fill{background:var(--accent)}
 .snow{position:fixed;top:-20px;z-index:1;pointer-events:none;color:#fff;opacity:.8;animation:fall linear infinite}
@@ -131,7 +131,10 @@ body[data-custom] #fill{background:var(--accent)}
 [data-theme=future] .page{background:#0f172a}
 body[data-custom] .page{background:var(--bg)}
 @media (max-width:600px){#btns{grid-template-columns:repeat(5,1fr)!important}#btns button::after{font-size:9px!important}}
-#pw-open[hidden]{display:none}
+#pw-open[hidden],#bug-open[hidden]{display:none}
+#bug-text{font-family:inherit;resize:vertical;display:block}
+#bug-admin{text-align:left;margin-top:18px}
+.bug-r{border-top:1px solid #8886;padding:8px 0}.bug-r p{margin:4px 0;white-space:pre-wrap;overflow-wrap:anywhere}.bug-r small{display:block;opacity:.75;overflow-wrap:anywhere}
 .cursor{z-index:1!important} /* names slide under the menus */
 .panel,#swap{z-index:3}
 #custom[hidden],#name[hidden],#maps[hidden]{display:none}
@@ -148,7 +151,7 @@ body[data-custom] .page{background:var(--bg)}
 .wide #play{position:sticky;bottom:8px;z-index:1} /* Done stays reachable while scrolling */
 #map-head{font-weight:bold;margin:10px 0 4px}
 body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-input{-webkit-user-select:text;user-select:text;font-size:16px!important}
+input,textarea{-webkit-user-select:text;user-select:text;font-size:16px!important}
 #msg{min-width:0;flex:1}
 @media (max-width:600px), (max-height:500px){
   #hud{top:calc(6px + env(safe-area-inset-top,0px));left:6px;min-width:0;width:170px;padding:6px 8px}
@@ -207,7 +210,7 @@ body,.panel,.page,#join .card{transition:background-color 250ms ease,color 250ms
 #btns button:nth-child(8){animation-delay:210ms}#btns button:nth-child(9){animation-delay:240ms}#btns button:nth-child(n+10){animation-delay:270ms}
 @media (hover:hover) and (pointer:fine){#flags button:not(:disabled):hover,#colors button:hover{transform:translateY(-2px)}}
 #news-btn,#ov-btn{position:relative}
-#ov-btn.fresh::before,#news-btn.fresh::before{content:"";position:absolute;top:3px;right:6px;width:9px;height:9px;background:#ef4444;border:1px solid #fff;animation:badge 800ms var(--ease-out) 2}
+#ov-btn.fresh::before,#news-btn.fresh::before,#list-btn.fresh::before{content:"";position:absolute;top:3px;right:6px;width:9px;height:9px;background:#ef4444;border:1px solid #fff;animation:badge 800ms var(--ease-out) 2}
 @keyframes badge{from{transform:scale(1.9)}to{transform:scale(1)}}
 #news-page .wrap{max-width:560px}
 #ov-page .wrap{max-width:520px}
@@ -907,14 +910,14 @@ body.lq #rush-glow{animation:none!important}
   <p><button id="arc-close">Back to game</button></p>
 </div></div>
 <div id="news-page" class="page" hidden><div class="wrap">
-  <h2>What's new</h2><p><small>Updates to School Sweeper, newest first.</small></p>
+  <h2>What's new</h2><p><small>Updates to School Sweeper, newest first.</small> <button id="news-bug">🐞 Report a bug</button></p>
   <div id="news-list"></div>
   <p><button id="news-close">Back to game</button></p>
 </div></div>
 <div id="people-page" class="page" hidden><div class="wrap">
   <h2>Players</h2><p id="people-count"></p>
   <div id="people"></div>
-  <p><button id="words-btn" hidden>Edit blocked words</button> <button id="wipe-btn" hidden>Wipe ability map</button> <button id="next-btn" hidden>Complete map now</button> <button id="people-close">Back to game</button></p>
+  <p><button id="words-btn" hidden>Edit blocked words</button> <button id="wipe-btn" hidden>Wipe ability map</button> <button id="next-btn" hidden>Complete map now</button> <button id="bugs-btn" hidden>🐞 Bug reports</button> <button id="people-close">Back to game</button></p>
 </div></div>
 <div id="pw" class="page" hidden style="z-index:7"><div class="wrap" style="max-width:280px">
   <h2>New password</h2>
@@ -927,6 +930,13 @@ body.lq #rush-glow{animation:none!important}
   <input id="rename-name" maxlength="16" placeholder="New name">
   <p id="rename-msg"></p><button id="rename-save">Save name</button>
   <p><small>Your login username stays the same.</small></p>
+</div></div>
+<div id="bug" class="page" hidden style="z-index:7"><div class="wrap" style="max-width:440px">
+  <h2>🐞 Report a bug</h2>
+  <p><small>What were you doing, what happened, and what did you expect? Your name, the map, your screen size and your browser are sent with it. Only the admin can read reports.</small></p>
+  <textarea id="bug-text" maxlength="1000" rows="6" placeholder="Example: On Easy #3 I clicked a 2 and the squares around it didn't open."></textarea>
+  <p id="bug-msg" aria-live="polite"></p><button id="bug-send">Send report</button> <button id="bug-close">Close</button>
+  <div id="bug-admin" hidden></div>
 </div></div>
 <div id="duel-hud" hidden><span id="dh-me"></span><span id="dh-list" hidden></span><b id="dh-t"></b><span id="dh-op"></span></div>
 <div id="duel-count" hidden></div>
@@ -966,6 +976,7 @@ body.lq #rush-glow{animation:none!important}
   <button id="play">Log in</button>
   <button id="signout" hidden>Sign out</button>
   <button id="pw-open" hidden>Change password</button>
+  <button id="bug-open" hidden>🐞 Report a bug</button>
   <p><small>Squares: points equal to the number (min 1)<br>Open 25+ at once: +20 · 100+: +75<br>Correct flag: +5, x1.5 / x2 / x3 at a 5 / 10 / 25 streak<br>Every 10th flag: +25<br>Wrong flag −5 · Mine −25</small></p>
 </div></div>
 
@@ -5218,6 +5229,7 @@ function showLogin(user = ref && firebase.auth().currentUser) {
   $("pass2").hidden = !loggedOut || !creating;
   $("signout").hidden = !user;
   $("pw-open").hidden = !user;
+  $("bug-open").hidden = !user;
   $("play").textContent = !loggedOut ? "Join Game" : creating ? "Create account" : "Log in";
 }
 function setMode(isNew) {
@@ -5608,6 +5620,60 @@ $("rename-save").onclick = async () => {
   } catch (e) { $("rename-msg").textContent = "Couldn't save. Tell the admin."; }
 };
 
+// ===== bug reports: players write bugs/<id>; only the admin can read them (see database-rules.json) =====
+let lastErr = "", bugList = {}, bugOn = false;
+addEventListener("error", e => { lastErr = String(e.message || "").slice(0, 300); });
+addEventListener("unhandledrejection", e => { const r = e.reason; lastErr = String((r && r.message) || r || "").slice(0, 300); });
+function openBug() {
+  $("bug").hidden = false; $("bug-msg").textContent = "";
+  $("bug-admin").hidden = !isAdmin(); bugDraw();
+  $("bug-text").focus();
+}
+$("bug-open").onclick = $("news-bug").onclick = $("bugs-btn").onclick = openBug;
+$("bug-close").onclick = () => { $("bug").hidden = true; };
+addEventListener("keydown", e => { if (e.key === "Escape" && !$("bug").hidden) $("bug-close").click(); });
+$("bug-send").onclick = async () => {
+  const text = $("bug-text").value.trim(), msg = $("bug-msg"), user = ref && firebase.auth().currentUser;
+  if (!user) return msg.textContent = "Log in first so the report can be sent.";
+  if (text.length < 5) return msg.textContent = "Say a little more about what happened.";
+  const wait = load("msBugT", 0) + 60000 - Date.now(); // the database rules allow one report a minute
+  if (wait > 0) return msg.textContent = `You just sent one. Try again in ${Math.ceil(wait / 1000)} seconds.`;
+  const db = firebase.database(), TS = firebase.database.ServerValue.TIMESTAMP, id = db.ref("bugs").push().key;
+  const report = { uid: user.uid, name: String(me.name || "").slice(0, 40), text, t: TS, map: mapLabel(MAP) || MAP, scr: `${innerWidth}x${innerHeight}`, ua: navigator.userAgent.slice(0, 200), v: NEWS_VERSION };
+  if (lastErr) report.err = lastErr;
+  $("bug-send").disabled = true; msg.textContent = "Sending…";
+  try {
+    await db.ref().update({ ["bugs/" + id]: report, ["bugt/" + user.uid]: TS });
+    store("msBugT", Date.now()); $("bug-text").value = "";
+    msg.textContent = "Sent. Thank you!"; toast("🐞 Bug report sent. Thanks!", "#22c55e");
+  } catch (e) { console.error(e); msg.textContent = "Couldn't send it. Wait a minute and try again."; }
+  $("bug-send").disabled = false;
+};
+function bugDraw() {
+  const box = $("bug-admin");
+  if (box.hidden) return;
+  const ids = Object.keys(bugList).sort((a, b) => (bugList[b].t || 0) - (bugList[a].t || 0));
+  box.replaceChildren(abEl("h3", "", ids.length ? `Open reports (${ids.length})` : "No open reports"), ...ids.map(id => {
+    const r = bugList[id], d = abEl("div", "bug-r"), done = abEl("button", "", "✓ Done (delete)");
+    done.onclick = () => firebase.database().ref("bugs/" + id).remove().catch(failed);
+    d.append(abEl("b", "", `${r.name || "?"} · ${r.map || ""} · ${new Date(r.t || 0).toLocaleString()}`), abEl("p", "", r.text || ""),
+      abEl("small", "", [r.scr, r.v, r.ua, r.err && "Error: " + r.err].filter(Boolean).join(" · ")), done);
+    return d;
+  }));
+}
+if (ref) firebase.auth().onAuthStateChanged(() => {
+  $("bugs-btn").hidden = !isAdmin();
+  if (!isAdmin() || bugOn) return;
+  bugOn = true;
+  firebase.database().ref("bugs").limitToLast(100).on("value", s => {
+    bugList = s.val() || {};
+    const n = Object.keys(bugList).length;
+    $("bugs-btn").textContent = `🐞 Bug reports (${n})`;
+    $("list-btn").classList.toggle("fresh", n > 0); // red dot on Players while reports are waiting
+    bugDraw();
+  }, e => console.error(e));
+});
+
 // ===== map dropdown and account page =====
 $("streak-text").insertAdjacentHTML("afterend", '<div id="map-head">Map</div><select id="map-pick"><option value="easy">Easy map #' + mcN("easy") + '</option><option value="medium">Medium map #' + mcN("medium") + '</option><option value="hard">Hard map</option><option value="daily">Daily challenge #' + DAILY_N + '</option><option value="ability">Ability map #' + AB_N + '</option><option value="duel">⚔️ Duels</option></select>');
 $("map-pick").value = MAP;
@@ -5619,7 +5685,7 @@ const custom = document.createElement("div");
 custom.id = "custom";
 custom.innerHTML = '<div id="prog"></div><h3>Flag</h3>';
 const heading = text => Object.assign(document.createElement("h3"), { textContent: text });
-custom.append($("colors"), $("flags"), heading("Theme (✨ = moving effects)"), $("theme"), $("themes"), heading("Click effect"), fxBox, heading("Title"), $("achievements"), heading("Account"), $("pw-open"));
+custom.append($("colors"), $("flags"), heading("Theme (✨ = moving effects)"), $("theme"), $("themes"), heading("Click effect"), fxBox, heading("Title"), $("achievements"), heading("Account"), $("pw-open"), $("bug-open"));
 $("play").before(custom);
 $("maps").hidden = true;
 // the unlock rules are written as text, so read the number and the stat out of them
@@ -6671,9 +6737,13 @@ addEventListener("keydown", e => { if (e.key === "Escape" && !$("prof").hidden) 
 
 // ===== news =====
 // To post an update: add an entry at the TOP of NEWS and change NEWS_VERSION to today's date.
-const NEWS_VERSION = "2026-12-24-overhaul4";
+const NEWS_VERSION = "2026-12-19-bugs";
 const NEWS = [
-  { tab: "OVERHAUL 4", date: "Dec 24, 2026", title: "OVERHAUL 4: Houses, the School Goal and Tools", items: [
+  { tab: "Bug reports", date: "Dec 19, 2026", title: "Report bugs straight to the admin", items: [
+    "🐞 Found something broken? Press 🐞 Report a bug at the top of this page or on your 👤 Account page. Say what you were doing and what went wrong. Only the admin can read reports.",
+    "📰 The update dates on this page are fixed: every OVERHAUL update landed today, Overhaul Day.",
+  ] },
+  { tab: "OVERHAUL 4", date: "Dec 19, 2026", title: "OVERHAUL 4: Houses, the School Goal and Tools", items: [
     "🏠 HOUSES: join 🔥 Blaze, 🌊 Tide, 🌿 Grove or ⚡ Volt. Every square you open counts for your house on the map you're on. Each map has its own House Cup (under Top scores, and in Quests → 🏠 House), and everyone in the leading house gets +25% pass XP on that map. You can switch once a week.",
     "🏫 SCHOOL GOAL: every square anyone opens today adds to one shared count. Hit 20,000 for Bronze, 50,000 for Silver and 100,000 for Gold, and everyone who opened at least 50 squares that day gets coins and XP for each tier.",
     "🧰 TOOLS: buy a 🔍 Probe (60 🪙) to see if a hidden square is a mine, or a 📡 Radar (100 🪙) to count the mines in a 5 × 5 area. Only you see the answer. Use them with the new 🧰 Tools button on the easy, medium, hard and daily maps. The normal game is exactly the same.",
@@ -6681,7 +6751,7 @@ const NEWS = [
     "🔒 Unlocks now follow the new point totals. If you were using a theme, flag or title you no longer qualify for, it goes back to the default. Earn it again!",
     "✨ Themes with moving effects are marked with ✨ in the theme menu (hover one to see what it does).",
     "5 new titles and a new daily quest: open squares for your house."] },
-  { tab: "OVERHAUL 3", date: "Dec 23, 2026", title: "OVERHAUL 3: Numbered maps, Daily Arcade, living themes", items: [
+  { tab: "OVERHAUL 3", date: "Dec 19, 2026", title: "OVERHAUL 3: Numbered maps, Daily Arcade, living themes", items: [
     "🗺️ NUMBERED MAPS: the easy and medium maps now reset when they're finished. Open the last square and everyone moves to a brand new board with new mines: Easy #2, Easy #3 and so on. The number shows in the map menu and under your score.",
     "🏁 When a numbered map is finished, everyone who dug on it gets coins and XP for how much of it they opened, and whoever opens the last square gets 50 bonus coins. Your lifetime stats from every board are kept.",
     "📊 Ability-map points now count toward your account total on a curve instead of a flat tenth. The first 50,000 still count a tenth; after that each extra point counts less (1.5 billion ability points is about 56,500). Everything you unlocked before stays unlocked.",
@@ -6692,7 +6762,7 @@ const NEWS = [
     "🛒 12 new badges in the Shop, 5 new titles, and a new daily quest: clear the Daily Arcade board.",
     "📰 This page now groups updates from the same day into one tab.",
     "The ability map no longer says \"weekly\": its missions still change every Monday, but the map itself only resets when it's finished."] },
-  { tab: "OVERHAUL 2", date: "Dec 22, 2026", title: "OVERHAUL 2: Arcade, Shop, Live Events and Treasure", items: [
+  { tab: "OVERHAUL 2", date: "Dec 19, 2026", title: "OVERHAUL 2: Arcade, Shop, Live Events and Treasure", items: [
     "🕹️ ARCADE: a new button in the bottom bar. Classic Minesweeper (Beginner, Intermediate and Expert) with a timer and your best times, plus ⚡ BLITZ: open as many squares as you can in 90 seconds. Every mode has its own leaderboard, and wins pay coins and pass XP.",
     "🪙 COINS: earn them from quests, day streaks, pass levels, treasures and the Arcade.",
     "🛒 SHOP (a tab on the Quests page): 16 name badges that show next to your name on every leaderboard and on your cursor, 4 shop-only themes, 🧊 Streak Freezes that save your day streak if you miss a day, and ⚗️ XP Boosters (double XP for 30 minutes).",
@@ -6700,7 +6770,7 @@ const NEWS = [
     "💎 TREASURE: about 1 in 230 safe squares on the easy, medium, hard and daily maps hides a coin pouch, an XP star, a diamond or a mystery gift. Whoever opens it gets it, and the icon stays on the board.",
     "📜 3 new quest types (Arcade wins, Blitz scores, treasures), quests now pay 25 coins each, and 12 new titles.",
     "Rewards now pop up as little notes at the top of the screen, so you see them even with a page open."] },
-  { tab: "OVERHAUL", date: "Dec 21, 2026", title: "THE OVERHAUL UPDATE", items: [
+  { tab: "OVERHAUL", date: "Dec 19, 2026", title: "THE OVERHAUL UPDATE", items: [
     "📜 Daily quests: a new Quests button in the bottom bar. You get 3 quests every day (open tiles, place flags, keep a clean run, play the daily map and more). Each one pays XP, and finishing all three pays a bonus. Don't like one? You get one free swap a day.",
     "🔥 Day streaks: play on days in a row to grow your streak. The daily login bonus gets bigger every day, up to 11 days.",
     "🎖️ The Overhaul Pass: XP from quests, streaks and just playing (10 XP per 100 tiles) levels up your pass. It goes on forever and unlocks rewards along the way.",
@@ -6709,17 +6779,17 @@ const NEWS = [
     "Your quests and pass are saved on your account, so they follow you to any computer.",
     "Faster: the Top scores box and your stats line are only redrawn when something in them actually changes, instead of several times a second.",
     "Fixed: two themes shared a name with newer ones, so the cheaper Aurora and Sunset themes had disappeared. They're back, and the expensive versions are now called Aurora Night and Sunset Blaze."] },
-  { tab: "Drones & drafts", date: "Dec 20, 2026", title: "Drones follow your mouse; auto draft", items: [
+  { tab: "Drones & drafts", date: "Dec 18, 2026", title: "Drones follow your mouse; auto draft", items: [
     "Drones now start in the middle of your screen and follow your mouse (or your last touch). They circle it while there is nothing to do and work on the edge of your cleared area around it. They no longer wait for you to click a square.",
     "Drones always go for the unopened square closest to your cursor, however far away it is, so they never sit idle. Ranged abilities (bombs, lasers, nukes and the like) can now be placed up to several of their own widths beyond your cleared ground.",
     "New toggles in the ability panel: 🤖 Auto draft picks the best card for you quietly (upgrades first), and 🙈 Hide popup stops the draft screen from jumping up when you level. The yellow CHOOSE ABILITY button still opens it."] },
-  { tab: "Beyond", date: "Dec 19, 2026", title: "More end-game: Beyond Event Horizon", items: [
+  { tab: "Beyond", date: "Dec 18, 2026", title: "More end-game: Beyond Event Horizon", items: [
     "7 more Rush tiers past OMNIPOTENT: TRANSCENDENT, ETERNAL, COSMIC, PRIMORDIAL, ABSOLUTE, INFINITE and BEYOND (up to x55 points). The drain gets steeper too.",
     "3 new ultimates: Black Hole (a huge hole that pays x2.5), Chrono Loop (resets every cooldown, then x3 points) and Judgment (a meteor rain).",
     "3 new actives: Magnet (opens the closest SAFE squares), Overcharge (fills your ultimate meter) and Payday (instant points).",
     "8 new Glory upgrades below Event Horizon: Glory Farmer, Steady Hand, Overlord, Rush Anchor, Drone Mastery, Glory Tide (up to +100% points), Time Singularity and Fortunate Soul.",
     "4 new click effects, 3 new themes (Aurora, Sunset, Glacier) and 8 new titles for the really big numbers."] },
-  { tab: "Speed", date: "Dec 18, 2026", title: "Runs better on slow laptops", items: [
+  { tab: "Speed", date: "Dec 17, 2026", title: "Runs better on slow laptops", items: [
     "New 🚀/🐢 button in the bottom bar: graphics quality. Auto (the default) turns Low on by itself if the game keeps running slowly. You can also force Low or High.",
     "Low quality: about 30 frames a second, a sharper-but-smaller picture, no particles, flashes, shakes or snow, no glows, and drones are capped at 10 and move less often. Points and abilities are exactly the same.",
     "Everyone: the board draws covered squares from a cached picture, drones stop making garbage while they search, other players' cursors only touch the page when something changed, and the background aura is smaller."] },
@@ -6748,48 +6818,48 @@ const NEWS = [
   { tab: "Points drafts", date: "Dec 15, 2026", title: "Drafts from points, fix for the stuck draft", items: [
     "Drafts are now earned with points, not flags. Everything you earn counts, even from drones and abilities.",
     "Fixed the draft screen that could stay open or come back after you picked."] },
-  { tab: "Curling Club", date: "Dec 15, 2026", title: "Curling Club and safer rebirth", items: [
+  { tab: "Curling Club", date: "Dec 14, 2026", title: "Curling Club and safer rebirth", items: [
     "New rebirth branch, the Curling Club: twin stones, a stone that throws itself, wider and longer slides. A build with no drones.",
     "Salvage: flags placed for you by abilities and drones pay extra points.",
     "Rebirth now waits for your login, saves to your account, retries if it fails, and shows its status on the rebirth page.",
     "4 new titles for throwing Curling Bombs."] },
-  { tab: "Every flag", date: "Dec 15, 2026", title: "Every flag counts", items: [
+  { tab: "Every flag", date: "Dec 14, 2026", title: "Every flag counts", items: [
     "Flags from drones, abilities, chain lightning, linked flags and Defuser now count toward your next draft.",
     "Flags you place yourself still work the same."] },
-  { tab: "Straight stone", date: "Dec 14, 2026", title: "Straight stone, more cosmetics", items: [
+  { tab: "Straight stone", date: "Dec 13, 2026", title: "Straight stone, more cosmetics", items: [
     "The Curling Bomb now holds one speed and one direction, in a straight line.",
     "Ability-map points count ⅙ toward your total score (was ⅛).",
     "New for the ability map: 6 flags, 6 themes, 7 click effects and 8 titles.",
     "This page is now tabs, one per update."] },
-  { tab: "Others' abilities", date: "Dec 14, 2026", title: "See other players' abilities", items: [
+  { tab: "Others' abilities", date: "Dec 13, 2026", title: "See other players' abilities", items: [
     "Cursors show each player's equipped abilities and ultimate.",
     "When someone casts, you see a ring and a name tag where it happened."] },
-  { tab: "Loadout", date: "Dec 14, 2026", title: "Loadout squares", items: [
+  { tab: "Loadout", date: "Dec 13, 2026", title: "Loadout squares", items: [
     "Four squares at the top of the ability page: click one, hover to read, click to equip.",
     "The Curling Bomb is a stone that slides across the map and flags mines as it goes."] },
-  { tab: "ROLL tree", date: "Dec 14, 2026", title: "The ROLL tree", items: [
+  { tab: "ROLL tree", date: "Dec 12, 2026", title: "The ROLL tree", items: [
     "A 9th tree, so the trees make a 3 by 3 grid. Reroll your drafts, bank rerolls and add cards.",
     "New active: Curling Bomb. Scholar now adds a card at level 1."] },
-  { tab: "Rebirth", date: "Dec 14, 2026", title: "Rebirth: the slow burn", items: [
+  { tab: "Rebirth", date: "Dec 12, 2026", title: "Rebirth: the slow burn", items: [
     "Drafts come from points you earn and cost more each time. Rebirth wipes the run for embers.",
     "Embers buy a 33-upgrade tree you keep forever, with drones, Drone Link and Auto Ultimate."] },
-  { tab: "Big update", date: "Dec 14, 2026", title: "Ability map: the big update", items: [
+  { tab: "Big update", date: "Dec 11, 2026", title: "Ability map: the big update", items: [
     "Ultimates (press R), 8 capstones, 2 new trees (Fortune, Fortress) and tree mastery.",
     "6 new actives, weekly missions, and 10 flags, 4 themes, 7 click effects and 6 titles."] },
-  { tab: "Balance", date: "Dec 14, 2026", title: "Balance pass", items: [
+  { tab: "Balance", date: "Dec 11, 2026", title: "Balance pass", items: [
     "Account page shows your total score and closest unlocks.",
     "Drones, Tempo, Overdrive and Jackpot were tuned down."] },
-  { tab: "More abilities", date: "Dec 14, 2026", title: "Way more abilities", items: [
+  { tab: "More abilities", date: "Dec 10, 2026", title: "Way more abilities", items: [
     "6 more actives and 3 new trees: Chain, Tempo and Arsenal."] },
-  { tab: "Actives", date: "Dec 14, 2026", title: "Active abilities", items: [
+  { tab: "Actives", date: "Dec 10, 2026", title: "Active abilities", items: [
     "Bomb, Laser, Scanner, Sweep, Aegis and Surge. Use them with 1 2 3 and upgrade them for new skins."] },
-  { tab: "Ability map", date: "Dec 14, 2026", title: "The Ability Map", items: [
+  { tab: "Ability map", date: "Dec 9, 2026", title: "The Ability Map", items: [
     "One big board. Complete it and everyone resets (rebirths too), then it comes back 100 bigger. Glory is paid by how much you opened.",
     "Every few flags you pick an ability. Spend skill points on your trees.",
     "Rush returns here, with hidden power-ups under safe squares."] },
-  { tab: "Mercy", date: "Dec 14, 2026", title: "Mercy", items: [
+  { tab: "Mercy", date: "Dec 9, 2026", title: "Mercy", items: [
     "With a flag streak of 6 or more, a mistake costs points and your streak but no strike."] },
-  { tab: "Smooth", date: "Dec 14, 2026", title: "Smooth and shiny", items: [
+  { tab: "Smooth", date: "Dec 9, 2026", title: "Smooth and shiny", items: [
     "Smoother digging, flags, zoom and drags, with 12 new flags and 6 themes.",
     "A news page (this one) and less motion if your device asks for it."] },
   { tab: "Earlier", date: "Earlier", title: "Earlier updates", items: [
