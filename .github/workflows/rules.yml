@@ -1,0 +1,34 @@
+name: Send the database rules to Firebase
+# Runs when database-rules.json changes on main (or by hand from the Actions tab).
+# Needs the repository secret FIREBASE_SERVICE_ACCOUNT (a Firebase service account key, the whole JSON file).
+# Without it, this does nothing and the rules have to be pasted in the Firebase console as before.
+on:
+  push:
+    branches: [main]
+    paths: [database-rules.json, firebase.json]
+  workflow_dispatch:
+concurrency: firebase-rules
+permissions:
+  contents: read
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: The rules file is valid JSON
+        run: python3 -c "import json; json.load(open('database-rules.json'))"
+      - name: Send the rules to Firebase
+        env:
+          SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          if [ -z "$SA" ]; then
+            echo "::warning::The FIREBASE_SERVICE_ACCOUNT secret isn't set up, so the rules were not sent. Paste them in the Firebase console instead."
+            exit 0
+          fi
+          key="$RUNNER_TEMP/firebase-key.json"
+          printf '%s' "$SA" > "$key"
+          trap 'rm -f "$key"' EXIT
+          GOOGLE_APPLICATION_CREDENTIALS="$key" npx --yes firebase-tools@13 deploy --only database --project infinite-minesweeper-fhs --non-interactive
