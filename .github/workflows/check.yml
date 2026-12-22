@@ -1,19 +1,22 @@
-name: Check index.html
+name: Check the game pages
 on: [push, pull_request]
 jobs:
   check:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: FIREBASE_CONFIG appears exactly once
+      - name: FIREBASE_CONFIG appears exactly once in index.html
         run: test "$(grep -c 'const FIREBASE_CONFIG' index.html)" = 1
       - name: Every script block has no syntax errors (the main game is in the text/plain block)
         run: |
           python3 -c "
           import re
-          blocks = re.findall(r'<script(?![^>]*\bsrc=)[^>]*>(.*?)</script>', open('index.html').read(), re.S)
-          assert len(blocks) >= 2, 'expected the main game block and the loader'
-          for i, b in enumerate(blocks): open(f'block{i}.js', 'w').write(b)
-          print(len(blocks), 'blocks')
+          for page, least in [('index.html', 2), ('boxedin.html', 1), ('gridpaint.html', 1)]:
+              blocks = re.findall(r'<script(?![^>]*\bsrc=)[^>]*>(.*?)</script>', open(page).read(), re.S)
+              assert len(blocks) >= least, page + ': missing its game script'
+              for i, b in enumerate(blocks): open(page.split('.')[0] + f'_block{i}.js', 'w').write(b)
+              print(page, len(blocks), 'blocks')
           "
-          for f in block*.js; do node --check "$f"; done
+          for f in *_block*.js nova.js; do node --check "$f"; done
+      - name: The rules file is valid JSON
+        run: python3 -c "import json; json.load(open('database-rules.json'))"

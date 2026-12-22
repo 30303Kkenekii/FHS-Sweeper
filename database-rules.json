@@ -318,16 +318,36 @@
       "$id": {
         ".write": "auth != null && (auth.token.email === 'realfish@sweeper.example' || (!data.exists() && !root.child('banned').child(auth.uid).exists()))",
         ".validate": "newData.hasChildren(['uid', 'text', 't']) && newData.parent().parent().child('bugt').child(auth.uid).val() === now",
-        "uid": { ".validate": "newData.val() === auth.uid" },
-        "text": { ".validate": "newData.isString() && newData.val().length >= 5 && newData.val().length <= 1000" },
-        "t": { ".validate": "newData.val() === now" },
-        "name": { ".validate": "newData.isString() && newData.val().length <= 40" },
-        "map": { ".validate": "newData.isString() && newData.val().length <= 40" },
-        "scr": { ".validate": "newData.isString() && newData.val().length <= 20" },
-        "ua": { ".validate": "newData.isString() && newData.val().length <= 200" },
-        "v": { ".validate": "newData.isString() && newData.val().length <= 40" },
-        "err": { ".validate": "newData.isString() && newData.val().length <= 300" },
-        "$other": { ".validate": false }
+        "uid": {
+          ".validate": "newData.val() === auth.uid"
+        },
+        "text": {
+          ".validate": "newData.isString() && newData.val().length >= 5 && newData.val().length <= 1000"
+        },
+        "t": {
+          ".validate": "newData.val() === now"
+        },
+        "name": {
+          ".validate": "newData.isString() && newData.val().length <= 40"
+        },
+        "map": {
+          ".validate": "newData.isString() && newData.val().length <= 40"
+        },
+        "scr": {
+          ".validate": "newData.isString() && newData.val().length <= 20"
+        },
+        "ua": {
+          ".validate": "newData.isString() && newData.val().length <= 200"
+        },
+        "v": {
+          ".validate": "newData.isString() && newData.val().length <= 40"
+        },
+        "err": {
+          ".validate": "newData.isString() && newData.val().length <= 300"
+        },
+        "$other": {
+          ".validate": false
+        }
       }
     },
     "bugt": {
@@ -341,10 +361,238 @@
       "$uid": {
         ".write": "(auth != null && auth.uid === $uid && !root.child('banned').child(auth.uid).exists()) || (auth != null && auth.token.email === 'realfish@sweeper.example')",
         ".validate": "newData.hasChildren(['xp', 'ic', 't'])",
-        "xp": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100000000 && (!data.exists() || newData.val() >= data.val() || auth.token.email === 'realfish@sweeper.example')" },
-        "ic": { ".validate": "newData.isNumber() && newData.val() >= -1 && newData.val() <= 99" },
-        "t": { ".validate": "newData.val() === now" },
-        "$other": { ".validate": false }
+        "xp": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100000000 && (!data.exists() || newData.val() >= data.val() || auth.token.email === 'realfish@sweeper.example')"
+        },
+        "ic": {
+          ".validate": "newData.isNumber() && newData.val() >= -1 && newData.val() <= 99"
+        },
+        "t": {
+          ".validate": "newData.val() === now"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "bx": {
+      "wait": {
+        ".read": "auth != null",
+        ".write": "auth != null && !root.child('banned').child(auth.uid).exists()",
+        ".validate": "newData.hasChildren(['u','n','r','p','ic','t']) && newData.child('u').val() === auth.uid",
+        "u": {
+          ".validate": "newData.isString()"
+        },
+        "n": {
+          ".validate": "newData.isString() && newData.val().length <= 16"
+        },
+        "r": {
+          ".validate": "newData.isNumber()"
+        },
+        "p": {
+          ".validate": "newData.isNumber()"
+        },
+        "ic": {
+          ".validate": "newData.isNumber()"
+        },
+        "t": {
+          ".validate": "newData.isNumber()"
+        },
+        "$other": {
+          ".validate": false
+        }
+      },
+      "p": {
+        "$uid": {
+          ".read": "auth != null && auth.uid === $uid",
+          ".write": "auth != null && !root.child('banned').child(auth.uid).exists() && ((auth.uid === $uid && !newData.exists()) || (newData.isString() && (newData.parent().parent().child('m').child(newData.val()).child('a').val() === $uid || newData.parent().parent().child('m').child(newData.val()).child('b').val() === $uid) && newData.parent().parent().child('m').child(newData.val()).child('b').val() === auth.uid))"
+        }
+      },
+      "m": {
+        ".read": true,
+        "$mid": {
+          ".write": "auth != null && !root.child('banned').child(auth.uid).exists() && !data.exists() && newData.child('b').val() === auth.uid",
+          ".validate": "newData.hasChildren(['a','b','an','bn','ar','br','ap','bp','ai','bi','s','n','t']) && (data.exists() || (!newData.child('mv').exists() && !newData.child('end').exists() && !newData.child('ok').exists()))",
+          "a": {
+            ".validate": "newData.isString() && newData.val() !== newData.parent().child('b').val() && (!data.exists() || newData.val() === data.val())"
+          },
+          "b": {
+            ".validate": "newData.isString() && (!data.exists() || newData.val() === data.val())"
+          },
+          "an": {
+            ".validate": "newData.isString() && newData.val().length <= 16"
+          },
+          "bn": {
+            ".validate": "newData.isString() && newData.val().length <= 16"
+          },
+          "ar": {
+            ".validate": "newData.isNumber()"
+          },
+          "br": {
+            ".validate": "newData.isNumber()"
+          },
+          "ap": {
+            ".validate": "newData.isNumber()"
+          },
+          "bp": {
+            ".validate": "newData.isNumber()"
+          },
+          "ai": {
+            ".validate": "newData.isNumber()"
+          },
+          "bi": {
+            ".validate": "newData.isNumber()"
+          },
+          "s": {
+            ".validate": "newData.val() === newData.parent().child('a').val() || newData.val() === newData.parent().child('b').val()"
+          },
+          "n": {
+            ".validate": "newData.isNumber() && newData.val() >= 3 && newData.val() <= 7"
+          },
+          "t": {
+            ".validate": "(!data.exists() && newData.val() === now) || newData.val() === data.val()"
+          },
+          "ok": {
+            "$uid": {
+              ".write": "auth != null && auth.uid === $uid && (root.child('bx/m/'+$mid+'/a').val() === auth.uid || root.child('bx/m/'+$mid+'/b').val() === auth.uid)",
+              ".validate": "newData.val() === now"
+            }
+          },
+          "mv": {
+            "$k": {
+              ".write": "auth != null && !root.child('banned').child(auth.uid).exists() && !data.exists() && !root.child('bx/m/'+$mid+'/end').exists() && (root.child('bx/m/'+$mid+'/a').val() === auth.uid || root.child('bx/m/'+$mid+'/b').val() === auth.uid)",
+              ".validate": "newData.hasChildren(['l','u','t'])",
+              "l": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() < 200"
+              },
+              "u": {
+                ".validate": "newData.val() === auth.uid"
+              },
+              "t": {
+                ".validate": "newData.val() === now"
+              },
+              "$other": {
+                ".validate": false
+              }
+            }
+          },
+          "end": {
+            ".write": "auth != null && !data.exists() && (root.child('bx/m/'+$mid+'/a').val() === auth.uid || root.child('bx/m/'+$mid+'/b').val() === auth.uid)",
+            ".validate": "newData.hasChildren(['w','why','t']) && (root.child('bx/m/'+$mid+'/a').val() === newData.child('w').val() || root.child('bx/m/'+$mid+'/b').val() === newData.child('w').val())",
+            "w": {
+              ".validate": "newData.isString()"
+            },
+            "why": {
+              ".validate": "newData.isString() && newData.val().length <= 10"
+            },
+            "t": {
+              ".validate": "newData.val() === now"
+            },
+            "$other": {
+              ".validate": false
+            }
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      },
+      "pl": {
+        ".read": true,
+        ".indexOn": [
+          "r"
+        ],
+        "$uid": {
+          ".write": "auth != null && auth.uid === $uid && !root.child('banned').child(auth.uid).exists()",
+          ".validate": "newData.hasChildren(['n','r','w','l','t'])",
+          "n": {
+            ".validate": "newData.isString() && newData.val().length <= 16"
+          },
+          "r": {
+            ".validate": "newData.isNumber() && newData.val() >= 100 && newData.val() <= 4000"
+          },
+          "w": {
+            ".validate": "newData.isNumber() && newData.val() >= 0"
+          },
+          "l": {
+            ".validate": "newData.isNumber() && newData.val() >= 0"
+          },
+          "p": {
+            ".validate": "newData.isNumber()"
+          },
+          "ic": {
+            ".validate": "newData.isNumber()"
+          },
+          "t": {
+            ".validate": "newData.val() === now"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
+    },
+    "gp": {
+      ".read": true,
+      "mn": {
+        ".write": "auth != null && !root.child('banned').child(auth.uid).exists()",
+        ".validate": "newData.isNumber() && ((data.exists() && newData.val() === data.val() + 1 && newData.parent().child('mu').child('' + data.val()).child('d').exists()) || (!data.exists() && newData.val() === 2 && newData.parent().child('mu/1/d').exists()))"
+      },
+      "mu": {
+        "$n": {
+          ".validate": "$n.matches(/^[0-9]{1,6}$/)",
+          "c": {
+            "$i": {
+              ".write": "auth != null && !root.child('banned').child(auth.uid).exists() && !data.exists()",
+              ".validate": "newData.val() === 1 && $i.matches(/^[0-9]{1,3}$/)"
+            }
+          },
+          "u": {
+            "$uid": {
+              ".write": "auth != null && auth.uid === $uid && !root.child('banned').child(auth.uid).exists()",
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000 && (!data.exists() || newData.val() >= data.val())"
+            }
+          },
+          "d": {
+            ".write": "auth != null && !root.child('banned').child(auth.uid).exists() && !data.exists()",
+            ".validate": "newData.hasChildren(['t','by','bn']) && newData.child('by').val() === auth.uid && newData.child('t').val() === now && newData.child('bn').isString() && newData.child('bn').val().length <= 16"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      },
+      "d": {
+        "$day": {
+          ".indexOn": [
+            "ms"
+          ],
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid && !root.child('banned').child(auth.uid).exists() && !data.exists() && $day.matches(/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/)",
+            ".validate": "newData.hasChildren(['ms','n','ic','t'])",
+            "ms": {
+              ".validate": "newData.isNumber() && newData.val() >= 15000 && newData.val() <= 86400000"
+            },
+            "n": {
+              ".validate": "newData.isString() && newData.val().length <= 16"
+            },
+            "ic": {
+              ".validate": "newData.isNumber()"
+            },
+            "t": {
+              ".validate": "newData.val() === now"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        }
+      },
+      "on": {
+        "$uid": {
+          ".write": "auth != null && auth.uid === $uid",
+          ".validate": "newData.val() === now"
+        }
       }
     }
   }

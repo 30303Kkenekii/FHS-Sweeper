@@ -1,0 +1,51 @@
+/* Shared look for the Nova game pages (boxedin.html, gridpaint.html). Sweepverse (index.html) has its own styles. */
+:root{--ease-out:cubic-bezier(.23,1,.32,1);--bg:#c0c0c0;--panel:#c0c0c0;--text:#111;--edge:#fff;--shade:#808080;--accent:#000080;--hid:#c0c0c0;--open:#e0e0e0}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:Tahoma,Verdana,sans-serif;-webkit-tap-highlight-color:transparent}
+body{transition:background-color 250ms ease,color 250ms ease}
+h1,h2,h3{margin:0 0 8px}
+small{opacity:.8}
+a{color:inherit}
+button{font:bold 14px Tahoma,Verdana,sans-serif;color:var(--text);background:var(--panel);border:3px solid;border-color:var(--edge) var(--shade) var(--shade) var(--edge);padding:8px 12px;cursor:pointer;transition:transform 120ms var(--ease-out)}
+button:active:not(:disabled),button.on{border-color:var(--shade) var(--edge) var(--edge) var(--shade)}
+button:active:not(:disabled){transform:scale(.97)}
+button:disabled{opacity:.5;cursor:default}
+button.go{background:var(--accent);color:#fff}
+.panel{background:var(--panel);border:3px solid;border-color:var(--edge) var(--shade) var(--shade) var(--edge);padding:12px 14px}
+.wrap{max-width:820px;margin:0 auto;padding:12px}
+.nv-top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px;padding:6px 10px;background:var(--panel);border-bottom:3px solid var(--shade)}
+.nv-top>a{font-weight:bold;text-decoration:none;padding:6px 4px;white-space:nowrap}
+.nv-top .t{flex:1;font:bold 20px "Courier New",monospace;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nv-chip{font-size:13px;white-space:nowrap;text-decoration:none}
+.nv-bar{height:10px;background:#fff;border:2px solid;border-color:var(--shade) var(--edge) var(--edge) var(--shade);overflow:hidden}
+.nv-bar i{display:block;height:100%;background:var(--accent);transform-origin:left;transition:transform 260ms var(--ease-out)}
+.tabs{display:flex;gap:4px;flex-wrap:wrap}
+.tabs button{flex:1 1 auto}
+.rows .row{display:flex;gap:8px;padding:5px 4px;border-bottom:1px solid #8884;align-items:center}
+.rows .row b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rows .row.me{background:#fff6}
+.muted{opacity:.7}
+[hidden]{display:none!important}
+/* toasts: a transition, so several in a row never restart each other */
+#nv-toasts{position:fixed;left:50%;top:58px;transform:translateX(-50%);z-index:30;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none;width:max-content;max-width:92vw}
+.nv-toast{background:#0b1020ee;color:#fff;padding:8px 14px;border-left:5px solid var(--c,#facc15);font:bold 14px Tahoma,sans-serif;transition:opacity 200ms var(--ease-out),transform 200ms var(--ease-out)}
+.nv-toast.off{opacity:0;transform:translateY(-8px)}
+/* the big celebration (rare: a win, a finished picture, a level up) */
+.nv-big{position:fixed;inset:0;z-index:40;display:grid;place-items:center;pointer-events:none}
+.nv-big b{font:bold clamp(34px,9vw,84px) "Courier New",monospace;color:var(--c,#facc15);text-shadow:4px 4px 0 #000a;animation:nv-big 1100ms var(--ease-out) both;text-align:center}
+@keyframes nv-big{0%{opacity:0;transform:scale(.9)}18%{opacity:1;transform:scale(1)}75%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.04)}}
+/* theme effects from Sweepverse, kept light */
+#nv-fx{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+#nv-fx i{position:absolute;top:-30px;font-style:normal;opacity:.55;animation:nv-fall linear infinite}
+#nv-fx i.up{top:auto;bottom:-30px;animation-name:nv-up}
+@keyframes nv-fall{to{transform:translateY(calc(100vh + 60px))}}
+@keyframes nv-up{to{transform:translateY(calc(-100vh - 60px))}}
+.wrap,.nv-top{position:relative;z-index:1}
+.nv-top{position:sticky}
+@media (prefers-reduced-motion:reduce){
+  button,.nv-toast,.nv-bar i{transition:none}
+  button:active:not(:disabled){transform:none}
+  .nv-big b{animation-name:nv-fade}
+  #nv-fx{display:none}
+}
+@keyframes nv-fade{0%{opacity:0}18%,75%{opacity:1}100%{opacity:0}}
