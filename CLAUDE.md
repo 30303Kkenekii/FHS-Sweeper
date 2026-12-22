@@ -1,4 +1,4 @@
-# CLAUDE.md: School Sweeper (infinite multiplayer Minesweeper)
+# CLAUDE.md: Sweepverse (formerly School Sweeper; infinite multiplayer Minesweeper)
 
 Handoff notes for a new Claude session. No secrets are in this file. The Firebase web config lives in `index.html` as `const FIREBASE_CONFIG`.
 
@@ -13,7 +13,7 @@ Handoff notes for a new Claude session. No secrets are in this file. The Firebas
 
 ## What it is
 
-An infinite, multiplayer Minesweeper built for Fisher's school (about a few hundred schoolmates, many playing at once). Everyone shares one huge board and digs together. It has accounts, a leaderboard, chat, an admin panel, and a large number of game modes and progression systems. It is **one self-contained `index.html` (about 6,200 lines)** hosted on **GitHub Pages** (repo `FHS-Sweeper`, GitHub user `30303Kkenekii`) with **Firebase** (Realtime Database and Auth) as the backend. The admin account is `realfish`.
+**Sweepverse** (renamed from School Sweeper on 2026-12-22): an infinite, multiplayer Minesweeper built for Fisher's school, also played by a few of his friends from other districts (about a few hundred schoolmates, many playing at once). Everyone shares one huge board and digs together. It has accounts, a leaderboard, chat, an admin panel, and a large number of game modes and progression systems. It is **one self-contained `index.html` (about 6,200 lines)** hosted on **GitHub Pages** (repo `FHS-Sweeper`, GitHub user `30303Kkenekii`) with **Firebase** (Realtime Database and Auth) as the backend. The admin account is `realfish`.
 
 ## Decision: stay on Firebase (2026-12-17)
 
@@ -86,6 +86,7 @@ Each board node has `cells`, `players`, `owners` (who opened a cell, for territo
   3. **Rules**: `owners/$cell` must be your uid AND the cell must exist (no fake territory), with `.indexOn: ".value"` on owners (easy1, medium1, board2, daily, ability, cyc). School Goal is per-player: `goal/<day>/u/<uid>` (own counter, only up, max `GOAL_CAP` = 5000); the total is the old frozen `goal/<day>/tiles` plus the sum of `u`.
   4. **Admin 🕵️ Cheat check** (Players page): board scan for impossible squares (a mine saved as opened, or a flag on a safe square; owners says who), the player list with ⚠ (impossible) and 🎯 (never missed in 1500+ squares), Count real squares (owners query vs claimed), Erase stats on this map, Ban (`removeAccount`).
   Still possible: x-ray and bots for someone who digs the formula out of the page source and writes to Firebase by hand, coins/XP/badges (only on their own account), and moderate fakes under the limits (find them with Count real squares).
+- Sweepverse rebrand and hub (2026-12-22): the tab title, welcome card and news say Sweepverse. `#hub` (a `.page` at z-index 6) is the front page on a fresh visit (no `?map=` and no `msAuto`): logo, game cards (`#hub-ms` Minesweeper plays; two disabled "Coming soon" cards), "Welcome back" from `me.name`. `#hub-open` ("🌌 All Sweepverse games") on the welcome/Account card brings it back. Add a future game as a new `.hub-game` card. The School Goal is now called the **Community Goal** in all text (data paths unchanged); the titles "School Legend" and "Pillar of the School" kept their names so nobody loses a chosen title. The repo name, web address and Firebase project (`infinite-minesweeper-fhs`) stay the same.
 - Syntax check: the main game is inside `<script type="text/plain" id="main-src">`; check every non-src script block (the GitHub workflow does this).
 - Patches 22 to 30 are in the Firebase build (`out22i.html`).
 
