@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <title>Sweepverse</title>
 <meta name="description" content="Nova: one account for every game, starting with Sweepverse, the giant Minesweeper board that everyone digs together.">
-<meta property="og:title" content="Nova · Sweepverse"><meta property="og:description" content="One account for every game, starting with Sweepverse: one giant Minesweeper board that everyone digs together.">
+<meta property="og:title" content="Nova · Sweepverse"><meta property="og:description" content="Sweepverse, Boxed In and Gridpaint: Minesweeper on one giant shared board, 1v1 dots and boxes, and picture puzzles painted together.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E💣%3C/text%3E%3C/svg%3E">
 <style>
 html,body{margin:0;height:100%;overflow:hidden;font-family:Tahoma,Verdana,sans-serif;background:#c0c0c0;color:#111}
@@ -148,41 +148,68 @@ body[data-custom] .page{background:var(--bg)}
 @media (prefers-reduced-motion:reduce){#more{transform:none!important}}
 #hub{z-index:6;display:flex}
 #hub[hidden]{display:none}
-.hub-in{width:100%;max-width:760px;margin:auto;box-sizing:border-box;text-align:center;padding:12px 4px}
-.hub-logo{font:bold clamp(34px,8vw,58px)/1 "Courier New",monospace;letter-spacing:2px;text-shadow:3px 3px 0 #0003}
-.hub-tag{margin:8px 0 0;font-weight:bold;opacity:.75}
-.hub-box{position:static!important;box-shadow:none!important;max-width:520px;margin:14px auto 16px;padding:12px 14px!important;text-align:left;box-sizing:border-box}
+.hub-in{width:100%;max-width:1040px;margin:0 auto;box-sizing:border-box;padding:8px 4px 24px}
+.hub-head{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.hub-logo{font:bold clamp(36px,7vw,60px)/1 "Courier New",monospace;letter-spacing:4px;text-shadow:3px 3px 0 #0003;display:flex;align-items:center;gap:6px}
+.hub-logo span{font-size:.62em;color:#4f46e5;text-shadow:none}
+.hub-box{position:static!important;box-shadow:none!important;width:min(380px,100%);margin:0;padding:10px 12px!important;text-align:left;box-sizing:border-box}
 .hub-box h3{margin:0 0 8px}
-.hub-box input{margin-bottom:6px}
+.hub-box input{margin-bottom:6px;width:100%;box-sizing:border-box}
 .hub-box input[hidden],.hub-box small[hidden]{display:none}
 .hub-me{display:flex;align-items:center;gap:10px}
-.hub-me .nv-ic{font-size:34px;line-height:1}
-.hub-me b{font-size:18px}
-.nv-bar{height:10px;background:#fff;border:2px solid;border-color:#808080 #fff #fff #808080;margin:8px 0 3px;overflow:hidden}
+.hub-me .nv-ic{font-size:30px;line-height:1}
+.hub-me b{font-size:17px}
+.hub-me .grow{flex:1;min-width:0}
+.hub-me button{margin:0;padding:4px 8px;font-size:12px}
+.nv-bar{height:8px;background:#fff;border:2px solid;border-color:#808080 #fff #fff #808080;margin:5px 0 2px;overflow:hidden}
 .nv-fill{height:100%;background:#4f46e5;transform-origin:left;transition:transform 260ms var(--ease-out)}
 .hub-row{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
 .hub-row button{margin:0;flex:1 1 auto}
-.hub-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px;margin-top:8px;max-height:46vh;overflow:auto}
-.hub-grid.ic{grid-template-columns:repeat(auto-fill,minmax(62px,1fr))}
-.hub-grid button{margin:0;font-size:13px;padding:6px}
-.hub-grid.ic button{font-size:24px;padding:4px}
+.hub-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px;margin-top:8px}
+.hub-grid.ic{grid-template-columns:repeat(auto-fill,minmax(58px,1fr))}
+.hub-grid button{margin:0;font-size:13px;padding:6px;display:flex;align-items:center;gap:6px;justify-content:center}
+.hub-grid.ic button{font-size:24px;padding:4px;flex-direction:column;gap:0}
 .hub-grid.ic button small{display:block;font-size:10px;color:inherit}
+.hub-grid .sw{width:16px;height:16px;border-radius:50%;border:2px solid #fff;flex:none}
 .hub-rw{display:flex;gap:8px;padding:3px 0;font-size:13px}
 .hub-rw.got{opacity:.6}
 #hub-err{color:#b91c1c;font-weight:bold;min-height:1em;margin:4px 0 0}
-#hub-games{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;text-align:left}
-.hub-game{display:flex;flex-direction:column;gap:6px;min-height:170px;padding:14px;margin:0;font-weight:normal;text-align:left;transition:transform 160ms var(--ease-out)}
-.hub-game b{font-size:18px}
-.hub-game small{color:inherit;opacity:.8;line-height:1.35}
-.hg-i{font-size:34px;line-height:1}
-.hg-go{margin-top:auto;align-self:flex-end;background:#000080;color:#fff;font-weight:bold;padding:5px 14px}
-.hub-game.soon{opacity:.6;cursor:default}
-@media (max-width:600px){.hub-game{min-height:0}}
-.hub-note{margin-top:16px}
+.hub-main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+#hub-games{display:flex;flex-direction:column;gap:10px}
+.hub-game{display:flex;align-items:center;gap:14px;width:100%;padding:14px 16px;margin:0;font-weight:normal;text-align:left;transition:transform 160ms var(--ease-out)}
+.hg-i{font-size:38px;line-height:1;flex:none}
+.hg-t{display:flex;flex-direction:column;gap:3px;flex:1;min-width:0}
+.hg-t b{font-size:20px}
+.hg-live{font-weight:bold;font-size:13px;min-height:1.2em}
+.hg-modes{font-size:12px;opacity:.7}
+.hg-go{flex:none;width:42px;height:42px;display:grid;place-items:center;background:#000080;color:#fff;font-size:18px}
+.hub-side{position:static!important;box-shadow:none!important;padding:0!important;display:flex;flex-direction:column;height:min(560px,calc(100vh - 150px));min-height:380px}
+.hub-tabs{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:3px solid #808080}
+.hub-tabs button{margin:0;padding:8px 4px;font-size:13px;border-width:0 0 0 0;border-right:1px solid #8886;position:relative;background:transparent}
+.hub-tabs button[aria-selected=true]{background:#fff6;box-shadow:inset 0 -3px 0 #4f46e5}
+.hub-tabs .dot::after{content:"";position:absolute;top:5px;right:8px;width:8px;height:8px;background:#ef4444;border:1px solid #fff}
+.hub-pane{flex:1;min-height:0;overflow:auto;padding:10px 12px;text-align:left}
+.hub-pane>small:first-child{display:block;margin-bottom:6px}
+.crew-h{font:bold 11px Tahoma,sans-serif;letter-spacing:1px;opacity:.65;margin:10px 0 4px}
+.crew-h:first-child{margin-top:0}
+.crew{display:flex;align-items:center;gap:8px;width:100%;margin:0;padding:6px 4px;border:0;border-bottom:1px solid #8883;background:transparent;font-weight:normal;text-align:left}
+.crew b{flex:none;max-width:45%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.crew span{flex:1;min-width:0;font-size:12px;opacity:.85;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.crew i{font-style:normal;font-size:11px;opacity:.6;flex:none}
+.crew.off{opacity:.6}
+.lk-tabs{display:flex;gap:4px;flex-wrap:wrap}
+.lk-tabs button{margin:0;flex:1 1 auto;padding:5px 6px;font-size:12px}
+#hub #chat.in-hub{position:static!important;display:flex!important;flex-direction:column;height:100%;width:auto;max-width:none;box-shadow:none;border:0;padding:0;background:transparent}
+#hub #chat.in-hub #msgs{flex:1;height:auto;min-height:0;background:#fff;color:#111;border:2px solid;border-color:#808080 #fff #fff #808080;padding:4px 6px}
+#hub #chat.in-hub>div:first-child{display:none}
+@media (max-width:760px){.hub-main{grid-template-columns:1fr}.hub-side{height:auto;min-height:0}.hub-pane{max-height:none}.hub-head{justify-content:center}.hub-box{width:100%}}
 .hub-in>*{animation:hub-in 260ms var(--ease-out) both}
-.hub-in>:nth-child(2){animation-delay:30ms}.hub-in>:nth-child(3){animation-delay:60ms}.hub-in>:nth-child(4){animation-delay:90ms}.hub-in>:nth-child(5){animation-delay:120ms}
+.hub-main>*{animation:hub-in 260ms var(--ease-out) both;animation-delay:60ms}
+.hub-main>.hub-side{animation-delay:110ms}
 @keyframes hub-in{from{opacity:0;transform:translateY(8px)}}
-@media (hover:hover) and (pointer:fine){.hub-game.live:hover{transform:translateY(-3px)}}
+@media (prefers-reduced-motion:reduce){.hub-in>*,.hub-main>*{animation-name:hub-fade}.hub-game{transition:none}}
+@keyframes hub-fade{from{opacity:0}}
+@media (hover:hover) and (pointer:fine){.hub-game:hover{transform:translateY(-2px)}}
 .hub-game.live:active{transform:scale(.98)}
 @media (prefers-reduced-motion:reduce){.hub-in>*{animation:none}.hub-game,.nv-fill{transition:none}.hub-game.live:hover,.hub-game.live:active{transform:none}}
 #bug-text{font-family:inherit;resize:vertical;display:block}
@@ -263,10 +290,9 @@ body,.panel,.page,#join .card{transition:background-color 250ms ease,color 250ms
 #btns button:nth-child(5){animation-delay:120ms}#btns button:nth-child(6){animation-delay:150ms}#btns button:nth-child(7){animation-delay:180ms}
 #btns button:nth-child(8){animation-delay:210ms}#btns button:nth-child(9){animation-delay:240ms}#btns button:nth-child(n+10){animation-delay:270ms}
 @media (hover:hover) and (pointer:fine){#flags button:not(:disabled):hover,#colors button:hover{transform:translateY(-2px)}}
-#news-btn,#ov-btn{position:relative}
-#ov-btn.fresh::before,#news-btn.fresh::before,#list-btn.fresh::before{content:"";position:absolute;top:3px;right:6px;width:9px;height:9px;background:#ef4444;border:1px solid #fff;animation:badge 800ms var(--ease-out) 2}
+#ov-btn{position:relative}
+#ov-btn.fresh::before,#list-btn.fresh::before{content:"";position:absolute;top:3px;right:6px;width:9px;height:9px;background:#ef4444;border:1px solid #fff;animation:badge 800ms var(--ease-out) 2}
 @keyframes badge{from{transform:scale(1.9)}to{transform:scale(1)}}
-#news-page .wrap{max-width:560px}
 #ov-page .wrap{max-width:520px}
 .ov-lv{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:6px 0 2px}
 .ov-lv b{font:bold 22px "Courier New",monospace}
@@ -324,6 +350,7 @@ body[data-custom] .ev-tag{background:var(--accent)}
 }
 @media (prefers-reduced-motion:reduce) and (max-width:600px){#ev-banner,#ev-banner.on{transform:none}}
 #news-list{text-align:left}
+body>#news-list{display:none}
 .ntabs{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin:6px 0 4px}
 .ntabs button{padding:3px 9px;font-size:12px;position:relative}
 .ntabs button.on{border-color:#000 #fff #fff #000;background:#a8a8a8;font-weight:bold}
@@ -333,7 +360,7 @@ body[data-custom] .ev-tag{background:var(--accent)}
 .entry h3{margin:0 0 6px}
 .entry ul{margin:0;padding-left:20px}.entry li{margin:4px 0;line-height:1.35}
 .entry .tag{display:inline-block;background:#ef4444;color:#fff;font:bold 11px Tahoma,sans-serif;padding:1px 5px;vertical-align:middle}
-#news-page:not([hidden]) .entry{animation:panel-in 260ms var(--ease-out) backwards;animation-delay:calc(var(--i) * 70ms + 60ms)}
+#hub #news-list .entry{animation:panel-in 260ms var(--ease-out) backwards;animation-delay:calc(var(--i) * 70ms + 60ms)}
 .snow.up{top:auto;bottom:-20px;animation-name:spark;animation-timing-function:ease-out}
 @keyframes spark{from{opacity:.9;transform:translateY(0)}to{opacity:0;transform:translateY(-105vh)}}
 /* theme effects: particles and a glow layer that sit over the board but under every panel */
@@ -737,7 +764,7 @@ body.tool-aim #c{cursor:crosshair}
 @media (max-width:600px){#tools-menu{bottom:160px}}
 @media (prefers-reduced-motion:reduce){.goal-bar i{transition:none}}
 /* player profile cards: click a name in Top scores or the Arcade leaderboard */
-#prof{position:fixed;inset:0;z-index:6;display:grid;place-items:center;background:rgba(0,0,0,.45);padding:14px}
+#prof{position:fixed;inset:0;z-index:8;display:grid;place-items:center;background:rgba(0,0,0,.45);padding:14px}
 #prof[hidden]{display:none}
 #prof .panel{position:relative;width:min(340px,100%);box-sizing:border-box;text-align:left;padding:14px;animation:panel-in 200ms var(--ease-out)}
 #prof h3{margin:0 30px 2px 0;font:bold 20px "Courier New",monospace;overflow-wrap:anywhere}
@@ -858,7 +885,7 @@ body.lq #rush-glow{animation:none!important}
 <button id="swap" title="Press Q">⛏️ DIG (Q)</button>
 <div id="chat" class="panel" hidden>
   <div><button id="room-global" class="on">Global</button><button id="room-map">This map</button><button id="chat-close">✕</button></div>
-  <div id="msgs"></div><small id="chat-note">Be kind. Tap a name to hide that player.</small>
+  <div id="msgs"></div><small id="chat-note">Global reaches every Nova game. Tap a name to hide that player.</small>
   <div class="send"><input id="msg" maxlength="120" placeholder="Message" autocomplete="off"><button id="send">Send</button></div>
 </div>
 <div id="themes" class="panel" hidden></div>
@@ -874,7 +901,7 @@ body.lq #rush-glow{animation:none!important}
 <div id="btns" class="panel">
   <button id="flag" data-label="Mode" title="Switch between digging and flagging">⛏️ Dig</button><button id="out" data-label="Zoom out" title="Zoom out">−</button><button id="in" data-label="Zoom in" title="Zoom in">+</button><button id="home" data-label="Start" title="Jump back to the green square">🎯</button><button id="open-stats" data-label="Leaderboard" title="All leaderboards">📊</button><button id="chat-btn" data-label="Chat" title="Global and map chat">💬</button><button id="ov-btn" data-label="Quests" title="Daily quests and the Overhaul Pass">📜</button><button id="find" data-label="Find last" title="Show the last safe squares" hidden>🔍</button><button id="tools-btn" data-label="Tools" title="Probe and Radar: see what's under a square" hidden>🧰</button><button id="ab-btn" data-label="Abilities" title="Your ability trees" hidden>🌳</button><button id="more-btn" data-label="More" title="Arcade, players, news, sound, quality, your account and all games" aria-expanded="false" aria-controls="more">☰</button>
 </div>
-<div id="more" class="panel" role="menu" aria-label="More"><button id="arc-btn" data-label="Arcade" title="Classic Minesweeper and Blitz">🕹️</button><button id="list-btn" data-label="Players" title="Who is online">👥</button><button id="news-btn" data-label="News" title="What's new">📰</button><button id="theme" data-label="Theme" title="Change colors">🎨</button><button id="mute" data-label="Sound" title="Turn sound on or off"></button><button id="qual" data-label="Quality" title="Graphics quality: Auto, Low or High"></button><button id="edit" data-label="Account" title="Flags, themes, titles and password">👤</button><button id="nova-btn" data-label="All games" title="Back to Nova: every game">✦</button></div>
+<div id="more" class="panel" role="menu" aria-label="More"><button id="arc-btn" data-label="Arcade" title="Classic Minesweeper and Blitz">🕹️</button><button id="list-btn" data-label="Admin" title="Players, bug reports and admin tools" hidden>👑</button><button id="theme" data-label="Theme" title="Change colors">🎨</button><button id="mute" data-label="Sound" title="Turn sound on or off"></button><button id="qual" data-label="Quality" title="Graphics quality: Auto, Low or High"></button><button id="edit" data-label="Account" title="Flags, themes, titles and password">👤</button><button id="nova-btn" data-label="All games" title="Back to Nova: every game">✦</button></div>
 <div id="rush-glow" aria-hidden="true"></div>
 <div id="rush" class="panel" data-tier="0" aria-hidden="true">
   <div class="r-top"><b>Rush</b><span id="r-name"></span></div>
@@ -964,13 +991,9 @@ body.lq #rush-glow{animation:none!important}
   <div id="arc-board"></div>
   <p><button id="arc-close">Back to game</button></p>
 </div></div>
-<div id="news-page" class="page" hidden><div class="wrap">
-  <h2>What's new</h2><p><small>Updates to Sweepverse, newest first.</small> <button id="news-bug">🐞 Report a bug</button></p>
-  <div id="news-list"></div>
-  <p><button id="news-close">Back to game</button></p>
-</div></div>
+<div id="news-list"></div>
 <div id="people-page" class="page" hidden><div class="wrap">
-  <h2>Players</h2><p id="people-count"></p>
+  <h2>👑 Players and admin</h2><p id="people-count"></p>
   <div id="people"></div>
   <p><button id="words-btn" hidden>Edit blocked words</button> <button id="wipe-btn" hidden>Wipe ability map</button> <button id="next-btn" hidden>Complete map now</button> <button id="bugs-btn" hidden>🐞 Bug reports</button> <button id="cc-btn" hidden>🕵️ Cheat check</button> <button id="people-close">Back to game</button></p>
 </div></div>
@@ -1025,15 +1048,21 @@ body.lq #rush-glow{animation:none!important}
   <button id="dr-again">Play again</button><button id="dr-view">Look at the board</button>
 </div></div>
 <div id="hub" class="page" hidden><div class="hub-in">
-  <div class="hub-logo"><span aria-hidden="true">✦</span> NOVA</div>
-  <p class="hub-tag">One account. Every game.</p>
-  <div id="hub-acct" class="panel hub-box"></div>
-  <div id="hub-games">
-    <button class="hub-game live" id="hub-ms"><span class="hg-i" aria-hidden="true">💣</span><b>Sweepverse</b><small>Infinite multiplayer Minesweeper: one giant board everyone digs together, plus dailies, ability maps, duels and the Arcade.</small><span class="hg-go">Play ▶</span></button>
-    <button class="hub-game live" id="hub-bx"><span class="hg-i" aria-hidden="true">🔲</span><b>Boxed In</b><small>Quick 1v1 dots-and-boxes duels. Ranked tiers from Bronze to Nova, or practice against a bot.</small><span class="hg-go">Play ▶</span></button>
-    <button class="hub-game live" id="hub-gp"><span class="hg-i" aria-hidden="true">🎨</span><b>Gridpaint</b><small>Picture logic puzzles: paint a giant mural together, race the daily picture, or solve quick ones.</small><span class="hg-go">Play ▶</span></button>
+  <header class="hub-head">
+    <div class="hub-logo" aria-label="Nova"><span aria-hidden="true">✦</span>NOVA</div>
+    <div id="hub-acct" class="panel hub-box"></div>
+  </header>
+  <div class="hub-main">
+    <div id="hub-games">
+      <button class="hub-game" id="hub-ms"><span class="hg-i" aria-hidden="true">💣</span><span class="hg-t"><b>Sweepverse</b><span class="hg-live" id="hl-ms"></span><span class="hg-modes">Easy · Medium · Hard · Daily · Ability · Duels · Arcade</span></span><span class="hg-go" aria-hidden="true">▶</span></button>
+      <button class="hub-game" id="hub-bx"><span class="hg-i" aria-hidden="true">🔲</span><span class="hg-t"><b>Boxed In</b><span class="hg-live" id="hl-bx"></span><span class="hg-modes">Ranked 1v1 · Bots · Bronze to Nova</span></span><span class="hg-go" aria-hidden="true">▶</span></button>
+      <button class="hub-game" id="hub-gp"><span class="hg-i" aria-hidden="true">🎨</span><span class="hg-t"><b>Gridpaint</b><span class="hg-live" id="hl-gp"></span><span class="hg-modes">Shared mural · Daily picture · Quick puzzles</span></span><span class="hg-go" aria-hidden="true">▶</span></button>
+    </div>
+    <section class="panel hub-side">
+      <div class="hub-tabs" id="hub-tabs" role="tablist"></div>
+      <div class="hub-pane" id="hub-pane" role="tabpanel"></div>
+    </section>
   </div>
-  <p class="hub-note"><small>Each game keeps its own coins, ranks and progress. ✦ Nova Levels come from playing any game, and their icons and themes work in every game.</small></p>
 </div></div>
 <div id="join"><div class="card">
   <h2>Sweepverse</h2>
@@ -1053,6 +1082,7 @@ body.lq #rush-glow{animation:none!important}
   <p><small>Squares: points equal to the number (min 1)<br>Open 25+ at once: +20 · 100+: +75<br>Correct flag: +5, x1.5 / x2 / x3 at a 5 / 10 / 25 streak<br>Every 10th flag: +25<br>Wrong flag −5 · Mine −25</small></p>
 </div></div>
 
+<script src="shared.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
@@ -4520,39 +4550,10 @@ function showAchievements() {
 const EMOTES = ["👋 Hi!", "👍 Nice!", "🎉 Let's go!", "🔥 On a roll", "😂 Oops", "💀 I'm cooked",
   "👀 Look here", "🆘 Help", "🤝 Thanks", "🚩 Mine here", "✅ Safe here", "🤔 50/50...",
   "🏝️ Island!", "➡️ Follow me", "😎 Too easy", "👋 Bye"];
-// ===== word filter =====
-// ANYWHERE words are caught even inside longer words; WHOLE words only on their own
-const ANYWHERE = ["fuck", "fuk", "fck", "fuc", "phuck", "shit", "sht", "bitch", "btch", "biatch", "cunt", "nigg", "niga", "nibba", "faggot", "fagot",
-  "whore", "slut", "pussy", "porn", "penis", "vagina", "dildo", "jizz", "hentai", "blowjob", "boner", "horny", "retard", "bastard", "dumbass", "jackass",
-  "asshole", "dickhead", "motherf", "wank", "twat", "tranny", "hitler", "nazi", "rapist", "unalive", "killyour", "pedo", "molest"];
-const WHOLE = ["ass", "asses", "azz", "arse", "dick", "dik", "cock", "cok", "cum", "fag", "fk", "fu", "wtf", "stfu", "gtfo", "kys", "kms", "tit", "tits", "titty",
-  "sex", "sexy", "hoe", "thot", "boob", "boobs", "anal", "anus", "nude", "nudes", "rape", "milf", "dyke", "chink", "spic", "kike", "coon", "gook", "damn", "crap", "piss"];
+// ===== word filter (lives in shared.js so every Nova page filters chat the same way) =====
 // words an admin adds from the Players page
 let extraWords = [];
-const pattern = word => [...word].map(c => c + "+").join(""); // also catches "fuuuck"
-const anywhere = new RegExp(ANYWHERE.map(pattern).join("|"));
-const whole = new RegExp("^(" + WHOLE.map(pattern).join("|") + ")(s|er|ers|ing|ed)?$");
-const strong = new RegExp(["fuck", "nigg", "faggot", "cunt", "motherf", "killyour"].map(pattern).join("|"));
-const LEET = { "0": "o", "1": "i", "3": "e", "4": "a", "5": "s", "6": "g", "7": "t", "8": "b", "9": "g", "@": "a", "$": "s", "!": "i", "|": "i", "+": "t", "(": "c", "€": "e", "£": "l",
-  // look-alike letters from other alphabets
-  "а": "a", "е": "e", "о": "o", "р": "p", "с": "c", "х": "x", "у": "y", "і": "i", "ѕ": "s", "υ": "u", "α": "a", "ο": "o" };
-// does this word match, treating * as any one letter ("f*ck", "sh*t")?
-const starred = w => w.includes("*") && [...ANYWHERE, ...WHOLE].some(bad => bad.length === w.length && w.replace(/\*/g, "").length > 1 && [...w].every((c, i) => c === "*" || c === bad[i]));
-function isBad(text) {
-  const plain = String(text).normalize("NFKD").replace(/[\u0300-\u036f\u200b-\u200f\ufeff]/g, "").toLowerCase()
-    .replace(/[!|(]+(?![a-z0-9])/g, " ").replace(/[^a-z\s]/g, c => LEET[c] || c).replace(/vv/g, "w");
-  const words = [];
-  let joining = false; // glue spaced-out letters back together: "f u c k", "fu ck"
-  const parts = plain.split(/[^a-z*]+/).filter(Boolean);
-  for (const part of parts) {
-    const short = part.length <= 2;
-    if (short && joining) words[words.length - 1] += part; else words.push(part);
-    joining = short;
-  }
-  const all = [...words, ...words.map(w => w.replace(/v/g, "u")), ...parts];
-  return all.some(w => anywhere.test(w.replace(/\*/g, "")) || whole.test(w) || starred(w) || extraWords.includes(w)) ||
-    strong.test(parts.join("")) || extraWords.some(x => parts.join("").includes(x) && x.length > 3);
-}
+function isBad(text) { return NOVA_SHARE.isBad(text, extraWords); }
 
 // ===== who clicked what =====
 const owners = new Map(); // square -> player id, looked up only when you ask
@@ -5532,17 +5533,19 @@ function openRoom(name) {
 function sendChat() {
   const text = $("msg").value.trim().slice(0, 120);
   if (!text || !ref) return;
-  if (!joined) return note("Join the game first.");
+  if (!firebase.auth().currentUser) return note("Log in first.");
   const mutedFor = (mutes[myId] || 0) - Date.now();
   if (mutedFor > 0) return note(`You're muted for ${Math.ceil(mutedFor / 60000)} more min.`);
   if (Date.now() - lastChat < 3000) return note("Slow down a little.");
   if (/@|\d[\d\s().-]{6,}\d/.test(text)) return note("Don't share emails or phone numbers.");
   if (isBad(text)) return note("That message isn't allowed.");
   lastChat = Date.now();
-  myPos = { ...(myPos || { x: camX, y: camY }), t: Date.now() };
-  ref.child("cursors/" + myId).set(myPos).catch(() => {});
-  tapX = innerWidth / 2; tapY = innerHeight / 2;
-  pop(text, "#fff");
+  if (joined && $("hub").hidden) { // on the board, your message also pops up where you are
+    myPos = { ...(myPos || { x: camX, y: camY }), t: Date.now() };
+    ref.child("cursors/" + myId).set(myPos).catch(() => {});
+    tapX = innerWidth / 2; tapY = innerHeight / 2;
+    pop(text, "#fff");
+  }
   const user = firebase.auth().currentUser;
   firebase.database().ref("chat/" + room).push({ u: user.uid, n: user.email.split("@")[0], m: text, t: firebase.database.ServerValue.TIMESTAMP })
     .catch(() => note("Message not sent."));
@@ -5572,11 +5575,11 @@ function startPresence() {
     try {
       await myConn.onDisconnect().remove();
       await mine.child("last").onDisconnect().set(now);
-      await myConn.set({ map: MAP, since: now });
+      await myConn.set({ map: $("hub").hidden ? MAP : "nova", since: now });
       await mine.child("name").set(firebase.auth().currentUser.email.split("@")[0]);
     } catch (e) { console.error(e); }
   });
-  db.ref("presence").on("value", s => { presence = s.val() || {}; showPeople(); }, e => console.error(e));
+  db.ref("presence").on("value", s => { presence = s.val() || {}; showPeople(); hubLive(); }, e => console.error(e));
 }
 async function leavePresence() {
   if (!myConn) return;
@@ -5611,13 +5614,22 @@ function showPeople() {
     const row = document.createElement("div"), name = document.createElement("b"), status = document.createElement("span");
     row.className = "row";
     name.textContent = (p.tab ? "🟢 " : "⚪ ") + nameOf(p.id, p.name);
-    status.textContent = p.tab ? `${p.tab.map} · ${ago(now - p.tab.since)}` : p.last ? `off for ${ago(now - p.last)}` : "offline";
+    status.textContent = p.tab ? `${crewWhat(p.tab)} · ${ago(now - p.tab.since)}` : p.last ? `off for ${ago(now - p.last)}` : "offline";
     row.append(name, status);
     if (isAdmin() && p.id !== myId) row.append(...adminButtons(p));
     return row;
   }));
 }
 setInterval(showPeople, 5000);
+// what someone is doing, from their presence tab (Sweepverse writes the map; Boxed In and Gridpaint write a short code, see nova.js)
+function crewWhat(t) {
+  const SV = { easy: "Easy", medium: "Medium", hard: "Hard map", daily: "Daily", ability: "Ability map", duel: "a duel" }, n = Number(t.n) || 0;
+  const who = w => (typeof w === "string" && w && !isBad(w) ? w : "someone");
+  if (t.map === "nova") return "✦ in the lobby";
+  if (t.map === "bx") return "🔲 Boxed In" + ({ q: " · looking for a match", m: " · vs " + who(t.w), p: ` · practice vs ${["Easy", "Normal", "Hard"][t.b] || "a"} bot` }[t.st] || "");
+  if (t.map === "gp") return "🎨 Gridpaint" + ({ mu: ` · Mural #${n}`, d: ` · Daily #${n}`, qk: " · quick puzzle" }[t.st] || "");
+  return "💣 Sweepverse" + (SV[t.map] ? " · " + (t.map === "easy" || t.map === "medium" || t.map === "daily" ? mapLabel(t.map) || SV[t.map] : SV[t.map]) : "");
+}
 $("list-btn").onclick = async () => { $("people-page").hidden = false; showPeople(); await loadOthers(); showPeople(); };
 $("people-close").onclick = () => { $("people-page").hidden = true; };
 
@@ -5752,7 +5764,7 @@ function openBug() {
   $("bug-admin").hidden = !isAdmin(); bugDraw();
   $("bug-text").focus();
 }
-$("bug-open").onclick = $("news-bug").onclick = $("bugs-btn").onclick = openBug;
+$("bug-open").onclick = $("bugs-btn").onclick = openBug;
 $("bug-close").onclick = () => { $("bug").hidden = true; };
 addEventListener("keydown", e => { if (e.key === "Escape" && !$("bug").hidden) $("bug-close").click(); });
 $("bug-send").onclick = async () => {
@@ -6033,83 +6045,187 @@ function hubAcct() {
       } catch (e) { err.textContent = e.message; go.disabled = false; }
     };
     pw.onkeydown = pw2.onkeydown = e => { if (e.key === "Enter") go.click(); };
-    const kids = [abEl("h3", "", "🔑 Log in to play"), tabs, nm, pw, pw2, warn];
+    const kids = [abEl("h3", "", "🔑 Log in to play"), tabs, nm, pw, pw2, warn, go, err];
     pw2.hidden = warn.hidden = !hubNew;
-    const row = abEl("div", "hub-row"), th = abEl("button", hubSub === "th" ? "on" : "", "🎨 Themes");
-    th.onclick = () => { hubSub = hubSub === "th" ? "" : "th"; hubAcct(); };
-    row.append(go, th);
-    kids.push(row, err);
-    if (hubSub === "th") kids.push(hubPanel());
+    go.style.width = "100%";
     box.replaceChildren(...kids);
     return;
   }
   const info = novaInfo(NV ? NV.xp : 0), name = me.name || (user && user.email.split("@")[0]) || "Guest";
-  const top = abEl("div", "hub-me"), txt = abEl("div");
-  txt.append(abEl("b", "", name), abEl("div", "", `✦ Nova Level ${info.lv}` + (ref ? "" : " · offline")));
-  top.append(abEl("span", "nv-ic", (novaIcon(myNv()) || "👤").trim()), txt);
-  const bar = abEl("div", "nv-bar"), fill = abEl("div", "nv-fill");
+  const top = abEl("div", "hub-me"), txt = abEl("div", "grow"), bar = abEl("div", "nv-bar"), fill = abEl("div", "nv-fill");
   fill.style.transform = `scaleX(${info.into / info.need})`;
   bar.append(fill);
-  const next = [];
-  for (let l = info.lv + 1; l <= info.lv + 60 && !next.length; l++) next.push(...novaRewards(l, l).map(r => `${r} at level ${l}`));
-  const row = abEl("div", "hub-row");
-  for (const [k, label] of [["th", "🎨 Themes"], ["ic", "🙂 Icon"], ["rw", "⭐ Rewards"]]) {
-    const b = abEl("button", hubSub === k ? "on" : "", label);
-    b.onclick = () => { hubSub = hubSub === k ? "" : k; hubAcct(); };
-    row.append(b);
-  }
-  if (user) { const out = abEl("button", "", "Log out"); out.onclick = () => $("signout").click(); row.append(out); }
-  box.replaceChildren(top, bar, abEl("small", "", `${info.into.toLocaleString()} / ${info.need.toLocaleString()} XP to level ${info.lv + 1}` + (next.length ? ` · next: ${next[0]}` : "")), row, ...(hubSub ? [hubPanel()] : []));
+  txt.append(abEl("b", "", name), bar, abEl("small", "", `✦ Level ${info.lv} · ${info.into.toLocaleString()} / ${info.need.toLocaleString()} XP` + (ref ? "" : " · offline")));
+  top.append(abEl("span", "nv-ic", (novaIcon(myNv()) || "👤").trim()), txt);
+  if (user) { const out = abEl("button", "", "Log out"); out.onclick = () => $("signout").click(); top.append(out); }
+  box.replaceChildren(top);
 }
-function hubPanel() { // the open part under your account: themes, icons or the reward list
-  const wrap = abEl("div");
+
+// ===== the tabs beside the games: Crew, Chat, News, Locker =====
+var hubTab = "", hubMural = 0;
+const HUB_TABS = [["crew", "👥 Crew"], ["chat", "💬 Chat"], ["news", "📰 News"], ["locker", "🎒 Locker"]];
+function hubTabsDraw() {
+  $("hub-tabs").replaceChildren(...HUB_TABS.map(([k, label]) => {
+    const b = abEl("button", k === "news" && newsUnseen() ? "dot" : "", label);
+    b.setAttribute("role", "tab"); b.setAttribute("aria-selected", String(k === hubTab));
+    b.onclick = () => hubTabSet(k);
+    return b;
+  }));
+}
+function chatHome() { // put the chat panel back on the board
+  const c = $("chat");
+  if (!c.classList.contains("in-hub")) return;
+  c.classList.remove("in-hub"); c.hidden = true; $("room-map").hidden = $("chat-close").hidden = false;
+  document.body.append(c); document.body.classList.remove("chat-open");
+}
+function hubTabSet(k) {
+  hubTab = k;
+  if (k !== "chat") chatHome();
+  const pane = $("hub-pane");
+  pane.scrollTop = 0;
+  if (k === "chat") {
+    const c = $("chat");
+    c.classList.add("in-hub"); c.hidden = false; $("room-map").hidden = $("chat-close").hidden = true;
+    pane.replaceChildren(c); openRoom("global");
+    if (!ref || !firebase.auth().currentUser) note(ref ? "Log in to chat. You can still read along." : "Chat needs the internet.");
+  } else if (k === "news") {
+    const bug = abEl("button", "", "🐞 Report a bug");
+    bug.id = "news-bug"; bug.onclick = openBug; bug.style.margin = "0 0 6px";
+    newsSel = 0; renderNews();
+    pane.replaceChildren(bug, $("news-list"));
+    store("msNews", NEWS_VERSION); $("nova-btn").classList.remove("fresh");
+  } else if (k === "locker") pane.replaceChildren(lockerPane());
+  else hubCrew();
+  hubTabsDraw();
+}
+// Crew: who is on right now and what they're doing, then who was on lately
+function hubCrew() {
+  if (hubTab !== "crew" || $("hub").hidden) return;
+  const pane = $("hub-pane");
+  if (!ref) { pane.replaceChildren(abEl("small", "", "The crew list needs the internet.")); return; }
+  if (!firebase.auth().currentUser) { pane.replaceChildren(abEl("small", "", "Log in to see who's on and what they're playing.")); return; }
+  const now = Date.now() + timeOffset, on = [], off = [];
+  for (const [id, p] of Object.entries(presence)) {
+    if (!p || banned[id]) continue;
+    const tabs = Object.values(p.tabs || {}).filter(t => t && typeof t === "object").sort((a, b) => (b.since || 0) - (a.since || 0));
+    const nm = nameOf(id, String(p.name || "player"));
+    if (tabs.length) on.push({ id, nm, t: tabs[0] });
+    else if (p.last && now - p.last < 3 * 864e5) off.push({ id, nm, last: p.last });
+  }
+  const order = { nova: 0, bx: 2, gp: 3 };
+  on.sort((a, b) => (order[a.t.map] ?? 1) - (order[b.t.map] ?? 1) || (b.id === myId) - (a.id === myId) || a.nm.localeCompare(b.nm));
+  off.sort((a, b) => b.last - a.last);
+  const row = (x, what, when) => {
+    const r = abEl("button", "crew" + (x.t ? "" : " off"));
+    r.append(abEl("b", "", (x.t ? "🟢 " : "⚪ ") + x.nm + (x.id === myId ? " (you)" : "")), abEl("span", "", what), abEl("i", "", when));
+    r.onclick = () => openProfile(x.id);
+    return r;
+  };
+  const kids = [abEl("div", "crew-h", `ON NOW · ${on.length}`)];
+  if (!on.length) kids.push(abEl("small", "", "Nobody else is on. Start a game and they'll see you here."));
+  kids.push(...on.map(x => row(x, crewWhat(x.t), x.t.since ? ago(now - x.t.since) : "")));
+  if (off.length) kids.push(abEl("div", "crew-h", "LATELY"), ...off.slice(0, 15).map(x => row(x, "", ago(now - x.last) + " ago")));
+  pane.replaceChildren(...kids);
+}
+// the line on each game card: who's in there right now
+function hubLive() {
+  if ($("hub").hidden) return;
+  const signed = ref && firebase.auth().currentUser, n = { ms: 0, bx: 0, gp: 0, q: 0 };
+  if (signed) for (const p of Object.values(presence)) {
+    const t = Object.values((p && p.tabs) || {}).sort((a, b) => (b.since || 0) - (a.since || 0))[0];
+    if (!t || t.map === "nova") continue;
+    if (t.map === "bx") { n.bx++; if (t.st === "q") n.q++; } else if (t.map === "gp") n.gp++; else n.ms++;
+  }
+  const live = (c, text) => { $("hl-" + c).textContent = text; };
+  live("ms", signed ? (n.ms ? `🟢 ${n.ms} digging now` : "Quiet. Be the first one in.") : "");
+  live("bx", signed ? (n.q ? `🟢 ${n.q} looking for a match` + (n.bx > n.q ? ` · ${n.bx - n.q} playing` : "") : n.bx ? `🟢 ${n.bx} playing` : "No one in the arena yet.") : "");
+  live("gp", (hubMural ? `Mural #${hubMural}` : "") + (signed && n.gp ? ` · 🟢 ${n.gp} painting` : ""));
+  hubCrew();
+}
+// Locker: everything you can wear, in every game
+function lockerPane() {
+  const wrap = abEl("div"), tabs = abEl("div", "lk-tabs"), lv = novaLv(), uid = ref && firebase.auth().currentUser ? myId : "";
+  if (!hubSub) hubSub = "th";
+  for (const [k, label] of [["th", "🎨 Theme"], ["ic", "🙂 Icon"], ["pen", "🖊️ Pen"], ["ink", "🖌️ Ink"], ["rw", "⭐ Levels"]]) {
+    const b = abEl("button", hubSub === k ? "on" : "", label);
+    b.onclick = () => { hubSub = k; hubTabSet("locker"); };
+    tabs.append(b);
+  }
+  wrap.append(tabs);
+  const g = abEl("div", "hub-grid"), hint = t => wrap.append(abEl("small", "", t));
+  const swatch = col => { const i = abEl("span", "sw"); i.style.background = col === "rainbow" ? "linear-gradient(90deg,#ef4444,#f59e0b,#22c55e,#3b82f6,#a855f7)" : col; return i; };
   if (hubSub === "th") {
-    const g = abEl("div", "hub-grid");
     for (const [k, t] of Object.entries(THEMES)) {
       const ok = hubThemeOk(k), b = abEl("button", k === themeName ? "on" : "", (ok ? "" : "🔒 ") + t.label + (THEME_FX[k] ? " ✨" : ""));
       b.disabled = !ok;
-      if (!ok) b.title = t.nv ? `Reach ✦ Nova Level ${t.nv}` : "Unlock it by playing Sweepverse";
-      b.onclick = () => { store("msTheme", k); applyTheme(k); hubAcct(); };
+      if (!ok) b.title = t.nv ? `Reach ✦ Level ${t.nv}` : "Unlock it by playing Sweepverse";
+      b.onclick = () => { store("msTheme", k); applyTheme(k); hubTabSet("locker"); };
       g.append(b);
     }
-    wrap.append(abEl("small", "", "Themes change how every game looks. 🔒 ones unlock with ✦ Nova Levels or by playing Sweepverse."), g);
+    hint("Every game wears this. ✨ = moving effects. 🔒 ones open up with ✦ Levels or Sweepverse points.");
   } else if (hubSub === "ic") {
-    const g = abEl("div", "hub-grid ic"), lv = novaLv(), none = abEl("button", myNv() === null ? "on" : "", "∅");
-    none.title = "No icon";
-    none.onclick = () => { NV.ic = -1; novaSave(true); hubAcct(); };
+    g.className = "hub-grid ic";
+    const none = abEl("button", myNv() === null ? "on" : "", "∅");
+    none.title = "No icon"; none.disabled = !NV;
+    none.onclick = () => { NV.ic = -1; novaSave(true); hubAcct(); hubTabSet("locker"); };
     g.append(none);
     NOVA_ICONS.forEach(([need, ic], i) => {
       const b = abEl("button", NV && NV.ic === i && lv >= need ? "on" : "", ic);
-      if (lv < need) { b.disabled = true; b.append(abEl("small", "", "Lv " + need)); }
-      b.onclick = () => { NV.ic = i; novaSave(true); hubAcct(); };
+      if (lv < need || !NV) { b.disabled = true; b.append(abEl("small", "", "Lv " + need)); }
+      b.onclick = () => { NV.ic = i; novaSave(true); hubAcct(); hubTabSet("locker"); };
       g.append(b);
     });
-    wrap.append(abEl("small", "", "Your icon shows before your name on leaderboards and your profile in every game."), g);
-  } else if (hubSub === "rw") {
-    const g = abEl("div", "hub-grid"), lv = novaLv();
+    hint("Shows before your name on every leaderboard.");
+  } else if (hubSub === "pen" || hubSub === "ink") {
+    const isPen = hubSub === "pen", key = (isPen ? "bxS_" : "gpS_") + uid, st = load(key, {}) || {};
+    const list = isPen ? NOVA_SHARE.PENS : NOVA_SHARE.INKS, have = isPen ? (st.w | 0) + (st.bwh | 0) : st.cells | 0, cur = (isPen ? st.pen : st.ink) | 0;
+    if (!uid) { hint("Log in to pick your " + (isPen ? "Boxed In pen." : "Gridpaint ink.")); return wrap; }
+    list.forEach(([nm, col, need], i) => {
+      const ok = have >= need, b = abEl("button", i === cur ? "on" : "");
+      b.append(swatch(col), document.createTextNode(ok ? nm : `🔒 ${need.toLocaleString()}`));
+      b.disabled = !ok;
+      b.title = ok ? nm : `${need.toLocaleString()} ${isPen ? "wins" : "squares painted"}`;
+      b.onclick = () => { const v = load(key, {}) || {}; v[isPen ? "pen" : "ink"] = i; store(key, v); hubTabSet("locker"); };
+      g.append(b);
+    });
+    hint(isPen ? `Boxed In: your lines and boxes. ${have} wins so far (ranked + Normal/Hard bots).` : `Gridpaint: your color for daily and quick puzzles. ${have.toLocaleString()} squares painted.`);
+  } else {
     g.style.display = "block";
     for (let l = 2; l <= 50; l++) {
       const r = novaRewards(l, l);
       if (r.length) g.append(abEl("div", "hub-rw" + (lv >= l ? " got" : ""), `${lv >= l ? "✓" : "⭐"} Level ${l}: ${r.join(", ")}`));
     }
-    wrap.append(abEl("small", "", "Earn Nova XP in any game (in Sweepverse, all pass XP counts). Levels keep going after 50."), g);
+    hint("✦ XP comes from every game. Levels keep going after 50.");
   }
+  wrap.append(g);
   return wrap;
 }
 function hubShow() {
   $("hub").hidden = false;
   document.title = "Nova";
+  if (myConn) myConn.child("map").set("nova").catch(() => {});
   hubAcct();
+  setTimeout(() => { // after the whole script has run: the news list is defined further down
+    hubTabSet(location.hash === "#locker" ? "locker" : newsUnseen() ? "news" : hubTab || "crew");
+    if (location.hash) history.replaceState(null, "", location.pathname + location.search);
+    hubLive();
+  });
 }
-$("hub-ms").onclick = () => {
+function hubLeave() {
+  chatHome();
   $("hub").hidden = true;
   document.title = "Sweepverse";
+  if (myConn) myConn.child("map").set(MAP).catch(() => {});
+}
+$("hub-ms").onclick = () => {
+  hubLeave();
   // logged in on the Nova page: go straight into the game
   if (ref && firebase.auth().currentUser && me.name && !joined) { $("name").value = me.name; $("play").click(); }
 };
 $("hub-open").onclick = hubShow;
 $("hub-bx").onclick = () => { location.href = "boxedin.html"; };
 $("hub-gp").onclick = () => { location.href = "gridpaint.html"; };
+if (ref) firebase.database().ref("gp/mn").on("value", s => { hubMural = Number(s.val()) || 1; hubLive(); }, () => {});
 // ===== the ☰ More menu =====
 function moreSet(open) {
   const m = $("more"), b = $("more-btn");
@@ -6127,11 +6243,13 @@ addEventListener("keydown", e => { if (e.key === "Escape" && $("more").classList
 $("nova-btn").onclick = hubShow;
 new MutationObserver(() => $("more-btn").classList.toggle("fresh", !!$("more").querySelector(".fresh"))).observe($("more"), { subtree: true, attributes: true, attributeFilter: ["class"] });
 if (ref) firebase.auth().onAuthStateChanged(u => {
-  if (u) { if (!me.name) me.name = u.email.split("@")[0]; novaLoad(u.uid); }
+  if (u) { if (!me.name) me.name = u.email.split("@")[0]; novaLoad(u.uid); startPresence(); }
   else { NV = null; novaUid = ""; hubAcct(); }
+  $("list-btn").hidden = !isAdmin(); // players and admin tools: only the admin needs them inside Sweepverse
+  if (!$("hub").hidden) { hubTabSet(hubTab || "crew"); hubLive(); }
 });
 else novaLoad("");
-if (!auto && !new URLSearchParams(location.search).has("map")) hubShow();
+if ((!auto && !new URLSearchParams(location.search).has("map")) || location.hash === "#locker") hubShow();
 if (auto) {
   if (ref) { const stop = firebase.auth().onAuthStateChanged(user => { if (user) setTimeout(() => { stop(); $("play").click(); }); }); }
   else $("play").click();
@@ -6917,7 +7035,7 @@ function houseButtons(onPick) {
 }
 function houseAsk(tries = 0) { // once a day until you pick: wait for the news and other pages to close first
   if (!OV || myHouse() !== null || OV.hAsk === OV.day || AB_ON || DUEL_ON) return;
-  const busy = newsUnseen() || !$("join").hidden || [...document.querySelectorAll(".page")].some(p => !p.hidden) || !$("prof").hidden || !$("cy-over").hidden;
+  const busy = !$("hub").hidden || !$("join").hidden || [...document.querySelectorAll(".page")].some(p => !p.hidden) || !$("prof").hidden || !$("cy-over").hidden;
   if (busy) { if (tries < 60) setTimeout(() => houseAsk(tries + 1), 2000); return; }
   OV.hAsk = OV.day; ovLater();
   $("hp-list").replaceChildren(...houseButtons(housePick));
@@ -7128,8 +7246,17 @@ addEventListener("keydown", e => { if (e.key === "Escape" && !$("prof").hidden) 
 
 // ===== news =====
 // To post an update: add an entry at the TOP of NEWS and change NEWS_VERSION to today's date.
-const NEWS_VERSION = "2026-12-22-games";
+const NEWS_VERSION = "2026-12-22-lobby";
 const NEWS = [
+  { tab: "Lobby", date: "Dec 22, 2026", title: "The Nova lobby", items: [
+    "👥 CREW: see who's on right now and exactly what they're doing: which Sweepverse map, who they're playing in Boxed In, whether they're looking for a match, or which mural they're painting. Tap a name to see their profile.",
+    "💬 One chat for everything: Global chat now works on the Nova page and inside Boxed In and Gridpaint (the 💬 button at the top), not just Sweepverse.",
+    "📰 News moved to the Nova page, next to the games.",
+    "🎒 LOCKER: your theme, Nova icon, Boxed In pen and Gridpaint ink, all in one place.",
+    "🎮 Game cards show what's going on inside: how many people are digging, if someone's waiting for a Boxed In match, and which mural is up.",
+    "🔲 Boxed In: your score jumps when you win a box, \"Box! Go again\" tells you when it's still your turn, and the search screen counts up while you wait.",
+    "🎨 Gridpaint: the row and column you're on light up with their clues, and a finished line gets ✕ in its empty squares for you.",
+  ] },
   { tab: "Nova", date: "Dec 22, 2026", title: "Welcome to Nova", items: [
     "✦ Meet NOVA, the new home for all our games. This game is now called SWEEPVERSE. Same accounts, same address.",
     "🔑 Log in and pick your theme right on the Nova page, then jump into any game.",
@@ -7286,18 +7413,9 @@ function renderNews() {
   });
   $("news-list").replaceChildren(tabs, ...entries);
 }
-function openNews() {
-  newsSel = 0; renderNews();
-  $("news-page").hidden = false;
-  $("news-page").scrollTop = 0;
-  store("msNews", NEWS_VERSION);
-  $("news-btn").classList.remove("fresh");
-}
-const newsUnseen = () => load("msNews", "") !== NEWS_VERSION;
-$("news-btn").classList.toggle("fresh", newsUnseen());
-$("news-btn").onclick = openNews;
-$("news-close").onclick = () => { $("news-page").hidden = true; };
-addEventListener("keydown", e => { if (e.key === "Escape" && !$("news-page").hidden) $("news-close").click(); });
+// the news lives on the Nova page (its News tab); the ✦ All games button gets a red dot until you've read it
+function newsUnseen() { return load("msNews", "") !== NEWS_VERSION; }
+$("nova-btn").classList.toggle("fresh", newsUnseen());
 // ===== ability map buttons =====
 $("ab-btn").hidden = !AB_ON;
 $("abar").hidden = !AB_ON;
@@ -7322,7 +7440,7 @@ if (AB_ON) {
   });
 }
 const joinThenNews = $("play").onclick;
-$("play").onclick = async () => { const was = joined; await joinThenNews(); if (!was && joined && DUEL_ON) duelEnter(); else if (!was && joined && newsUnseen()) setTimeout(openNews, AB_ON ? 2900 : 500); };
+$("play").onclick = async () => { const was = joined; await joinThenNews(); if (!was && joined && DUEL_ON) duelEnter(); };
 
 
 // ===== quick-time events: the Gamble tree =====
