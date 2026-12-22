@@ -119,7 +119,9 @@ window.novaKit = function (gameTitle) {
   const bar = el("header", "nv-top"), back = el("a", "", "✦ Nova"), title = el("div", "t", gameTitle), who = el("a", "nv-chip"), talk = el("button", "nv-talk", "💬");
   back.href = "index.html"; back.title = "Back to all games";
   talk.title = "Chat with everyone on Nova"; talk.setAttribute("aria-label", "Chat"); talk.hidden = true;
-  bar.append(back, title, talk, who);
+  const fb = el("a", "nv-fb", "💡"); // feedback goes to the admin's inbox on the Nova page
+  fb.href = "index.html#feedback"; fb.title = "Feedback: bugs, ideas, concerns"; fb.setAttribute("aria-label", "Send feedback");
+  bar.append(back, title, fb, talk, who);
   function chip() {
     if (auth && !user) { who.textContent = "🔑 Log in"; who.href = "index.html"; who.title = "Log in on the Nova page"; return; }
     who.removeAttribute("href");
