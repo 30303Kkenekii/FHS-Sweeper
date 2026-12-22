@@ -11,13 +11,13 @@ jobs:
         run: |
           python3 -c "
           import re
-          for page, least in [('index.html', 2), ('boxedin.html', 1), ('gridpaint.html', 1)]:
+          for page, least in [('index.html', 2), ('boxedin.html', 1), ('gridpaint.html', 1), ('skyhook.html', 1)]:
               blocks = re.findall(r'<script(?![^>]*\bsrc=)[^>]*>(.*?)</script>', open(page).read(), re.S)
               assert len(blocks) >= least, page + ': missing its game script'
               for i, b in enumerate(blocks): open(page.split('.')[0] + f'_block{i}.js', 'w').write(b)
               print(page, len(blocks), 'blocks')
           "
-          for f in *_block*.js nova.js shared.js; do node --check "$f"; done
+          for f in *_block*.js nova.js shared.js skyhook.js; do node --check "$f"; done
       - name: Every page carries the current build stamp (run python3 tools/stamp.py after changing a page)
         run: python3 tools/stamp.py --check
       - name: The rules file is valid JSON
