@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gridpaint · Nova</title>
+<meta name="description" content="Gridpaint: picture logic puzzles on Nova. Paint a giant mural together, race the daily picture, or solve quick ones.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🎨%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="nova.css">
+<style>
+.screen{animation:scr-in 220ms var(--ease-out) both}
+@keyframes scr-in{from{opacity:0;transform:translateY(6px)}}
+#me-box{display:flex;gap:12px;align-items:center}
+#me-ic{font-size:40px;line-height:1}
+#me-box .grow{flex:1;min-width:0}
+#me-name{font-size:18px;font-weight:bold}
+.modes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.mode{display:flex;flex-direction:column;gap:4px;text-align:left;font-weight:normal;padding:12px;min-height:128px}
+.mode .i{font-size:28px;line-height:1}
+.mode b{font-size:16px}
+.mode small{line-height:1.35}
+.mode .st{margin-top:auto;font-weight:bold;font-size:13px}
+@media (hover:hover) and (pointer:fine){.mode{transition:transform 160ms var(--ease-out)}.mode:hover{transform:translateY(-2px)}}
+#tabs{margin-bottom:8px}
+#gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}
+#gal figure{margin:0;text-align:center;font-size:12px}
+#gal canvas{width:100%;image-rendering:pixelated;border:2px solid var(--shade);background:#fff}
+#how p{margin:6px 0;line-height:1.45}
+/* playing */
+#p-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+#p-title{font-weight:bold;font-size:17px;flex:1;min-width:140px}
+#p-stat{font:bold 18px "Courier New",monospace}
+#tool{display:flex}
+#tool button{padding:6px 10px}
+#p-sub{margin:0 0 6px;min-height:1.2em}
+#pz-wrap{overflow:auto;max-width:100%;padding-bottom:4px}
+.pz{display:grid;gap:0;width:max-content;margin:0 auto;touch-action:none;user-select:none;-webkit-user-select:none;--ink:#1f2937}
+.pz .cc{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;font:bold 11px Tahoma,sans-serif;line-height:1.25;padding-bottom:3px;transition:opacity 200ms var(--ease-out)}
+.pz .rc{display:flex;justify-content:flex-end;align-items:center;gap:4px;font:bold 11px Tahoma,sans-serif;padding-right:5px;white-space:nowrap;transition:opacity 200ms var(--ease-out)}
+.pz .done{opacity:.35}
+.pz .c{width:var(--cs);height:var(--cs);background:#fff;border-right:1px solid #9ca3af;border-bottom:1px solid #9ca3af;position:relative;cursor:pointer}
+.pz .c.l{border-left:1px solid #9ca3af}.pz .c.t{border-top:1px solid #9ca3af}
+.pz .c.b5r{border-right:2px solid #374151}.pz .c.b5b{border-bottom:2px solid #374151}
+.pz .c.f::after{content:"";position:absolute;inset:1px;background:var(--ink)}
+.pz .c.x::after{content:"✕";position:absolute;inset:0;display:grid;place-items:center;color:#9ca3af;font:bold calc(var(--cs)*.6) Tahoma,sans-serif}
+.pz .c.x.bad::after{color:#dc2626}
+.pz .c.g.f::after{inset:calc(var(--cs)*.1);opacity:.85}
+.pz.solved .c{border-color:transparent!important;cursor:default}
+.pz.solved .c.x::after{opacity:0}
+#p-foot{display:flex;justify-content:center;gap:8px;margin-top:10px;flex-wrap:wrap}
+#mural-info{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;font-size:13px;margin-top:6px}
+#pal{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+#pal button{display:flex;align-items:center;gap:6px;padding:6px 8px;font-size:12px}
+#pal i{width:16px;height:16px;display:inline-block;border-radius:3px}
+@media (prefers-reduced-motion:reduce){.screen{animation-name:nv-fade-in}.mode{transition:none!important}.mode:hover{transform:none!important}.pz .cc,.pz .rc{transition:none}}
+@keyframes nv-fade-in{from{opacity:0}}
+@media (max-width:620px){.modes{grid-template-columns:1fr}.mode{min-height:0}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <section id="home" class="screen">
+    <div id="me-box" class="panel">
+      <span id="me-ic">👤</span>
+      <div class="grow">
+        <div id="me-name"></div>
+        <div><b id="me-rank"></b> · <span id="me-cells"></span></div>
+        <div class="nv-bar" style="margin:6px 0 3px"><i id="me-fill"></i></div>
+        <small id="me-sub"></small>
+      </div>
+    </div>
+    <div class="modes">
+      <button class="mode" id="go-mural"><span class="i">🖼️</span><b id="m-mural">Mural</b><small>One giant picture everyone paints together.</small><span class="st" id="s-mural"></span></button>
+      <button class="mode" id="go-daily"><span class="i">📅</span><b id="m-daily">Daily</b><small>Today's picture. One scored try: fastest time wins.</small><span class="st" id="s-daily"></span></button>
+      <button class="mode" id="go-quick"><span class="i">⚡</span><b>Quick puzzle</b><small>A fresh 10×10 picture whenever you want one.</small><span class="st" id="s-quick"></span></button>
+    </div>
+    <div class="tabs" id="tabs"><button data-t="lb" class="on">🏆 Daily times</button><button data-t="gal">🖼️ Gallery</button><button data-t="ink">🖌️ Ink</button><button data-t="how">❓ How to play</button></div>
+    <div class="panel">
+      <div id="t-lb" class="rows"></div>
+      <div id="t-gal" hidden><small>Every finished mural. Tap one to see who painted the most.</small><div id="gal" style="margin-top:8px"></div><p id="gal-who"></p></div>
+      <div id="t-ink" hidden><small>Your ink color for daily and quick puzzles. Paint more squares to unlock more.</small><div id="pal"></div></div>
+      <div id="t-how" hidden>
+        <p>Each picture is hidden in a grid. The <b>numbers</b> by each row and column tell you the runs of painted squares in that line, in order. "3 1" means a run of 3, then at least one gap, then a run of 1.</p>
+        <p>Use logic to work out which squares to <b>paint</b>. Mark squares you know are empty with <b>✕</b> (switch with the ✕ button, or right-click). Drag to paint several in a row.</p>
+        <p>Every picture can be solved with logic alone, no guessing. A few squares start filled in to make sure of that.</p>
+        <p>Painting a wrong square costs you: <b>+10 seconds</b> in puzzles, and a <b>2 second</b> pause on the mural.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="play" class="screen" hidden>
+    <div id="p-head">
+      <div id="p-title"></div>
+      <span id="p-stat"></span>
+      <div id="tool"><button id="t-fill" class="on" title="Paint squares">✏️ Paint</button><button id="t-mark" title="Mark empty squares (or right-click)">✕ Mark</button></div>
+    </div>
+    <p id="p-sub"><small></small></p>
+    <div id="pz-wrap"><div class="pz" id="pz"></div></div>
+    <div id="mural-info" hidden></div>
+    <div id="p-foot"><button id="p-back">⬅ Back</button><button id="p-next" class="go" hidden></button></div>
+  </section>
+</main>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+<script src="nova.js"></script>
+<script>
+(function () {
+"use strict";
+const N = novaKit("🎨 Gridpaint"), { $, el, load, store } = N;
+const EASE = "cubic-bezier(.23,1,.32,1)";
+const DAILY_EPOCH = new Date(2026, 11, 1); // Daily #1 is Dec 1 2026, the same as Sweepverse
+const MURAL = 25, QUICK = 10, QUICK_XP_DAY = 10;
+const RANKS = [[0, "✏️ Doodler"], [100, "🖍️ Sketcher"], [500, "🖌️ Artist"], [1500, "🎨 Painter"], [4000, "🖼️ Master"], [10000, "🌈 Legend"]];
+const INKS = [["Ink", "#1f2937", 0], ["Navy", "#1e3a8a", 100], ["Forest", "#166534", 500], ["Berry", "#9d174d", 1500], ["Gold", "#a16207", 4000], ["Rainbow", "rainbow", 10000]];
+const MURAL_TINTS = ["#4338ca", "#be123c", "#047857", "#b45309", "#7e22ce", "#0e7490", "#1d4ed8", "#a21caf"];
+const rankOf = n => RANKS.filter(r => n >= r[0]).pop(), nextRank = n => RANKS.find(r => r[0] > n);
+const fmt = ms => { const s = Math.floor(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
+const dailyNo = () => Math.floor((new Date(new Date().toDateString()) - DAILY_EPOCH) / 864e5) + 1;
+
+// ===== pictures for the daily puzzle (15 × 15) =====
+const ART = [
+  ["Heart", "...............|..###.....###..|.#####...#####.|###############|###############|###############|###############|.#############.|..###########..|...#########...|....#######....|.....#####.....|......###......|.......#.......|..............."],
+  ["Rocket", ".......#.......|......###......|.....#####.....|.....##.##.....|.....#...#.....|.....##.##.....|.....#####.....|.....#####.....|....#######....|...##.###.##...|..##..###..##..|..#...###...#..|......#.#......|.....#...#.....|....#.....#...."],
+  ["House", ".......#.......|......###......|.....#####.....|....#######....|...#########...|..###########..|.#############.|..#.........#..|..#.###.###.#..|..#.#.#.#.#.#..|..#.###.###.#..|..#.........#..|..#....###..#..|..#....#.#..#..|..###########.."],
+  ["Tree", ".......#.......|......###......|.....#####.....|....#######....|......###......|.....#####.....|....#######....|...#########...|.....#####.....|...#########...|..###########..|.#############.|......###......|......###......|.....#####....."],
+  ["Cat", "..#.........#..|..##.......##..|..###.....###..|..###########..|.#############.|.###..###..###.|.###..###..###.|.#############.|.######.######.|.#####...#####.|..###########..|...#########...|....#######....|...##.....##...|..##.......##.."],
+  ["Umbrella", ".......#.......|....#######....|..###########..|.#############.|###############|###############|#.#.#.#.#.#.#.#|.......#.......|.......#.......|.......#.......|.......#.......|.......#.......|.......#.......|...#...#.......|....###........"],
+  ["Note", "......#########|......#########|......#.......#|......#.......#|......#.......#|......#.......#|......#.......#|......#.......#|...####....####|..#####...#####|.######..######|.######..######|..####....####.|...............|..............."],
+  ["Fish", "...............|.....######....|...##########..|..############.|.####.#######..|#####.######..#|##############.|#############..|##############.|.############.#|..##########...|...########....|.....######....|...............|..............."],
+  ["Key", "...............|..#####........|.##...##.......|##.....##......|#.......#......|#.......########|#.......########|##.....##...#.##|.##...##....#.#.|..#####.........|...............|...............|...............|...............|..............."],
+  ["Mug", "...............|....#..#..#....|...#..#..#.....|....#..#..#....|...............|.###########...|.#.........####|.#.........#..#|.#.........#..#|.#.........####|.#.........#...|.#.........#...|..#########....|.#############.|..............."],
+  ["Smile", "....#######....|..###########..|.#############.|.#############.|####..###..####|####..###..####|###############|###############|##.#########.##|###.#######.###|.###.......###.|.#############.|..###########..|....#######....|..............."],
+  ["Crown", "...............|#.....#.....#.#|##...###...##..|###.#####.###..|###############|###############|##.##.###.##.##|###############|###############|###############|...............|.#############.|...............|...............|..............."],
+  ["Boat", ".......#.......|.......##......|.......###.....|.......####....|.......#####...|.......######..|.......#######.|.......#.......|.......#.......|##############.|.############..|..##########...|...........~...|.~~~..~~~..~~~.|..............."],
+  ["Mushroom", "....#######....|..###########..|.####...####...|###.......####.|##..........###|####......#####|###############|.#############.|....#.....#....|....#.#.#.#....|....#.....#....|....#.....#....|....#######....|...............|..............."],
+];
+function artGrid(i) {
+  const rows = ART[i][1].split("|"), a = new Uint8Array(225);
+  for (let y = 0; y < 15; y++) for (let x = 0; x < 15; x++) a[y * 15 + x] = (rows[y] || "")[x] === "#" ? 1 : 0;
+  return a;
+}
+
+// ===== seeded randomness and generated pictures =====
+function rng(seed) { let t = seed >>> 0; return () => { t = (t + 0x6D2B79F5) >>> 0; let r = Math.imul(t ^ (t >>> 15), 1 | t); r ^= r + Math.imul(r ^ (r >>> 7), 61 | r); return ((r ^ (r >>> 14)) >>> 0) / 4294967296; }; }
+function emblem(w, h, seed) { // a mirror-symmetric blob picture: reads like a badge, creature or emblem
+  for (let tries = 0; tries < 30; tries++, seed += 9973) {
+    const rnd = rng(seed), half = Math.ceil(w / 2);
+    let a = new Uint8Array(w * h);
+    const mirror = () => { for (let y = 0; y < h; y++) for (let x = 0; x < half; x++) a[y * w + (w - 1 - x)] = a[y * w + x]; };
+    for (let y = 0; y < h; y++) for (let x = 0; x < half; x++) a[y * w + x] = rnd() < .54 ? 1 : 0;
+    mirror();
+    for (let s = 0; s < 2; s++) {
+      const b = a.slice();
+      for (let y = 0; y < h; y++) for (let x = 0; x < half; x++) {
+        let n = 0;
+        for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const X = x + dx, Y = y + dy; if (X >= 0 && Y >= 0 && X < w && Y < h) n += a[Y * w + X]; }
+        b[y * w + x] = n >= 5 ? 1 : 0;
+      }
+      a = b; mirror();
+    }
+    const fill = a.reduce((s, v) => s + v, 0) / a.length;
+    if (fill > .32 && fill < .72) return a;
+  }
+  return emblem(w, h, seed + 1);
+}
+
+// ===== clues and the logic solver (it decides which squares start filled in) =====
+function runsOf(line) { const r = []; let n = 0; for (const v of line) { if (v) n++; else if (n) { r.push(n); n = 0; } } if (n) r.push(n); return r; }
+function lineSolve(cells, runs) { // cells: 0 unknown, 1 painted, 2 empty. Returns what logic proves, or null if impossible
+  const L = cells.length, k = runs.length, memo = new Int8Array((L + 2) * (k + 1)).fill(-1), emp = new Int32Array(L + 1);
+  for (let i = 0; i < L; i++) emp[i + 1] = emp[i] + (cells[i] === 2);
+  const fits = (i, len) => i + len <= L && emp[i + len] - emp[i] === 0 && (i + len === L || cells[i + len] !== 1);
+  function ok(i, j) {
+    if (i >= L) return j === k;
+    const key = i * (k + 1) + j;
+    if (memo[key] >= 0) return memo[key] === 1;
+    let r = cells[i] !== 1 && ok(i + 1, j);
+    if (!r && j < k && fits(i, runs[j])) { const e = i + runs[j]; r = e >= L ? j + 1 === k : ok(e + 1, j + 1); }
+    memo[key] = r ? 1 : 0;
+    return r;
+  }
+  if (!ok(0, 0)) return null;
+  const reach = new Uint8Array((L + 2) * (k + 1)), canF = new Uint8Array(L), canE = new Uint8Array(L);
+  reach[0] = 1;
+  for (let i = 0; i < L; i++) for (let j = 0; j <= k; j++) {
+    if (!reach[i * (k + 1) + j] || !ok(i, j)) continue;
+    if (cells[i] !== 1 && ok(i + 1, j)) { canE[i] = 1; reach[(i + 1) * (k + 1) + j] = 1; }
+    if (j < k && fits(i, runs[j])) {
+      const e = i + runs[j], next = e >= L ? j + 1 === k : ok(e + 1, j + 1);
+      if (next) { for (let x = i; x < e; x++) canF[x] = 1; if (e < L) { canE[e] = 1; reach[(e + 1) * (k + 1) + j + 1] = 1; } }
+    }
+  }
+  const out = new Uint8Array(L);
+  for (let i = 0; i < L; i++) { if (!canF[i] && !canE[i]) return null; out[i] = canF[i] && !canE[i] ? 1 : canE[i] && !canF[i] ? 2 : 0; }
+  return out;
+}
+function solveGrid(w, h, rows, cols, g) {
+  for (let changed = true; changed;) {
+    changed = false;
+    for (let y = 0; y < h; y++) {
+      const r = lineSolve(Array.from({ length: w }, (_, x) => g[y * w + x]), rows[y]);
+      if (!r) return null;
+      for (let x = 0; x < w; x++) if (r[x] && !g[y * w + x]) { g[y * w + x] = r[x]; changed = true; }
+    }
+    for (let x = 0; x < w; x++) {
+      const r = lineSolve(Array.from({ length: h }, (_, y) => g[y * w + x]), cols[x]);
+      if (!r) return null;
+      for (let y = 0; y < h; y++) if (r[y] && !g[y * w + x]) { g[y * w + x] = r[y]; changed = true; }
+    }
+  }
+  return g;
+}
+function makePuzzle(sol, w, h, seed) {
+  const rows = [], cols = [];
+  for (let y = 0; y < h; y++) rows.push(runsOf(Array.from({ length: w }, (_, x) => sol[y * w + x])));
+  for (let x = 0; x < w; x++) cols.push(runsOf(Array.from({ length: h }, (_, y) => sol[y * w + x])));
+  const rnd = rng(seed ^ 0x5bd1e995), given = new Uint8Array(w * h);
+  let g = solveGrid(w, h, rows, cols, new Uint8Array(w * h));
+  for (let guard = 0; g && guard < w * h; guard++) { // stuck? give away one square and keep going, until logic alone finishes it
+    const open = [];
+    for (let i = 0; i < w * h; i++) if (!g[i]) open.push(i);
+    if (!open.length) break;
+    const i = open[Math.floor(rnd() * open.length)];
+    given[i] = sol[i] ? 1 : 2;
+    g[i] = given[i];
+    g = solveGrid(w, h, rows, cols, g);
+  }
+  return { w, h, sol, rows, cols, given };
+}
+
+// ===== your progress =====
+let S = null;
+const sKey = () => "gpS_" + N.uid();
+function sLoad() {
+  S = Object.assign({ cells: 0, solved: 0, qBest: 0, qd: "", qn: 0, d: {}, ink: 0, mp: {}, mx: {} }, load(sKey(), {}));
+  if (!inkOk(S.ink)) S.ink = 0;
+}
+const sSave = () => store(sKey(), S);
+const inkOk = i => INKS[i] && (S ? S.cells : 0) >= INKS[i][2];
+function homeDraw() {
+  const rk = rankOf(S.cells), nx = nextRank(S.cells);
+  $("me-ic").textContent = (N.iconOf(N.myIcon()) || "👤").trim();
+  $("me-name").textContent = N.name();
+  $("me-rank").textContent = rk[1];
+  $("me-cells").textContent = `${S.cells.toLocaleString()} squares painted`;
+  $("me-fill").style.transform = `scaleX(${nx ? Math.min(1, (S.cells - rk[0]) / (nx[0] - rk[0])) : 1})`;
+  $("me-sub").textContent = `${S.solved} puzzles solved` + (nx ? ` · ${nx[1]} at ${nx[0].toLocaleString()} squares` : "");
+  const dn = dailyNo(), mine = S.d[N.today()];
+  $("m-daily").textContent = `Daily #${dn}`;
+  $("s-daily").textContent = mine ? `✓ Solved in ${fmt(mine)}` : "Not solved yet";
+  $("s-quick").textContent = S.qBest ? `Best ${fmt(S.qBest)}` : "No best time yet";
+  $("m-mural").textContent = `Mural #${muralN}`;
+  $("s-mural").textContent = N.db ? `${muralPct}% painted` + (painters ? ` · ${painters} painting now` : "") : "Needs the internet";
+  $("go-mural").disabled = !N.db;
+  palDraw();
+}
+function palDraw() {
+  $("pal").replaceChildren(...INKS.map(([nm, col, need], i) => {
+    const b = el("button", i === S.ink ? "on" : ""), sw = el("i");
+    sw.style.background = col === "rainbow" ? "linear-gradient(90deg,#ef4444,#f59e0b,#22c55e,#3b82f6,#a855f7)" : col;
+    b.append(sw, document.createTextNode(inkOk(i) ? nm : `🔒 ${need.toLocaleString()} squares`));
+    b.disabled = !inkOk(i);
+    b.onclick = () => { S.ink = i; sSave(); palDraw(); };
+    return b;
+  }));
+}
+for (const b of $("tabs").children) b.onclick = () => {
+  for (const x of $("tabs").children) x.classList.toggle("on", x === b);
+  for (const k of ["lb", "gal", "ink", "how"]) $("t-" + k).hidden = b.dataset.t !== k;
+  if (b.dataset.t === "lb") lbDraw();
+  if (b.dataset.t === "gal") galDraw();
+};
+function show(id) { for (const s of ["home", "play"]) $(s).hidden = s !== id; window.scrollTo(0, 0); }
+
+// ===== the puzzle on screen =====
+let P = null; // { pz, mode, state: Uint8Array (0, 1 painted, 2 marked), cellEls, start, pen, bad, solved, ... }
+let tool = "fill";
+$("t-fill").onclick = () => { tool = "fill"; $("t-fill").classList.add("on"); $("t-mark").classList.remove("on"); };
+$("t-mark").onclick = () => { tool = "mark"; $("t-mark").classList.add("on"); $("t-fill").classList.remove("on"); };
+function inkFor(i) {
+  const ink = P.ink;
+  if (ink !== "rainbow") return ink;
+  return `hsl(${Math.round((Math.floor(i / P.pz.w) / P.pz.h) * 300)} 70% 45%)`;
+}
+function build(pz, opts) {
+  const { w, h } = pz, box = $("pz");
+  const longRow = Math.max(1, ...pz.rows.map(r => r.length)), longCol = Math.max(1, ...pz.cols.map(c => c.length));
+  const avail = Math.min(innerWidth - 28, 796) - (longRow * 16 + 14); // 796: the page width inside .wrap
+  const cs = Math.max(13, Math.min(34, Math.floor(avail / w)));
+  box.style.setProperty("--cs", cs + "px");
+  box.style.gridTemplateColumns = `auto repeat(${w}, ${cs}px)`;
+  box.className = "pz";
+  P = Object.assign({ pz, state: new Uint8Array(w * h), cellEls: [], rowEls: [], colEls: [], bad: 0, solved: false, start: 0, lockUntil: 0 }, opts);
+  if (P.ink !== "rainbow") box.style.setProperty("--ink", P.ink);
+  const kids = [el("div")];
+  for (let x = 0; x < w; x++) {
+    const c = el("div", "cc");
+    c.style.minHeight = (longCol * 13 + 6) + "px";
+    for (const n of pz.cols[x].length ? pz.cols[x] : [0]) c.append(el("span", "", String(n)));
+    kids.push(c); P.colEls.push(c);
+  }
+  for (let y = 0; y < h; y++) {
+    const r = el("div", "rc");
+    for (const n of pz.rows[y].length ? pz.rows[y] : [0]) r.append(el("span", "", String(n)));
+    kids.push(r); P.rowEls.push(r);
+    for (let x = 0; x < w; x++) {
+      const i = y * w + x, c = el("div", "c" + (x === 0 ? " l" : "") + (y === 0 ? " t" : "") + ((x + 1) % 5 === 0 && x < w - 1 ? " b5r" : "") + ((y + 1) % 5 === 0 && y < h - 1 ? " b5b" : ""));
+      c.dataset.i = i;
+      kids.push(c); P.cellEls.push(c);
+    }
+  }
+  box.replaceChildren(...kids);
+  for (let i = 0; i < w * h; i++) if (pz.given[i]) { P.state[i] = pz.given[i]; P.cellEls[i].classList.add("g"); paintEl(i, false); }
+  for (let y = 0; y < h; y++) lineCheck(y, -1);
+  for (let x = 0; x < w; x++) lineCheck(-1, x);
+}
+function paintEl(i, pop) {
+  const c = P.cellEls[i], s = P.state[i];
+  c.classList.toggle("f", s === 1); c.classList.toggle("x", s === 2);
+  if (s === 1 && P.ink === "rainbow") c.style.setProperty("--ink", inkFor(i));
+  if (pop && s === 1 && !N.REDUCE.matches) c.animate([{ transform: "scale(.78)" }, { transform: "none" }], { duration: 140, easing: EASE });
+}
+function lineCheck(y, x) { // dim a clue once its line is fully painted
+  const { w, h, sol } = P.pz;
+  if (y >= 0) { let ok = true; for (let i = 0; i < w; i++) if (sol[y * w + i] && P.state[y * w + i] !== 1) ok = false; P.rowEls[y].classList.toggle("done", ok); }
+  if (x >= 0) { let ok = true; for (let j = 0; j < h; j++) if (sol[j * w + x] && P.state[j * w + x] !== 1) ok = false; P.colEls[x].classList.toggle("done", ok); }
+}
+function painted() { let n = 0; for (let i = 0; i < P.state.length; i++) if (P.state[i] === 1) n++; return n; }
+const totalInk = pz => pz.sol.reduce((s, v) => s + v, 0);
+
+// ===== painting with the mouse or a finger =====
+let stroke = null;
+$("pz").addEventListener("contextmenu", e => e.preventDefault());
+$("pz").addEventListener("pointerdown", e => {
+  const c = e.target.closest(".c");
+  if (!c || !P || P.solved) return;
+  e.preventDefault();
+  const i = +c.dataset.i, mark = tool === "mark" || e.button === 2;
+  const act = mark ? (P.state[i] === 2 && !P.pz.given[i] ? "unmark" : "mark") : "fill";
+  stroke = { act, first: i, axis: "", id: e.pointerId };
+  $("pz").setPointerCapture(e.pointerId);
+  apply(i);
+});
+$("pz").addEventListener("pointermove", e => {
+  if (!stroke || e.pointerId !== stroke.id) return;
+  const t = document.elementFromPoint(e.clientX, e.clientY), c = t && t.closest && t.closest(".pz .c");
+  if (!c) return;
+  const { w } = P.pz, i = +c.dataset.i, f = stroke.first;
+  if (!stroke.axis && i !== f) stroke.axis = Math.floor(i / w) === Math.floor(f / w) ? "r" : i % w === f % w ? "c" : "";
+  if (stroke.axis === "r" && Math.floor(i / w) !== Math.floor(f / w)) return; // stay on the line you started
+  if (stroke.axis === "c" && i % w !== f % w) return;
+  apply(i);
+});
+const endStroke = () => { stroke = null; flush(); };
+$("pz").addEventListener("pointerup", endStroke);
+$("pz").addEventListener("pointercancel", endStroke);
+function apply(i) {
+  if (!P || P.solved) return;
+  const s = P.state[i];
+  if (stroke.act === "mark") { if (s === 0) { P.state[i] = 2; paintEl(i); N.beep("tick"); } return; }
+  if (stroke.act === "unmark") { if (s === 2 && !P.pz.given[i]) { P.state[i] = 0; paintEl(i); } return; }
+  if (s !== 0) return;
+  if (P.mode === "mural" && !N.online()) { if (!P.warned) N.toast("Log in on the Nova page to paint the mural.", "#ef4444"); P.warned = true; return; }
+  if (P.mode === "mural" && Date.now() < P.lockUntil) return;
+  if (!P.start) { P.start = Date.now(); }
+  if (P.pz.sol[i]) {
+    P.state[i] = 1; paintEl(i, true); N.beep("line");
+    const { w } = P.pz;
+    lineCheck(Math.floor(i / w), i % w);
+    if (P.mode === "mural") { muralPaint(i); muralCount(); } // the mural finishes for everyone at once (see muralFinished)
+    else if (painted() === totalInk(P.pz)) solved();
+  } else { // wrong: it gets a red ✕
+    P.state[i] = 2; paintEl(i); P.cellEls[i].classList.add("bad"); N.beep("bad");
+    if (!N.REDUCE.matches) P.cellEls[i].animate([{ transform: "translateX(-3px)" }, { transform: "translateX(3px)" }, { transform: "none" }], { duration: 160, easing: EASE });
+    stroke = { act: "none" };
+    if (P.mode === "mural") { P.lockUntil = Date.now() + 2000; $("p-sub").firstChild.textContent = "Oops, that one is empty. 2 second pause."; }
+    else { P.bad++; statDraw(); }
+  }
+}
+let statTimer = 0;
+function statDraw() {
+  if (!P) return;
+  if (P.mode === "mural") { $("p-stat").textContent = `${muralPct}%`; return; }
+  const ms = P.solved ? P.final : P.start ? Date.now() - P.start + P.bad * 10000 : 0;
+  $("p-stat").textContent = fmt(ms) + (P.bad ? ` (+${P.bad * 10}s)` : "");
+}
+function solved() {
+  P.solved = true;
+  P.final = Date.now() - P.start + P.bad * 10000;
+  $("pz").classList.add("solved");
+  reveal();
+  statDraw();
+  if (P.mode === "daily") dailyDone(P.final);
+  else if (P.mode === "quick") quickDone(P.final);
+}
+function reveal() { // the finished picture: a quick wave across it (rare, so it gets a moment)
+  N.beep("win");
+  if (N.REDUCE.matches) return;
+  const { w, h } = P.pz;
+  P.cellEls.forEach((c, i) => {
+    if (P.state[i] !== 1) return;
+    const d = ((i % w) + Math.floor(i / w)) / (w + h) * 420;
+    c.animate([{ transform: "scale(.6)", opacity: .4 }, { transform: "none", opacity: 1 }], { duration: 240, delay: d, easing: EASE, fill: "backwards" });
+  });
+}
+
+// ===== daily =====
+function dailyPuzzle() {
+  const n = dailyNo(), k = ((n - 1) % ART.length + ART.length) % ART.length, flip = Math.floor((n - 1) / ART.length) % 2 === 1;
+  let sol = artGrid(k);
+  if (flip) { const f = new Uint8Array(225); for (let y = 0; y < 15; y++) for (let x = 0; x < 15; x++) f[y * 15 + x] = sol[y * 15 + 14 - x]; sol = f; }
+  return { pz: makePuzzle(sol, 15, 15, 7000 + n), name: ART[k][0], n };
+}
+function startDaily() {
+  const d = dailyPuzzle(), mine = S.d[N.today()];
+  openPlay(d.pz, { mode: "daily", ink: INKS[S.ink][1] }, `📅 Daily #${d.n}`, mine ? `You solved this one in ${fmt(mine)}. Playing again won't change your time.` : "One scored try. The timer starts with your first square.");
+  P.replay = !!mine;
+}
+function dailyDone(ms) {
+  const day = N.today();
+  $("p-next").hidden = false; $("p-next").textContent = "🏆 See daily times";
+  $("p-next").onclick = () => { show("home"); tabOpen("lb"); };
+  if (P.replay) { N.toast(`Solved again in ${fmt(ms)} (your scored time stays ${fmt(S.d[day])})`); return; }
+  N.celebrate("PICTURE DONE!", "#22c55e");
+  S.d[day] = ms; S.solved++;
+  for (const k of Object.keys(S.d)) if (k < N.today(new Date(Date.now() - 20 * 864e5))) delete S.d[k];
+  sSave();
+  N.xp(80, `Daily #${dailyNo()} in ${fmt(ms)}`);
+  if (N.online()) {
+    const ic = N.myIcon();
+    N.db.ref(`gp/d/${day}/${N.uid()}`).set({ ms, n: N.name().slice(0, 16), ic: ic === null ? -1 : ic, t: N.TS() }).catch(e => console.error(e));
+  }
+}
+let lbAt = 0;
+async function lbDraw() {
+  const box = $("t-lb");
+  if (!N.db) { box.replaceChildren(el("small", "", "Daily times need the internet.")); return; }
+  if (Date.now() - lbAt < 5000 && box.children.length > 1) return;
+  lbAt = Date.now();
+  try {
+    const v = (await N.db.ref("gp/d/" + N.today()).orderByChild("ms").limitToFirst(25).get()).val() || {};
+    const list = Object.entries(v).filter(([, p]) => p && Number.isFinite(p.ms) && typeof p.n === "string").sort((a, b) => a[1].ms - b[1].ms);
+    const head = el("small", "", `Daily #${dailyNo()}: today's fastest painters.`);
+    if (!list.length) { box.replaceChildren(head, el("p", "", "Nobody has finished today's picture yet.")); return; }
+    box.replaceChildren(head, ...list.map(([id, p], i) => {
+      const r = el("div", "row" + (id === N.uid() ? " me" : ""));
+      r.append(el("span", "", `${i + 1}.`), el("b", "", N.iconOf(p.ic) + p.n), el("span", "", fmt(p.ms)));
+      return r;
+    }));
+  } catch (e) { box.replaceChildren(el("small", "", "Couldn't load the times.")); }
+}
+function tabOpen(k) { for (const b of $("tabs").children) if (b.dataset.t === k) b.click(); }
+
+// ===== quick =====
+function startQuick() {
+  const seed = (Math.random() * 1e9) | 0;
+  openPlay(makePuzzle(emblem(QUICK, QUICK, seed), QUICK, QUICK, seed), { mode: "quick", ink: INKS[S.ink][1] }, "⚡ Quick puzzle", "A fresh picture. Beat your best time.");
+}
+function quickDone(ms) {
+  const best = !S.qBest || ms < S.qBest;
+  if (best) S.qBest = ms;
+  S.solved++;
+  const day = N.today();
+  if (S.qd !== day) { S.qd = day; S.qn = 0; }
+  S.qn++;
+  sSave();
+  N.celebrate(best ? "NEW BEST!" : "SOLVED!", "#22c55e");
+  if (S.qn <= QUICK_XP_DAY) N.xp(25, `Quick puzzle in ${fmt(ms)}`);
+  else N.toast(`Solved in ${fmt(ms)}. Quick puzzle Nova XP is used up for today.`);
+  $("p-next").hidden = false; $("p-next").textContent = "⚡ Another one"; $("p-next").onclick = startQuick;
+}
+
+// ===== the shared mural =====
+let muralN = 1, muralPct = 0, painters = 0, mRefs = [], mDone = false, mPend = {}, mPendN = 0, mTimer = 0, mLoaded = false;
+const muralPz = n => makePuzzle(emblem(MURAL, MURAL, 424242 + n * 7919), MURAL, MURAL, 900 + n);
+let muralCache = {};
+const getMural = n => muralCache[n] || (muralCache = { [n]: muralPz(n) })[n];
+if (N.db) {
+  N.db.ref("gp/mn").on("value", s => {
+    const v = Number(s.val()) || 1;
+    if (v !== muralN) { muralN = v; muralPct = 0; } // if you're on the finished mural, it shows the celebration and a Next button
+    homeDraw && S && homeDraw();
+  }, () => {});
+  N.db.ref("gp/on").on("value", s => {
+    const v = s.val() || {}, t = N.now();
+    painters = Object.values(v).filter(x => Number(x) > t - 180000).length;
+    if (S) homeDraw();
+  }, () => {});
+}
+function startMural() {
+  muralStop();
+  const n = muralN, pz = getMural(n), tint = MURAL_TINTS[(n - 1) % MURAL_TINTS.length];
+  openPlay(pz, { mode: "mural", ink: tint, n }, `🖼️ Mural #${n}`, "Everyone paints this one together. Every square you paint shows up for everybody.");
+  mDone = false; mLoaded = false;
+  const db = N.db, cells = db.ref(`gp/mu/${n}/c`), done = db.ref(`gp/mu/${n}/d`);
+  mRefs = [cells, done];
+  cells.on("child_added", s => { // squares painted by anyone (junk that isn't in the picture is ignored)
+    const i = Number(s.key);
+    if (!P || P.mode !== "mural" || P.n !== n || !(i >= 0 && i < pz.sol.length) || !pz.sol[i] || P.state[i] === 1) return;
+    P.state[i] = 1; paintEl(i, mLoaded); lineCheck(Math.floor(i / MURAL), i % MURAL);
+    muralCount();
+  });
+  cells.once("value", () => { mLoaded = true; muralCount(); }, () => {});
+  done.on("value", s => { if (s.val() && P && P.mode === "mural" && P.n === n) muralFinished(s.val()); });
+  if (N.online()) {
+    const me = db.ref("gp/on/" + N.uid());
+    me.set(N.TS()).catch(() => {}); me.onDisconnect().remove();
+    mTimer = setInterval(() => me.set(N.TS()).catch(() => {}), 60000);
+  }
+  $("mural-info").hidden = false;
+  muralCount();
+}
+function muralStop() {
+  mRefs.forEach(r => r.off()); mRefs = [];
+  clearInterval(mTimer); flush();
+  if (N.online()) N.db.ref("gp/on/" + N.uid()).remove().catch(() => {});
+}
+function muralCount() {
+  if (!P || P.mode !== "mural") return;
+  const tot = totalInk(P.pz), got = painted();
+  muralPct = Math.floor(got / tot * 100);
+  $("mural-info").replaceChildren(el("span", "", `${got} / ${tot} squares`), el("span", "", painters ? `👥 ${painters} painting now` : ""), el("span", "", `You: ${(S.mp[P.n] || 0)} this mural`));
+  statDraw();
+  if (got === tot && mLoaded && !mDone) { // whoever painted the last square claims it; everyone else is the backup
+    if (Date.now() - (P.mineAt || 0) < 5000) muralClaim();
+    else { const n = P.n; setTimeout(() => { if (P && P.mode === "mural" && P.n === n && !P.done && !mDone) muralClaim(); }, 8000); }
+  }
+}
+function muralPaint(i) { // batch your squares and send them together
+  mPend[`gp/mu/${P.n}/c/${i}`] = 1; mPendN++; P.mineAt = Date.now();
+  S.cells++; S.mp[P.n] = (S.mp[P.n] || 0) + 1; sSave();
+  if (mPendN >= 20 || painted() === totalInk(P.pz)) flush();
+}
+function flush() {
+  if (!mPendN || !N.online()) { mPend = {}; mPendN = 0; return; }
+  const n = Number(Object.keys(mPend)[0].split("/")[2]), up = mPend, count = mPendN;
+  mPend = {}; mPendN = 0;
+  up[`gp/mu/${n}/u/${N.uid()}`] = firebase.database.ServerValue.increment(count);
+  N.db.ref().update(up).catch(e => console.error(e));
+  N.xp(count * 2);
+  homeDraw();
+}
+function muralClaim() { // the last square: mark it finished and move everyone on to the next mural
+  mDone = true;
+  const n = P.n;
+  N.db.ref().update({ [`gp/mu/${n}/d`]: { t: N.TS(), by: N.uid(), bn: N.name().slice(0, 16) }, "gp/mn": n + 1 }).catch(() => {}); // fails harmlessly if someone else was first
+}
+function muralFinished(d) {
+  if (P.done) return;
+  P.done = true; P.solved = true;
+  $("pz").classList.add("solved");
+  reveal();
+  N.celebrate(`MURAL #${P.n} DONE!`, "#facc15");
+  const mine = S.mp[P.n] || 0;
+  if (mine >= 10 && !S.mx[P.n]) { S.mx[P.n] = 1; sSave(); N.xp(100, "Mural finished together"); }
+  $("p-sub").firstChild.textContent = `Finished together! The last square was painted by ${typeof d.bn === "string" ? d.bn : "someone"}.`;
+  $("p-next").hidden = false; $("p-next").textContent = "🖼️ Next mural"; $("p-next").onclick = () => { if (muralN === P.n) muralN = P.n + 1; startMural(); };
+}
+async function galDraw() {
+  const box = $("gal");
+  if (muralN <= 1) { box.replaceChildren(el("small", "", "No murals finished yet. Go paint the first one!")); return; }
+  const list = [];
+  for (let n = muralN - 1; n >= Math.max(1, muralN - 12); n--) {
+    const f = el("figure"), cv = el("canvas"), sol = emblem(MURAL, MURAL, 424242 + n * 7919), x = cv.getContext("2d");
+    cv.width = cv.height = MURAL;
+    x.fillStyle = MURAL_TINTS[(n - 1) % MURAL_TINTS.length];
+    for (let i = 0; i < sol.length; i++) if (sol[i]) x.fillRect(i % MURAL, Math.floor(i / MURAL), 1, 1);
+    f.append(cv, el("figcaption", "", `Mural #${n}`));
+    f.onclick = async () => {
+      $("gal-who").textContent = "Loading…";
+      try {
+        const u = (await N.db.ref(`gp/mu/${n}/u`).get()).val() || {}, ids = Object.entries(u).filter(([, v]) => Number.isFinite(v)).sort((a, b) => b[1] - a[1]).slice(0, 3);
+        const names = await Promise.all(ids.map(async ([id, v]) => { let nm = "player"; try { nm = (await N.db.ref("board2/players/" + id + "/name").get()).val() || nm; } catch (e) {} return `${nm} (${v})`; }));
+        $("gal-who").textContent = names.length ? `Mural #${n} top painters: ${names.join(", ")}` : `Mural #${n}`;
+      } catch (e) { $("gal-who").textContent = ""; }
+    };
+    list.push(f);
+  }
+  box.replaceChildren(...list);
+}
+
+// ===== screens =====
+function openPlay(pz, opts, title, sub) {
+  build(pz, opts);
+  $("p-title").textContent = title;
+  $("p-sub").replaceChildren(el("small", "", sub));
+  $("p-next").hidden = true;
+  $("mural-info").hidden = true;
+  show("play");
+  statDraw();
+}
+$("p-back").onclick = () => { if (P && P.mode === "mural") muralStop(); P = null; show("home"); homeDraw(); };
+$("go-daily").onclick = startDaily;
+$("go-quick").onclick = startQuick;
+$("go-mural").onclick = () => startMural();
+setInterval(() => { if (P && !P.solved && P.mode !== "mural") statDraw(); }, 250);
+addEventListener("pagehide", flush);
+
+N.onUser(() => { sLoad(); homeDraw(); lbDraw(); });
+})();
+</script>
+</body>
+</html>

@@ -133,8 +133,19 @@ body[data-custom] #fill{background:var(--accent)}
 [data-theme=dark] .page{background:#222}
 [data-theme=future] .page{background:#0f172a}
 body[data-custom] .page{background:var(--bg)}
-@media (max-width:600px){#btns{grid-template-columns:repeat(5,1fr)!important}#btns button::after{font-size:9px!important}}
+@media (max-width:600px){#btns button::after{font-size:9px!important}}
 #pw-open[hidden],#bug-open[hidden]{display:none}
+#more{bottom:96px;left:50%;z-index:4;display:grid;grid-template-columns:repeat(4,minmax(74px,1fr));gap:4px;padding:6px;width:max-content;max-width:calc(100vw - 16px);box-sizing:border-box;
+  visibility:hidden;opacity:0;transform:scale(.96) translateY(4px);pointer-events:none;
+  transition:opacity 180ms var(--ease-out),transform 180ms var(--ease-out),visibility 0s linear 180ms}
+#more.open{visibility:visible;opacity:1;transform:none;pointer-events:auto;transition-delay:0s}
+#more button{margin:0;padding:8px 6px 5px;font-size:18px;min-width:0;white-space:nowrap;position:relative}
+#more button::after{content:attr(data-label);display:block;font:11px Tahoma,Verdana,sans-serif;margin-top:3px}
+#more button[hidden]{display:none}
+#more-btn{position:relative}
+#flag{display:none!important} /* the big DIG / FLAG button does the same thing */
+#more-btn.fresh::before,#more .fresh::before{content:"";position:absolute;top:3px;right:6px;width:9px;height:9px;background:#ef4444;border:1px solid #fff}
+@media (prefers-reduced-motion:reduce){#more{transform:none!important}}
 #hub{z-index:6;display:flex}
 #hub[hidden]{display:none}
 .hub-in{width:100%;max-width:760px;margin:auto;box-sizing:border-box;text-align:center;padding:12px 4px}
@@ -205,7 +216,7 @@ input,textarea{-webkit-user-select:text;user-select:text;font-size:16px!importan
   #board{display:none}
   /* pinch to zoom and the big swap button replace these */
   #flag,#in,#out{display:none!important}
-  #btns{display:grid;grid-template-columns:repeat(6,1fr)!important;width:calc(100% - 8px);max-width:none;box-sizing:border-box;gap:2px;padding:3px;bottom:env(safe-area-inset-bottom,0px)}
+  #btns{display:grid;grid-template-columns:none!important;grid-auto-flow:column;grid-auto-columns:1fr;width:calc(100% - 8px);max-width:none;box-sizing:border-box;gap:2px;padding:3px;bottom:env(safe-area-inset-bottom,0px)}
   #btns button{min-width:0;padding:8px 0 5px;font-size:18px}
   #btns button::after{font-size:9px!important}
   #swap{bottom:calc(76px + env(safe-area-inset-bottom,0px))!important;padding:16px 18px}
@@ -861,8 +872,9 @@ body.lq #rush-glow{animation:none!important}
 </div>
 <div id="board" class="panel"><div id="board-list"></div><div id="cupbox" hidden></div></div>
 <div id="btns" class="panel">
-  <button id="flag" data-label="Mode" title="Switch between digging and flagging">⛏️ Dig</button><button id="out" data-label="Zoom out" title="Zoom out">−</button><button id="in" data-label="Zoom in" title="Zoom in">+</button><button id="mute" data-label="Sound" title="Turn sound on or off"></button><button id="qual" data-label="Quality" title="Graphics quality: Auto, Low or High"></button><button id="home" data-label="Start" title="Jump back to the green square">🎯</button><button id="open-stats" data-label="Leaderboard" title="All leaderboards">📊</button><button id="theme" data-label="Theme" title="Change colors">🎨</button><button id="chat-btn" data-label="Chat" title="Global and map chat">💬</button><button id="list-btn" data-label="Players" title="Who is online">👥</button><button id="find" data-label="Find last" title="Show the last safe squares" hidden>🔍</button><button id="tools-btn" data-label="Tools" title="Probe and Radar: see what's under a square" hidden>🧰</button><button id="arc-btn" data-label="Arcade" title="Classic Minesweeper and Blitz">🕹️</button><button id="ov-btn" data-label="Quests" title="Daily quests and the Overhaul Pass">📜</button><button id="news-btn" data-label="News" title="What's new">📰</button><button id="ab-btn" data-label="Abilities" title="Your ability trees" hidden>🌳</button><button id="edit" data-label="Account" title="Flags, themes, titles and password">👤</button>
+  <button id="flag" data-label="Mode" title="Switch between digging and flagging">⛏️ Dig</button><button id="out" data-label="Zoom out" title="Zoom out">−</button><button id="in" data-label="Zoom in" title="Zoom in">+</button><button id="home" data-label="Start" title="Jump back to the green square">🎯</button><button id="open-stats" data-label="Leaderboard" title="All leaderboards">📊</button><button id="chat-btn" data-label="Chat" title="Global and map chat">💬</button><button id="ov-btn" data-label="Quests" title="Daily quests and the Overhaul Pass">📜</button><button id="find" data-label="Find last" title="Show the last safe squares" hidden>🔍</button><button id="tools-btn" data-label="Tools" title="Probe and Radar: see what's under a square" hidden>🧰</button><button id="ab-btn" data-label="Abilities" title="Your ability trees" hidden>🌳</button><button id="more-btn" data-label="More" title="Arcade, players, news, sound, quality, your account and all games" aria-expanded="false" aria-controls="more">☰</button>
 </div>
+<div id="more" class="panel" role="menu" aria-label="More"><button id="arc-btn" data-label="Arcade" title="Classic Minesweeper and Blitz">🕹️</button><button id="list-btn" data-label="Players" title="Who is online">👥</button><button id="news-btn" data-label="News" title="What's new">📰</button><button id="theme" data-label="Theme" title="Change colors">🎨</button><button id="mute" data-label="Sound" title="Turn sound on or off"></button><button id="qual" data-label="Quality" title="Graphics quality: Auto, Low or High"></button><button id="edit" data-label="Account" title="Flags, themes, titles and password">👤</button><button id="nova-btn" data-label="All games" title="Back to Nova: every game">✦</button></div>
 <div id="rush-glow" aria-hidden="true"></div>
 <div id="rush" class="panel" data-tier="0" aria-hidden="true">
   <div class="r-top"><b>Rush</b><span id="r-name"></span></div>
@@ -1018,10 +1030,10 @@ body.lq #rush-glow{animation:none!important}
   <div id="hub-acct" class="panel hub-box"></div>
   <div id="hub-games">
     <button class="hub-game live" id="hub-ms"><span class="hg-i" aria-hidden="true">💣</span><b>Sweepverse</b><small>Infinite multiplayer Minesweeper: one giant board everyone digs together, plus dailies, ability maps, duels and the Arcade.</small><span class="hg-go">Play ▶</span></button>
-    <button class="hub-game soon" disabled><span class="hg-i" aria-hidden="true">🔒</span><b>Coming soon</b><small>A new Nova game is on the way.</small></button>
-    <button class="hub-game soon" disabled><span class="hg-i" aria-hidden="true">🔒</span><b>Coming soon</b><small>Another one after that.</small></button>
+    <button class="hub-game live" id="hub-bx"><span class="hg-i" aria-hidden="true">🔲</span><b>Boxed In</b><small>Quick 1v1 dots-and-boxes duels. Ranked tiers from Bronze to Nova, or practice against a bot.</small><span class="hg-go">Play ▶</span></button>
+    <button class="hub-game live" id="hub-gp"><span class="hg-i" aria-hidden="true">🎨</span><b>Gridpaint</b><small>Picture logic puzzles: paint a giant mural together, race the daily picture, or solve quick ones.</small><span class="hg-go">Play ▶</span></button>
   </div>
-  <p class="hub-note"><small>Each game keeps its own coins, pass and progress. ✦ Nova Levels come from playing any game, and their icons and themes work in every game.</small></p>
+  <p class="hub-note"><small>Each game keeps its own coins, ranks and progress. ✦ Nova Levels come from playing any game, and their icons and themes work in every game.</small></p>
 </div></div>
 <div id="join"><div class="card">
   <h2>Sweepverse</h2>
@@ -5242,6 +5254,12 @@ const THEME_FX = {
 function applyTheme(name) {
   themeName = name; T = THEMES[name];
   document.body.dataset.theme = name;
+  { // nova.css reads these on the Boxed In and Gridpaint pages
+    const base = { classic: ["#c0c0c0", "#c0c0c0", "#111", "#fff", "#000080"], dark: ["#222", "#333", "#eee", "#555", "#6ea8ff"], future: ["#0f172a", "#1e293b", "#e2e8f0", "#334155", "#38bdf8"] };
+    const c = T.css || base[name] || base.classic, lum = h => { const m = /^#?([0-9a-f]{6})$/i.exec(h); if (!m) return 1; const v = parseInt(m[1], 16); return ((v >> 16) * .3 + ((v >> 8) & 255) * .59 + (v & 255) * .11) / 255; };
+    store("msThemeCss", { n: name, bg: c[0], panel: c[1], text: c[2], edge: c[3], accent: c[4], shade: T.shade || (name === "dark" ? "#111" : name === "future" ? "#0b1220" : "#808080"),
+      hid: T.hidden, open: T.open, dark: lum(c[1]) < .45, fx: THEME_FX[name] || null });
+  }
   if (T.css) { document.body.dataset.custom = ""; ["bg", "panel", "text", "edge", "accent"].forEach((k, i) => document.body.style.setProperty("--" + k, T.css[i])); }
   else delete document.body.dataset.custom;
   $("theme").textContent = "🎨";
@@ -6090,6 +6108,24 @@ $("hub-ms").onclick = () => {
   if (ref && firebase.auth().currentUser && me.name && !joined) { $("name").value = me.name; $("play").click(); }
 };
 $("hub-open").onclick = hubShow;
+$("hub-bx").onclick = () => { location.href = "boxedin.html"; };
+$("hub-gp").onclick = () => { location.href = "gridpaint.html"; };
+// ===== the ☰ More menu =====
+function moreSet(open) {
+  const m = $("more"), b = $("more-btn");
+  if (open) { // open from the button
+    const r = b.getBoundingClientRect(), w = m.offsetWidth, left = Math.max(8, Math.min(innerWidth - w - 8, r.right - w));
+    m.style.left = left + "px"; m.style.bottom = (innerHeight - r.top + 8) + "px";
+    m.style.transformOrigin = `${Math.round(r.left + r.width / 2 - left)}px 100%`;
+  }
+  m.classList.toggle("open", open); b.classList.toggle("on", open); b.setAttribute("aria-expanded", String(open));
+}
+$("more-btn").onclick = e => { e.stopPropagation(); moreSet(!$("more").classList.contains("open")); };
+$("more").addEventListener("click", e => { if (e.target.closest("button")) setTimeout(() => moreSet(false)); });
+document.addEventListener("pointerdown", e => { if ($("more").classList.contains("open") && !e.target.closest("#more,#more-btn")) moreSet(false); });
+addEventListener("keydown", e => { if (e.key === "Escape" && $("more").classList.contains("open")) moreSet(false); });
+$("nova-btn").onclick = hubShow;
+new MutationObserver(() => $("more-btn").classList.toggle("fresh", !!$("more").querySelector(".fresh"))).observe($("more"), { subtree: true, attributes: true, attributeFilter: ["class"] });
 if (ref) firebase.auth().onAuthStateChanged(u => {
   if (u) { if (!me.name) me.name = u.email.split("@")[0]; novaLoad(u.uid); }
   else { NV = null; novaUid = ""; hubAcct(); }
@@ -7092,14 +7128,17 @@ addEventListener("keydown", e => { if (e.key === "Escape" && !$("prof").hidden) 
 
 // ===== news =====
 // To post an update: add an entry at the TOP of NEWS and change NEWS_VERSION to today's date.
-const NEWS_VERSION = "2026-12-22-nova";
+const NEWS_VERSION = "2026-12-22-games";
 const NEWS = [
   { tab: "Nova", date: "Dec 22, 2026", title: "Welcome to Nova", items: [
     "✦ Meet NOVA, the new home for all our games. This game is now called SWEEPVERSE. Same accounts, same address.",
     "🔑 Log in and pick your theme right on the Nova page, then jump into any game.",
     "⭐ NOVA LEVELS: everything you do in any game earns Nova XP, and your Sweepverse pass XP so far already counts. Levels unlock name icons and 6 new themes (Nova, Nebula, Starfall, Eclipse, Prism, Supernova) that work in every game.",
     "🙂 Your Nova icon shows before your name on leaderboards and your profile. Pick it on the Nova page.",
-    "🏠 Each game keeps its own coins, pass, quests and house. Two more games are on the way.",
+    "🔲 NEW GAME: BOXED IN. Quick 1v1 dots-and-boxes duels. Ranked matches with tiers from Bronze to Nova, a 30 second turn timer, and practice against Easy, Normal or Hard bots. Win to unlock pen colors.",
+    "🎨 NEW GAME: GRIDPAINT. Picture logic puzzles: paint a giant mural together with everyone, race the daily picture for the fastest time, or solve quick ones. Paint more to rank up from Doodler to Legend and unlock ink colors.",
+    "✦ Both new games earn Nova XP and use your theme and Nova icon. Each game keeps its own coins, ranks and progress.",
+    "☰ Tidier screen: the bottom bar now keeps only what you use most. Arcade, Players, News, Sound, Quality, Account and ✦ All games are in the new ☰ More menu.",
     "🌍 The School Goal is now the Community Goal, because friends from other schools play too. It works the same way.",
   ] },
   { tab: "OVERHAUL", date: "Dec 19, 2026", title: "THE OVERHAUL: the biggest update yet", items: [
