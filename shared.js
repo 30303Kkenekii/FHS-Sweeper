@@ -32,7 +32,59 @@ function isBad(text, extraWords) {
     strong.test(parts.join("")) || extraWords.some(x => parts.join("").includes(x) && x.length > 3);
 }
 
+// ===== updates: when a new version goes live, every open page moves to it =====
+// tools/stamp.py writes the build id into each page (<meta name="nova-build">) and into version.json.
+// Pages check version.json on load, every 2 minutes and when you come back to the tab.
+let holdUntil = 0, updBox = null;
+const myBuild = (document.querySelector('meta[name="nova-build"]') || {}).content || "";
+async function updCheck() {
+  if (!myBuild || location.protocol === "file:") return;
+  try {
+    const r = await fetch("version.json?t=" + Date.now(), { cache: "no-store" });
+    const v = r.ok ? (await r.json()).b : "";
+    if (typeof v === "string" && /^[0-9a-f]{6,40}$/.test(v) && v !== myBuild) updStart(v);
+  } catch (e) {} // offline: try again later
+}
+function updGo(v) {
+  try { // never loop: if the reload still gets the old page (a slow cache), wait 3 minutes before trying again
+    const last = JSON.parse(sessionStorage.getItem("novaUpd") || "null");
+    if (last && last.v === v && Date.now() - last.t < 180000) return;
+    sessionStorage.setItem("novaUpd", JSON.stringify({ v, t: Date.now() }));
+  } catch (e) {}
+  location.reload();
+}
+function updStart(v) {
+  if (document.hidden && Date.now() > holdUntil) return updGo(v); // you're not looking: update quietly
+  if (updBox) return;
+  // a bar at the bottom: a short countdown, or it waits for the end of a match or a timed puzzle
+  updBox = document.createElement("div");
+  updBox.setAttribute("role", "status");
+  updBox.style.cssText = "position:fixed;left:50%;bottom:16px;z-index:99;display:flex;align-items:center;gap:10px;padding:10px 12px 10px 16px;" +
+    "background:#0b1020f2;color:#fff;font:bold 14px Tahoma,Verdana,sans-serif;border-left:5px solid #a5b4fc;box-shadow:0 8px 24px #0006;max-width:92vw;" +
+    "transform:translate(-50%,12px);opacity:0;transition:transform 220ms cubic-bezier(.23,1,.32,1),opacity 220ms cubic-bezier(.23,1,.32,1)";
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) updBox.style.transform = "translate(-50%,0)";
+  const txt = document.createElement("span"), now = document.createElement("button");
+  now.textContent = "Update now";
+  now.style.cssText = "font:bold 13px Tahoma,sans-serif;padding:5px 10px;cursor:pointer;background:#a5b4fc;color:#0b1020;border:0";
+  now.onclick = () => updGo(v);
+  updBox.append(txt, now);
+  document.body.append(updBox);
+  requestAnimationFrame(() => requestAnimationFrame(() => { updBox.style.opacity = "1"; updBox.style.transform = "translate(-50%,0)"; }));
+  let left = 15;
+  const tick = () => {
+    if (Date.now() < holdUntil) { txt.textContent = "✦ Nova has an update. It loads when you finish this one."; left = 5; return; }
+    txt.textContent = `✦ Nova has an update. Loading it in ${left}…`;
+    if (left-- <= 0) updGo(v);
+  };
+  tick(); setInterval(tick, 1000);
+}
+setTimeout(updCheck, 4000);
+setInterval(updCheck, 120000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) updCheck(); });
+
 window.NOVA_SHARE = {
+  // a game calls hold(true) during a ranked match or a timed try, so an update waits for it (10 minutes at most)
+  hold: on => { holdUntil = on ? Date.now() + 600000 : 0; },
   isBad: (text, extra) => isBad(text, extra || []),
   // Boxed In pens: [name, color, wins needed] (ranked wins + Normal/Hard bot wins)
   PENS: [["Blue", "#2563eb", 0], ["Red", "#dc2626", 0], ["Green", "#16a34a", 3], ["Purple", "#9333ea", 8], ["Orange", "#ea580c", 15],

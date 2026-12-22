@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="nova-build" content="2ca1d39e5cde">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <title>Sweepverse</title>
 <meta name="description" content="Nova: one account for every game, starting with Sweepverse, the giant Minesweeper board that everyone digs together.">
@@ -1082,7 +1083,7 @@ body.lq #rush-glow{animation:none!important}
   <p><small>Squares: points equal to the number (min 1)<br>Open 25+ at once: +20 · 100+: +75<br>Correct flag: +5, x1.5 / x2 / x3 at a 5 / 10 / 25 streak<br>Every 10th flag: +25<br>Wrong flag −5 · Mine −25</small></p>
 </div></div>
 
-<script src="shared.js"></script>
+<script src="shared.js?b=2ca1d39e5cde"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
@@ -7938,6 +7939,7 @@ function duelOpening() { // a free opening (the always-safe 7x7 in the middle), 
   else for (const k in out) setLocal(k, OPEN);
 }
 async function duelEnter() {
+  NOVA_SHARE.hold(true); // a new version of Nova waits for the end of the duel
   await duelLoadStats().catch(() => {});
   if (!DUEL_LIVE) { duelLobbyShow(); return; }
   try { firebase.database().ref(".info/serverTimeOffset").on("value", sn => { dOff = sn.val() || 0; }); } catch (e) {}
@@ -7988,6 +7990,7 @@ function duelTick() {
   if (!DU.over && (rem <= 0 || (cleared >= safeTotal && safeTotal > 0))) duelFinish();
 }
 async function duelFinish() {
+  NOVA_SHARE.hold(false);
   if (DU.over) return;
   DU.over = true;
   await new Promise(r => setTimeout(r, 1500)); // let the last scores arrive

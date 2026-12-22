@@ -2,11 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="nova-build" content="2ca1d39e5cde">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Gridpaint · Nova</title>
 <meta name="description" content="Gridpaint: picture logic puzzles on Nova. Paint a giant mural together, race the daily picture, or solve quick ones.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🎨%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="nova.css">
+<link rel="stylesheet" href="nova.css?b=2ca1d39e5cde">
 <style>
 .screen{animation:scr-in 220ms var(--ease-out) both}
 @keyframes scr-in{from{opacity:0;transform:translateY(6px)}}
@@ -107,8 +108,8 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
-<script src="shared.js"></script>
-<script src="nova.js"></script>
+<script src="shared.js?b=2ca1d39e5cde"></script>
+<script src="nova.js?b=2ca1d39e5cde"></script>
 <script>
 (function () {
 "use strict";
@@ -387,7 +388,7 @@ function apply(i) {
   if (s !== 0) return;
   if (P.mode === "mural" && !N.online()) { if (!P.warned) N.toast("Log in on the Nova page to paint the mural.", "#ef4444"); P.warned = true; return; }
   if (P.mode === "mural" && Date.now() < P.lockUntil) return;
-  if (!P.start) { P.start = Date.now(); }
+  if (!P.start) { P.start = Date.now(); if (P.mode !== "mural") NOVA_SHARE.hold(true); } // a new version waits until you finish
   if (P.pz.sol[i]) {
     P.state[i] = 1; paintEl(i, true); N.beep("line");
     const { w } = P.pz;
@@ -411,6 +412,7 @@ function statDraw() {
 }
 function solved() {
   P.solved = true;
+  NOVA_SHARE.hold(false);
   P.final = Date.now() - P.start + P.bad * 10000;
   $("pz").classList.add("solved");
   reveal();
@@ -614,7 +616,8 @@ function openPlay(pz, opts, title, sub) {
   show("play");
   statDraw();
 }
-$("p-back").onclick = () => { if (P && P.mode === "mural") muralStop(); P = null; show("home"); homeDraw(); };
+$("p-back").onclick = () => {
+  NOVA_SHARE.hold(false); if (P && P.mode === "mural") muralStop(); P = null; show("home"); homeDraw(); };
 $("go-daily").onclick = startDaily;
 $("go-quick").onclick = startQuick;
 $("go-mural").onclick = () => startMural();

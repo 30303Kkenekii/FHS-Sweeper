@@ -18,5 +18,7 @@ jobs:
               print(page, len(blocks), 'blocks')
           "
           for f in *_block*.js nova.js shared.js; do node --check "$f"; done
+      - name: Every page carries the current build stamp (run python3 tools/stamp.py after changing a page)
+        run: python3 tools/stamp.py --check
       - name: The rules file is valid JSON
         run: python3 -c "import json; json.load(open('database-rules.json'))"
