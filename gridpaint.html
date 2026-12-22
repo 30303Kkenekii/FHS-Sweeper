@@ -49,9 +49,12 @@
 .pz.solved .c.x::after{opacity:0}
 #p-foot{display:flex;justify-content:center;gap:8px;margin-top:10px;flex-wrap:wrap}
 #mural-info{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;font-size:13px;margin-top:6px}
-#pal{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
-#pal button{display:flex;align-items:center;gap:6px;padding:6px 8px;font-size:12px}
-#pal i{width:16px;height:16px;display:inline-block;border-radius:3px}
+.locker{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;font-weight:bold;text-decoration:none;padding:6px;border:2px solid;border-color:var(--edge) var(--shade) var(--shade) var(--edge)}
+.locker i{width:22px;height:22px;border-radius:4px;display:block;border:2px solid #fff}
+/* the row and column under your pointer: an instant highlight, no motion (it changes many times a minute) */
+.pz .hl{background:#fde68a66}
+.pz .c.hl{background:#fef3c7}
+.pz.solved .hl{background:none}
 @media (prefers-reduced-motion:reduce){.screen{animation-name:nv-fade-in}.mode{transition:none!important}.mode:hover{transform:none!important}.pz .cc,.pz .rc{transition:none}}
 @keyframes nv-fade-in{from{opacity:0}}
 @media (max-width:620px){.modes{grid-template-columns:1fr}.mode{min-height:0}}
@@ -68,17 +71,17 @@
         <div class="nv-bar" style="margin:6px 0 3px"><i id="me-fill"></i></div>
         <small id="me-sub"></small>
       </div>
+      <a class="locker" href="index.html#locker" title="Change your ink in the Nova Locker"><i id="me-ink"></i><span id="me-ink-n"></span></a>
     </div>
     <div class="modes">
-      <button class="mode" id="go-mural"><span class="i">🖼️</span><b id="m-mural">Mural</b><small>One giant picture everyone paints together.</small><span class="st" id="s-mural"></span></button>
-      <button class="mode" id="go-daily"><span class="i">📅</span><b id="m-daily">Daily</b><small>Today's picture. One scored try: fastest time wins.</small><span class="st" id="s-daily"></span></button>
-      <button class="mode" id="go-quick"><span class="i">⚡</span><b>Quick puzzle</b><small>A fresh 10×10 picture whenever you want one.</small><span class="st" id="s-quick"></span></button>
+      <button class="mode" id="go-mural"><span class="i">🖼️</span><b id="m-mural">Mural</b><span class="st" id="s-mural"></span></button>
+      <button class="mode" id="go-daily"><span class="i">📅</span><b id="m-daily">Daily</b><span class="st" id="s-daily"></span></button>
+      <button class="mode" id="go-quick"><span class="i">⚡</span><b>Quick puzzle</b><span class="st" id="s-quick"></span></button>
     </div>
-    <div class="tabs" id="tabs"><button data-t="lb" class="on">🏆 Daily times</button><button data-t="gal">🖼️ Gallery</button><button data-t="ink">🖌️ Ink</button><button data-t="how">❓ How to play</button></div>
+    <div class="tabs" id="tabs"><button data-t="lb" class="on">🏆 Daily times</button><button data-t="gal">🖼️ Gallery</button><button data-t="how">❓ How to play</button></div>
     <div class="panel">
       <div id="t-lb" class="rows"></div>
       <div id="t-gal" hidden><small>Every finished mural. Tap one to see who painted the most.</small><div id="gal" style="margin-top:8px"></div><p id="gal-who"></p></div>
-      <div id="t-ink" hidden><small>Your ink color for daily and quick puzzles. Paint more squares to unlock more.</small><div id="pal"></div></div>
       <div id="t-how" hidden>
         <p>Each picture is hidden in a grid. The <b>numbers</b> by each row and column tell you the runs of painted squares in that line, in order. "3 1" means a run of 3, then at least one gap, then a run of 1.</p>
         <p>Use logic to work out which squares to <b>paint</b>. Mark squares you know are empty with <b>✕</b> (switch with the ✕ button, or right-click). Drag to paint several in a row.</p>
@@ -104,6 +107,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+<script src="shared.js"></script>
 <script src="nova.js"></script>
 <script>
 (function () {
@@ -113,7 +117,7 @@ const EASE = "cubic-bezier(.23,1,.32,1)";
 const DAILY_EPOCH = new Date(2026, 11, 1); // Daily #1 is Dec 1 2026, the same as Sweepverse
 const MURAL = 25, QUICK = 10, QUICK_XP_DAY = 10;
 const RANKS = [[0, "✏️ Doodler"], [100, "🖍️ Sketcher"], [500, "🖌️ Artist"], [1500, "🎨 Painter"], [4000, "🖼️ Master"], [10000, "🌈 Legend"]];
-const INKS = [["Ink", "#1f2937", 0], ["Navy", "#1e3a8a", 100], ["Forest", "#166534", 500], ["Berry", "#9d174d", 1500], ["Gold", "#a16207", 4000], ["Rainbow", "rainbow", 10000]];
+const { INKS } = NOVA_SHARE; // shared.js: the Nova Locker shows them too
 const MURAL_TINTS = ["#4338ca", "#be123c", "#047857", "#b45309", "#7e22ce", "#0e7490", "#1d4ed8", "#a21caf"];
 const rankOf = n => RANKS.filter(r => n >= r[0]).pop(), nextRank = n => RANKS.find(r => r[0] > n);
 const fmt = ms => { const s = Math.floor(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
@@ -254,25 +258,23 @@ function homeDraw() {
   $("m-mural").textContent = `Mural #${muralN}`;
   $("s-mural").textContent = N.db ? `${muralPct}% painted` + (painters ? ` · ${painters} painting now` : "") : "Needs the internet";
   $("go-mural").disabled = !N.db;
-  palDraw();
-}
-function palDraw() {
-  $("pal").replaceChildren(...INKS.map(([nm, col, need], i) => {
-    const b = el("button", i === S.ink ? "on" : ""), sw = el("i");
-    sw.style.background = col === "rainbow" ? "linear-gradient(90deg,#ef4444,#f59e0b,#22c55e,#3b82f6,#a855f7)" : col;
-    b.append(sw, document.createTextNode(inkOk(i) ? nm : `🔒 ${need.toLocaleString()} squares`));
-    b.disabled = !inkOk(i);
-    b.onclick = () => { S.ink = i; sSave(); palDraw(); };
-    return b;
-  }));
+  const ink = INKS[S.ink] || INKS[0];
+  $("me-ink").style.background = ink[1] === "rainbow" ? "linear-gradient(90deg,#ef4444,#f59e0b,#22c55e,#3b82f6,#a855f7)" : ink[1];
+  $("me-ink-n").textContent = ink[0] + " ink";
 }
 for (const b of $("tabs").children) b.onclick = () => {
   for (const x of $("tabs").children) x.classList.toggle("on", x === b);
-  for (const k of ["lb", "gal", "ink", "how"]) $("t-" + k).hidden = b.dataset.t !== k;
+  for (const k of ["lb", "gal", "how"]) $("t-" + k).hidden = b.dataset.t !== k;
   if (b.dataset.t === "lb") lbDraw();
   if (b.dataset.t === "gal") galDraw();
 };
-function show(id) { for (const s of ["home", "play"]) $(s).hidden = s !== id; window.scrollTo(0, 0); }
+function show(id) {
+  for (const s of ["home", "play"]) $(s).hidden = s !== id;
+  window.scrollTo(0, 0);
+  // what the Crew list on the Nova page says you're doing
+  if (id === "play" && P) N.status(P.mode === "mural" ? "mu" : P.mode === "daily" ? "d" : "qk", P.mode === "mural" ? { n: P.n } : P.mode === "daily" ? { n: dailyNo() } : {});
+  else N.status("h");
+}
 
 // ===== the puzzle on screen =====
 let P = null; // { pz, mode, state: Uint8Array (0, 1 painted, 2 marked), cellEls, start, pen, bad, solved, ... }
@@ -322,10 +324,18 @@ function paintEl(i, pop) {
   if (s === 1 && P.ink === "rainbow") c.style.setProperty("--ink", inkFor(i));
   if (pop && s === 1 && !N.REDUCE.matches) c.animate([{ transform: "scale(.78)" }, { transform: "none" }], { duration: 140, easing: EASE });
 }
-function lineCheck(y, x) { // dim a clue once its line is fully painted
-  const { w, h, sol } = P.pz;
-  if (y >= 0) { let ok = true; for (let i = 0; i < w; i++) if (sol[y * w + i] && P.state[y * w + i] !== 1) ok = false; P.rowEls[y].classList.toggle("done", ok); }
-  if (x >= 0) { let ok = true; for (let j = 0; j < h; j++) if (sol[j * w + x] && P.state[j * w + x] !== 1) ok = false; P.colEls[x].classList.toggle("done", ok); }
+function lineCheck(y, x) { // dim a clue once its line is fully painted, and ✕ the rest of that line for you
+  const { w, h, sol } = P.pz, cross = list => { for (const i of list) if (P.state[i] === 0) { P.state[i] = 2; paintEl(i); } };
+  if (y >= 0) {
+    const ids = []; for (let i = 0; i < w; i++) ids.push(y * w + i);
+    const ok = ids.every(i => !sol[i] || P.state[i] === 1);
+    P.rowEls[y].classList.toggle("done", ok); if (ok) cross(ids);
+  }
+  if (x >= 0) {
+    const ids = []; for (let j = 0; j < h; j++) ids.push(j * w + x);
+    const ok = ids.every(i => !sol[i] || P.state[i] === 1);
+    P.colEls[x].classList.toggle("done", ok); if (ok) cross(ids);
+  }
 }
 function painted() { let n = 0; for (let i = 0; i < P.state.length; i++) if (P.state[i] === 1) n++; return n; }
 const totalInk = pz => pz.sol.reduce((s, v) => s + v, 0);
@@ -348,12 +358,25 @@ $("pz").addEventListener("pointermove", e => {
   const t = document.elementFromPoint(e.clientX, e.clientY), c = t && t.closest && t.closest(".pz .c");
   if (!c) return;
   const { w } = P.pz, i = +c.dataset.i, f = stroke.first;
+  hlAt(i);
   if (!stroke.axis && i !== f) stroke.axis = Math.floor(i / w) === Math.floor(f / w) ? "r" : i % w === f % w ? "c" : "";
   if (stroke.axis === "r" && Math.floor(i / w) !== Math.floor(f / w)) return; // stay on the line you started
   if (stroke.axis === "c" && i % w !== f % w) return;
   apply(i);
 });
 const endStroke = () => { stroke = null; flush(); };
+let hl = [];
+function hlAt(i) { // highlight the row and column clues (and squares) you're on
+  hl.forEach(e => e.classList.remove("hl")); hl = [];
+  if (!P || i < 0) return;
+  const { w, h } = P.pz, x = i % w, y = Math.floor(i / w);
+  hl.push(P.rowEls[y], P.colEls[x]);
+  for (let k = 0; k < w; k++) hl.push(P.cellEls[y * w + k]);
+  for (let k = 0; k < h; k++) if (k !== y) hl.push(P.cellEls[k * w + x]);
+  hl.forEach(e => e.classList.add("hl"));
+}
+$("pz").addEventListener("pointerover", e => { if (stroke) return; const c = e.target.closest(".c"); hlAt(c ? +c.dataset.i : -1); });
+$("pz").addEventListener("pointerleave", () => hlAt(-1));
 $("pz").addEventListener("pointerup", endStroke);
 $("pz").addEventListener("pointercancel", endStroke);
 function apply(i) {
@@ -456,7 +479,7 @@ function tabOpen(k) { for (const b of $("tabs").children) if (b.dataset.t === k)
 // ===== quick =====
 function startQuick() {
   const seed = (Math.random() * 1e9) | 0;
-  openPlay(makePuzzle(emblem(QUICK, QUICK, seed), QUICK, QUICK, seed), { mode: "quick", ink: INKS[S.ink][1] }, "⚡ Quick puzzle", "A fresh picture. Beat your best time.");
+  openPlay(makePuzzle(emblem(QUICK, QUICK, seed), QUICK, QUICK, seed), { mode: "quick", ink: INKS[S.ink][1] }, "⚡ Quick puzzle", S.qBest ? `Your best: ${fmt(S.qBest)}` : "10×10 · timed");
 }
 function quickDone(ms) {
   const best = !S.qBest || ms < S.qBest;
@@ -492,7 +515,7 @@ if (N.db) {
 function startMural() {
   muralStop();
   const n = muralN, pz = getMural(n), tint = MURAL_TINTS[(n - 1) % MURAL_TINTS.length];
-  openPlay(pz, { mode: "mural", ink: tint, n }, `🖼️ Mural #${n}`, "Everyone paints this one together. Every square you paint shows up for everybody.");
+  openPlay(pz, { mode: "mural", ink: tint, n }, `🖼️ Mural #${n}`, "Squares anyone paints show up for everyone, live.");
   mDone = false; mLoaded = false;
   const db = N.db, cells = db.ref(`gp/mu/${n}/c`), done = db.ref(`gp/mu/${n}/d`);
   mRefs = [cells, done];

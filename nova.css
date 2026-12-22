@@ -42,7 +42,21 @@ button.go{background:var(--accent);color:#fff}
 @keyframes nv-up{to{transform:translateY(calc(-100vh - 60px))}}
 .wrap,.nv-top{position:relative;z-index:1}
 .nv-top{position:sticky}
+/* the chat drawer: slides in from the right edge it lives on */
+.nv-talk{position:relative;padding:4px 8px;font-size:16px}
+.nv-talk.dot::after{content:"";position:absolute;top:2px;right:2px;width:9px;height:9px;background:#ef4444;border:1px solid #fff}
+.nv-chat{position:fixed;right:0;top:0;bottom:0;z-index:20;width:min(360px,100vw);display:flex;flex-direction:column;gap:6px;padding:10px;background:var(--panel);border-left:3px solid var(--shade);box-shadow:-6px 0 18px #0003;
+  transform:translateX(104%);visibility:hidden;transition:transform 240ms var(--ease-out),visibility 0s linear 240ms}
+.nv-chat.open{transform:none;visibility:visible;transition-delay:0s}
+.nv-ch{display:flex;align-items:center;justify-content:space-between}
+.nv-ch button{padding:2px 8px}
+.nv-msgs{flex:1;min-height:0;overflow:auto;background:#fff;color:#111;border:2px solid;border-color:var(--shade) var(--edge) var(--edge) var(--shade);padding:6px;font-size:14px;overflow-wrap:anywhere}
+.nv-msgs div{padding:2px 0}
+.nv-send{display:flex;gap:4px}
+.nv-send input{flex:1;min-width:0;font:14px Tahoma,sans-serif;padding:6px;border:2px solid;border-color:var(--shade) var(--edge) var(--edge) var(--shade)}
 @media (prefers-reduced-motion:reduce){
+  .nv-chat{transform:none;opacity:0;transition:opacity 160ms ease,visibility 0s linear 160ms}
+  .nv-chat.open{opacity:1}
   button,.nv-toast,.nv-bar i{transition:none}
   button:active:not(:disabled){transform:none}
   .nv-big b{animation-name:nv-fade}

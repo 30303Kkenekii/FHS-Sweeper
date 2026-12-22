@@ -17,6 +17,6 @@ jobs:
               for i, b in enumerate(blocks): open(page.split('.')[0] + f'_block{i}.js', 'w').write(b)
               print(page, len(blocks), 'blocks')
           "
-          for f in *_block*.js nova.js; do node --check "$f"; done
+          for f in *_block*.js nova.js shared.js; do node --check "$f"; done
       - name: The rules file is valid JSON
         run: python3 -c "import json; json.load(open('database-rules.json'))"

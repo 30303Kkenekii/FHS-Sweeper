@@ -1,5 +1,6 @@
 // Shared code for the Nova game pages (boxedin.html, gridpaint.html): Firebase, the logged-in account,
-// Nova Levels, the theme picked in Sweepverse, the top bar, toasts and sounds.
+// Nova Levels, the theme picked in Sweepverse, the top bar, toasts, sounds, the Nova-wide chat and
+// "what you're doing" for the Crew list on the Nova page (presence). Needs shared.js loaded first.
 // Sweepverse (index.html) keeps its own copy of the Nova parts (NOVA_ICONS, novaNeed): change both together.
 // A game calls novaKit() once and keeps the result inside its own closure, so none of it is left on the page.
 window.novaKit = function (gameTitle) {
@@ -108,15 +109,17 @@ window.novaKit = function (gameTitle) {
     await nvLoad(u ? u.uid : "");
     ready = true; chip();
     if (banned) toast("This account was removed by the admin.", "#ef4444");
+    if (u && db && !banned) { presenceStart(); chatStart(); }
     waiters.forEach(f => f(user));
   }
   if (auth) auth.onAuthStateChanged(u => { gotUser(u); });
   else setTimeout(() => gotUser(null));
 
   // ===== the top bar =====
-  const bar = el("header", "nv-top"), back = el("a", "", "✦ Nova"), title = el("div", "t", gameTitle), who = el("a", "nv-chip");
+  const bar = el("header", "nv-top"), back = el("a", "", "✦ Nova"), title = el("div", "t", gameTitle), who = el("a", "nv-chip"), talk = el("button", "nv-talk", "💬");
   back.href = "index.html"; back.title = "Back to all games";
-  bar.append(back, title, who);
+  talk.title = "Chat with everyone on Nova"; talk.setAttribute("aria-label", "Chat"); talk.hidden = true;
+  bar.append(back, title, talk, who);
   function chip() {
     if (auth && !user) { who.textContent = "🔑 Log in"; who.href = "index.html"; who.title = "Log in on the Nova page"; return; }
     who.removeAttribute("href");
@@ -125,8 +128,7 @@ window.novaKit = function (gameTitle) {
   }
   chip();
   const toasts = el("div"); toasts.id = "nv-toasts"; toasts.setAttribute("aria-live", "polite");
-  function mount() { document.body.prepend(bar); document.body.append(toasts); themeFx(); }
-  if (document.body) mount(); else addEventListener("DOMContentLoaded", mount);
+  function mount() { document.body.prepend(bar); document.body.append(toasts, chatBox); themeFx(); }
 
   function toast(text, col = "#facc15") {
     const t = el("div", "nv-toast off", text);
@@ -162,7 +164,87 @@ window.novaKit = function (gameTitle) {
     } catch (e) {}
   }
 
+  // ===== presence: the Crew list on the Nova page shows what you're doing =====
+  // presence/<uid>/tabs/<one per open page> = { map: "bx" | "gp", st: what you're doing, since }. Sweepverse writes the same shape.
+  let tab = null, doing = { st: "h" };
+  function presenceStart() {
+    const mine = db.ref("presence/" + user.uid);
+    db.ref(".info/connected").on("value", async c => {
+      if (!c.val()) return;
+      tab = mine.child("tabs").push();
+      try {
+        await tab.onDisconnect().remove();
+        await mine.child("last").onDisconnect().set(TS());
+        await tab.set({ map: GAME, since: TS(), ...doing });
+        await mine.child("name").set(user.email.split("@")[0]);
+      } catch (e) { console.error(e); }
+    });
+  }
+  const GAME = /boxed/i.test(gameTitle) ? "bx" : "gp";
+  function status(st, extra = {}) { // st: a short code the Nova page turns into words (see crewWhat in index.html)
+    const next = { st, ...extra };
+    if (JSON.stringify(next) === JSON.stringify(doing)) return;
+    doing = next;
+    if (tab) tab.set({ map: GAME, since: TS(), ...doing }).catch(() => {});
+  }
+
+  // ===== chat: the same Global room as Sweepverse and the Nova page =====
+  const chatBox = el("aside", "nv-chat"), chatList = el("div", "nv-msgs"), chatNote = el("small", "", "Be kind. Global chat reaches every Nova game.");
+  const chatIn = el("input"), chatSend = el("button", "go", "Send"), chatX = el("button", "", "✕"), chatHead = el("div", "nv-ch");
+  chatBox.setAttribute("aria-label", "Nova chat"); chatBox.setAttribute("aria-hidden", "true");
+  chatIn.maxLength = 120; chatIn.placeholder = "Message everyone"; chatIn.autocomplete = "off";
+  chatX.setAttribute("aria-label", "Close chat");
+  chatHead.append(el("b", "", "💬 Global"), chatX);
+  const sendRow = el("div", "nv-send"); sendRow.append(chatIn, chatSend);
+  chatBox.append(chatHead, chatList, chatNote, sendRow);
+  let words = [], mutes = {}, lastSent = 0, chatLoaded = false;
+  const hidden = () => new Set(load("msHidden", []));
+  function chatOpen(open) {
+    chatBox.classList.toggle("open", open); chatBox.setAttribute("aria-hidden", String(!open));
+    talk.classList.toggle("on", open); talk.classList.remove("dot");
+    if (open) { chatList.scrollTop = chatList.scrollHeight; if (matchMedia("(pointer:fine)").matches) chatIn.focus(); }
+  }
+  talk.onclick = () => chatOpen(!chatBox.classList.contains("open"));
+  chatX.onclick = () => chatOpen(false);
+  addEventListener("keydown", e => { if (e.key === "Escape" && chatBox.classList.contains("open")) chatOpen(false); });
+  function chatStart() {
+    talk.hidden = false;
+    db.ref("words").on("value", s => { words = Object.values(s.val() || {}).map(String); }, () => {});
+    db.ref("mutes").on("value", s => { mutes = s.val() || {}; }, () => {});
+    const room = db.ref("chat/global").limitToLast(50);
+    room.on("child_added", snap => {
+      const m = snap.val();
+      if (!m || hidden().has(m.u)) return;
+      const bad = NOVA_SHARE.isBad, row = el("div"), who = el("b", "", (bad(m.n, words) ? "Player" : String(m.n)) + ": ");
+      row.dataset.key = snap.key;
+      row.append(who, bad(m.m, words) ? "(message removed)" : String(m.m));
+      chatList.append(row);
+      while (chatList.children.length > 60) chatList.firstChild.remove();
+      chatList.scrollTop = chatList.scrollHeight;
+      if (chatLoaded && !chatBox.classList.contains("open") && m.u !== user.uid) talk.classList.add("dot");
+    }, () => { chatNote.textContent = "Chat is unavailable right now."; });
+    room.on("child_removed", snap => { const r = chatList.querySelector(`[data-key="${snap.key}"]`); if (r) r.remove(); });
+    setTimeout(() => { chatLoaded = true; }, 1500); // old messages don't light the dot
+  }
+  function chatPost() {
+    const text = chatIn.value.trim().slice(0, 120), say = t => { chatNote.textContent = t; };
+    if (!text || !db || !user || banned) return;
+    const left = (mutes[user.uid] || 0) - now();
+    if (left > 0) return say(`You're muted for ${Math.ceil(left / 60000)} more min.`);
+    if (Date.now() - lastSent < 3000) return say("Slow down a little.");
+    if (/@|\d[\d\s().-]{6,}\d/.test(text)) return say("Don't share emails or phone numbers.");
+    if (NOVA_SHARE.isBad(text, words)) return say("That message isn't allowed.");
+    lastSent = Date.now();
+    db.ref("chat/global").push({ u: user.uid, n: user.email.split("@")[0], m: text, t: TS() }).catch(() => say("Message not sent."));
+    chatIn.value = "";
+  }
+  chatSend.onclick = chatPost;
+  chatIn.onkeydown = e => { if (e.key === "Enter") chatPost(); };
+
+  if (document.body) mount(); else addEventListener("DOMContentLoaded", mount); // after everything it puts on the page exists
+
   return {
+    status,
     db, auth, TS, now, today, load, store, el, $, REDUCE, dark,
     user: () => user, uid: () => (user ? user.uid : ""), name: () => name, online: () => !!(db && user && !banned),
     onUser, xp, level, iconOf, myIcon, toast, celebrate, beep,
