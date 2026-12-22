@@ -3,7 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
-<title>School Minesweeper</title>
+<title>Sweepverse</title>
+<meta name="description" content="Sweepverse: one giant Minesweeper board that everyone digs together, plus daily puzzles, duels and an Arcade. More games coming.">
+<meta property="og:title" content="Sweepverse"><meta property="og:description" content="One giant Minesweeper board that everyone digs together. More games coming.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E💣%3C/text%3E%3C/svg%3E">
 <style>
 html,body{margin:0;height:100%;overflow:hidden;font-family:Tahoma,Verdana,sans-serif;background:#c0c0c0;color:#111}
 canvas{display:block;touch-action:none}
@@ -132,6 +135,27 @@ body[data-custom] #fill{background:var(--accent)}
 body[data-custom] .page{background:var(--bg)}
 @media (max-width:600px){#btns{grid-template-columns:repeat(5,1fr)!important}#btns button::after{font-size:9px!important}}
 #pw-open[hidden],#bug-open[hidden]{display:none}
+#hub{z-index:6;display:flex}
+#hub[hidden]{display:none}
+.hub-in{width:100%;max-width:760px;margin:auto;box-sizing:border-box;text-align:center;padding:12px 4px}
+.hub-logo{font:bold clamp(34px,8vw,58px)/1 "Courier New",monospace;letter-spacing:2px;text-shadow:3px 3px 0 #0003}
+.hub-tag{margin:8px 0 0;font-weight:bold;opacity:.75}
+#hub-hi{margin:6px 0 16px;min-height:1.2em}
+#hub-games{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;text-align:left}
+.hub-game{display:flex;flex-direction:column;gap:6px;min-height:170px;padding:14px;margin:0;font-weight:normal;text-align:left;transition:transform 160ms var(--ease-out)}
+.hub-game b{font-size:18px}
+.hub-game small{color:inherit;opacity:.8;line-height:1.35}
+.hg-i{font-size:34px;line-height:1}
+.hg-go{margin-top:auto;align-self:flex-end;background:#000080;color:#fff;font-weight:bold;padding:5px 14px}
+.hub-game.soon{opacity:.6;cursor:default}
+@media (max-width:600px){.hub-game{min-height:0}}
+.hub-note{margin-top:16px}
+.hub-in>*{animation:hub-in 260ms var(--ease-out) both}
+.hub-in>:nth-child(2){animation-delay:40ms}.hub-in>:nth-child(4){animation-delay:80ms}.hub-in>:nth-child(5){animation-delay:120ms}
+@keyframes hub-in{from{opacity:0;transform:translateY(8px)}}
+@media (hover:hover) and (pointer:fine){.hub-game.live:hover{transform:translateY(-3px)}}
+.hub-game.live:active{transform:scale(.98)}
+@media (prefers-reduced-motion:reduce){.hub-in>*{animation:none}.hub-game{transition:none}.hub-game.live:hover,.hub-game.live:active{transform:none}}
 #bug-text{font-family:inherit;resize:vertical;display:block}
 #bug-admin,#cc-body{text-align:left;margin-top:18px}
 #cc-body .bug-r button{font-size:12px;padding:3px 8px;margin:4px 6px 0 0}
@@ -655,7 +679,7 @@ body.chat-open #abar{display:none}
 #rb-detail{text-align:left;max-width:640px;min-height:104px;margin:8px auto;padding:10px 14px;background:rgba(127,127,127,.14);border:2px solid;border-color:rgba(255,255,255,.55) rgba(0,0,0,.35) rgba(0,0,0,.35) rgba(255,255,255,.55);line-height:1.5}
 #rb-detail button{margin-top:6px;padding:6px 14px}
 #rb-detail .need{opacity:.85}
-/* houses, the School Goal and tools */
+/* houses, the Community Goal and tools */
 #cupbox{margin-top:6px;padding-top:6px;border-top:2px solid rgba(127,127,127,.4);font-size:12px;cursor:pointer}
 .cup-bar{display:flex;height:10px;margin:3px 0;border:2px solid;border-color:#808080 #fff #fff #808080;background:#fff}
 .cup-bar i{display:block;height:100%}
@@ -911,7 +935,7 @@ body.lq #rush-glow{animation:none!important}
   <p><button id="arc-close">Back to game</button></p>
 </div></div>
 <div id="news-page" class="page" hidden><div class="wrap">
-  <h2>What's new</h2><p><small>Updates to School Sweeper, newest first.</small> <button id="news-bug">🐞 Report a bug</button></p>
+  <h2>What's new</h2><p><small>Updates to Sweepverse, newest first.</small> <button id="news-bug">🐞 Report a bug</button></p>
   <div id="news-list"></div>
   <p><button id="news-close">Back to game</button></p>
 </div></div>
@@ -970,8 +994,19 @@ body.lq #rush-glow{animation:none!important}
   <h2 id="dr-title"></h2><p id="dr-score"></p><p id="dr-reward"></p>
   <button id="dr-again">Play again</button><button id="dr-view">Look at the board</button>
 </div></div>
+<div id="hub" class="page" hidden><div class="hub-in">
+  <div class="hub-logo"><span aria-hidden="true">💣</span> SWEEPVERSE</div>
+  <p class="hub-tag">One account. Every game.</p>
+  <p id="hub-hi"></p>
+  <div id="hub-games">
+    <button class="hub-game live" id="hub-ms"><span class="hg-i" aria-hidden="true">💣</span><b>Minesweeper</b><small>One giant board everyone digs together, plus the daily puzzle, ability maps, duels and the Arcade.</small><span class="hg-go">Play ▶</span></button>
+    <button class="hub-game soon" disabled><span class="hg-i" aria-hidden="true">🔒</span><b>Coming soon</b><small>A new Sweepverse game is on the way.</small></button>
+    <button class="hub-game soon" disabled><span class="hg-i" aria-hidden="true">🔒</span><b>Coming soon</b><small>Another one after that.</small></button>
+  </div>
+  <p class="hub-note"><small>Your coins, pass level, titles and house will carry over to new Sweepverse games.</small></p>
+</div></div>
 <div id="join"><div class="card">
-  <h2>School Sweeper</h2>
+  <h2>Sweepverse</h2>
   <div id="maps"><button data-map="easy">Easy</button><button data-map="medium">Medium</button><button data-map="hard">Hard</button><button data-map="daily">Daily</button><button data-map="ability">Ability</button><button data-map="duel">⚔️ Duels</button></div>
   <div id="modes"><button id="mode-login" class="on">Log in</button><button id="mode-new">Create account</button></div>
   <input id="name" maxlength="16" placeholder="Username" autocomplete="username">
@@ -984,6 +1019,7 @@ body.lq #rush-glow{animation:none!important}
   <button id="signout" hidden>Sign out</button>
   <button id="pw-open" hidden>Change password</button>
   <button id="bug-open" hidden>🐞 Report a bug</button>
+  <button id="hub-open">🌌 All Sweepverse games</button>
   <p><small>Squares: points equal to the number (min 1)<br>Open 25+ at once: +20 · 100+: +75<br>Correct flag: +5, x1.5 / x2 / x3 at a 5 / 10 / 25 streak<br>Every 10th flag: +25<br>Wrong flag −5 · Mine −25</small></p>
 </div></div>
 
@@ -4361,12 +4397,12 @@ const ACHIEVEMENTS = [
   { title: "Season Regular", how: "Get paid for 3 finished numbered maps", ok: p => p.mcp >= 3 },
   { title: "Daily Champion", how: "Clear 20 Daily Arcade boards", ok: p => p.adw >= 20 },
   { title: "Season Legend", how: "Get paid for 15 finished numbered maps", ok: p => p.mcp >= 15 },
-  // OVERHAUL 4: houses, the School Goal and tools
+  // OVERHAUL 4: houses, the Community Goal and tools
   { title: "House Loyal", how: "Open 1,000 squares for your house", ok: p => p.ht >= 1000 },
   { title: "Gadgeteer", how: "Use 10 tools", ok: p => p.tu >= 10 },
-  { title: "Goal Getter", how: "Help the school reach 3 Gold School Goals", ok: p => p.gg >= 3 },
+  { title: "Goal Getter", how: "Help everyone reach 3 Gold Community Goals", ok: p => p.gg >= 3 },
   { title: "House Hero", how: "Open 25,000 squares for your house", ok: p => p.ht >= 25000 },
-  { title: "Pillar of the School", how: "Help the school reach 20 Gold School Goals", ok: p => p.gg >= 20 },
+  { title: "Pillar of the School", how: "Help everyone reach 20 Gold Community Goals", ok: p => p.gg >= 20 },
 ];
 // chosenTitle: "" = newest achievement, "none" = show rank, or an earned title
 let chosenTitle = load("msTitle", "");
@@ -4414,9 +4450,9 @@ function houseCup(list = players) { // squares opened on this board, by house
 }
 const houseLead = (cup = houseCup()) => cup.reduce((b, c, i) => c.tiles > (b < 0 ? 0 : cup[b].tiles) ? i : b, -1);
 const houseLeads = () => !DUEL_ON && myHouse() !== null && houseLead() === myHouse();
-// the School Goal: one shared count of squares opened today by everyone, with three reward tiers
+// the Community Goal: one shared count of squares opened today by everyone, with three reward tiers
 const GOAL_TIERS = [[20000, 30, 60, "🥉 Bronze"], [50000, 60, 120, "🥈 Silver"], [100000, 120, 250, "🥇 Gold"]]; // [squares, coins, XP, name]
-const GOAL_CAP = 5000; // most squares one player adds to the School Goal in a day
+const GOAL_CAP = 5000; // most squares one player adds to the Community Goal in a day
 var goalMine = 0;
 const GOAL_MIN = 50; // open this many squares yourself today to share the rewards
 var goalTiles = 0, goalPend = 0, goalT = 0, goalDay = "";
@@ -5799,11 +5835,11 @@ custom.append($("colors"), $("flags"), heading("Theme (✨ = moving effects)"), 
 $("play").before(custom);
 $("maps").hidden = true;
 // the unlock rules are written as text, so read the number and the stat out of them
-const STAT_WORD = { earned: "points earned", flags: "flags", tiles: "tiles opened", booms: "mines hit", tpm: "tiles per minute", daily: "dailies", abil: "ability-map points", miss: "missions done", ults: "ultimates fired", curls: "Curling Bombs thrown", qperf: "Perfect QTEs", qtes: "QTEs played", duelW: "duels won", duelBest: "best duel win streak", acts: "abilities used", rebirths: "rebirths", quests: "daily quests done", login: "days in a row (best)", plv: "Overhaul Pass level", arcW: "Arcade wins", ew: "Expert wins", blitz: "best Blitz score", tres: "treasures found", coinsT: "coins earned", adw: "Daily Arcade wins", mcp: "numbered maps paid", ht: "squares for your house", tu: "tools used", gg: "Gold School Goals" };
+const STAT_WORD = { earned: "points earned", flags: "flags", tiles: "tiles opened", booms: "mines hit", tpm: "tiles per minute", daily: "dailies", abil: "ability-map points", miss: "missions done", ults: "ultimates fired", curls: "Curling Bombs thrown", qperf: "Perfect QTEs", qtes: "QTEs played", duelW: "duels won", duelBest: "best duel win streak", acts: "abilities used", rebirths: "rebirths", quests: "daily quests done", login: "days in a row (best)", plv: "Overhaul Pass level", arcW: "Arcade wins", ew: "Expert wins", blitz: "best Blitz score", tres: "treasures found", coinsT: "coins earned", adw: "Daily Arcade wins", mcp: "numbered maps paid", ht: "squares for your house", tu: "tools used", gg: "Gold Community Goals" };
 function needOf(how) {
   if (/Free|Be #1/.test(how)) return null;
   const num = Number(((how.match(/[\d,]+/) || ["1"])[0]).replace(/,/g, "")) || 1;
-  const st = /for your house/i.test(how) ? "ht" : /school goal/i.test(how) ? "gg" : /tools/i.test(how) ? "tu" : /daily arcade/i.test(how) ? "adw" : /finished numbered/i.test(how) ? "mcp" : /expert game/i.test(how) ? "ew" : /arcade game/i.test(how) ? "arcW" : /in blitz/i.test(how) ? "blitz" : /treasure/i.test(how) ? "tres" : /coins/i.test(how) ? "coinsT" : /quest/i.test(how) ? "quests" : /days in a row/i.test(how) ? "login" : /pass level/i.test(how) ? "plv" : /perfect qte/i.test(how) ? "qperf" : /duels? in a row/i.test(how) ? "duelBest" : /\bduels?\b/i.test(how) ? "duelW" : /curling bomb/i.test(how) ? "curls" : /rebirth/i.test(how) ? "rebirths" : /mission/i.test(how) ? "miss" : /ultimate/i.test(how) ? "ults" : /active abilit/i.test(how) ? "acts" : /ability/i.test(how) ? "abil" : /mine/i.test(how) ? "booms"
+  const st = /for your house/i.test(how) ? "ht" : /community goal/i.test(how) ? "gg" : /tools/i.test(how) ? "tu" : /daily arcade/i.test(how) ? "adw" : /finished numbered/i.test(how) ? "mcp" : /expert game/i.test(how) ? "ew" : /arcade game/i.test(how) ? "arcW" : /in blitz/i.test(how) ? "blitz" : /treasure/i.test(how) ? "tres" : /coins/i.test(how) ? "coinsT" : /quest/i.test(how) ? "quests" : /days in a row/i.test(how) ? "login" : /pass level/i.test(how) ? "plv" : /perfect qte/i.test(how) ? "qperf" : /duels? in a row/i.test(how) ? "duelBest" : /\bduels?\b/i.test(how) ? "duelW" : /curling bomb/i.test(how) ? "curls" : /rebirth/i.test(how) ? "rebirths" : /mission/i.test(how) ? "miss" : /ultimate/i.test(how) ? "ults" : /active abilit/i.test(how) ? "acts" : /ability/i.test(how) ? "abil" : /mine/i.test(how) ? "booms"
     : /tile/i.test(how) ? "tiles" : /TPM/i.test(how) ? "tpm" : /flag/i.test(how) ? "flags" : /daily|dailies/i.test(how) ? "daily" : /earn/i.test(how) ? "earned" : null;
   return st ? [st, num] : null;
 }
@@ -5839,7 +5875,7 @@ function cardMode() {
   $("join").querySelector(".card").classList.toggle("wide", joined);
   if (joined) { showThemes(); showProgress(); showFx(); }
   $("name").hidden = joined;
-  $("join").querySelector("h2").textContent = joined ? "Account" : "School Sweeper";
+  $("join").querySelector("h2").textContent = joined ? "Account" : "Sweepverse";
   if (joined) $("play").textContent = "Done";
   showRequest();
 }
@@ -5858,6 +5894,14 @@ cardMode();
 // after switching maps, jump straight back in if you're already logged in
 let auto = false;
 try { auto = sessionStorage.getItem("msAuto") === "1"; sessionStorage.removeItem("msAuto"); } catch (e) {}
+// ===== Sweepverse hub: the front page on a fresh visit =====
+function hubShow() {
+  $("hub").hidden = false;
+  $("hub-hi").textContent = me.name ? `Welcome back, ${me.name}!` : "Pick a game to start.";
+}
+$("hub-ms").onclick = () => { $("hub").hidden = true; };
+$("hub-open").onclick = hubShow;
+if (!auto && !new URLSearchParams(location.search).has("map")) hubShow();
 if (auto) {
   if (ref) { const stop = firebase.auth().onAuthStateChanged(user => { if (user) setTimeout(() => { stop(); $("play").click(); }); }); }
   else $("play").click();
@@ -6600,7 +6644,7 @@ $("arc-close").onclick = () => { $("arc-page").hidden = true; };
 addEventListener("resize", () => { if (arc && !$("arc-page").hidden) { arcSize(); arcDraw(); } });
 
 // ===== HOUSES =====
-function cupHud() { // the House Cup and School Goal under Top scores (rebuilt only when a number in it changes)
+function cupHud() { // the House Cup and Community Goal under Top scores (rebuilt only when a number in it changes)
   const box = $("cupbox"); if (!box) return;
   if (DUEL_ON || !joined) { box.hidden = true; return; }
   const cup = houseCup(), tot = cup.reduce((a, c) => a + c.tiles, 0), lead = houseLead(cup), t = goalTier();
@@ -6615,7 +6659,7 @@ function cupHud() { // the House Cup and School Goal under Top scores (rebuilt o
   gb.append(gi);
   for (const [need] of GOAL_TIERS.slice(0, 2)) { const m = abEl("b"); m.style.left = (100 * need / GOAL_TIERS[2][0]) + "%"; gb.append(m); }
   box.replaceChildren(abEl("div", "cup-h", "🏠 HOUSE CUP · THIS MAP"), bar, abEl("div", "", who),
-    abEl("div", "cup-h", "🏫 SCHOOL GOAL · TODAY"), gb, abEl("div", "", `${goalTiles.toLocaleString()} / ${(GOAL_TIERS[t] || GOAL_TIERS[2])[0].toLocaleString()} squares` + (t > 0 ? ` · ${GOAL_TIERS[t - 1][3]} reached` : "")));
+    abEl("div", "cup-h", "🌍 COMMUNITY GOAL · TODAY"), gb, abEl("div", "", `${goalTiles.toLocaleString()} / ${(GOAL_TIERS[t] || GOAL_TIERS[2])[0].toLocaleString()} squares` + (t > 0 ? ` · ${GOAL_TIERS[t - 1][3]} reached` : "")));
 }
 $("cupbox").onclick = () => { ovTab = "h"; $("ov-btn").click(); };
 function houseCanSwitch() { return myHouse() === null || Date.now() - (OV.hT | 0) >= 7 * 864e5; }
@@ -6672,7 +6716,7 @@ function houseUi() {
   return out;
 }
 
-// ===== the School Goal =====
+// ===== the Community Goal =====
 const goalKey = () => ovKey(new Date(evClock()));
 const goalTier = () => GOAL_TIERS.filter(t => goalTiles >= t[0]).length;
 function goalDayCheck() { const d = goalKey(); if (OV && OV.gd !== d) { OV.gd = d; OV.gm = 0; OV.gp = 0; } }
@@ -6695,7 +6739,7 @@ function goalWatch() { // follows today's count, and moves to the new day at mid
   if (!ref || d === goalDay) return;
   if (goalDay) firebase.database().ref(`goal/${goalDay}`).off();
   goalDay = d; goalTiles = goalMine = 0;
-  firebase.database().ref(`goal/${d}`).on("value", sn => { // the school total = everyone's own counter (+ the old shared count from before)
+  firebase.database().ref(`goal/${d}`).on("value", sn => { // the total = everyone's own counter (+ the old shared count from before)
     const v = sn.val() || {}, u = v.u || {};
     goalMine = Math.min(GOAL_CAP, u[myId] | 0);
     goalTiles = (v.tiles | 0) + Object.values(u).reduce((a, n) => a + Math.min(GOAL_CAP, Math.max(0, n | 0)), 0);
@@ -6712,8 +6756,8 @@ function goalPay() { // pays each tier reached once, if you opened at least GOAL
     const [need, c, x, name] = GOAL_TIERS[OV.gp | 0];
     OV.gp = (OV.gp | 0) + 1; paid = true;
     ovCoins(c);
-    ovGive(x, `🏫 School Goal ${name}: the school opened ${need.toLocaleString()} squares today · +${c} 🪙`);
-    if (OV.gp === GOAL_TIERS.length) { OV.gg = (OV.gg | 0) + 1; megaCelebrate("SCHOOL GOAL!", "#facc15", 2); sound("tier"); }
+    ovGive(x, `🌍 Community Goal ${name}: everyone opened ${need.toLocaleString()} squares today · +${c} 🪙`);
+    if (OV.gp === GOAL_TIERS.length) { OV.gg = (OV.gg | 0) + 1; megaCelebrate("COMMUNITY GOAL!", "#facc15", 2); sound("tier"); }
   }
   if (paid) { cupSig = ""; ovLater(); }
 }
@@ -6722,9 +6766,9 @@ function goalUi() {
   gi.style.transform = `scaleX(${Math.min(1, goalTiles / GOAL_TIERS[2][0])})`; gb.append(gi);
   for (const [need] of GOAL_TIERS.slice(0, 2)) { const m = abEl("b"); m.style.left = (100 * need / GOAL_TIERS[2][0]) + "%"; gb.append(m); }
   const me = OV.gd === goalKey() ? OV.gm | 0 : 0;
-  return [abEl("h3", "", "🏫 School Goal"), gb,
+  return [abEl("h3", "", "🌍 Community Goal"), gb,
     abEl("p", "", `${goalTiles.toLocaleString()} squares opened by everyone today. ` + (next ? `Next: ${next[3]} at ${next[0].toLocaleString()} (+${next[1]} 🪙, +${next[2]} XP).` : "Gold reached. Amazing work, everyone!")),
-    abEl("small", "", me >= GOAL_MIN ? `You've opened ${me.toLocaleString()} today, so you get every tier the school reaches.` : `Open ${GOAL_MIN - me} more square${GOAL_MIN - me === 1 ? "" : "s"} today to share the rewards.`)];
+    abEl("small", "", me >= GOAL_MIN ? `You've opened ${me.toLocaleString()} today, so you get every tier everyone reaches.` : `Open ${GOAL_MIN - me} more square${GOAL_MIN - me === 1 ? "" : "s"} today to share the rewards.`)];
 }
 
 // ===== tools: Probe and Radar =====
@@ -6853,8 +6897,14 @@ addEventListener("keydown", e => { if (e.key === "Escape" && !$("prof").hidden) 
 
 // ===== news =====
 // To post an update: add an entry at the TOP of NEWS and change NEWS_VERSION to today's date.
-const NEWS_VERSION = "2026-12-19-fairplay";
+const NEWS_VERSION = "2026-12-22-sweepverse";
 const NEWS = [
+  { tab: "Sweepverse", date: "Dec 22, 2026", title: "Welcome to Sweepverse", items: [
+    "🌌 School Sweeper is now SWEEPVERSE: same game, same accounts, same address, and room for more games.",
+    "🏠 A new front page lists the Sweepverse games. Minesweeper is the first, and more are coming. Get back to it any time with 🌌 All Sweepverse games on your 👤 Account page.",
+    "🌍 The School Goal is now the Community Goal, because friends from other schools play too. It works the same way.",
+    "Your coins, pass level, titles and house will carry over to new Sweepverse games.",
+  ] },
   { tab: "OVERHAUL", date: "Dec 19, 2026", title: "THE OVERHAUL: the biggest update yet", items: [
     "📜 Daily quests: a new Quests button in the bottom bar. You get 3 quests every day (open tiles, place flags, keep a clean run, play the daily map and more). Each one pays XP, and finishing all three pays a bonus. Don't like one? You get one free swap a day.",
     "🔥 Day streaks: play on days in a row to grow your streak. The daily login bonus gets bigger every day, up to 11 days.",
@@ -6881,7 +6931,7 @@ const NEWS = [
     "🛒 12 new badges in the Shop, 5 new titles, and a new daily quest: clear the Daily Arcade board.",
     "The ability map no longer says \"weekly\": its missions still change every Monday, but the map itself only resets when it's finished.",
     "🏠 HOUSES: join 🔥 Blaze, 🌊 Tide, 🌿 Grove or ⚡ Volt. Every square you open counts for your house on the map you're on. Each map has its own House Cup (under Top scores, and in Quests → 🏠 House), and everyone in the leading house gets +25% pass XP on that map. You can switch once a week.",
-    "🏫 SCHOOL GOAL: every square anyone opens today adds to one shared count. Hit 20,000 for Bronze, 50,000 for Silver and 100,000 for Gold, and everyone who opened at least 50 squares that day gets coins and XP for each tier.",
+    "🌍 COMMUNITY GOAL: every square anyone opens today adds to one shared count. Hit 20,000 for Bronze, 50,000 for Silver and 100,000 for Gold, and everyone who opened at least 50 squares that day gets coins and XP for each tier.",
     "🧰 TOOLS: buy a 🔍 Probe (60 🪙) to see if a hidden square is a mine, or a 📡 Radar (100 🪙) to count the mines in a 5 × 5 area. Only you see the answer. Use them with the new 🧰 Tools button on the easy, medium, hard and daily maps. The normal game is exactly the same.",
     "📅 The daily challenge is numbered now (Daily #1 was Dec 1), and so is the Daily Arcade.",
     "🔒 Unlocks now follow the new point totals. If you were using a theme, flag or title you no longer qualify for, it goes back to the default. Earn it again!",
@@ -6889,7 +6939,7 @@ const NEWS = [
     "5 new titles and a new daily quest: open squares for your house.",
     "🐞 Found something broken? Press 🐞 Report a bug at the top of this page or on your 👤 Account page. Say what you were doing and what went wrong. Only the admin can read reports.",
     "🛡️ FAIR PLAY: scores, squares and Arcade times that can't come from real play are hidden from every leaderboard and the House Cup, and the admin has new tools to spot cheaters and ban them.",
-    "🏫 The School Goal now counts up to 5,000 squares per player per day, so it really takes the whole school.",
+    "🌍 The Community Goal now counts up to 5,000 squares per player per day, so it really takes everyone.",
   ] },
   { tab: "Drones & drafts", date: "Dec 18, 2026", title: "Drones follow your mouse; auto draft", items: [
     "Drones now start in the middle of your screen and follow your mouse (or your last touch). They circle it while there is nothing to do and work on the edge of your cleared area around it. They no longer wait for you to click a square.",
