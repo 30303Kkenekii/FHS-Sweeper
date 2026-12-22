@@ -347,6 +347,9 @@
         },
         "$other": {
           ".validate": false
+        },
+        "k": {
+          ".validate": "newData.isString() && (newData.val() === 'bug' || newData.val() === 'idea' || newData.val() === 'concern')"
         }
       }
     },

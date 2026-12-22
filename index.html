@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="nova-build" content="2ca1d39e5cde">
+<meta name="nova-build" content="652727257be3">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <title>Sweepverse</title>
 <meta name="description" content="Nova: one account for every game, starting with Sweepverse, the giant Minesweeper board that everyone digs together.">
@@ -185,9 +185,10 @@ body[data-custom] .page{background:var(--bg)}
 .hg-modes{font-size:12px;opacity:.7}
 .hg-go{flex:none;width:42px;height:42px;display:grid;place-items:center;background:#000080;color:#fff;font-size:18px}
 .hub-side{position:static!important;box-shadow:none!important;padding:0!important;display:flex;flex-direction:column;height:min(560px,calc(100vh - 150px));min-height:380px}
-.hub-tabs{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:3px solid #808080}
+.hub-tabs{display:grid;grid-template-columns:repeat(3,1fr);border-bottom:3px solid #808080}
 .hub-tabs button{margin:0;padding:8px 4px;font-size:13px;border-width:0 0 0 0;border-right:1px solid #8886;position:relative;background:transparent}
 .hub-tabs button[aria-selected=true]{background:#fff6;box-shadow:inset 0 -3px 0 #4f46e5}
+.hub-row button.fresh::before{content:"";position:absolute;top:3px;right:5px;width:8px;height:8px;background:#ef4444;border:1px solid #fff}
 .hub-tabs .dot::after{content:"";position:absolute;top:5px;right:8px;width:8px;height:8px;background:#ef4444;border:1px solid #fff}
 .hub-pane{flex:1;min-height:0;overflow:auto;padding:10px 12px;text-align:left}
 .hub-pane>small:first-child{display:block;margin-bottom:6px}
@@ -198,8 +199,46 @@ body[data-custom] .page{background:var(--bg)}
 .crew span{flex:1;min-width:0;font-size:12px;opacity:.85;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .crew i{font-style:normal;font-size:11px;opacity:.6;flex:none}
 .crew.off{opacity:.6}
-.lk-tabs{display:flex;gap:4px;flex-wrap:wrap}
-.lk-tabs button{margin:0;flex:1 1 auto;padding:5px 6px;font-size:12px}
+.hub-lk{display:block;width:100%;margin:8px 0 0;padding:8px;font-size:15px}
+#lk-page{z-index:7}
+#lk-page:not([hidden]) .lk-in{animation:hub-in 220ms var(--ease-out) both}
+.lk-in{max-width:960px;margin:0 auto;text-align:left}
+.lk-top{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.lk-top h2{margin:0;font:bold clamp(24px,5vw,36px) "Courier New",monospace;letter-spacing:2px}
+.lk-top button{margin:0}
+#lk-card{position:static!important;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;padding:14px 16px!important}
+.lk-who{display:flex;align-items:center;gap:12px;min-width:0}
+.lk-who .grow{min-width:0}
+.lk-who b{display:block;font-size:22px;overflow-wrap:anywhere}
+.lk-ic{font-size:46px;line-height:1}
+.lk-gear{display:flex;gap:14px;flex-wrap:wrap}
+.lk-it{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:58px}
+.lk-it small{font-size:11px;opacity:.75;white-space:nowrap}
+.lk-fl,.lk-th{height:30px;display:grid;place-items:center;font-size:24px}
+.lk-sw{width:28px;height:28px;border:2px solid #fff;box-shadow:0 0 0 1px #0004;display:inline-block;flex:none}
+.lk-sw.round{border-radius:50%}
+.lk-nav{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:12px 0}
+.lk-nav button{margin:0;padding:10px 4px;font-size:14px}
+.lk-sec{position:static!important;margin:0 0 12px;padding:12px 14px!important}
+.lk-sec h3{margin:0 0 4px;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.lk-sec h3 small{font-weight:normal;font-size:12px;opacity:.7}
+.lk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:5px;margin-top:8px}
+.lk-grid button{margin:0;font-size:13px;padding:7px 6px}
+.lk-grid button>small{display:block;font-size:11px;font-weight:normal}
+.lk-grid.ic{grid-template-columns:repeat(auto-fill,minmax(60px,1fr))}
+.lk-grid.ic button{font-size:26px;padding:5px 2px}
+.lk-grid.ic button small{display:block;font-size:10px}
+.lk-grid.big{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
+.lk-grid.big button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 6px}
+.lk-grid.big .lk-sw{width:40px;height:40px}
+.lk-grid.big small{font-size:11px;opacity:.8}
+.lk-road{max-height:260px;overflow:auto;margin-top:6px}
+.lk-note{font-weight:bold;color:#b45309}
+#lk-body #colors{max-width:480px}
+#lk-body #flags{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}
+#lk-body #achievements{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+@media (max-width:600px){.lk-nav{grid-template-columns:1fr 1fr}#lk-body #flags{grid-template-columns:repeat(3,1fr)}#lk-body #achievements{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){#lk-page:not([hidden]) .lk-in{animation-name:hub-fade}}
 #hub #chat.in-hub{position:static!important;display:flex!important;flex-direction:column;height:100%;width:auto;max-width:none;box-shadow:none;border:0;padding:0;background:transparent}
 #hub #chat.in-hub #msgs{flex:1;height:auto;min-height:0;background:#fff;color:#111;border:2px solid;border-color:#808080 #fff #fff #808080;padding:4px 6px}
 #hub #chat.in-hub>div:first-child{display:none}
@@ -216,6 +255,13 @@ body[data-custom] .page{background:var(--bg)}
 #bug-text{font-family:inherit;resize:vertical;display:block}
 #bug-admin,#cc-body{text-align:left;margin-top:18px}
 #cc-body .bug-r button{font-size:12px;padding:3px 8px;margin:4px 6px 0 0}
+.fb-kinds{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.fb-kinds button{margin:0;padding:10px 4px;font-size:15px}
+.fb-kinds button[aria-checked=true]{border-color:#808080 #fff #fff #808080;background:#a8a8a8}
+[data-theme=dark] .fb-kinds button[aria-checked=true],body[data-custom] .fb-kinds button[aria-checked=true]{background:#555}
+#bug-text{width:100%;box-sizing:border-box}
+.fb-filter{display:flex;gap:4px;flex-wrap:wrap;margin:6px 0}
+.fb-filter button{margin:0;padding:3px 9px;font-size:12px}
 .bug-r{border-top:1px solid #8886;padding:8px 0}.bug-r p{margin:4px 0;white-space:pre-wrap;overflow-wrap:anywhere}.bug-r small{display:block;opacity:.75;overflow-wrap:anywhere}
 .cursor{z-index:1!important} /* names slide under the menus */
 .panel,#swap{z-index:3}
@@ -917,7 +963,7 @@ body.lq #rush-glow{animation:none!important}
   <div class="abh-row"><span id="abh-flags"></span><span id="abh-sp"></span></div>
   <div class="abh-bar"><i id="abh-fill"></i></div>
   <button id="abh-go" hidden>⚡ CHOOSE ABILITY</button>
-  <div id="abh-opts"><button id="abh-auto" title="Picks the best card for you, quietly">🤖 Auto draft: off</button><button id="abh-hide" title="Do not pop the draft screen up. The yellow button opens it when you want to pick.">🙈 Hide popup: off</button></div>
+  <div id="abh-opts"><button id="abh-auto" title="Picks the best card for you, quietly">🤖 Auto draft: off</button><button id="abh-hide" title="Do not pop the draft screen up. The yellow button opens it when you want to pick.">🙈 Hide popup: off</button><button id="abh-bots" title="Rebirth helpers: companion drones, Auto Bomber, Auto Flagger, Auto Curler and the rest. Turn them off to play everything yourself.">🛸 Helpers: ON</button></div>
   <div id="abh-perks"></div>
   <small class="cap">Counts 1/10 toward your total score</small>
   <small class="cap" id="abh-miss"></small>
@@ -993,6 +1039,12 @@ body.lq #rush-glow{animation:none!important}
   <p><button id="arc-close">Back to game</button></p>
 </div></div>
 <div id="news-list"></div>
+<div id="lk-page" class="page" hidden><div class="lk-in">
+  <div class="lk-top"><button id="lk-back">⬅ Back</button><h2>🎒 Locker</h2></div>
+  <div id="lk-card" class="panel"></div>
+  <div class="lk-nav" id="lk-nav" role="tablist"></div>
+  <div id="lk-body"></div>
+</div></div>
 <div id="people-page" class="page" hidden><div class="wrap">
   <h2>👑 Players and admin</h2><p id="people-count"></p>
   <div id="people"></div>
@@ -1010,11 +1062,13 @@ body.lq #rush-glow{animation:none!important}
   <p id="rename-msg"></p><button id="rename-save">Save name</button>
   <p><small>Your login username stays the same.</small></p>
 </div></div>
-<div id="bug" class="page" hidden style="z-index:7"><div class="wrap" style="max-width:440px">
-  <h2>🐞 Report a bug</h2>
-  <p><small>What were you doing, what happened, and what did you expect? Your name, the map, your screen size and your browser are sent with it. Only the admin can read reports.</small></p>
-  <textarea id="bug-text" maxlength="1000" rows="6" placeholder="Example: On Easy #3 I clicked a 2 and the squares around it didn't open."></textarea>
-  <p id="bug-msg" aria-live="polite"></p><button id="bug-send">Send report</button> <button id="bug-close">Close</button>
+<div id="bug" class="page" hidden style="z-index:7"><div class="wrap" style="max-width:520px">
+  <h2>💬 Feedback</h2>
+  <div class="fb-kinds" id="fb-kinds" role="radiogroup" aria-label="What kind of feedback"><button data-k="bug" role="radio">🐞 Bug</button><button data-k="idea" role="radio">💡 Idea</button><button data-k="concern" role="radio">🙋 Concern</button></div>
+  <p><small id="fb-hint"></small></p>
+  <textarea id="bug-text" maxlength="1000" rows="6"></textarea>
+  <p><small>Only the admin reads these. Your name and where you were in the game are sent with it.</small></p>
+  <p id="bug-msg" aria-live="polite"></p><button id="bug-send">Send</button> <button id="bug-close">Close</button>
   <div id="bug-admin" hidden></div>
 </div></div>
 <div id="cc-page" class="page" hidden><div class="wrap" style="max-width:640px">
@@ -1078,12 +1132,12 @@ body.lq #rush-glow{animation:none!important}
   <button id="play">Log in</button>
   <button id="signout" hidden>Sign out</button>
   <button id="pw-open" hidden>Change password</button>
-  <button id="bug-open" hidden>🐞 Report a bug</button>
+  <button id="bug-open" hidden>💬 Feedback</button>
   <button id="hub-open">✦ Nova: all games</button>
   <p><small>Squares: points equal to the number (min 1)<br>Open 25+ at once: +20 · 100+: +75<br>Correct flag: +5, x1.5 / x2 / x3 at a 5 / 10 / 25 streak<br>Every 10th flag: +25<br>Wrong flag −5 · Mine −25</small></p>
 </div></div>
 
-<script src="shared.js?b=2ca1d39e5cde"></script>
+<script src="shared.js?b=652727257be3"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
@@ -1474,6 +1528,7 @@ function store(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch
 let myId = load("msId", "p" + Math.random().toString(36).slice(2, 10));
 store("msId", myId);
 const me = load("msMe", { name: "", flag: 0 });
+me.flag = me.flag | 0; // an old save without a flag must not turn into "no flag"
 
 const inside = (x, y) => x >= 0 && y >= 0 && x < SIZE && y < SIZE;
 const MINE_C = new Uint8Array(SIZE * SIZE), COUNT_C = new Int8Array(SIZE * SIZE).fill(-1); // 0 unknown, 1 safe, 2 mine
@@ -1859,11 +1914,14 @@ let abLaterT = 0;
 function abLater() { if (!abLaterT) abLaterT = setTimeout(() => { abLaterT = 0; abCommit(); }, 2500); } // batches quick changes (points)
 const abPending = () => AB_ON ? draftInfo().pend : 0;
 var abAutoOn = load("msAutoDraft", false) === true, abHideOn = load("msHideDraft", false) === true;
+var abBotsOff = load("msBotsOff", false) === true; // rebirth helpers (companion drones, auto bomb/flag/curl/storm/ult) switched off
 function abOptsUi() {
   const a = $("abh-auto"), h = $("abh-hide"); if (!a || !h) return;
   a.classList.toggle("on", abAutoOn); h.classList.toggle("on", abHideOn || abAutoOn);
   a.textContent = "🤖 Auto draft: " + (abAutoOn ? "ON" : "off"); h.textContent = "🙈 Hide popup: " + (abHideOn || abAutoOn ? "ON" : "off");
   h.disabled = abAutoOn;
+  const bt = $("abh-bots");
+  if (bt) { bt.classList.toggle("on", !abBotsOff); bt.textContent = "🛸 Helpers: " + (abBotsOff ? "off" : "ON"); }
 }
 function abAutoRun() { // picks the best card for you, quietly
   if (!abAutoOn || !AB_ON || !joined || !abReady || abBusy || !$("ab-draft").hidden || !abPending()) return;
@@ -2667,8 +2725,8 @@ function runActive(id, x, y, opts = {}) {
     artsCooldown(id, now, x, y);
     ctAdd("acts"); lifeAdd("acts"); ultAdd(3); abCast(id, A.target ? x : undefined, y, l);
     if (id !== "echo") lastRun = { id, x, y };
-    if (rl("link") && A.target && id !== "drone") droneLink(id);
-    if (rl("sing") && ++rbUseN % 10 === 0) { launchDrones(3, 3, 3, 12000); setTimeout(() => pop("🌀 Singularity: a free drone swarm", "#22d3ee"), 300); }
+    if (rl("link") && A.target && id !== "drone" && !abBotsOff) droneLink(id);
+    if (rl("sing") && !abBotsOff && ++rbUseN % 10 === 0) { launchDrones(3, 3, 3, 12000); setTimeout(() => pop("🌀 Singularity: a free drone swarm", "#22d3ee"), 300); }
   }
   sound(l >= 4 ? "tier" : "found");
   navigator.vibrate?.(id === "bomb" ? [30, 30, 40] : 15);
@@ -3618,6 +3676,7 @@ function rbTick() {
   rbStartCheck(); rbBank();
   if (rbDirty && !rbPushing && performance.now() - rbSavedAt > 4000 * Math.min(4, 1 + rbTry)) rbPush();
   const now = performance.now(), idle = !$("ab-draft").hidden || !$("ab-page").hidden || !$("rb-page").hidden;
+  if (!abBotsOff) { // the 🛸 Helpers switch: everything below plays for you
   if ((rl("pilot") || rl("legion")) && lastAct && now - lastAct.t < 90000 && !idle && !waitLeft()) {
     const want = Math.min(4, 1 + (rl("hive") >> 1)) + rl("legion") + (rl("swarmgod") ? 4 : 0);
     if (drones.length < want) launchDrones(1, 1, want - drones.length, 25000 * (1 + .08 * rl("relay") + .1 * rl("legion")));
@@ -3650,6 +3709,7 @@ function rbTick() {
       const o = lastAct ? [lastAct.x, lastAct.y] : [Math.round(camX), Math.round(camY)], p = nearestFront(o[0], o[1], 14);
       if (p) runUlt(id, p[0], p[1]);
     } else runUlt(id);
+  }
   }
   const can = rbCan(), g = rbGain();
   abText("abh-rbs", rb.n || rb.e || rb.g ? `🔥 Rebirth ${rb.n} · ${rb.e} embers${rb.g ? ` · 🏛️ ${rb.g} Glory` : ""}` : "");
@@ -5760,39 +5820,62 @@ $("rename-save").onclick = async () => {
 let lastErr = "", bugList = {}, bugOn = false;
 addEventListener("error", e => { lastErr = String(e.message || "").slice(0, 300); });
 addEventListener("unhandledrejection", e => { const r = e.reason; lastErr = String((r && r.message) || r || "").slice(0, 300); });
-function openBug() {
+// players pick a kind: a bug, an idea, or a concern (something that bothers them about the game or other players)
+const FB_KINDS = {
+  bug: ["🐞", "Bug", "What were you doing, what happened, and what did you expect?", "Example: On Easy #3 I clicked a 2 and the squares around it didn't open."],
+  idea: ["💡", "Idea", "What would make Nova better? New modes, cosmetics, changes, anything.", "Example: a toggle to turn off rebirth drones."],
+  concern: ["🙋", "Concern", "Something bothering you? A rule, a player, something that feels unfair. Only the admin sees this.", "Tell us what's going on."],
+};
+let fbKind = "bug", fbFilter = "";
+// sent from the 💡 button inside another game: say which one
+const fbFrom = location.hash === "#feedback" ? (/boxedin/.test(document.referrer) ? "Boxed In" : /gridpaint/.test(document.referrer) ? "Gridpaint" : "Nova lobby") : "Nova lobby";
+function fbKindSet(k) {
+  fbKind = FB_KINDS[k] ? k : "bug";
+  for (const b of $("fb-kinds").children) b.setAttribute("aria-checked", String(b.dataset.k === fbKind));
+  $("fb-hint").textContent = FB_KINDS[fbKind][2]; $("bug-text").placeholder = FB_KINDS[fbKind][3];
+}
+for (const b of $("fb-kinds").children) b.onclick = () => fbKindSet(b.dataset.k);
+function openBug(kind) {
   $("bug").hidden = false; $("bug-msg").textContent = "";
+  fbKindSet(typeof kind === "string" ? kind : fbKind);
   $("bug-admin").hidden = !isAdmin(); bugDraw();
   $("bug-text").focus();
 }
-$("bug-open").onclick = $("bugs-btn").onclick = openBug;
+$("bug-open").onclick = $("bugs-btn").onclick = () => openBug();
 $("bug-close").onclick = () => { $("bug").hidden = true; };
 addEventListener("keydown", e => { if (e.key === "Escape" && !$("bug").hidden) $("bug-close").click(); });
 $("bug-send").onclick = async () => {
   const text = $("bug-text").value.trim(), msg = $("bug-msg"), user = ref && firebase.auth().currentUser;
-  if (!user) return msg.textContent = "Log in first so the report can be sent.";
-  if (text.length < 5) return msg.textContent = "Say a little more about what happened.";
+  if (!user) return msg.textContent = "Log in first so it can be sent.";
+  if (text.length < 5) return msg.textContent = "Say a little more.";
   const wait = load("msBugT", 0) + 60000 - Date.now(); // the database rules allow one report a minute
   if (wait > 0) return msg.textContent = `You just sent one. Try again in ${Math.ceil(wait / 1000)} seconds.`;
   const db = firebase.database(), TS = firebase.database.ServerValue.TIMESTAMP, id = db.ref("bugs").push().key;
-  const report = { uid: user.uid, name: String(me.name || "").slice(0, 40), text, t: TS, map: mapLabel(MAP) || MAP, scr: `${innerWidth}x${innerHeight}`, ua: navigator.userAgent.slice(0, 200), v: NEWS_VERSION };
-  if (lastErr) report.err = lastErr;
+  const where = !$("hub").hidden ? fbFrom : "Sweepverse · " + (mapLabel(MAP) || MAP);
+  const report = { uid: user.uid, name: String(me.name || "").slice(0, 40), k: fbKind, text, t: TS, map: where.slice(0, 40), scr: `${innerWidth}x${innerHeight}`, ua: navigator.userAgent.slice(0, 200), v: NEWS_VERSION };
+  if (lastErr && fbKind === "bug") report.err = lastErr;
   $("bug-send").disabled = true; msg.textContent = "Sending…";
   try {
     await db.ref().update({ ["bugs/" + id]: report, ["bugt/" + user.uid]: TS });
     store("msBugT", Date.now()); $("bug-text").value = "";
-    msg.textContent = "Sent. Thank you!"; toast("🐞 Bug report sent. Thanks!", "#22c55e");
+    msg.textContent = "Sent. Thank you!"; toast(`${FB_KINDS[fbKind][0]} Sent to the admin. Thanks!`, "#22c55e");
   } catch (e) { console.error(e); msg.textContent = "Couldn't send it. Wait a minute and try again."; }
   $("bug-send").disabled = false;
 };
 function bugDraw() {
   const box = $("bug-admin");
   if (box.hidden) return;
-  const ids = Object.keys(bugList).sort((a, b) => (bugList[b].t || 0) - (bugList[a].t || 0));
-  box.replaceChildren(abEl("h3", "", ids.length ? `Open reports (${ids.length})` : "No open reports"), ...ids.map(id => {
+  const all = Object.keys(bugList).sort((a, b) => (bugList[b].t || 0) - (bugList[a].t || 0)), kindOf = id => (FB_KINDS[bugList[id].k] ? bugList[id].k : "bug");
+  const ids = all.filter(id => !fbFilter || kindOf(id) === fbFilter), filter = abEl("div", "fb-filter");
+  for (const [k, label] of [["", "All"], ...Object.entries(FB_KINDS).map(([k, v]) => [k, v[0] + " " + v[1] + "s"])]) {
+    const b = abEl("button", fbFilter === k ? "on" : "", `${label} (${k ? all.filter(id => kindOf(id) === k).length : all.length})`);
+    b.onclick = () => { fbFilter = k; bugDraw(); };
+    filter.append(b);
+  }
+  box.replaceChildren(abEl("h3", "", all.length ? `📬 Inbox (${all.length})` : "📬 Inbox is empty"), filter, ...ids.map(id => {
     const r = bugList[id], d = abEl("div", "bug-r"), done = abEl("button", "", "✓ Done (delete)");
     done.onclick = () => firebase.database().ref("bugs/" + id).remove().catch(failed);
-    d.append(abEl("b", "", `${r.name || "?"} · ${r.map || ""} · ${new Date(r.t || 0).toLocaleString()}`), abEl("p", "", r.text || ""),
+    d.append(abEl("b", "", `${FB_KINDS[kindOf(id)][0]} ${r.name || "?"} · ${r.map || ""} · ${new Date(r.t || 0).toLocaleString()}`), abEl("p", "", r.text || ""),
       abEl("small", "", [r.scr, r.v, r.ua, r.err && "Error: " + r.err].filter(Boolean).join(" · ")), done);
     return d;
   }));
@@ -5804,7 +5887,8 @@ if (ref) firebase.auth().onAuthStateChanged(() => {
   firebase.database().ref("bugs").limitToLast(100).on("value", s => {
     bugList = s.val() || {};
     const n = Object.keys(bugList).length;
-    $("bugs-btn").textContent = `🐞 Bug reports (${n})`;
+    $("bugs-btn").textContent = `📬 Feedback (${n})`;
+    if (!$("hub").hidden) hubAcct(); // your inbox button on the Nova page
     $("list-btn").classList.toggle("fresh", n > 0); // red dot on Players while reports are waiting
     bugDraw();
   }, e => console.error(e));
@@ -6046,7 +6130,9 @@ function hubAcct() {
       } catch (e) { err.textContent = e.message; go.disabled = false; }
     };
     pw.onkeydown = pw2.onkeydown = e => { if (e.key === "Enter") go.click(); };
-    const kids = [abEl("h3", "", "🔑 Log in to play"), tabs, nm, pw, pw2, warn, go, err];
+    const lk = abEl("button", "hub-lk", "🎒 Locker (themes)");
+    lk.onclick = () => lockerOpen();
+    const kids = [abEl("h3", "", "🔑 Log in to play"), tabs, nm, pw, pw2, warn, go, err, lk];
     pw2.hidden = warn.hidden = !hubNew;
     go.style.width = "100%";
     box.replaceChildren(...kids);
@@ -6059,12 +6145,23 @@ function hubAcct() {
   txt.append(abEl("b", "", name), bar, abEl("small", "", `✦ Level ${info.lv} · ${info.into.toLocaleString()} / ${info.need.toLocaleString()} XP` + (ref ? "" : " · offline")));
   top.append(abEl("span", "nv-ic", (novaIcon(myNv()) || "👤").trim()), txt);
   if (user) { const out = abEl("button", "", "Log out"); out.onclick = () => $("signout").click(); top.append(out); }
-  box.replaceChildren(top);
+  const lk = abEl("button", "go hub-lk", "🎒 Locker");
+  lk.onclick = () => lockerOpen();
+  const row = abEl("div", "hub-row"), fb = abEl("button", "", "💬 Feedback");
+  fb.onclick = () => openBug();
+  row.append(fb);
+  if (isAdmin()) { // the admin's inbox: bugs, ideas and concerns from players
+    const n = Object.keys(bugList).length, inbox = abEl("button", n ? "fresh" : "", `📬 Inbox (${n})`);
+    inbox.style.position = "relative";
+    inbox.onclick = () => { openBug(); $("bug-text").blur(); $("bug-admin").scrollIntoView(); };
+    row.append(inbox);
+  }
+  box.replaceChildren(top, lk, row);
 }
 
 // ===== the tabs beside the games: Crew, Chat, News, Locker =====
 var hubTab = "", hubMural = 0;
-const HUB_TABS = [["crew", "👥 Crew"], ["chat", "💬 Chat"], ["news", "📰 News"], ["locker", "🎒 Locker"]];
+const HUB_TABS = [["crew", "🟢 Online"], ["chat", "💬 Chat"], ["news", "📰 News"]];
 function hubTabsDraw() {
   $("hub-tabs").replaceChildren(...HUB_TABS.map(([k, label]) => {
     const b = abEl("button", k === "news" && newsUnseen() ? "dot" : "", label);
@@ -6090,20 +6187,19 @@ function hubTabSet(k) {
     pane.replaceChildren(c); openRoom("global");
     if (!ref || !firebase.auth().currentUser) note(ref ? "Log in to chat. You can still read along." : "Chat needs the internet.");
   } else if (k === "news") {
-    const bug = abEl("button", "", "🐞 Report a bug");
-    bug.id = "news-bug"; bug.onclick = openBug; bug.style.margin = "0 0 6px";
+    const bug = abEl("button", "", "💬 Feedback: bugs, ideas, concerns");
+    bug.id = "news-bug"; bug.onclick = () => openBug(); bug.style.margin = "0 0 6px";
     newsSel = 0; renderNews();
     pane.replaceChildren(bug, $("news-list"));
     store("msNews", NEWS_VERSION); $("nova-btn").classList.remove("fresh");
-  } else if (k === "locker") pane.replaceChildren(lockerPane());
-  else hubCrew();
+  } else hubCrew();
   hubTabsDraw();
 }
 // Crew: who is on right now and what they're doing, then who was on lately
 function hubCrew() {
   if (hubTab !== "crew" || $("hub").hidden) return;
   const pane = $("hub-pane");
-  if (!ref) { pane.replaceChildren(abEl("small", "", "The crew list needs the internet.")); return; }
+  if (!ref) { pane.replaceChildren(abEl("small", "", "The online list needs the internet.")); return; }
   if (!firebase.auth().currentUser) { pane.replaceChildren(abEl("small", "", "Log in to see who's on and what they're playing.")); return; }
   const now = Date.now() + timeOffset, on = [], off = [];
   for (const [id, p] of Object.entries(presence)) {
@@ -6143,71 +6239,128 @@ function hubLive() {
   live("gp", (hubMural ? `Mural #${hubMural}` : "") + (signed && n.gp ? ` · 🟢 ${n.gp} painting` : ""));
   hubCrew();
 }
-// Locker: everything you can wear, in every game
-function lockerPane() {
-  const wrap = abEl("div"), tabs = abEl("div", "lk-tabs"), lv = novaLv(), uid = ref && firebase.auth().currentUser ? myId : "";
-  if (!hubSub) hubSub = "th";
-  for (const [k, label] of [["th", "🎨 Theme"], ["ic", "🙂 Icon"], ["pen", "🖊️ Pen"], ["ink", "🖌️ Ink"], ["rw", "⭐ Levels"]]) {
-    const b = abEl("button", hubSub === k ? "on" : "", label);
-    b.onclick = () => { hubSub = k; hubTabSet("locker"); };
-    tabs.append(b);
-  }
-  wrap.append(tabs);
-  const g = abEl("div", "hub-grid"), hint = t => wrap.append(abEl("small", "", t));
-  const swatch = col => { const i = abEl("span", "sw"); i.style.background = col === "rainbow" ? "linear-gradient(90deg,#ef4444,#f59e0b,#22c55e,#3b82f6,#a855f7)" : col; return i; };
-  if (hubSub === "th") {
-    for (const [k, t] of Object.entries(THEMES)) {
-      const ok = hubThemeOk(k), b = abEl("button", k === themeName ? "on" : "", (ok ? "" : "🔒 ") + t.label + (THEME_FX[k] ? " ✨" : ""));
+// ===== the Locker: everything you can wear, in every game (a page of its own above the hub) =====
+// Sweepverse's own pickers (flag colors and shapes, click effects, titles) are borrowed from its Account card
+// while the Locker is open and put back when it closes, so their unlock rules and saving stay in one place.
+var lkGame = "nova";
+const lkHome = new Map();
+function lkBorrow(node) { if (!lkHome.has(node)) { const c = document.createComment("locker"); node.before(c); lkHome.set(node, c); } return node; }
+function lkReturn() { for (const [n, c] of lkHome) c.replaceWith(n); lkHome.clear(); }
+const lkUid = () => (ref && firebase.auth().currentUser ? myId : "");
+const lkSwatch = (col, cls = "sw") => { const i = abEl("span", cls); i.style.background = col === "rainbow" ? "linear-gradient(90deg,#ef4444,#f59e0b,#22c55e,#3b82f6,#a855f7)" : col; return i; };
+function lkOV() { return OV || load("msOV_" + myId, null) || { inv: {}, badge: -1 }; }
+function lkBadge() { const want = load("msBadgeWant", null), o = lkOV(); const b = OV ? myBadge() : want !== null ? want : o.badge; return Number.isInteger(b) && b >= 0 && BADGES[b] ? b : null; }
+function lockerOpen(game) {
+  if (game) lkGame = game;
+  $("lk-page").hidden = false;
+  lockerDraw();
+}
+function lockerClose() { lkReturn(); $("lk-page").hidden = true; if (!$("hub").hidden) hubAcct(); }
+function lockerCard() { // how you look to everyone else
+  const c = $("lk-card"), name = me.name || "Guest", uid = lkUid();
+  const pen = NOVA_SHARE.PENS[(load("bxS_" + uid, {}) || {}).pen | 0] || NOVA_SHARE.PENS[0], ink = NOVA_SHARE.INKS[(load("gpS_" + uid, {}) || {}).ink | 0] || NOVA_SHARE.INKS[0];
+  const who = abEl("div", "lk-who"), badge = lkBadge(), title = (() => { try { return myTitle(); } catch (e) { return ""; } })();
+  who.append(abEl("span", "lk-ic", (novaIcon(myNv()) || "👤").trim()));
+  const nm = abEl("div", "grow");
+  nm.append(abEl("b", "", name + (badge !== null ? " " + BADGES[badge][0] : "")), abEl("small", "", title ? "🏅 " + title : `✦ Level ${novaLv()}`));
+  who.append(nm);
+  const gear = abEl("div", "lk-gear"), item = (el, label) => { const d = abEl("div", "lk-it"); d.append(el, abEl("small", "", label)); return d; };
+  const fl = abEl("span", "lk-fl"); try { fl.append(flagIcon(myFlag(), 30)); } catch (e) {}
+  gear.append(item(fl, "Flag"), item(lkSwatch(pen[1], "lk-sw round"), pen[0] + " pen"), item(lkSwatch(ink[1], "lk-sw"), ink[0] + " ink"), item(abEl("span", "lk-th", "🎨"), (THEMES[themeName] || THEMES.classic).label));
+  c.replaceChildren(who, gear);
+}
+function lockerDraw() {
+  lkReturn();
+  lockerCard();
+  const GAMES = [["nova", "✦ Nova"], ["sv", "💣 Sweepverse"], ["bx", "🔲 Boxed In"], ["gp", "🎨 Gridpaint"]];
+  $("lk-nav").replaceChildren(...GAMES.map(([k, label]) => {
+    const b = abEl("button", k === lkGame ? "on" : "", label);
+    b.setAttribute("role", "tab"); b.setAttribute("aria-selected", String(k === lkGame));
+    b.onclick = () => { lkGame = k; lockerDraw(); };
+    return b;
+  }));
+  const body = $("lk-body"), out = [], lv = novaLv(), uid = lkUid();
+  const sec = (title, count, ...kids) => { const d = abEl("section", "lk-sec panel"), h = abEl("h3", "", title); if (count) h.append(abEl("small", "", count)); d.append(h, ...kids); out.push(d); return d; };
+  const grid = cls => abEl("div", "lk-grid " + (cls || ""));
+  if (lkGame === "nova") {
+    const g = grid(), keys = Object.keys(THEMES);
+    for (const k of keys) {
+      const t = THEMES[k], ok = hubThemeOk(k), b = abEl("button", k === themeName ? "on" : "", (ok ? "" : "🔒 ") + t.label + (THEME_FX[k] ? " ✨" : ""));
       b.disabled = !ok;
-      if (!ok) b.title = t.nv ? `Reach ✦ Level ${t.nv}` : "Unlock it by playing Sweepverse";
-      b.onclick = () => { store("msTheme", k); applyTheme(k); hubTabSet("locker"); };
+      if (!ok) b.append(abEl("small", "", t.nv ? `✦ Level ${t.nv}` : t.shop ? `${t.shop.toLocaleString()} 🪙 in the Shop` : t.pl ? `Overhaul Pass level ${t.pl}` : t.abil ? `${t.abil.toLocaleString()} ability points` : `${(t.need || 0).toLocaleString()} points earned`));
+      b.onclick = () => { store("msTheme", k); applyTheme(k); lockerDraw(); };
       g.append(b);
     }
-    hint("Every game wears this. ✨ = moving effects. 🔒 ones open up with ✦ Levels or Sweepverse points.");
-  } else if (hubSub === "ic") {
-    g.className = "hub-grid ic";
-    const none = abEl("button", myNv() === null ? "on" : "", "∅");
+    sec("🎨 Theme", `${keys.filter(hubThemeOk).length} / ${keys.length} unlocked`, abEl("small", "", "Every game wears it. ✨ = moving effects."), g);
+    const ig = grid("ic"), none = abEl("button", myNv() === null ? "on" : "", "∅");
     none.title = "No icon"; none.disabled = !NV;
-    none.onclick = () => { NV.ic = -1; novaSave(true); hubAcct(); hubTabSet("locker"); };
-    g.append(none);
+    none.onclick = () => { NV.ic = -1; novaSave(true); lockerDraw(); };
+    ig.append(none);
     NOVA_ICONS.forEach(([need, ic], i) => {
       const b = abEl("button", NV && NV.ic === i && lv >= need ? "on" : "", ic);
       if (lv < need || !NV) { b.disabled = true; b.append(abEl("small", "", "Lv " + need)); }
-      b.onclick = () => { NV.ic = i; novaSave(true); hubAcct(); hubTabSet("locker"); };
-      g.append(b);
+      b.onclick = () => { NV.ic = i; novaSave(true); lockerDraw(); };
+      ig.append(b);
     });
-    hint("Shows before your name on every leaderboard.");
-  } else if (hubSub === "pen" || hubSub === "ink") {
-    const isPen = hubSub === "pen", key = (isPen ? "bxS_" : "gpS_") + uid, st = load(key, {}) || {};
-    const list = isPen ? NOVA_SHARE.PENS : NOVA_SHARE.INKS, have = isPen ? (st.w | 0) + (st.bwh | 0) : st.cells | 0, cur = (isPen ? st.pen : st.ink) | 0;
-    if (!uid) { hint("Log in to pick your " + (isPen ? "Boxed In pen." : "Gridpaint ink.")); return wrap; }
-    list.forEach(([nm, col, need], i) => {
-      const ok = have >= need, b = abEl("button", i === cur ? "on" : "");
-      b.append(swatch(col), document.createTextNode(ok ? nm : `🔒 ${need.toLocaleString()}`));
-      b.disabled = !ok;
-      b.title = ok ? nm : `${need.toLocaleString()} ${isPen ? "wins" : "squares painted"}`;
-      b.onclick = () => { const v = load(key, {}) || {}; v[isPen ? "pen" : "ink"] = i; store(key, v); hubTabSet("locker"); };
-      g.append(b);
+    sec("🙂 Icon", `${NOVA_ICONS.filter(([n]) => lv >= n).length} / ${NOVA_ICONS.length}`, abEl("small", "", "Shows before your name on every leaderboard."), ig);
+    const road = abEl("div", "lk-road");
+    for (let l = 2; l <= 50; l++) { const r = novaRewards(l, l); if (r.length) road.append(abEl("div", "hub-rw" + (lv >= l ? " got" : ""), `${lv >= l ? "✓" : "⭐"} Level ${l}: ${r.join(", ")}`)); }
+    sec("⭐ Level road", `you're level ${lv}`, abEl("small", "", "✦ XP comes from every game."), road);
+  } else if (lkGame === "sv") {
+    try { pickFlag(me.flag); showFx(); showAchievements(); } catch (e) {}
+    sec("🚩 Flag", "", abEl("small", "", "Color and shape. Rare shapes unlock as you play."), lkBorrow($("colors")), lkBorrow($("flags")));
+    sec("💥 Click effect", "", lkBorrow(fxBox));
+    const o = lkOV(), bg = grid(), cur = lkBadge(), wear = i => {
+      if (OV) shopWear(i); else store("msBadgeWant", i); // applied when Sweepverse loads your quests
+      lockerDraw();
+    };
+    const nb = abEl("button", cur === null ? "on" : "", "No badge");
+    nb.onclick = () => wear(-1); bg.append(nb);
+    let owned = 0;
+    BADGES.forEach(([icon, name, price], i) => {
+      const own = !!(o.inv || {})["b" + i];
+      owned += own ? 1 : 0;
+      const b = abEl("button", cur === i ? "on" : "", own ? `${icon} ${name}` : `🔒 ${icon} ${name}`);
+      b.disabled = !own;
+      if (!own) b.append(abEl("small", "", `${price.toLocaleString()} 🪙`));
+      b.onclick = () => wear(i);
+      bg.append(b);
     });
-    hint(isPen ? `Boxed In: your lines and boxes. ${have} wins so far (ranked + Normal/Hard bots).` : `Gridpaint: your color for daily and quick puzzles. ${have.toLocaleString()} squares painted.`);
+    sec("🏷️ Name badge", `${owned} / ${BADGES.length} owned`, abEl("small", "", "Buy more with coins in the Sweepverse Shop (Quests → Shop)."), bg);
+    sec("🏅 Title", "", lkBorrow($("achievements")));
+    if (!uid) out.unshift(abEl("p", "lk-note", "Log in first to keep what you pick."));
   } else {
-    g.style.display = "block";
-    for (let l = 2; l <= 50; l++) {
-      const r = novaRewards(l, l);
-      if (r.length) g.append(abEl("div", "hub-rw" + (lv >= l ? " got" : ""), `${lv >= l ? "✓" : "⭐"} Level ${l}: ${r.join(", ")}`));
-    }
-    hint("✦ XP comes from every game. Levels keep going after 50.");
+    const isPen = lkGame === "bx", key = (isPen ? "bxS_" : "gpS_") + uid, st = load(key, {}) || {};
+    const list = isPen ? NOVA_SHARE.PENS : NOVA_SHARE.INKS, have = isPen ? (st.w | 0) + (st.bwh | 0) : st.cells | 0, cur = (isPen ? st.pen : st.ink) | 0, g = grid("big");
+    list.forEach(([nm, col, need], i) => {
+      const ok = have >= need && !!uid, b = abEl("button", i === cur ? "on" : "");
+      b.append(lkSwatch(col, isPen ? "lk-sw round" : "lk-sw"), abEl("b", "", nm), abEl("small", "", need ? (have >= need ? "✓ unlocked" : `🔒 ${need.toLocaleString()} ${isPen ? "wins" : "squares"}`) : "free"));
+      b.disabled = !ok;
+      b.onclick = () => { const v = load(key, {}) || {}; v[isPen ? "pen" : "ink"] = i; store(key, v); lockerDraw(); };
+      g.append(b);
+    });
+    sec(isPen ? "🖊️ Pen" : "🖌️ Ink", `${list.filter(([, , n]) => have >= n).length} / ${list.length}`,
+      abEl("small", "", isPen ? `Colors your lines and boxes. ${have} wins so far (ranked, plus Normal and Hard bots).` : `Your color for daily and quick puzzles. ${have.toLocaleString()} squares painted so far.`), g);
+    if (!uid) out.unshift(abEl("p", "lk-note", "Log in to pick and keep these."));
   }
-  wrap.append(g);
-  return wrap;
+  body.replaceChildren(...out);
 }
+$("lk-back").onclick = lockerClose;
+addEventListener("keydown", e => { if (e.key === "Escape" && !$("lk-page").hidden) lockerClose(); });
+// a pick inside the borrowed Sweepverse pickers: save it and refresh the card (after the button's own handler)
+$("lk-body").addEventListener("click", e => {
+  if (lkGame !== "sv" || !e.target.closest("button")) return;
+  setTimeout(() => { store("msMe", me); if (joined) save({}, 0, 0); lockerCard(); });
+});
 function hubShow() {
   $("hub").hidden = false;
   document.title = "Nova";
   if (myConn) myConn.child("map").set("nova").catch(() => {});
   hubAcct();
   setTimeout(() => { // after the whole script has run: the news list is defined further down
-    hubTabSet(location.hash === "#locker" ? "locker" : newsUnseen() ? "news" : hubTab || "crew");
+    hubTabSet(newsUnseen() ? "news" : hubTab || "crew");
+    if (location.hash === "#locker") lockerOpen();
+    if (location.hash === "#feedback") openBug("idea");
     if (location.hash) history.replaceState(null, "", location.pathname + location.search);
     hubLive();
   });
@@ -6250,7 +6403,7 @@ if (ref) firebase.auth().onAuthStateChanged(u => {
   if (!$("hub").hidden) { hubTabSet(hubTab || "crew"); hubLive(); }
 });
 else novaLoad("");
-if ((!auto && !new URLSearchParams(location.search).has("map")) || location.hash === "#locker") hubShow();
+if ((!auto && !new URLSearchParams(location.search).has("map")) || location.hash === "#locker" || location.hash === "#feedback") hubShow();
 if (auto) {
   if (ref) { const stop = firebase.auth().onAuthStateChanged(user => { if (user) setTimeout(() => { stop(); $("play").click(); }); }); }
   else $("play").click();
@@ -6484,6 +6637,8 @@ async function ovLogin() {
   OV.q = Object.values(OV.q || {}).filter(q => q && q.k);
   if (OV.day && OV.q.length !== 3) OV.q = ovRoll(OV.day);
   OV.n = me.name;
+  const bw = load("msBadgeWant", null); // a badge picked in the Locker before this loaded
+  if (bw !== null) { if (bw === -1 || OV.inv["b" + bw]) OV.badge = bw; store("msBadgeWant", null); }
   ovNewDay();
   $("ov-btn").classList.toggle("fresh", OV.seen !== OV.day);
   ovUi();
@@ -7247,8 +7402,13 @@ addEventListener("keydown", e => { if (e.key === "Escape" && !$("prof").hidden) 
 
 // ===== news =====
 // To post an update: add an entry at the TOP of NEWS and change NEWS_VERSION to today's date.
-const NEWS_VERSION = "2026-12-22-lobby";
+const NEWS_VERSION = "2026-12-22-locker";
 const NEWS = [
+  { tab: "Locker", date: "Dec 22, 2026", title: "The big Locker", items: [
+    "🎒 The Locker is its own page now, with everything from every game: themes, icons, flag colors and shapes, click effects, name badges, titles, pens and inks. Locked ones say how to get them.",
+    "🛸 HELPERS SWITCH: on the ability map, turn off your rebirth drones and every other helper that plays for you. It's next to Auto draft, and it remembers your choice.",
+    "💬 FEEDBACK: send a bug, an idea or a concern straight to the admin from the Nova page, or with 💡 inside Boxed In and Gridpaint. Nobody else can read it.",
+  ] },
   { tab: "Lobby", date: "Dec 22, 2026", title: "The Nova lobby", items: [
     "👥 CREW: see who's on right now and exactly what they're doing: which Sweepverse map, who they're playing in Boxed In, whether they're looking for a match, or which mural they're painting. Tap a name to see their profile.",
     "💬 One chat for everything: Global chat now works on the Nova page and inside Boxed In and Gridpaint (the 💬 button at the top), not just Sweepverse.",
@@ -7426,6 +7586,11 @@ if (AB_ON) {
   $("abh-go").onclick = () => abOpenDraft(true);
   $("abh-auto").onclick = () => { abAutoOn = !abAutoOn; store("msAutoDraft", abAutoOn); abOptsUi(); if (abAutoOn) abAutoRun(); };
   $("abh-hide").onclick = () => { abHideOn = !abHideOn; store("msHideDraft", abHideOn); abOptsUi(); };
+  $("abh-bots").onclick = () => { // play it yourself: rebirth automation stops, and the drones flying now head home
+    abBotsOff = !abBotsOff; store("msBotsOff", abBotsOff); abOptsUi();
+    if (abBotsOff) for (const d of drones) d.until = 0;
+    toast(abBotsOff ? "🛸 Helpers off: you play everything yourself" : "🛸 Helpers back on", "#22d3ee");
+  };
   abOptsUi();
   $("ab-close").onclick = abCloseTree;
   $("ab-x").onclick = abCloseTree;
