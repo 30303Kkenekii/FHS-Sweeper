@@ -1,4 +1,4 @@
-# CLAUDE.md: Sweepverse (formerly School Sweeper; infinite multiplayer Minesweeper)
+# CLAUDE.md: Nova (game hub) and Sweepverse (formerly School Sweeper; infinite multiplayer Minesweeper)
 
 Handoff notes for a new Claude session. No secrets are in this file. The Firebase web config lives in `index.html` as `const FIREBASE_CONFIG`.
 
@@ -86,7 +86,10 @@ Each board node has `cells`, `players`, `owners` (who opened a cell, for territo
   3. **Rules**: `owners/$cell` must be your uid AND the cell must exist (no fake territory), with `.indexOn: ".value"` on owners (easy1, medium1, board2, daily, ability, cyc). School Goal is per-player: `goal/<day>/u/<uid>` (own counter, only up, max `GOAL_CAP` = 5000); the total is the old frozen `goal/<day>/tiles` plus the sum of `u`.
   4. **Admin 🕵️ Cheat check** (Players page): board scan for impossible squares (a mine saved as opened, or a flag on a safe square; owners says who), the player list with ⚠ (impossible) and 🎯 (never missed in 1500+ squares), Count real squares (owners query vs claimed), Erase stats on this map, Ban (`removeAccount`).
   Still possible: x-ray and bots for someone who digs the formula out of the page source and writes to Firebase by hand, coins/XP/badges (only on their own account), and moderate fakes under the limits (find them with Count real squares).
-- Sweepverse rebrand and hub (2026-12-22): the tab title, welcome card and news say Sweepverse. `#hub` (a `.page` at z-index 6) is the front page on a fresh visit (no `?map=` and no `msAuto`): logo, game cards (`#hub-ms` Minesweeper plays; two disabled "Coming soon" cards), "Welcome back" from `me.name`. `#hub-open` ("🌌 All Sweepverse games") on the welcome/Account card brings it back. Add a future game as a new `.hub-game` card. The School Goal is now called the **Community Goal** in all text (data paths unchanged); the titles "School Legend" and "Pillar of the School" kept their names so nobody loses a chosen title. The repo name, web address and Firebase project (`infinite-minesweeper-fhs`) stay the same.
+- Nova hub and Sweepverse (2026-12-22): the hub is **Nova**; the Minesweeper game is **Sweepverse**. `#hub` (a `.page` at z-index 6) is the front page on a fresh visit (no `?map=` and no `msAuto`); `#hub-open` ("✦ Nova: all games") on the Account card brings it back; `document.title` switches between Nova and Sweepverse. `#hub-acct` (built by `hubAcct()`) has login/new account (uses `signIn(name, pass, make, pass2)`), and when logged in: Nova Level bar, 🎨 Themes, 🙂 Icon, ⭐ Rewards (`hubPanel()`), Log out (clicks `#signout`). `#hub-ms` Play joins straight in when already logged in. Add a future game as a new `.hub-game` card.
+  - **Nova Levels** (`NV` = {xp, ic}; localStorage `msNova_<uid>`, Firebase `acct/<uid>` = {xp, ic, t}, pushed at most every 20 s by `novaSave`). `novaXp(n)` is called from `ovGive`, so all Sweepverse pass XP counts; first load seeds from `board2/players/<uid>/ov/xp`. Curve `novaNeed(l)` = 400 + 50·min(l-1, 40). Rewards: `NOVA_ICONS` (20 icons, `var` for TDZ) and 6 themes with `nv` level (nova 4, nebula 8, starfall 12, eclipse 18, prism 24, supernova 35). The icon is saved as `players/<uid>/nv` on each board and shown by `novaIcon()` in `withTitle` and profiles. `themeOk` also checks `novaLv()`; `themeCheck` caches unlocked themes in `msThOk_<uid>` so the hub picker (`hubThemeOk`) knows them before joining.
+  - Each game keeps its own coins, pass, quests and house; only Nova Levels, icons and themes are shared. **Fisher must paste the new `database-rules.json` (adds `acct`: public read, own write, xp only goes up, max 1e8, `ic` -1..99, `t` = now, admin can lower or delete) or Nova Levels only save on the device.** Rules tested on the emulator (16 checks).
+  - The School Goal is called the **Community Goal** in all text (data paths unchanged); the titles "School Legend" and "Pillar of the School" kept their names. The repo name, web address and Firebase project (`infinite-minesweeper-fhs`) stay the same.
 - Syntax check: the main game is inside `<script type="text/plain" id="main-src">`; check every non-src script block (the GitHub workflow does this).
 - Patches 22 to 30 are in the Firebase build (`out22i.html`).
 
@@ -112,7 +115,8 @@ Each board node has `cells`, `players`, `owners` (who opened a cell, for territo
 1. Anti-cheat done on 2026-12-19 (see Features). Score growth is not capped in the rules on purpose: a wrong cap would reject honest digs (cells and stats save in one write).
 2. Ask players whether to bring back the Rush streak.
 3. Keep adding features (flags, themes, animations, news, ability-mode content), always delivering the full `index.html`.
-4. Anti-cheat layers are in (see Features). A possible return to self-hosting only if cheating becomes a real problem; the kit is ready.
+4. Next two Nova games (planned 2026-12-22, not started; Fisher to pick the order): **Boxed In** (1v1 dots-and-boxes duels, ranked, bot practice; reuses the duel queue; moves can be checked by the rules) and **Gridpaint** (co-op picture logic puzzles: daily picture, giant shared mural, speed solves; reuses the shared-board code). Suggested: each new game as its own page in the repo (e.g. `boxedin.html`) with the same Firebase config and login, linked from the Nova hub, each with its own currency, and calling Nova XP.
+5. Anti-cheat layers are in (see Features). A possible return to self-hosting only if cheating becomes a real problem; the kit is ready.
 
 ## Testing notes
 
