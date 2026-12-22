@@ -335,6 +335,17 @@
         ".write": "auth != null && auth.uid === $uid",
         ".validate": "newData.val() === now && (!data.exists() || now - data.val() >= 60000)"
       }
+    },
+    "acct": {
+      ".read": true,
+      "$uid": {
+        ".write": "(auth != null && auth.uid === $uid && !root.child('banned').child(auth.uid).exists()) || (auth != null && auth.token.email === 'realfish@sweeper.example')",
+        ".validate": "newData.hasChildren(['xp', 'ic', 't'])",
+        "xp": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100000000 && (!data.exists() || newData.val() >= data.val() || auth.token.email === 'realfish@sweeper.example')" },
+        "ic": { ".validate": "newData.isNumber() && newData.val() >= -1 && newData.val() <= 99" },
+        "t": { ".validate": "newData.val() === now" },
+        "$other": { ".validate": false }
+      }
     }
   }
 }

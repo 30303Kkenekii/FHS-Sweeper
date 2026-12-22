@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <title>Sweepverse</title>
-<meta name="description" content="Sweepverse: one giant Minesweeper board that everyone digs together, plus daily puzzles, duels and an Arcade. More games coming.">
-<meta property="og:title" content="Sweepverse"><meta property="og:description" content="One giant Minesweeper board that everyone digs together. More games coming.">
+<meta name="description" content="Nova: one account for every game, starting with Sweepverse, the giant Minesweeper board that everyone digs together.">
+<meta property="og:title" content="Nova · Sweepverse"><meta property="og:description" content="One account for every game, starting with Sweepverse: one giant Minesweeper board that everyone digs together.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E💣%3C/text%3E%3C/svg%3E">
 <style>
 html,body{margin:0;height:100%;overflow:hidden;font-family:Tahoma,Verdana,sans-serif;background:#c0c0c0;color:#111}
@@ -140,7 +140,25 @@ body[data-custom] .page{background:var(--bg)}
 .hub-in{width:100%;max-width:760px;margin:auto;box-sizing:border-box;text-align:center;padding:12px 4px}
 .hub-logo{font:bold clamp(34px,8vw,58px)/1 "Courier New",monospace;letter-spacing:2px;text-shadow:3px 3px 0 #0003}
 .hub-tag{margin:8px 0 0;font-weight:bold;opacity:.75}
-#hub-hi{margin:6px 0 16px;min-height:1.2em}
+.hub-box{position:static!important;box-shadow:none!important;max-width:520px;margin:14px auto 16px;padding:12px 14px!important;text-align:left;box-sizing:border-box}
+.hub-box h3{margin:0 0 8px}
+.hub-box input{margin-bottom:6px}
+.hub-box input[hidden],.hub-box small[hidden]{display:none}
+.hub-me{display:flex;align-items:center;gap:10px}
+.hub-me .nv-ic{font-size:34px;line-height:1}
+.hub-me b{font-size:18px}
+.nv-bar{height:10px;background:#fff;border:2px solid;border-color:#808080 #fff #fff #808080;margin:8px 0 3px;overflow:hidden}
+.nv-fill{height:100%;background:#4f46e5;transform-origin:left;transition:transform 260ms var(--ease-out)}
+.hub-row{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+.hub-row button{margin:0;flex:1 1 auto}
+.hub-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px;margin-top:8px;max-height:46vh;overflow:auto}
+.hub-grid.ic{grid-template-columns:repeat(auto-fill,minmax(62px,1fr))}
+.hub-grid button{margin:0;font-size:13px;padding:6px}
+.hub-grid.ic button{font-size:24px;padding:4px}
+.hub-grid.ic button small{display:block;font-size:10px;color:inherit}
+.hub-rw{display:flex;gap:8px;padding:3px 0;font-size:13px}
+.hub-rw.got{opacity:.6}
+#hub-err{color:#b91c1c;font-weight:bold;min-height:1em;margin:4px 0 0}
 #hub-games{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;text-align:left}
 .hub-game{display:flex;flex-direction:column;gap:6px;min-height:170px;padding:14px;margin:0;font-weight:normal;text-align:left;transition:transform 160ms var(--ease-out)}
 .hub-game b{font-size:18px}
@@ -151,11 +169,11 @@ body[data-custom] .page{background:var(--bg)}
 @media (max-width:600px){.hub-game{min-height:0}}
 .hub-note{margin-top:16px}
 .hub-in>*{animation:hub-in 260ms var(--ease-out) both}
-.hub-in>:nth-child(2){animation-delay:40ms}.hub-in>:nth-child(4){animation-delay:80ms}.hub-in>:nth-child(5){animation-delay:120ms}
+.hub-in>:nth-child(2){animation-delay:30ms}.hub-in>:nth-child(3){animation-delay:60ms}.hub-in>:nth-child(4){animation-delay:90ms}.hub-in>:nth-child(5){animation-delay:120ms}
 @keyframes hub-in{from{opacity:0;transform:translateY(8px)}}
 @media (hover:hover) and (pointer:fine){.hub-game.live:hover{transform:translateY(-3px)}}
 .hub-game.live:active{transform:scale(.98)}
-@media (prefers-reduced-motion:reduce){.hub-in>*{animation:none}.hub-game{transition:none}.hub-game.live:hover,.hub-game.live:active{transform:none}}
+@media (prefers-reduced-motion:reduce){.hub-in>*{animation:none}.hub-game,.nv-fill{transition:none}.hub-game.live:hover,.hub-game.live:active{transform:none}}
 #bug-text{font-family:inherit;resize:vertical;display:block}
 #bug-admin,#cc-body{text-align:left;margin-top:18px}
 #cc-body .bug-r button{font-size:12px;padding:3px 8px;margin:4px 6px 0 0}
@@ -995,15 +1013,15 @@ body.lq #rush-glow{animation:none!important}
   <button id="dr-again">Play again</button><button id="dr-view">Look at the board</button>
 </div></div>
 <div id="hub" class="page" hidden><div class="hub-in">
-  <div class="hub-logo"><span aria-hidden="true">💣</span> SWEEPVERSE</div>
+  <div class="hub-logo"><span aria-hidden="true">✦</span> NOVA</div>
   <p class="hub-tag">One account. Every game.</p>
-  <p id="hub-hi"></p>
+  <div id="hub-acct" class="panel hub-box"></div>
   <div id="hub-games">
-    <button class="hub-game live" id="hub-ms"><span class="hg-i" aria-hidden="true">💣</span><b>Minesweeper</b><small>One giant board everyone digs together, plus the daily puzzle, ability maps, duels and the Arcade.</small><span class="hg-go">Play ▶</span></button>
-    <button class="hub-game soon" disabled><span class="hg-i" aria-hidden="true">🔒</span><b>Coming soon</b><small>A new Sweepverse game is on the way.</small></button>
+    <button class="hub-game live" id="hub-ms"><span class="hg-i" aria-hidden="true">💣</span><b>Sweepverse</b><small>Infinite multiplayer Minesweeper: one giant board everyone digs together, plus dailies, ability maps, duels and the Arcade.</small><span class="hg-go">Play ▶</span></button>
+    <button class="hub-game soon" disabled><span class="hg-i" aria-hidden="true">🔒</span><b>Coming soon</b><small>A new Nova game is on the way.</small></button>
     <button class="hub-game soon" disabled><span class="hg-i" aria-hidden="true">🔒</span><b>Coming soon</b><small>Another one after that.</small></button>
   </div>
-  <p class="hub-note"><small>Your coins, pass level, titles and house will carry over to new Sweepverse games.</small></p>
+  <p class="hub-note"><small>Each game keeps its own coins, pass and progress. ✦ Nova Levels come from playing any game, and their icons and themes work in every game.</small></p>
 </div></div>
 <div id="join"><div class="card">
   <h2>Sweepverse</h2>
@@ -1019,7 +1037,7 @@ body.lq #rush-glow{animation:none!important}
   <button id="signout" hidden>Sign out</button>
   <button id="pw-open" hidden>Change password</button>
   <button id="bug-open" hidden>🐞 Report a bug</button>
-  <button id="hub-open">🌌 All Sweepverse games</button>
+  <button id="hub-open">✦ Nova: all games</button>
   <p><small>Squares: points equal to the number (min 1)<br>Open 25+ at once: +20 · 100+: +75<br>Correct flag: +5, x1.5 / x2 / x3 at a 5 / 10 / 25 streak<br>Every 10th flag: +25<br>Wrong flag −5 · Mine −25</small></p>
 </div></div>
 
@@ -3891,7 +3909,7 @@ function save(changes, points, flags, note = "", wrongFlag = false) {
       [`players/${myId}/tiles`]: inc(tiles), [`players/${myId}/bad`]: inc(bad), [`players/${myId}/tpm`]: tpm, [`players/${myId}/title`]: myTitle(), [`players/${myId}/earned`]: earned, [`players/${myId}/chosen`]: chosenTitle,
       [`players/${myId}/streak`]: streak,
       [`players/${myId}/strikes`]: strikes, [`players/${myId}/good`]: good, [`players/${myId}/lock`]: lock,
-      [`players/${myId}/name`]: me.name, [`players/${myId}/flag`]: myFlag(), [`players/${myId}/badge`]: myBadge(), [`players/${myId}/house`]: myHouse() };
+      [`players/${myId}/name`]: me.name, [`players/${myId}/flag`]: myFlag(), [`players/${myId}/badge`]: myBadge(), [`players/${myId}/house`]: myHouse(), [`players/${myId}/nv`]: myNv() };
     const mine = {};
     for (const k in changes) { up["cells/" + k] = changes[k]; mine[k] = myId; owners.set(k, myId); }
     // saved separately, so the game still works if the owner rules aren't published
@@ -3919,7 +3937,7 @@ function save(changes, points, flags, note = "", wrongFlag = false) {
     for (const k in changes) setLocal(k, changes[k]);
     trFound(Object.keys(changes).filter(k => changes[k] === OPEN));
     const p = myStats();
-    players[myId] = { name: me.name, flag: myFlag(), badge: myBadge(), house: myHouse(), score: p.score + points, flags: p.flags + flags, booms: p.booms + booms,
+    players[myId] = { name: me.name, flag: myFlag(), badge: myBadge(), house: myHouse(), nv: myNv(), score: p.score + points, flags: p.flags + flags, booms: p.booms + booms,
       earned, title: myTitle(), chosen: chosenTitle, tiles: p.tiles + tiles, bad: p.bad + bad, tpm, streak, strikes, good, lock, ...(AB_ON ? { ab: abState } : {}) };
     store(BOARD + SEED, [...cells]);
     store(BOARD + SEED + "p", players);
@@ -4088,8 +4106,15 @@ const THEMES = {
     ["volcano", "🌋 Volcano", 0, "#292524", "#57534e", "#0c0a09", "#1c1917", "#0c0a09", "#fed7aa", "#ef4444", true, 0, 0, 800],
     ["cosmic", "🪐 Cosmic", 0, "#312e81", "#6366f1", "#1e1b4b", "#0f0d2e", "#0a0820", "#e0e7ff", "#a855f7", true, 0, 0, 1200],
     ["jade", "🐉 Jade Dragon", 0, "#065f46", "#34d399", "#022c22", "#ecfdf5", "#022c22", "#d1fae5", "#10b981", false, 0, 0, 1800],
-  ].map(([key, label, need, hidden, light, shade, open, panel, text, accent, dark, abil, pl, shop]) => [key, {
-    label, need, abil: abil || 0, pl: pl || 0, shop: shop || 0, hidden, light, shade, open, grid: shade, bg: panel, start: "#22c55e", pole: dark ? "#e7e5e4" : "#000",
+    // Nova themes: unlocked by Nova Level (the account level across every game)
+    ["nova", "✦ Nova", 0, "#4338ca", "#818cf8", "#1e1b4b", "#16133a", "#1e1b4b", "#e0e7ff", "#818cf8", true, 0, 0, 0, 4],
+    ["nebula", "🌌 Nebula", 0, "#7e22ce", "#c084fc", "#3b0764", "#1f0a3a", "#2e1065", "#f3e8ff", "#c026d3", true, 0, 0, 0, 8],
+    ["starfall", "🌠 Starfall", 0, "#1e3a8a", "#3b82f6", "#0b1437", "#0f1a40", "#0b1437", "#dbeafe", "#facc15", true, 0, 0, 0, 12],
+    ["eclipse", "🌑 Eclipse", 0, "#27272a", "#52525b", "#09090b", "#18181b", "#09090b", "#fde68a", "#f59e0b", true, 0, 0, 0, 18],
+    ["prism", "🌈 Prism", 0, "#0891b2", "#67e8f9", "#155e75", "#ffffff", "#ecfeff", "#164e63", "#d946ef", false, 0, 0, 0, 24],
+    ["supernova", "💫 Supernova", 0, "#9a3412", "#fb923c", "#431407", "#24100a", "#1c0a04", "#ffedd5", "#f97316", true, 0, 0, 0, 35],
+  ].map(([key, label, need, hidden, light, shade, open, panel, text, accent, dark, abil, pl, shop, nv]) => [key, {
+    label, need, abil: abil || 0, pl: pl || 0, shop: shop || 0, nv: nv || 0, hidden, light, shade, open, grid: shade, bg: panel, start: "#22c55e", pole: dark ? "#e7e5e4" : "#000",
     css: [panel, panel, text, light, accent],
     nums: dark ? ["", "#6ea8ff", "#6fd66f", "#ff6b6b", "#b39dff", "#ffab66", "#55d6d6", "#ffffff", "#aaaaaa"]
       : ["", "#1d4ed8", "#15803d", "#dc2626", "#6d28d9", "#92400e", "#0e7490", "#111827", "#4b5563"],
@@ -4459,7 +4484,7 @@ var goalTiles = 0, goalPend = 0, goalT = 0, goalDay = "";
 // tools (bought in the Shop): a Probe shows whether one hidden square is a mine; a Radar counts the mines in a 5 x 5 area
 var toolMode = "", marks = new Map(), radar = null, cupSig = "";
 const TOOL_MAPS = !AB_ON && !DUEL_ON; // easy, medium, hard and daily
-const withTitle = (p, id) => badgeOf(p) + nameOf(id, p.name) + (p.title ? ` [${p.title}]` : "");
+const withTitle = (p, id) => novaIcon(p.nv) + badgeOf(p) + nameOf(id, p.name) + (p.title ? ` [${p.title}]` : "");
 // keeps your saved title current, including one you earned on your latest move
 let titleSent = 0;
 function syncTitle() {
@@ -5198,6 +5223,8 @@ $("out").onclick = () => { const [x, y, z] = aim(); flyTo(x, y, clampZoom(z / 1.
 $("home").onclick = () => flyTo(MID + .5, MID + .5, aim()[2], 380);
 // ambient particles per theme: [characters, how many, motion (fall, sway, up, twinkle, rain, drift), colors, smallest size in px]
 const THEME_FX = {
+  nova: ["✦", 18, "twinkle", ["#a5b4fc", "#e0e7ff"]], nebula: ["✧", 16, "drift", ["#e9d5ff", "#f0abfc"]], starfall: ["★✦", 16, "fall", ["#facc15", "#fde68a"]],
+  eclipse: ["✦", 14, "twinkle", ["#fde68a", "#f59e0b"]], prism: ["◆", 16, "sway", ["#22d3ee", "#d946ef", "#facc15"]], supernova: ["•", 26, "up", ["#fbbf24", "#f97316", "#fde68a"]],
   xmas: ["❄", 25, "fall"], arctic: ["❄", 18, "fall"], glacier: ["❄✦", 16, "fall", ["#7dd3fc", "#0ea5e9"]], frost: ["❄", 18, "sway", ["#7dd3fc", "#e0f2fe"]],
   sakura: ["🌸", 16, "sway"], rosewood: ["❀", 12, "sway", ["#fb7185", "#fecdd3"]], lavender: ["✿", 14, "sway", ["#8b5cf6", "#c4b5fd"]], candy: ["●", 16, "fall", ["#fb7185", "#f9a8d4", "#fde047", "#86efac"]],
   bubblegum: ["○", 18, "up", ["#ec4899", "#f472b6"]], forest: ["🍃", 12, "sway"], mint: ["•", 16, "up", ["#10b981", "#6ee7b7"]], jade: ["✦", 18, "twinkle", ["#34d399", "#6ee7b7"]],
@@ -5234,10 +5261,12 @@ function applyTheme(name) {
   pickFlag(me.flag);
   draw();
 }
-const themeOk = (name, all = allStats()) => { const t = THEMES[name]; return !!t && all.earned >= (t.need || 0) && (all.abil || 0) >= (t.abil || 0) && all.plv >= (t.pl || 0) && (!t.shop || !!(OV && OV.inv["t_" + name])); };
+const themeOk = (name, all = allStats()) => { const t = THEMES[name]; return !!t && all.earned >= (t.need || 0) && (all.abil || 0) >= (t.abil || 0) && all.plv >= (t.pl || 0) && (!t.shop || !!(OV && OV.inv["t_" + name])) && novaLv() >= (t.nv || 0); };
 const FX_WORD = { fall: "falling", sway: "drifting", up: "rising", twinkle: "twinkling", rain: "raining", drift: "blowing" };
 function themeCheck() { // run once your stats are loaded: a theme you no longer qualify for goes back to Classic
-  if ((ref && MAP !== "hard" && !others.board2) || themeOk(themeName)) return; // not sure yet: your hard-map record didn't load
+  if (ref && MAP !== "hard" && !others.board2) return; // not sure yet: your hard-map record didn't load
+  store("msThOk_" + myId, Object.keys(THEMES).filter(k => themeOk(k))); // so the Nova page knows your themes before you join a game
+  if (themeOk(themeName)) return;
   const was = THEMES[themeName].label;
   store("msTheme", "classic"); applyTheme("classic");
   toast(`🔒 ${was} is locked again (unlocks now use the new point totals). Back to Classic.`, "#94a3b8");
@@ -5249,7 +5278,7 @@ function showThemes() {
     const b = document.createElement("button"), need = t.need || 0, needAb = t.abil || 0, needPl = t.pl || 0, bought = !t.shop || !!(OV && OV.inv["t_" + name]), fx = THEME_FX[name];
     b.disabled = !themeOk(name, all);
     b.className = name === themeName ? "on" : "";
-    b.textContent = (b.disabled ? `🔒 ${t.label}: ${!bought ? t.shop.toLocaleString() + " coins in the 🛒 Shop" : needPl ? "Overhaul Pass level " + needPl : needAb ? needAb.toLocaleString() + " ability-map points" : need.toLocaleString() + " earned"}` : t.label) + (fx ? " ✨" : "");
+    b.textContent = (b.disabled ? `🔒 ${t.label}: ${t.nv && novaLv() < t.nv ? "✦ Nova Level " + t.nv : !bought ? t.shop.toLocaleString() + " coins in the 🛒 Shop" : needPl ? "Overhaul Pass level " + needPl : needAb ? needAb.toLocaleString() + " ability-map points" : need.toLocaleString() + " earned"}` : t.label) + (fx ? " ✨" : "");
     if (fx) b.title = `✨ Effects: ${FX_WORD[fx[2]]} ${[...fx[0]].slice(0, 3).join(" ")}`;
     b.onclick = () => { store("msTheme", name); applyTheme(name); showThemes(); };
     return b;
@@ -5321,13 +5350,13 @@ $("mode-login").onclick = () => setMode(false);
 $("mode-new").onclick = () => setMode(true);
 
 // Firebase needs an email, so each username gets a made-up one
-async function signIn(name, pass) {
+async function signIn(name, pass, make = creating, pass2 = $("pass2").value) {
   const auth = firebase.auth(), email = name.toLowerCase() + "@sweeper.example";
   if (pass.length < 6) throw new Error("Password needs at least 6 characters.");
-  if (creating && (isBad(name) || isBad(name.replace(/_/g, " ")))) throw new Error("Pick a different username.");
-  if (creating && pass !== $("pass2").value) throw new Error("The passwords don't match.");
+  if (make && (isBad(name) || isBad(name.replace(/_/g, " ")))) throw new Error("Pick a different username.");
+  if (make && pass !== pass2) throw new Error("The passwords don't match.");
   try {
-    if (creating) await auth.createUserWithEmailAndPassword(email, pass);
+    if (make) await auth.createUserWithEmailAndPassword(email, pass);
     else await auth.signInWithEmailAndPassword(email, pass);
   } catch (e) {
     const messages = {
@@ -5894,13 +5923,178 @@ cardMode();
 // after switching maps, jump straight back in if you're already logged in
 let auto = false;
 try { auto = sessionStorage.getItem("msAuto") === "1"; sessionStorage.removeItem("msAuto"); } catch (e) {}
-// ===== Sweepverse hub: the front page on a fresh visit =====
+// ===== Nova: the hub and the account across every game (Nova Levels, icons, themes) =====
+// var, not const: withTitle and themeOk can run before this part of the page does
+var NOVA_ICONS = [[1, "🙂"], [2, "😎"], [3, "🐱"], [5, "🦊"], [6, "🐸"], [7, "🐼"], [9, "👻"], [10, "👾"], [13, "🤖"], [15, "🐙"], [16, "🐉"],
+  [20, "🦄"], [22, "🔥"], [25, "👑"], [28, "🎩"], [30, "🌟"], [35, "🧠"], [40, "☄️"], [45, "🛸"], [50, "🪐"]]; // [Nova Level, icon]
+var NV = null, novaUid = "", novaPushT = 0, novaTimer = 0, hubNew = false, hubSub = "", hubTyped = "";
+function novaNeed(l) { return 400 + 50 * Math.min(l - 1, 40); } // XP from level l to l + 1 (about twice the Sweepverse pass)
+function novaInfo(xp) { let l = 1; xp = Math.max(0, xp || 0); while (xp >= novaNeed(l)) { xp -= novaNeed(l); l++; } return { lv: l, into: xp, need: novaNeed(l) }; }
+function novaLv() { return NV ? novaInfo(NV.xp).lv : 1; }
+function novaIcon(i) { return Number.isInteger(i) && NOVA_ICONS[i] ? NOVA_ICONS[i][1] + " " : ""; } // only a known icon number, never text from another player
+function myNv() { return NV && Number.isInteger(NV.ic) && NOVA_ICONS[NV.ic] && novaLv() >= NOVA_ICONS[NV.ic][0] ? NV.ic : null; }
+function novaRewards(from, to) {
+  return [...NOVA_ICONS.filter(([l]) => l >= from && l <= to).map(([, ic]) => ic + " icon"),
+    ...Object.values(THEMES).filter(t => t.nv >= from && t.nv <= to).map(t => t.label + " theme")];
+}
+async function novaLoad(uid) {
+  novaUid = uid;
+  const local = load("msNova_" + uid, null);
+  let remote = null, seed = 0;
+  if (ref && uid) {
+    try { remote = (await firebase.database().ref("acct/" + uid).get()).val(); } catch (e) {}
+    // first time: your Sweepverse pass XP so far counts toward Nova
+    if (!remote && !local) try { seed = Number((await firebase.database().ref("board2/players/" + uid + "/ov/xp").get()).val()) || 0; } catch (e) {}
+  }
+  if (novaUid !== uid) return; // logged out or switched while loading
+  const best = [local, remote].filter(v => v && Number.isFinite(Number(v.xp))).sort((a, b) => b.xp - a.xp)[0] || { xp: seed, ic: 0 };
+  NV = { xp: Math.max(0, Math.round(Number(best.xp) || 0)), ic: Number.isInteger(best.ic) ? best.ic : 0 };
+  novaSave(!remote || remote.xp !== NV.xp || remote.ic !== NV.ic);
+  hubAcct();
+}
+function novaSave(now) {
+  if (!NV) return;
+  store("msNova_" + novaUid, NV);
+  if (!ref || !novaUid) return;
+  clearTimeout(novaTimer);
+  const uid = novaUid, wait = now ? 0 : Math.max(0, 20000 - (Date.now() - novaPushT)); // at most one write every 20 s
+  novaTimer = setTimeout(() => {
+    novaPushT = Date.now();
+    firebase.database().ref("acct/" + uid).set({ xp: NV.xp, ic: NV.ic, t: firebase.database.ServerValue.TIMESTAMP }).catch(e => console.error(e));
+  }, wait);
+}
+function novaXp(n) {
+  if (!NV || !(n > 0)) return;
+  const before = novaLv();
+  NV.xp += Math.round(n);
+  novaSave();
+  const lv = novaLv();
+  if (lv > before) setTimeout(() => {
+    const got = novaRewards(before + 1, lv);
+    megaCelebrate("NOVA LEVEL " + lv, "#a5b4fc", 1);
+    toast(`✦ Nova Level ${lv}` + (got.length ? ` · unlocked ${got.join(", ")}` : ""), "#a5b4fc");
+  }, 1800); // after the pass celebration
+  if (!$("hub").hidden) hubAcct();
+}
+function hubThemeOk(k) {
+  const t = THEMES[k];
+  if (novaLv() < (t.nv || 0)) return false;
+  try { if (themeOk(k)) return true; } catch (e) {}
+  return load("msThOk_" + (myId || ""), []).includes(k); // unlocked in Sweepverse last time you played
+}
+function hubAcct() {
+  const box = $("hub-acct"), user = ref && firebase.auth().currentUser;
+  if (ref && !user) { // logged out: log in or make an account right here
+    const nm = abEl("input"), pw = abEl("input"), pw2 = abEl("input"), go = abEl("button", "", hubNew ? "Create account" : "Log in"), err = abEl("p");
+    err.id = "hub-err"; go.id = "hub-go";
+    nm.placeholder = "Username"; nm.maxLength = 16; nm.autocomplete = "username"; nm.value = hubTyped || me.name || "";
+    nm.oninput = () => { hubTyped = nm.value; };
+    pw.type = pw2.type = "password"; pw.placeholder = "Password"; pw2.placeholder = "Password again";
+    pw.autocomplete = hubNew ? "new-password" : "current-password"; pw2.autocomplete = "new-password";
+    const tabs = abEl("div", "hub-row"), a = abEl("button", hubNew ? "" : "on", "Log in"), b = abEl("button", hubNew ? "on" : "", "New account");
+    const warn = abEl("small", "", "Use your first name or a nickname. Do not use your school email, and don't reuse your school password.");
+    const mode = isNew => { // switch without clearing what you typed
+      hubNew = isNew; a.className = isNew ? "" : "on"; b.className = isNew ? "on" : "";
+      pw2.hidden = warn.hidden = !isNew; go.textContent = isNew ? "Create account" : "Log in";
+      pw.autocomplete = isNew ? "new-password" : "current-password"; err.textContent = "";
+    };
+    a.onclick = () => mode(false); b.onclick = () => mode(true);
+    tabs.append(a, b);
+    go.onclick = async () => {
+      const name = nm.value.trim();
+      err.textContent = "";
+      if (!/^[A-Za-z0-9_]{3,16}$/.test(name)) { err.textContent = "Use 3-16 letters, numbers or _ (no spaces)."; return; }
+      go.disabled = true;
+      try {
+        const u = await signIn(name, pw.value, hubNew, pw2.value);
+        if ((await firebase.database().ref("banned/" + u.uid).get()).val()) { await firebase.auth().signOut(); throw new Error("This account was removed by the admin."); }
+        let saved = "";
+        try { saved = (await firebase.database().ref("board2/players/" + u.uid + "/name").get()).val() || ""; } catch (e) {}
+        me.name = saved || name; store("msMe", me); $("name").value = me.name; hubTyped = "";
+        hubAcct();
+      } catch (e) { err.textContent = e.message; go.disabled = false; }
+    };
+    pw.onkeydown = pw2.onkeydown = e => { if (e.key === "Enter") go.click(); };
+    const kids = [abEl("h3", "", "🔑 Log in to play"), tabs, nm, pw, pw2, warn];
+    pw2.hidden = warn.hidden = !hubNew;
+    const row = abEl("div", "hub-row"), th = abEl("button", hubSub === "th" ? "on" : "", "🎨 Themes");
+    th.onclick = () => { hubSub = hubSub === "th" ? "" : "th"; hubAcct(); };
+    row.append(go, th);
+    kids.push(row, err);
+    if (hubSub === "th") kids.push(hubPanel());
+    box.replaceChildren(...kids);
+    return;
+  }
+  const info = novaInfo(NV ? NV.xp : 0), name = me.name || (user && user.email.split("@")[0]) || "Guest";
+  const top = abEl("div", "hub-me"), txt = abEl("div");
+  txt.append(abEl("b", "", name), abEl("div", "", `✦ Nova Level ${info.lv}` + (ref ? "" : " · offline")));
+  top.append(abEl("span", "nv-ic", (novaIcon(myNv()) || "👤").trim()), txt);
+  const bar = abEl("div", "nv-bar"), fill = abEl("div", "nv-fill");
+  fill.style.transform = `scaleX(${info.into / info.need})`;
+  bar.append(fill);
+  const next = [];
+  for (let l = info.lv + 1; l <= info.lv + 60 && !next.length; l++) next.push(...novaRewards(l, l).map(r => `${r} at level ${l}`));
+  const row = abEl("div", "hub-row");
+  for (const [k, label] of [["th", "🎨 Themes"], ["ic", "🙂 Icon"], ["rw", "⭐ Rewards"]]) {
+    const b = abEl("button", hubSub === k ? "on" : "", label);
+    b.onclick = () => { hubSub = hubSub === k ? "" : k; hubAcct(); };
+    row.append(b);
+  }
+  if (user) { const out = abEl("button", "", "Log out"); out.onclick = () => $("signout").click(); row.append(out); }
+  box.replaceChildren(top, bar, abEl("small", "", `${info.into.toLocaleString()} / ${info.need.toLocaleString()} XP to level ${info.lv + 1}` + (next.length ? ` · next: ${next[0]}` : "")), row, ...(hubSub ? [hubPanel()] : []));
+}
+function hubPanel() { // the open part under your account: themes, icons or the reward list
+  const wrap = abEl("div");
+  if (hubSub === "th") {
+    const g = abEl("div", "hub-grid");
+    for (const [k, t] of Object.entries(THEMES)) {
+      const ok = hubThemeOk(k), b = abEl("button", k === themeName ? "on" : "", (ok ? "" : "🔒 ") + t.label + (THEME_FX[k] ? " ✨" : ""));
+      b.disabled = !ok;
+      if (!ok) b.title = t.nv ? `Reach ✦ Nova Level ${t.nv}` : "Unlock it by playing Sweepverse";
+      b.onclick = () => { store("msTheme", k); applyTheme(k); hubAcct(); };
+      g.append(b);
+    }
+    wrap.append(abEl("small", "", "Themes change how every game looks. 🔒 ones unlock with ✦ Nova Levels or by playing Sweepverse."), g);
+  } else if (hubSub === "ic") {
+    const g = abEl("div", "hub-grid ic"), lv = novaLv(), none = abEl("button", myNv() === null ? "on" : "", "∅");
+    none.title = "No icon";
+    none.onclick = () => { NV.ic = -1; novaSave(true); hubAcct(); };
+    g.append(none);
+    NOVA_ICONS.forEach(([need, ic], i) => {
+      const b = abEl("button", NV && NV.ic === i && lv >= need ? "on" : "", ic);
+      if (lv < need) { b.disabled = true; b.append(abEl("small", "", "Lv " + need)); }
+      b.onclick = () => { NV.ic = i; novaSave(true); hubAcct(); };
+      g.append(b);
+    });
+    wrap.append(abEl("small", "", "Your icon shows before your name on leaderboards and your profile in every game."), g);
+  } else if (hubSub === "rw") {
+    const g = abEl("div", "hub-grid"), lv = novaLv();
+    g.style.display = "block";
+    for (let l = 2; l <= 50; l++) {
+      const r = novaRewards(l, l);
+      if (r.length) g.append(abEl("div", "hub-rw" + (lv >= l ? " got" : ""), `${lv >= l ? "✓" : "⭐"} Level ${l}: ${r.join(", ")}`));
+    }
+    wrap.append(abEl("small", "", "Earn Nova XP in any game (in Sweepverse, all pass XP counts). Levels keep going after 50."), g);
+  }
+  return wrap;
+}
 function hubShow() {
   $("hub").hidden = false;
-  $("hub-hi").textContent = me.name ? `Welcome back, ${me.name}!` : "Pick a game to start.";
+  document.title = "Nova";
+  hubAcct();
 }
-$("hub-ms").onclick = () => { $("hub").hidden = true; };
+$("hub-ms").onclick = () => {
+  $("hub").hidden = true;
+  document.title = "Sweepverse";
+  // logged in on the Nova page: go straight into the game
+  if (ref && firebase.auth().currentUser && me.name && !joined) { $("name").value = me.name; $("play").click(); }
+};
 $("hub-open").onclick = hubShow;
+if (ref) firebase.auth().onAuthStateChanged(u => {
+  if (u) { if (!me.name) me.name = u.email.split("@")[0]; novaLoad(u.uid); }
+  else { NV = null; novaUid = ""; hubAcct(); }
+});
+else novaLoad("");
 if (!auto && !new URLSearchParams(location.search).has("map")) hubShow();
 if (auto) {
   if (ref) { const stop = firebase.auth().onAuthStateChanged(user => { if (user) setTimeout(() => { stop(); $("play").click(); }); }); }
@@ -6090,6 +6284,7 @@ function ovGive(xp, why) {
   xp = Math.round(xp * mult);
   const before = ovLevel().lv;
   OV.xp += xp;
+  novaXp(xp);
   const lv = ovLevel().lv;
   if (why) toast(`${why} · +${xp} XP` + (mult > 1 ? ` (x${mult})` : ""), "#facc15");
   if (lv > before) {
@@ -6859,9 +7054,9 @@ function profDraw(id, a) {
   profFor = id;
   const here = players[id] || {}, ov = (id === myId && OV) || (a && a.ov) || null;
   const name = here.name || (a && a.name) || (ov && ov.n) || "player";
-  const p = { name, badge: Number.isInteger(here.badge) ? here.badge : a ? a.badge : ov ? ov.badge : null };
+  const p = { name, nv: id === myId ? myNv() : here.nv, badge: Number.isInteger(here.badge) ? here.badge : a ? a.badge : ov ? ov.badge : null };
   const title = here.title || (a && a.title) || "";
-  const h = abEl("h3", "", badgeOf(p) + nameOf(id, name)); h.id = "prof-name";
+  const h = abEl("h3", "", novaIcon(p.nv) + badgeOf(p) + nameOf(id, name)); h.id = "prof-name";
   const cell = (v, l) => { const d = abEl("div"); d.append(abEl("b", "", String(v)), abEl("small", "", l)); return d; };
   const secs = ms => ms ? (ms / 1000).toFixed(1) + "s" : "–", arc = (ov && ov.arc) || {};
   const hh = [here.house, a && a.house, ov && ov.house].find(v => Number.isInteger(v) && HOUSES[v]);
@@ -6897,13 +7092,15 @@ addEventListener("keydown", e => { if (e.key === "Escape" && !$("prof").hidden) 
 
 // ===== news =====
 // To post an update: add an entry at the TOP of NEWS and change NEWS_VERSION to today's date.
-const NEWS_VERSION = "2026-12-22-sweepverse";
+const NEWS_VERSION = "2026-12-22-nova";
 const NEWS = [
-  { tab: "Sweepverse", date: "Dec 22, 2026", title: "Welcome to Sweepverse", items: [
-    "🌌 School Sweeper is now SWEEPVERSE: same game, same accounts, same address, and room for more games.",
-    "🏠 A new front page lists the Sweepverse games. Minesweeper is the first, and more are coming. Get back to it any time with 🌌 All Sweepverse games on your 👤 Account page.",
+  { tab: "Nova", date: "Dec 22, 2026", title: "Welcome to Nova", items: [
+    "✦ Meet NOVA, the new home for all our games. This game is now called SWEEPVERSE. Same accounts, same address.",
+    "🔑 Log in and pick your theme right on the Nova page, then jump into any game.",
+    "⭐ NOVA LEVELS: everything you do in any game earns Nova XP, and your Sweepverse pass XP so far already counts. Levels unlock name icons and 6 new themes (Nova, Nebula, Starfall, Eclipse, Prism, Supernova) that work in every game.",
+    "🙂 Your Nova icon shows before your name on leaderboards and your profile. Pick it on the Nova page.",
+    "🏠 Each game keeps its own coins, pass, quests and house. Two more games are on the way.",
     "🌍 The School Goal is now the Community Goal, because friends from other schools play too. It works the same way.",
-    "Your coins, pass level, titles and house will carry over to new Sweepverse games.",
   ] },
   { tab: "OVERHAUL", date: "Dec 19, 2026", title: "THE OVERHAUL: the biggest update yet", items: [
     "📜 Daily quests: a new Quests button in the bottom bar. You get 3 quests every day (open tiles, place flags, keep a clean run, play the daily map and more). Each one pays XP, and finishing all three pays a bonus. Don't like one? You get one free swap a day.",
