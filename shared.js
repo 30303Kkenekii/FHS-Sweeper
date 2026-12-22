@@ -1,4 +1,4 @@
-// Shared by every Nova page (index.html, boxedin.html, gridpaint.html): the chat word filter and the game cosmetics the Locker shows.
+// Shared by every Nova page (index.html, boxedin.html, gridpaint.html, skyhook.html): the chat word filter and the game cosmetics the Locker shows.
 (function () {
 "use strict";
 // ANYWHERE words are caught even inside longer words; WHOLE words only on their own
@@ -90,6 +90,10 @@ window.NOVA_SHARE = {
   PENS: [["Blue", "#2563eb", 0], ["Red", "#dc2626", 0], ["Green", "#16a34a", 3], ["Purple", "#9333ea", 8], ["Orange", "#ea580c", 15],
     ["Pink", "#db2777", 25], ["Teal", "#0d9488", 40], ["Gold", "#ca8a04", 60], ["Ink", "#1f2937", 100]],
   // Gridpaint inks: [name, color, squares painted needed]
-  INKS: [["Ink", "#1f2937", 0], ["Navy", "#1e3a8a", 100], ["Forest", "#166534", 500], ["Berry", "#9d174d", 1500], ["Gold", "#a16207", 4000], ["Rainbow", "rainbow", 10000]]
+  INKS: [["Ink", "#1f2937", 0], ["Navy", "#1e3a8a", 100], ["Forest", "#166534", 500], ["Berry", "#9d174d", 1500], ["Gold", "#a16207", 4000], ["Rainbow", "rainbow", 10000]],
+  // Skyhook robots: [name, body, trim, wins needed] and balls: [name, color, lines, wins needed] (any win except Easy bots and unranked same-computer games)
+  KITS: [["Cobalt", "#3b82f6", "#dbeafe", 0], ["Ember", "#ef4444", "#fee2e2", 0], ["Moss", "#22c55e", "#dcfce7", 3], ["Grape", "#a855f7", "#f3e8ff", 8], ["Tangerine", "#f97316", "#ffedd5", 15],
+    ["Bubblegum", "#ec4899", "#fce7f3", 25], ["Glacier", "#22d3ee", "#ecfeff", 40], ["Gilded", "#eab308", "#422006", 60], ["Blackout", "#334155", "#f43f5e", 90], ["Starlight", "#f1f5f9", "#6366f1", 130]],
+  BALLS: [["Classic", "#f08a3c", "#3b1d0a", 0], ["Lime", "#a3e635", "#1a2e05", 5], ["Comet", "#7dd3fc", "#0c4a6e", 12], ["Berry", "#f472b6", "#500724", 22], ["Eight", "#1e293b", "#f8fafc", 35], ["Sun", "#fde047", "#b45309", 55], ["Void", "#7c3aed", "#e9d5ff", 85]]
 };
 })();

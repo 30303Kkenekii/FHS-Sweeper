@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="nova-build" content="652727257be3">
+<meta name="nova-build" content="82dea07bfb1f">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <title>Sweepverse</title>
 <meta name="description" content="Nova: one account for every game, starting with Sweepverse, the giant Minesweeper board that everyone digs together.">
@@ -217,7 +217,7 @@ body[data-custom] .page{background:var(--bg)}
 .lk-fl,.lk-th{height:30px;display:grid;place-items:center;font-size:24px}
 .lk-sw{width:28px;height:28px;border:2px solid #fff;box-shadow:0 0 0 1px #0004;display:inline-block;flex:none}
 .lk-sw.round{border-radius:50%}
-.lk-nav{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:12px 0}
+.lk-nav{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:12px 0}
 .lk-nav button{margin:0;padding:10px 4px;font-size:14px}
 .lk-sec{position:static!important;margin:0 0 12px;padding:12px 14px!important}
 .lk-sec h3{margin:0 0 4px;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
@@ -1112,6 +1112,7 @@ body.lq #rush-glow{animation:none!important}
       <button class="hub-game" id="hub-ms"><span class="hg-i" aria-hidden="true">💣</span><span class="hg-t"><b>Sweepverse</b><span class="hg-live" id="hl-ms"></span><span class="hg-modes">Easy · Medium · Hard · Daily · Ability · Duels · Arcade</span></span><span class="hg-go" aria-hidden="true">▶</span></button>
       <button class="hub-game" id="hub-bx"><span class="hg-i" aria-hidden="true">🔲</span><span class="hg-t"><b>Boxed In</b><span class="hg-live" id="hl-bx"></span><span class="hg-modes">Ranked 1v1 · Bots · Bronze to Nova</span></span><span class="hg-go" aria-hidden="true">▶</span></button>
       <button class="hub-game" id="hub-gp"><span class="hg-i" aria-hidden="true">🎨</span><span class="hg-t"><b>Gridpaint</b><span class="hg-live" id="hl-gp"></span><span class="hg-modes">Shared mural · Daily picture · Quick puzzles</span></span><span class="hg-go" aria-hidden="true">▶</span></button>
+      <button class="hub-game" id="hub-sk"><span class="hg-i" aria-hidden="true">🏀</span><span class="hg-t"><b>Skyhook</b><span class="hg-live" id="hl-sk"></span><span class="hg-modes">Ranked 1v1 · Bots · Same computer · 2v2</span></span><span class="hg-go" aria-hidden="true">▶</span></button>
     </div>
     <section class="panel hub-side">
       <div class="hub-tabs" id="hub-tabs" role="tablist"></div>
@@ -1137,7 +1138,7 @@ body.lq #rush-glow{animation:none!important}
   <p><small>Squares: points equal to the number (min 1)<br>Open 25+ at once: +20 · 100+: +75<br>Correct flag: +5, x1.5 / x2 / x3 at a 5 / 10 / 25 streak<br>Every 10th flag: +25<br>Wrong flag −5 · Mine −25</small></p>
 </div></div>
 
-<script src="shared.js?b=652727257be3"></script>
+<script src="shared.js?b=82dea07bfb1f"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
@@ -5688,6 +5689,7 @@ function crewWhat(t) {
   const who = w => (typeof w === "string" && w && !isBad(w) ? w : "someone");
   if (t.map === "nova") return "✦ in the lobby";
   if (t.map === "bx") return "🔲 Boxed In" + ({ q: " · looking for a match", m: " · vs " + who(t.w), p: ` · practice vs ${["Easy", "Normal", "Hard"][t.b] || "a"} bot` }[t.st] || "");
+  if (t.map === "sk") return "🏀 Skyhook" + ({ q: " · looking for a match", m: " · vs " + who(t.w), b: ` · vs ${["", "Easy", "Normal", "Hard"][t.b] || "a"} bot`, l: " · same-computer game", r: " · in a 2v2 room", t: " · 2v2" }[t.st] || "");
   if (t.map === "gp") return "🎨 Gridpaint" + ({ mu: ` · Mural #${n}`, d: ` · Daily #${n}`, qk: " · quick puzzle" }[t.st] || "");
   return "💣 Sweepverse" + (SV[t.map] ? " · " + (t.map === "easy" || t.map === "medium" || t.map === "daily" ? mapLabel(t.map) || SV[t.map] : SV[t.map]) : "");
 }
@@ -5828,7 +5830,7 @@ const FB_KINDS = {
 };
 let fbKind = "bug", fbFilter = "";
 // sent from the 💡 button inside another game: say which one
-const fbFrom = location.hash === "#feedback" ? (/boxedin/.test(document.referrer) ? "Boxed In" : /gridpaint/.test(document.referrer) ? "Gridpaint" : "Nova lobby") : "Nova lobby";
+const fbFrom = location.hash === "#feedback" ? (/boxedin/.test(document.referrer) ? "Boxed In" : /gridpaint/.test(document.referrer) ? "Gridpaint" : /skyhook/.test(document.referrer) ? "Skyhook" : "Nova lobby") : "Nova lobby";
 function fbKindSet(k) {
   fbKind = FB_KINDS[k] ? k : "bug";
   for (const b of $("fb-kinds").children) b.setAttribute("aria-checked", String(b.dataset.k === fbKind));
@@ -6227,15 +6229,16 @@ function hubCrew() {
 // the line on each game card: who's in there right now
 function hubLive() {
   if ($("hub").hidden) return;
-  const signed = ref && firebase.auth().currentUser, n = { ms: 0, bx: 0, gp: 0, q: 0 };
+  const signed = ref && firebase.auth().currentUser, n = { ms: 0, bx: 0, gp: 0, sk: 0, q: 0, sq: 0, sr: 0 };
   if (signed) for (const p of Object.values(presence)) {
     const t = Object.values((p && p.tabs) || {}).sort((a, b) => (b.since || 0) - (a.since || 0))[0];
     if (!t || t.map === "nova") continue;
-    if (t.map === "bx") { n.bx++; if (t.st === "q") n.q++; } else if (t.map === "gp") n.gp++; else n.ms++;
+    if (t.map === "bx") { n.bx++; if (t.st === "q") n.q++; } else if (t.map === "gp") n.gp++; else if (t.map === "sk") { n.sk++; if (t.st === "q") n.sq++; if (t.st === "r") n.sr++; } else n.ms++;
   }
   const live = (c, text) => { $("hl-" + c).textContent = text; };
   live("ms", signed ? (n.ms ? `🟢 ${n.ms} digging now` : "Quiet. Be the first one in.") : "");
   live("bx", signed ? (n.q ? `🟢 ${n.q} looking for a match` + (n.bx > n.q ? ` · ${n.bx - n.q} playing` : "") : n.bx ? `🟢 ${n.bx} playing` : "No one in the arena yet.") : "");
+  live("sk", signed ? (n.sk ? [n.sq && `🟢 ${n.sq} looking for a match`, n.sr && `🟢 ${n.sr} in a 2v2 room`, n.sk - n.sq - n.sr && `🟢 ${n.sk - n.sq - n.sr} on court`].filter(Boolean).join(" · ") : "The court is empty. Shoot around?") : "");
   live("gp", (hubMural ? `Mural #${hubMural}` : "") + (signed && n.gp ? ` · 🟢 ${n.gp} painting` : ""));
   hubCrew();
 }
@@ -6266,13 +6269,13 @@ function lockerCard() { // how you look to everyone else
   who.append(nm);
   const gear = abEl("div", "lk-gear"), item = (el, label) => { const d = abEl("div", "lk-it"); d.append(el, abEl("small", "", label)); return d; };
   const fl = abEl("span", "lk-fl"); try { fl.append(flagIcon(myFlag(), 30)); } catch (e) {}
-  gear.append(item(fl, "Flag"), item(lkSwatch(pen[1], "lk-sw round"), pen[0] + " pen"), item(lkSwatch(ink[1], "lk-sw"), ink[0] + " ink"), item(abEl("span", "lk-th", "🎨"), (THEMES[themeName] || THEMES.classic).label));
+  gear.append(item(fl, "Flag"), item(lkSwatch(pen[1], "lk-sw round"), pen[0] + " pen"), item(lkSwatch(ink[1], "lk-sw"), ink[0] + " ink"), item(lkSwatch((NOVA_SHARE.KITS[(load("skS_" + uid, {}) || {}).kit | 0] || NOVA_SHARE.KITS[0])[1], "lk-sw"), "Robots"), item(lkSwatch((NOVA_SHARE.BALLS[(load("skS_" + uid, {}) || {}).ball | 0] || NOVA_SHARE.BALLS[0])[1], "lk-sw round"), "Ball"), item(abEl("span", "lk-th", "🎨"), (THEMES[themeName] || THEMES.classic).label));
   c.replaceChildren(who, gear);
 }
 function lockerDraw() {
   lkReturn();
   lockerCard();
-  const GAMES = [["nova", "✦ Nova"], ["sv", "💣 Sweepverse"], ["bx", "🔲 Boxed In"], ["gp", "🎨 Gridpaint"]];
+  const GAMES = [["nova", "✦ Nova"], ["sv", "💣 Sweepverse"], ["bx", "🔲 Boxed In"], ["gp", "🎨 Gridpaint"], ["sk", "🏀 Skyhook"]];
   $("lk-nav").replaceChildren(...GAMES.map(([k, label]) => {
     const b = abEl("button", k === lkGame ? "on" : "", label);
     b.setAttribute("role", "tab"); b.setAttribute("aria-selected", String(k === lkGame));
@@ -6329,6 +6332,21 @@ function lockerDraw() {
     sec("🏷️ Name badge", `${owned} / ${BADGES.length} owned`, abEl("small", "", "Buy more with coins in the Sweepverse Shop (Quests → Shop)."), bg);
     sec("🏅 Title", "", lkBorrow($("achievements")));
     if (!uid) out.unshift(abEl("p", "lk-note", "Log in first to keep what you pick."));
+  } else if (lkGame === "sk") {
+    const key = "skS_" + uid, st = load(key, {}) || {}, have = (st.w | 0) + (st.bwn | 0) + (st.tw | 0);
+    for (const [f, list, title, about] of [["kit", NOVA_SHARE.KITS, "🤖 Robots", "The color of your robots, for everyone."], ["ball", NOVA_SHARE.BALLS, "🏀 Ball", "The ball you see in your games."]]) {
+      const g = grid("big");
+      list.forEach(([nm, col, trim, need], i) => {
+        const b = abEl("button", i === (st[f] | 0) ? "on" : ""), sw = lkSwatch(col, f === "ball" ? "lk-sw round" : "lk-sw");
+        sw.style.background = `linear-gradient(${col} 42%,${trim} 42% 58%,${col} 58%)`;
+        b.append(sw, abEl("b", "", nm), abEl("small", "", need ? (have >= need ? "✓ unlocked" : `🔒 ${need} wins`) : "free"));
+        b.disabled = have < need || !uid;
+        b.onclick = () => { const v = load(key, {}) || {}; v[f] = i; store(key, v); lockerDraw(); };
+        g.append(b);
+      });
+      sec(title, `${list.filter(x => have >= x[3]).length} / ${list.length}`, abEl("small", "", `${about} ${have} wins so far (ranked, 2v2, and Normal or Hard bots).`), g);
+    }
+    if (!uid) out.unshift(abEl("p", "lk-note", "Log in to pick and keep these."));
   } else {
     const isPen = lkGame === "bx", key = (isPen ? "bxS_" : "gpS_") + uid, st = load(key, {}) || {};
     const list = isPen ? NOVA_SHARE.PENS : NOVA_SHARE.INKS, have = isPen ? (st.w | 0) + (st.bwh | 0) : st.cells | 0, cur = (isPen ? st.pen : st.ink) | 0, g = grid("big");
@@ -6379,6 +6397,7 @@ $("hub-ms").onclick = () => {
 $("hub-open").onclick = hubShow;
 $("hub-bx").onclick = () => { location.href = "boxedin.html"; };
 $("hub-gp").onclick = () => { location.href = "gridpaint.html"; };
+$("hub-sk").onclick = () => { location.href = "skyhook.html"; };
 if (ref) firebase.database().ref("gp/mn").on("value", s => { hubMural = Number(s.val()) || 1; hubLive(); }, () => {});
 // ===== the ☰ More menu =====
 function moreSet(open) {
@@ -7402,12 +7421,20 @@ addEventListener("keydown", e => { if (e.key === "Escape" && !$("prof").hidden) 
 
 // ===== news =====
 // To post an update: add an entry at the TOP of NEWS and change NEWS_VERSION to today's date.
-const NEWS_VERSION = "2026-12-22-locker";
+const NEWS_VERSION = "2026-12-22-skyhook";
 const NEWS = [
+  { tab: "Skyhook", date: "Dec 22, 2026", title: "New game: Skyhook 🏀", items: [
+    "🏀 One-button basketball with wobbly robots on springs. Press to hop the way they lean, hold to swing, let go to throw. First to 5.",
+    "🃏 COURT CARDS: a new one can turn up after every point. Low gravity, ice, long arms, moving hoops, dunk season and more.",
+    "⚔️ Ranked 1v1 online with its own rating, tiers and leaderboard.",
+    "🎹 SAME COMPUTER: play a friend on one keyboard for fun, or let them sign in as Player 2 so the game counts for both of your ratings.",
+    "👥 2v2: one robot each, online (open rooms or a private code) or up to 4 people on one keyboard. Bots fill empty spots.",
+    "🤖 Easy, Normal and Hard bots. New robots and balls to unlock are in the Locker.",
+  ] },
   { tab: "Locker", date: "Dec 22, 2026", title: "The big Locker", items: [
     "🎒 The Locker is its own page now, with everything from every game: themes, icons, flag colors and shapes, click effects, name badges, titles, pens and inks. Locked ones say how to get them.",
     "🛸 HELPERS SWITCH: on the ability map, turn off your rebirth drones and every other helper that plays for you. It's next to Auto draft, and it remembers your choice.",
-    "💬 FEEDBACK: send a bug, an idea or a concern straight to the admin from the Nova page, or with 💡 inside Boxed In and Gridpaint. Nobody else can read it.",
+    "💬 FEEDBACK: send a bug, an idea or a concern straight to the admin from the Nova page, or with 💡 inside the other games. Nobody else can read it.",
   ] },
   { tab: "Lobby", date: "Dec 22, 2026", title: "The Nova lobby", items: [
     "👥 CREW: see who's on right now and exactly what they're doing: which Sweepverse map, who they're playing in Boxed In, whether they're looking for a match, or which mural they're painting. Tap a name to see their profile.",

@@ -1,6 +1,6 @@
-// Shared code for the Nova game pages (boxedin.html, gridpaint.html): Firebase, the logged-in account,
+// Shared code for the Nova game pages (boxedin.html, gridpaint.html, skyhook.html): Firebase, the logged-in account,
 // Nova Levels, the theme picked in Sweepverse, the top bar, toasts, sounds, the Nova-wide chat and
-// "what you're doing" for the Crew list on the Nova page (presence). Needs shared.js loaded first.
+// "what you're doing" for the Online list on the Nova page (presence). Needs shared.js loaded first.
 // Sweepverse (index.html) keeps its own copy of the Nova parts (NOVA_ICONS, novaNeed): change both together.
 // A game calls novaKit() once and keeps the result inside its own closure, so none of it is left on the page.
 window.novaKit = function (gameTitle) {
@@ -112,6 +112,32 @@ window.novaKit = function (gameTitle) {
     if (u && db && !banned) { presenceStart(); chatStart(); }
     waiters.forEach(f => f(user));
   }
+  // a second person signs in on this computer (ranked on one keyboard). It's a separate connection that only this page holds:
+  // nothing is saved, you stay logged in as you, and it ends when they sign out or the page closes.
+  async function player2(uname, pass) {
+    if (!db || !user) throw new Error("Log in first.");
+    if (!/^[A-Za-z0-9_]{3,16}$/.test(uname) || !pass) throw new Error("Type your username and password.");
+    const app = firebase.apps.find(a => a.name === "p2") || firebase.initializeApp(CONFIG, "p2"), au = app.auth(), d = app.database();
+    let u;
+    try {
+      await au.setPersistence(firebase.auth.Auth.Persistence.NONE);
+      u = (await au.signInWithEmailAndPassword(uname.toLowerCase() + "@sweeper.example", pass)).user;
+    } catch (e) {
+      throw new Error(/too-many/.test(e.code) ? "Too many tries. Wait a bit and try again." : /network/.test(e.code) ? "No connection." : "Wrong username or password.");
+    }
+    const out = () => au.signOut().catch(() => {});
+    if (u.uid === user.uid) { await out(); throw new Error("That's you! Player 2 needs their own account."); }
+    let nm = uname;
+    try {
+      if ((await d.ref("banned/" + u.uid).get()).val()) { await out(); throw new Error("That account can't play."); }
+      const n = (await d.ref("board2/players/" + u.uid + "/name").get()).val(); if (typeof n === "string" && n) nm = n;
+    } catch (e) { if (/can't play/.test(e.message)) throw e; }
+    const give = async n => { // their Nova XP goes to their own account
+      const r = d.ref("acct/" + u.uid), v = (await r.get()).val() || { xp: 0, ic: 0 };
+      await r.set({ xp: Math.round((Number(v.xp) || 0) + n), ic: Number.isInteger(v.ic) ? v.ic : 0, t: TS() });
+    };
+    return { uid: u.uid, name: nm, db: d, out, xp: n => give(n).catch(e => console.error(e)) };
+  }
   if (auth) auth.onAuthStateChanged(u => { gotUser(u); });
   else setTimeout(() => gotUser(null));
 
@@ -151,7 +177,8 @@ window.novaKit = function (gameTitle) {
 
   // ===== sounds (off when you muted Sweepverse) =====
   let ctx = null;
-  const TONES = { tap: [[520, .05]], line: [[660, .06]], box: [[784, .08], [988, .1]], bad: [[180, .16]], win: [[523, .1], [659, .1], [784, .1], [1047, .22]], lose: [[392, .14], [311, .22]], tick: [[880, .03]] };
+  const TONES = { tap: [[520, .05]], line: [[660, .06]], box: [[784, .08], [988, .1]], bad: [[180, .16]], win: [[523, .1], [659, .1], [784, .1], [1047, .22]], lose: [[392, .14], [311, .22]], tick: [[880, .03]],
+    hop: [[300, .05], [420, .04]], bounce: [[150, .05]], rim: [[1180, .05]], grab: [[560, .03]], throw: [[480, .03], [620, .04]], steal: [[700, .04], [500, .06]], score: [[660, .08], [880, .08], [1100, .16]] };
   function beep(kind) {
     if (load("msMuted", false)) return;
     try {
@@ -166,8 +193,8 @@ window.novaKit = function (gameTitle) {
     } catch (e) {}
   }
 
-  // ===== presence: the Crew list on the Nova page shows what you're doing =====
-  // presence/<uid>/tabs/<one per open page> = { map: "bx" | "gp", st: what you're doing, since }. Sweepverse writes the same shape.
+  // ===== presence: the Online list on the Nova page shows what you're doing =====
+  // presence/<uid>/tabs/<one per open page> = { map: "bx" | "gp" | "sk", st: what you're doing, since }. Sweepverse writes the same shape.
   let tab = null, doing = { st: "h" };
   function presenceStart() {
     const mine = db.ref("presence/" + user.uid);
@@ -182,7 +209,7 @@ window.novaKit = function (gameTitle) {
       } catch (e) { console.error(e); }
     });
   }
-  const GAME = /boxed/i.test(gameTitle) ? "bx" : "gp";
+  const GAME = /boxed/i.test(gameTitle) ? "bx" : /skyhook/i.test(gameTitle) ? "sk" : "gp";
   function status(st, extra = {}) { // st: a short code the Nova page turns into words (see crewWhat in index.html)
     const next = { st, ...extra };
     if (JSON.stringify(next) === JSON.stringify(doing)) return;
@@ -246,7 +273,7 @@ window.novaKit = function (gameTitle) {
   if (document.body) mount(); else addEventListener("DOMContentLoaded", mount); // after everything it puts on the page exists
 
   return {
-    status,
+    status, player2,
     db, auth, TS, now, today, load, store, el, $, REDUCE, dark,
     user: () => user, uid: () => (user ? user.uid : ""), name: () => name, online: () => !!(db && user && !banned),
     onUser, xp, level, iconOf, myIcon, toast, celebrate, beep,
