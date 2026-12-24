@@ -547,7 +547,7 @@
           "c": {
             "$i": {
               ".write": "auth != null && !root.child('banned').child(auth.uid).exists() && !data.exists()",
-              ".validate": "newData.val() === 1 && $i.matches(/^[0-9]{1,3}$/)"
+              ".validate": "(newData.val() === 1 || newData.val() === now) && $i.matches(/^[0-9]{1,3}$/)"
             }
           },
           "u": {
@@ -620,6 +620,9 @@
         },
         "t": {
           ".validate": "newData.isNumber()"
+        },
+        "v": {
+          ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 999"
         },
         "$other": {
           ".validate": false
@@ -722,6 +725,12 @@
               ".validate": false
             }
           },
+          "v": {
+            ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 999"
+          },
+          "o": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 2"
+          },
           "$other": {
             ".validate": false
           }
@@ -815,6 +824,29 @@
                 ".validate": false
               }
             }
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
+    },
+    "tl": {
+      ".read": false,
+      "$b": {
+        ".read": true,
+        ".validate": "$b.matches(/^(easy1|medium1|board2|cyc_(easy|medium)-[0-9]{1,6}|daily_[0-9]{4}-[0-9]{2}-[0-9]{2})$/)",
+        "$id": {
+          ".write": "auth != null && !root.child('banned').child(auth.uid).exists() && !data.exists() && newData.exists()",
+          ".validate": "newData.hasChildren(['u','t','c'])",
+          "u": {
+            ".validate": "newData.val() === auth.uid"
+          },
+          "t": {
+            ".validate": "newData.val() === now"
+          },
+          "c": {
+            ".validate": "newData.isString() && newData.val().length <= 4000 && newData.val().matches(/^[0-9a-z.,]+$/)"
           },
           "$other": {
             ".validate": false

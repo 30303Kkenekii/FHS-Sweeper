@@ -26,6 +26,7 @@ window.novaKit = function (gameTitle) {
 
   // ===== the theme you picked in Sweepverse or on the Nova page =====
   const th = load("msThemeCss", null);
+  if (th && typeof th.edge === "string" && typeof th.shade === "string") [th.edge, th.shade] = NOVA_SHARE.bevel(th.panel, th.edge, th.shade, th.text);
   if (th) for (const k of ["bg", "panel", "text", "edge", "shade", "accent", "hid", "open"]) if (typeof th[k] === "string") document.documentElement.style.setProperty("--" + k, th[k]);
   const dark = !!(th && th.dark);
   function themeFx() {
