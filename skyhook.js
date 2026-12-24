@@ -45,7 +45,7 @@ const CARDS = [
   { n: "Bowling ball", d: "Heavy. Very heavy.", k: "ball", bg: 1.55, b: .38 },
   { n: "Rainbow ball", d: "Every basket is worth 2.", k: "x2", x2: 1 },
 ];
-const SCENES = 5; // 0 rooftop, 1 beach, 2 gym, 3 snow, 4 moon base (sc above: a modifier's own court)
+const SCENES = 11; // 0 rooftop, 1 beach, 2 gym, 3 snow, 4 moon base, 5 neon alley, 6 subway, 7 canyon, 8 pirate ship, 9 volcano, 10 temple (sc above: a modifier's own court)
 
 // The whole game state is one array of numbers, so saving and rewinding it is a plain copy.
 const F = 0, PH = 1, T = 2, S0 = 3, S1 = 4, CARD = 5, RNG = 6, PLAY = 7, LAST = 8, WINNER = 9, PTS = 10, HOW = 11, // PH: 0 tip-off, 1 play, 2 point scored, 3 over
@@ -411,7 +411,7 @@ class Match {
 }
 // ranked online: turns the raw presses into the same list on every screen. A press counts at the frame it was made, but never more
 // than LATE frames before the server got it, so nobody can rewrite the past.
-const LATE = 60, VER = 10; // VER goes up whenever the rules of the game change: two people on different versions can't play each other
+const LATE = 60, VER = 11; // VER goes up whenever the rules of the game change: two people on different versions can't play each other
 function clean(list, t0) { // list: [{f, d, t}] in the order they were sent
   const out = []; let last = -1, was = 0;
   for (const m of list) {
