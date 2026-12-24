@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="nova-build" content="84cb138ee62b">
+<meta name="nova-build" content="da8f81294667">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <title>Sweepverse</title>
 <meta name="description" content="Nova: one account for every game, starting with Sweepverse, the giant Minesweeper board that everyone digs together.">
@@ -245,22 +245,24 @@ body.lq .hub-logo svg{animation:none}
 .hub-game:focus-visible{outline:3px solid #f59e0b;outline-offset:3px}
 /* Every card is alive. Idle: one slow, small loop that never stops. Pointing at it (.play, set by the script at "pointing at a card"): the game plays its move
    over and over. Both start and end every loop in the resting pose, and the script lets the last loop finish, so nothing ever jumps. */
-.hg-art .t,.hg-art .f,.hg-art .f-i,.hg-art .ln,.hg-art .sc,.hg-art .yo,.hg-art .p,.hg-art .ro-i,.hg-art .bl-i,.hg-art .nt{transform-box:fill-box;transform-origin:center}
+.hg-art .t,.hg-art .f,.hg-art .f-i,.hg-art .ln,.hg-art .sc,.hg-art .yo,.hg-art .ro-i,.hg-art .bl-i,.hg-art .nt{transform-box:fill-box;transform-origin:center}
 .hg-art .f,.hg-art .f-i,.hg-art .bl-i{transform-origin:50% 100%}.hg-art .ln,.hg-art .nt{transform-origin:50% 0}
-.hg-art .ln,.hg-art .sc,.hg-art .yo,.hg-art .p{opacity:0}
+.hg-art .ln,.hg-art .sc,.hg-art .yo{opacity:0}
 .hg-art .pn{transform-box:view-box;transform-origin:0 0;transform:translate(118px,26px) rotate(38deg)}
 .hg-art .bl-x{transform:translateX(62px)}.hg-art .bl-y{transform:translateY(91px)}
 .hg-art .t{animation:i-tile 7s var(--ease-io) calc(var(--d) * 6) infinite}
 .hg-art .f-i{animation:i-flag 3.6s ease-in-out infinite alternate}
 .hg-art .pn-i{animation:i-pen 4.2s ease-in-out infinite alternate}
-.hg-art .ro-i{animation:i-roll 5s ease-in-out infinite alternate}
+.hg-art :is(.ro-i,.pr-i){animation:i-roll 5s ease-in-out infinite alternate}.hg-art .pb-i{animation:i-lift 5s ease-in-out infinite alternate}
+/* the paint: .pr (cut off at the roller) moves with the roller and .pb inside it moves back by exactly as much, so the picture stands still and its edge is always under the roller */
 .hg-art .bl-r{transform-box:view-box;transform-origin:0 0}
 .hg-art .bl-i{animation:i-ball 3.4s ease-in-out infinite}
 .hg-art .cl{animation:i-cloud 26s linear infinite alternate}
 @keyframes i-tile{0%,78%,100%{transform:none}88%{transform:scale(.86)}}
 @keyframes i-flag{from{transform:skewY(-5deg) rotate(-3deg)}to{transform:skewY(5deg) rotate(5deg)}}
 @keyframes i-pen{from{transform:translate(-3px,-3px) rotate(-3deg)}to{transform:translate(4px,5px) rotate(4deg)}}
-@keyframes i-roll{from{transform:translateY(-3px)}to{transform:translateY(9px)}}
+@keyframes i-roll{from{transform:translateY(-3px)}to{transform:translateY(6px)}}
+@keyframes i-lift{from{transform:translateY(3px)}to{transform:translateY(-6px)}}
 @keyframes i-ball{0%,58%,100%{transform:none}64%{transform:scale(1.08,.9)}78%{transform:translateY(-13px);animation-timing-function:cubic-bezier(.6,0,.8,.4)}92%{transform:scale(1.06,.93)}}
 @keyframes i-cloud{from{transform:translateX(-24px)}to{transform:translateX(74px)}}
 /* active: dig and flag, draw a box, paint the picture, shoot */
@@ -268,7 +270,7 @@ body.lq .hub-logo svg{animation:none}
 .play .f{animation:a-flag 3.2s var(--ease-out) infinite}
 .play .ln{animation:a-line 3.6s var(--ease-io) infinite}.play .pn{animation:a-pen 3.6s var(--ease-io) infinite}
 .play .sc{animation:a-pop 3.6s var(--ease-out) infinite}.play .yo{animation:a-pop2 3.6s var(--ease-out) infinite}
-.play .p{animation:a-paint 3.2s var(--ease-out) var(--d) infinite}.play .po{animation:a-wipe 3.2s linear calc(375ms - var(--d)) infinite}.play .ro{animation:a-roll 3.2s var(--ease-io) infinite}
+.play :is(.ro,.pr){animation:a-roll 3.2s var(--ease-io) infinite}.play .pb{animation:a-lift 3.2s var(--ease-io) infinite}
 .play .bl-x{animation:a-x 2.4s linear infinite}.play .bl-y{animation:a-y 2.4s linear infinite}.play .bl-r{animation:a-spin 2.4s linear infinite}.play .nt{animation:a-net 2.4s var(--ease-out) infinite}
 .play .bl-i{animation-play-state:paused}
 @keyframes a-tile{0%,10%{opacity:1;transform:none}20%,70%{opacity:0;transform:scale(.7)}80%,100%{opacity:1;transform:none}}
@@ -277,9 +279,8 @@ body.lq .hub-logo svg{animation:none}
 @keyframes a-pen{0%,6%{transform:translate(118px,26px) rotate(38deg)}14%{transform:translate(101px,32px) rotate(38deg)}30%{transform:translate(101px,88px) rotate(38deg)}33%{transform:translate(52px,48px) rotate(30deg)}37%{transform:translate(90px,52px) rotate(44deg)}41%{transform:translate(52px,62px) rotate(30deg)}45%{transform:translate(90px,68px) rotate(44deg)}49%{transform:translate(52px,82px) rotate(30deg)}66%,100%{transform:translate(118px,26px) rotate(38deg)}}
 @keyframes a-pop{0%,32%{opacity:0;transform:scale(.8)}46%,86%{opacity:1;transform:none}94%,100%{opacity:0;transform:none}}
 @keyframes a-pop2{0%,48%{opacity:0;transform:scale(.7)}55%{opacity:1;transform:scale(1.12)}60%,86%{opacity:1;transform:none}94%,100%{opacity:0;transform:none}}
-@keyframes a-paint{0%,13%{opacity:0;transform:translateY(-6px)}23%,88%{opacity:1;transform:none}88.5%,100%{opacity:0;transform:none}}
-@keyframes a-wipe{0%{opacity:0}1%,70%{opacity:1}76%,100%{opacity:0}} /* the roller goes back up, so the bottom row comes off first */
-@keyframes a-roll{0%,12%{transform:none}37%,58%{transform:translateY(46px)}84%,100%{transform:none}}
+@keyframes a-roll{0%,8%{transform:none}40%,56%{transform:translateY(57px)}90%,100%{transform:none}}
+@keyframes a-lift{0%,8%{transform:none}40%,56%{transform:translateY(-57px)}90%,100%{transform:none}}
 @keyframes a-x{0%,6%{transform:translateX(62px)}34%,58%{transform:translateX(172px)}96%,100%{transform:translateX(62px)}}
 @keyframes a-y{0%,6%{transform:translateY(91px);animation-timing-function:cubic-bezier(.2,.6,.4,1)}20%{transform:translateY(12px);animation-timing-function:cubic-bezier(.6,0,.8,.4)}43%{transform:translateY(91px);animation-timing-function:cubic-bezier(.2,.6,.4,1)}49%{transform:translateY(74px);animation-timing-function:cubic-bezier(.6,0,.8,.4)}55%,100%{transform:translateY(91px)}}
 @keyframes a-spin{0%,6%{transform:none}34%,58%{transform:rotate(-300deg)}96%,100%{transform:rotate(-360deg)}}
@@ -1231,7 +1232,7 @@ body.lq #rush-glow{animation:none!important}
     <div id="hub-games">
       <button class="hub-game" id="hub-ms"><svg class="hg-art" viewBox="0 0 210 120" preserveAspectRatio="xMaxYMid slice" aria-hidden="true"><rect width="210" height="120" fill="#bdbdbd"/><path d="M0 30H210M0 60H210M0 90H210M30 0V120M60 0V120M90 0V120M120 0V120M150 0V120M180 0V120" stroke="#8c8c8c" stroke-width="1.5"/><text x="45" y="23" fill="#0000ff">1</text><text x="105" y="23" fill="#0000ff">1</text><text x="195" y="23" fill="#0000ff">1</text><text x="15" y="53" fill="#0000ff">1</text><text x="45" y="53" fill="#007b00">2</text><text x="75" y="53" fill="#0000ff">1</text><text x="105" y="53" fill="#0000ff">1</text><text x="165" y="53" fill="#0000ff">1</text><text x="195" y="53" fill="#007b00">2</text><text x="45" y="83" fill="#0000ff">1</text><text x="165" y="83" fill="#0000ff">1</text><text x="15" y="113" fill="#0000ff">1</text><text x="45" y="113" fill="#0000ff">1</text><text x="165" y="113" fill="#0000ff">1</text><text x="195" y="113" fill="#0000ff">1</text><path fill="#fff" d="M0 60h30l-4 4h-22v22l-4 4z"/><path fill="#808080" d="M30 60v30h-30l4-4h22v-22z"/><path fill="#c6c6c6" d="M4 64h22v22h-22z"/><path fill="#fff" d="M60 0h30l-4 4h-22v22l-4 4z"/><path fill="#808080" d="M90 0v30h-30l4-4h22v-22z"/><path fill="#c6c6c6" d="M64 4h22v22h-22z"/><g class="t" style="--d:90ms"><path fill="#fff" d="M90 0h30l-4 4h-22v22l-4 4z"/><path fill="#808080" d="M120 0v30h-30l4-4h22v-22z"/><path fill="#c6c6c6" d="M94 4h22v22h-22z"/></g><g class="t" style="--d:45ms"><path fill="#fff" d="M90 30h30l-4 4h-22v22l-4 4z"/><path fill="#808080" d="M120 30v30h-30l4-4h22v-22z"/><path fill="#c6c6c6" d="M94 34h22v22h-22z"/></g><g class="t" style="--d:0ms"><path fill="#fff" d="M90 60h30l-4 4h-22v22l-4 4z"/><path fill="#808080" d="M120 60v30h-30l4-4h22v-22z"/><path fill="#c6c6c6" d="M94 64h22v22h-22z"/></g><g class="t" style="--d:135ms"><path fill="#fff" d="M120 0h30l-4 4h-22v22l-4 4z"/><path fill="#808080" d="M150 0v30h-30l4-4h22v-22z"/><path fill="#c6c6c6" d="M124 4h22v22h-22z"/></g><g class="t" style="--d:90ms"><path fill="#fff" d="M120 30h30l-4 4h-22v22l-4 4z"/><path fill="#808080" d="M150 30v30h-30l4-4h22v-22z"/><path fill="#c6c6c6" d="M124 34h22v22h-22z"/></g><g class="t" style="--d:45ms"><path fill="#fff" d="M120 60h30l-4 4h-22v22l-4 4z"/><path fill="#808080" d="M150 60v30h-30l4-4h22v-22z"/><path fill="#c6c6c6" d="M124 64h22v22h-22z"/></g><g class="t" style="--d:180ms"><path fill="#fff" d="M150 0h30l-4 4h-22v22l-4 4z"/><path fill="#808080" d="M180 0v30h-30l4-4h22v-22z"/><path fill="#c6c6c6" d="M154 4h22v22h-22z"/></g><g class="t" style="--d:135ms"><path fill="#fff" d="M150 30h30l-4 4h-22v22l-4 4z"/><path fill="#808080" d="M180 30v30h-30l4-4h22v-22z"/><path fill="#c6c6c6" d="M154 34h22v22h-22z"/></g><g class="t" style="--d:90ms"><path fill="#fff" d="M150 60h30l-4 4h-22v22l-4 4z"/><path fill="#808080" d="M180 60v30h-30l4-4h22v-22z"/><path fill="#c6c6c6" d="M154 64h22v22h-22z"/></g><g class="t" style="--d:225ms"><path fill="#fff" d="M180 0h30l-4 4h-22v22l-4 4z"/><path fill="#808080" d="M210 0v30h-30l4-4h22v-22z"/><path fill="#c6c6c6" d="M184 4h22v22h-22z"/></g><g class="t" style="--d:180ms"><path fill="#fff" d="M180 30h30l-4 4h-22v22l-4 4z"/><path fill="#808080" d="M210 30v30h-30l4-4h22v-22z"/><path fill="#c6c6c6" d="M184 34h22v22h-22z"/></g><path fill="#fff" d="M180 60h30l-4 4h-22v22l-4 4z"/><path fill="#808080" d="M210 60v30h-30l4-4h22v-22z"/><path fill="#c6c6c6" d="M184 64h22v22h-22z"/><path fill="#111" d="M68 22h14v3h-14zM74 6h2.4v17h-2.4z"/><path fill="#e11d1d" d="M76 5v10l-10-5z"/><path fill="#111" d="M8 82h14v3h-14zM14 66h2.4v17h-2.4z"/><path fill="#e11d1d" d="M16 65v10l-10-5z"/><g class="f"><g class="f-i"><path fill="#111" d="M188 82h14v3h-14zM194 66h2.4v17h-2.4z"/><path fill="#e11d1d" d="M196 65v10l-10-5z"/></g></g></svg><span class="hg-t"><b>Sweepverse</b><span class="hg-live" id="hl-ms"></span><span class="hg-modes">Easy · Medium · Hard · Daily · Ability · Duels · Arcade</span></span><span class="hg-go" aria-hidden="true">▶</span></button>
       <button class="hub-game" id="hub-bx"><svg class="hg-art" viewBox="0 0 200 120" preserveAspectRatio="xMaxYMid meet" aria-hidden="true"><g fill="none" stroke-width="6" stroke-linecap="round"><path stroke="#2563eb" d="M42 31C60 29 80 32 98 30M40 32C42 50 39 70 41 88M102 91C120 89 140 92 158 90"/><path stroke="#dc2626" d="M42 90C60 92 80 88 98 90M160 32C158 50 161 70 159 88"/><path class="ln" stroke="#2563eb" d="M100 32C102 50 98 70 100 88"/></g><g class="sc" fill="none" stroke="#2563eb" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path opacity=".5" d="M50 46L88 40L51 57L89 51L50 68L90 62L51 80L89 74"/></g><text class="yo" x="70" y="74">N</text><g fill="#22304a"><circle cx="40" cy="30" r="5.5"/><circle cx="100" cy="30" r="5.5"/><circle cx="160" cy="30" r="5.5"/><circle cx="40" cy="90" r="5.5"/><circle cx="100" cy="90" r="5.5"/><circle cx="160" cy="90" r="5.5"/></g><g class="pn"><g class="pn-i"><path d="M0 0L-4-9H4Z" fill="#22304a"/><path d="M-4-9L-7-19H7L4-9Z" fill="#e8edf5" stroke="#22304a" stroke-width="1.6"/><rect x="-7" y="-52" width="14" height="33" rx="2" fill="#2563eb" stroke="#22304a" stroke-width="1.6"/></g></g></svg><span class="hg-t"><b>Boxed In</b><span class="hg-live" id="hl-bx"></span><span class="hg-modes">Ranked 1v1 · Bots · Bronze to Nova</span></span><span class="hg-go" aria-hidden="true">▶</span></button>
-      <button class="hub-game" id="hub-gp"><svg class="hg-art" viewBox="0 0 190 120" preserveAspectRatio="xMaxYMid meet" aria-hidden="true"><rect x="66" y="6" width="108" height="108" fill="#f3f5f8"/><path d="M70 10V110M70 10H170M80 10V110M70 20H170M90 10V110M70 30H170M100 10V110M70 40H170M110 10V110M70 50H170M120 10V110M70 60H170M130 10V110M70 70H170M140 10V110M70 80H170M150 10V110M70 90H170M160 10V110M70 100H170M170 10V110M70 110H170" stroke="#c9d3e2" stroke-width=".8"/><g fill="#ff6f91"><rect x="70" y="10" width="10.3" height="10.3"/><rect x="160" y="10" width="10.3" height="10.3"/></g><g fill="#ff6f91"><rect x="70" y="20" width="10.3" height="10.3"/><rect x="80" y="20" width="10.3" height="10.3"/><rect x="150" y="20" width="10.3" height="10.3"/><rect x="160" y="20" width="10.3" height="10.3"/></g><g fill="#ff6f91"><rect x="70" y="30" width="10.3" height="10.3"/><rect x="80" y="30" width="10.3" height="10.3"/><rect x="90" y="30" width="10.3" height="10.3"/><rect x="100" y="30" width="10.3" height="10.3"/><rect x="110" y="30" width="10.3" height="10.3"/><rect x="120" y="30" width="10.3" height="10.3"/><rect x="130" y="30" width="10.3" height="10.3"/><rect x="140" y="30" width="10.3" height="10.3"/><rect x="150" y="30" width="10.3" height="10.3"/><rect x="160" y="30" width="10.3" height="10.3"/></g><g fill="#ff6f91"><rect x="70" y="40" width="10.3" height="10.3"/><rect x="80" y="40" width="10.3" height="10.3"/><rect x="90" y="40" width="10.3" height="10.3"/><rect x="100" y="40" width="10.3" height="10.3"/><rect x="110" y="40" width="10.3" height="10.3"/><rect x="120" y="40" width="10.3" height="10.3"/><rect x="130" y="40" width="10.3" height="10.3"/><rect x="140" y="40" width="10.3" height="10.3"/><rect x="150" y="40" width="10.3" height="10.3"/><rect x="160" y="40" width="10.3" height="10.3"/></g><g class="po" style="--d:0ms"><g fill="#ff6f91" class="p"><rect x="70" y="50" width="10.3" height="10.3"/><rect x="80" y="50" width="10.3" height="10.3"/><rect x="100" y="50" width="10.3" height="10.3"/><rect x="110" y="50" width="10.3" height="10.3"/><rect x="120" y="50" width="10.3" height="10.3"/><rect x="130" y="50" width="10.3" height="10.3"/><rect x="150" y="50" width="10.3" height="10.3"/><rect x="160" y="50" width="10.3" height="10.3"/></g></g><g class="po" style="--d:75ms"><g fill="#ff6f91" class="p"><rect x="70" y="60" width="10.3" height="10.3"/><rect x="80" y="60" width="10.3" height="10.3"/><rect x="100" y="60" width="10.3" height="10.3"/><rect x="110" y="60" width="10.3" height="10.3"/><rect x="120" y="60" width="10.3" height="10.3"/><rect x="130" y="60" width="10.3" height="10.3"/><rect x="150" y="60" width="10.3" height="10.3"/><rect x="160" y="60" width="10.3" height="10.3"/></g></g><g class="po" style="--d:150ms"><g fill="#ff6f91" class="p"><rect x="70" y="70" width="10.3" height="10.3"/><rect x="80" y="70" width="10.3" height="10.3"/><rect x="90" y="70" width="10.3" height="10.3"/><rect x="100" y="70" width="10.3" height="10.3"/><rect x="130" y="70" width="10.3" height="10.3"/><rect x="140" y="70" width="10.3" height="10.3"/><rect x="150" y="70" width="10.3" height="10.3"/><rect x="160" y="70" width="10.3" height="10.3"/></g></g><g class="po" style="--d:225ms"><g fill="#ff6f91" class="p"><rect x="70" y="80" width="10.3" height="10.3"/><rect x="80" y="80" width="10.3" height="10.3"/><rect x="90" y="80" width="10.3" height="10.3"/><rect x="100" y="80" width="10.3" height="10.3"/><rect x="110" y="80" width="10.3" height="10.3"/><rect x="120" y="80" width="10.3" height="10.3"/><rect x="130" y="80" width="10.3" height="10.3"/><rect x="140" y="80" width="10.3" height="10.3"/><rect x="150" y="80" width="10.3" height="10.3"/><rect x="160" y="80" width="10.3" height="10.3"/></g></g><g class="po" style="--d:300ms"><g fill="#ff6f91" class="p"><rect x="80" y="90" width="10.3" height="10.3"/><rect x="90" y="90" width="10.3" height="10.3"/><rect x="100" y="90" width="10.3" height="10.3"/><rect x="130" y="90" width="10.3" height="10.3"/><rect x="140" y="90" width="10.3" height="10.3"/><rect x="150" y="90" width="10.3" height="10.3"/></g></g><g class="po" style="--d:375ms"><g fill="#ff6f91" class="p"><rect x="90" y="100" width="10.3" height="10.3"/><rect x="100" y="100" width="10.3" height="10.3"/><rect x="110" y="100" width="10.3" height="10.3"/><rect x="120" y="100" width="10.3" height="10.3"/><rect x="130" y="100" width="10.3" height="10.3"/><rect x="140" y="100" width="10.3" height="10.3"/></g></g><g class="ro"><g class="ro-i"><path d="M120 62V96" stroke="#dfe5ee" stroke-width="5"/><rect x="92" y="48" width="56" height="15" rx="6" fill="#ff6f91"/><rect x="92" y="48" width="56" height="5" rx="2.5" fill="#fff5"/></g></g></svg><span class="hg-t"><b>Gridpaint</b><span class="hg-live" id="hl-gp"></span><span class="hg-modes">Shared mural · Daily picture · Quick puzzles</span></span><span class="hg-go" aria-hidden="true">▶</span></button>
+      <button class="hub-game" id="hub-gp"><svg class="hg-art" viewBox="0 0 190 120" preserveAspectRatio="xMaxYMid meet" aria-hidden="true"><rect x="66" y="6" width="108" height="108" fill="#f3f5f8"/><path d="M70 10V110M70 10H170M80 10V110M70 20H170M90 10V110M70 30H170M100 10V110M70 40H170M110 10V110M70 50H170M120 10V110M70 60H170M130 10V110M70 70H170M140 10V110M70 80H170M150 10V110M70 90H170M160 10V110M70 100H170M170 10V110M70 110H170" stroke="#c9d3e2" stroke-width=".8"/><g fill="#ff6f91"><rect x="70" y="10" width="10.3" height="10.3"/><rect x="160" y="10" width="10.3" height="10.3"/></g><g fill="#ff6f91"><rect x="70" y="20" width="10.3" height="10.3"/><rect x="80" y="20" width="10.3" height="10.3"/><rect x="150" y="20" width="10.3" height="10.3"/><rect x="160" y="20" width="10.3" height="10.3"/></g><g fill="#ff6f91"><rect x="70" y="30" width="10.3" height="10.3"/><rect x="80" y="30" width="10.3" height="10.3"/><rect x="90" y="30" width="10.3" height="10.3"/><rect x="100" y="30" width="10.3" height="10.3"/><rect x="110" y="30" width="10.3" height="10.3"/><rect x="120" y="30" width="10.3" height="10.3"/><rect x="130" y="30" width="10.3" height="10.3"/><rect x="140" y="30" width="10.3" height="10.3"/><rect x="150" y="30" width="10.3" height="10.3"/><rect x="160" y="30" width="10.3" height="10.3"/></g><g fill="#ff6f91"><rect x="70" y="40" width="10.3" height="10.3"/><rect x="80" y="40" width="10.3" height="10.3"/><rect x="90" y="40" width="10.3" height="10.3"/><rect x="100" y="40" width="10.3" height="10.3"/><rect x="110" y="40" width="10.3" height="10.3"/><rect x="120" y="40" width="10.3" height="10.3"/><rect x="130" y="40" width="10.3" height="10.3"/><rect x="140" y="40" width="10.3" height="10.3"/><rect x="150" y="40" width="10.3" height="10.3"/><rect x="160" y="40" width="10.3" height="10.3"/></g><clipPath id="gp-cut"><rect x="60" y="-70" width="120" height="126"/></clipPath><g class="pr"><g class="pr-i" clip-path="url(#gp-cut)"><g class="pb-i"><g class="pb" fill="#ff6f91"><rect x="70" y="50" width="10.3" height="10.3"/><rect x="80" y="50" width="10.3" height="10.3"/><rect x="100" y="50" width="10.3" height="10.3"/><rect x="110" y="50" width="10.3" height="10.3"/><rect x="120" y="50" width="10.3" height="10.3"/><rect x="130" y="50" width="10.3" height="10.3"/><rect x="150" y="50" width="10.3" height="10.3"/><rect x="160" y="50" width="10.3" height="10.3"/><rect x="70" y="60" width="10.3" height="10.3"/><rect x="80" y="60" width="10.3" height="10.3"/><rect x="100" y="60" width="10.3" height="10.3"/><rect x="110" y="60" width="10.3" height="10.3"/><rect x="120" y="60" width="10.3" height="10.3"/><rect x="130" y="60" width="10.3" height="10.3"/><rect x="150" y="60" width="10.3" height="10.3"/><rect x="160" y="60" width="10.3" height="10.3"/><rect x="70" y="70" width="10.3" height="10.3"/><rect x="80" y="70" width="10.3" height="10.3"/><rect x="90" y="70" width="10.3" height="10.3"/><rect x="100" y="70" width="10.3" height="10.3"/><rect x="130" y="70" width="10.3" height="10.3"/><rect x="140" y="70" width="10.3" height="10.3"/><rect x="150" y="70" width="10.3" height="10.3"/><rect x="160" y="70" width="10.3" height="10.3"/><rect x="70" y="80" width="10.3" height="10.3"/><rect x="80" y="80" width="10.3" height="10.3"/><rect x="90" y="80" width="10.3" height="10.3"/><rect x="100" y="80" width="10.3" height="10.3"/><rect x="110" y="80" width="10.3" height="10.3"/><rect x="120" y="80" width="10.3" height="10.3"/><rect x="130" y="80" width="10.3" height="10.3"/><rect x="140" y="80" width="10.3" height="10.3"/><rect x="150" y="80" width="10.3" height="10.3"/><rect x="160" y="80" width="10.3" height="10.3"/><rect x="80" y="90" width="10.3" height="10.3"/><rect x="90" y="90" width="10.3" height="10.3"/><rect x="100" y="90" width="10.3" height="10.3"/><rect x="130" y="90" width="10.3" height="10.3"/><rect x="140" y="90" width="10.3" height="10.3"/><rect x="150" y="90" width="10.3" height="10.3"/><rect x="90" y="100" width="10.3" height="10.3"/><rect x="100" y="100" width="10.3" height="10.3"/><rect x="110" y="100" width="10.3" height="10.3"/><rect x="120" y="100" width="10.3" height="10.3"/><rect x="130" y="100" width="10.3" height="10.3"/><rect x="140" y="100" width="10.3" height="10.3"/></g></g></g></g><g class="ro"><g class="ro-i"><path d="M120 62V96" stroke="#dfe5ee" stroke-width="5"/><rect x="66" y="49" width="108" height="14" rx="5" fill="#e8567c"/><rect x="66" y="49" width="108" height="5" rx="2.5" fill="#fff5"/></g></g></svg><span class="hg-t"><b>Gridpaint</b><span class="hg-live" id="hl-gp"></span><span class="hg-modes">Shared mural · Daily picture · Quick puzzles</span></span><span class="hg-go" aria-hidden="true">▶</span></button>
       <button class="hub-game" id="hub-sk"><svg class="hg-art" viewBox="-10 0 290 120" preserveAspectRatio="xMaxYMax slice" aria-hidden="true"><g class="cl" fill="#ffd9b8" opacity=".5"><path d="M30 30h54a7 7 0 0 0 0-14H70a12 12 0 0 0-23-3 9 9 0 0 0-14 6 6 6 0 0 0-3 11z"/><path d="M130 20h36a5 5 0 0 0 0-10h-8a9 9 0 0 0-17-2 7 7 0 0 0-10 5 4 4 0 0 0-1 7z" opacity=".7"/></g><path fill="#3d2a55" d="M-10 120V84h10V70h22V48h26v30h18V58h30v32h16V64h28v26h20V52h26v36h34v-24h26v18h34v38z"/><path fill="#2f7d80" d="M-10 104h290v16H-10z"/><path d="M212 104V34" stroke="#1b1626" stroke-width="9"/><rect x="194" y="8" width="9" height="50" rx="2" fill="#fbf7ee" stroke="#1b1626" stroke-width="3"/><path d="M152 47h42" stroke="#1b1626" stroke-width="8" stroke-linecap="round"/><path d="M152 47h42" stroke="#f2542d" stroke-width="4.5" stroke-linecap="round"/><g class="bl-x"><g class="bl-y"><g class="bl-i"><g class="bl-r"><circle r="12" fill="#f08a3c" stroke="#1b1626" stroke-width="3"/><path d="M-12 0H12M0-12V12M-8-9Q-2 0-8 9M8-9Q2 0 8 9" fill="none" stroke="#7a3410" stroke-width="2"/></g></g></g></g><path class="nt" d="M154 49l5 26M166 49l-1 26M178 49l1 26M190 49l-5 26M155 57h34M158 67h28" stroke="#fffdf6" stroke-width="2.2" fill="none"/><path d="M152 47h38" stroke="#f2542d" stroke-width="4.5" stroke-linecap="round"/></svg><span class="hg-t"><b>Skyhook</b><span class="hg-live" id="hl-sk"></span><span class="hg-modes">Ranked 1v1 · Bots · Same computer · 2v2</span></span><span class="hg-go" aria-hidden="true">▶</span></button>
     </div>
     <section class="panel hub-side">
@@ -1258,8 +1259,8 @@ body.lq #rush-glow{animation:none!important}
   <p><small>Squares: points equal to the number (min 1)<br>Open 25+ at once: +20 · 100+: +75<br>Correct flag: +5, x1.5 / x2 / x3 at a 5 / 10 / 25 streak<br>Every 10th flag: +25<br>Wrong flag −5 · Mine −25</small></p>
 </div></div>
 
-<script src="shared.js?b=84cb138ee62b"></script>
-<script src="lapse.js?b=84cb138ee62b"></script>
+<script src="shared.js?b=da8f81294667"></script>
+<script src="lapse.js?b=da8f81294667"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
@@ -1641,7 +1642,7 @@ setTimeout(() => { ready = true; }, 2500);
 let mouseScr = null, lastAct = null, lastFrame = 0, lastHud = 0, tween = null, hoverKey = "", pressKey = "";
 let glide = null, zoomGoal = null, hs = null, track = null; // drag glide, smooth wheel zoom, sliding hover block
 let queued = false; // must be declared before saved squares load
-let overview = null; // small picture of the whole board, used when zoomed out
+let overview = null, flat = null; // the whole board as a picture, used when zoomed out: with detail, and one plain pixel per square for very far out
 let zoom = 34, camX = MID + .5, camY = MID + .5, joined = false;
 
 function load(k, fallback) { try { return JSON.parse(localStorage.getItem(k)) ?? fallback; } catch (e) { return fallback; } }
@@ -4765,7 +4766,7 @@ function tlFlush() {
   for (const c of out) at.push({ u: myId, t: firebase.database.ServerValue.TIMESTAMP, c }).catch(() => {}); // only the timelapse misses out if this fails
 }
 addEventListener("pagehide", () => { try { tlFlush(); } catch (e) {} });
-const TL_COLORS = ["#4f8ef7", "#f2a33a", "#43b581", "#e0609a", "#9b7bea", "#2bb7c4", "#d9c13b", "#e06a4a", "#7aa63c", "#b08968"];
+const tlOwn = {}; // board -> who opened each square, loaded once per visit
 function tlBoards() { // this map, and the ones before it
   const list = [[BOARD, MAP === "hard" ? "Hard" : mapLabel(MAP), SIZE]];
   if (MC_ON) for (let n = MC_N - 1; n >= Math.max(1, MC_N - 8); n--) list.push([mcMap(MAP, n).board, `${MAP[0].toUpperCase() + MAP.slice(1)} #${n}`, SIZE]);
@@ -4780,21 +4781,28 @@ async function tlOpen(board) {
     if (path === BOARD) tlFlush();
     const db = ref && firebase.database(), got = path === BOARD ? cells : new Map(Object.entries((await db.ref(path + "/cells").get()).val() || {}));
     const log = db ? (await db.ref("tl/" + tlKey(path)).orderByKey().limitToLast(TL_LAST).get().catch(() => null)) : null;
-    const N = size * size, val = new Uint8Array(N), when = new Float64Array(N), own = new Uint16Array(N), who = [""], ids = {}, count = [0], timed = [];
-    for (const [k, v] of got) { const [x, y] = k.split("_").map(Number); if (x >= 0 && y >= 0 && x < size && y < size) val[y * size + x] = v === BOOM ? 2 : v >= 10 ? 3 : 1; }
+    const N = size * size, val = new Uint8Array(N), when = new Float64Array(N), own = new Uint16Array(N), flagId = new Int32Array(N), who = [""], ids = {}, tally = [0], timed = [];
+    for (const [k, v] of got) { const [x, y] = k.split("_").map(Number); if (x >= 0 && y >= 0 && x < size && y < size) { const i = y * size + x; val[i] = v === BOOM ? 2 : v >= 10 ? 3 : 1; if (v >= 10) flagId[i] = v - 10; } }
     if (log) log.forEach(d => { // squares that aren't really on the board are ignored
       const e = d.val(); if (!e || typeof e.c !== "string" || typeof e.u !== "string") return;
-      const w = ids[e.u] = ids[e.u] || (who.push(e.u), count.push(0), who.length - 1);
-      for (const run of e.c.split(",")) { const [a, n] = run.split("."), from = parseInt(a, 36), len = n ? parseInt(n, 36) : 1; for (let i = from; i < from + len && i < N; i++) if (val[i] && !when[i]) { when[i] = e.t; own[i] = w; count[w]++; timed.push(i); } }
+      const w = ids[e.u] = ids[e.u] || (who.push(e.u), tally.push(0), who.length - 1);
+      for (const run of e.c.split(",")) { const [a, n] = run.split("."), from = parseInt(a, 36), len = n ? parseInt(n, 36) : 1; for (let i = from; i < from + len && i < N; i++) if (val[i] && !when[i]) { when[i] = e.t; own[i] = w; tally[w]++; timed.push(i); } }
     });
     const before = new Uint8Array(N); for (let i = 0; i < N; i++) before[i] = val[i] && !when[i] ? 1 : 0;
     const order = [...NOVA_SHARE.spread(size, size, before, size >> 1, size >> 1)]; for (const i of timed) order.push(i);
-    const top = who.map((_, w) => w).slice(1).sort((a, c) => count[c] - count[a]), tint = []; top.forEach((w, i) => { tint[w] = i < TL_COLORS.length ? TL_COLORS[i] : "#a7afc2"; });
-    const names = await Promise.all(top.slice(0, 5).map(async w => { let n = path === BOARD && players[who[w]] && players[who[w]].name; if (!n) try { n = (await db.ref(`${path}/players/${who[w]}/name`).get()).val(); } catch (e) {} return n ? String(n).slice(0, 16) : "player"; }));
-    NOVA_SHARE.lapse({ title: "Timelapse: " + label, w: size, h: size, back: "#262b3a", cells: order, time: k => when[order[k]],
-      color: i => val[i] === 2 ? "#a3202f" : val[i] === 3 ? "#ff5a3c" : own[i] ? tint[own[i]] : "#c9cedb",
-      legend: [...names.map((n, i) => [tint[top[i]], `${n} ${count[top[i]].toLocaleString()}`]), ["#ff5a3c", "Flags"], ["#a3202f", "Mines hit"]],
-      note: timed.length === order.length ? "" : timed.length ? "Gray squares are from before digs were recorded (Dec 24, 2026), so their order is a guess. Colors show who dug the rest." : order.length ? "This map was dug before digs were recorded (Dec 24, 2026), so the order is a guess, spreading out from the middle." : "Nothing has been dug here yet.",
+    const old = db && before.some(b => b) ? tlOwn[path] = tlOwn[path] || (await db.ref(path + "/owners").get().catch(() => null))?.val() : null; // from before the log: the board itself still knows who
+    if (old) for (const k in old) { const [x, y] = k.split("_").map(Number), i = y * size + x; if (!before[i] || typeof old[k] !== "string") continue; const w = ids[old[k]] = ids[old[k]] || (who.push(old[k]), tally.push(0), who.length - 1); own[i] = w; tally[w]++; }
+    const top = who.map((_, w) => w).slice(1).sort((a, c) => tally[c] - tally[a]), tint = []; top.forEach((w, i) => { tint[w] = NOVA_SHARE.hue(i); });
+    const mix = c => "#" + [1, 3, 5].map(a => Math.round(parseInt(c.slice(a, a + 2), 16) * .5 + 236 * .5).toString(16).padStart(2, "0")).join(""), dugC = tint.map(c => c && mix(c)), here = path === BOARD, NUMC = ["", "#1d4ed8", "#15803d", "#c81e1e", "#312e81", "#7f1d1d", "#0f766e", "#111111", "#57534e"];
+    const cover = (c, s) => { const b = Math.max(1, Math.round(s * .1)); c.fillStyle = "#4a5270"; c.fillRect(0, 0, s, s); c.fillStyle = "#67708f"; c.fillRect(0, 0, s, b * 2); c.fillRect(0, 0, b * 2, s); c.fillStyle = "#343a50"; c.fillRect(0, s - b, s, b); c.fillRect(s - b, 0, b, s); };
+    NOVA_SHARE.lapse({ title: "Timelapse: " + label, w: size, h: size, back: "#4a5270", grid: "#262b3a", cells: order, time: k => when[order[k]],
+      color: i => val[i] === 2 ? "#a3202f" : val[i] === 3 ? FLAG_COLORS[colorOf(flagId[i])] : own[i] ? dugC[own[i]] : "#d5d8e2",
+      who: i => own[i], flag: i => val[i] === 3, people: who.map((_, w) => w ? { color: tint[w] } : null),
+      name: async w => { let n = here && players[who[w]] && players[who[w]].name; if (!n) n = (await db.ref(`${path}/players/${who[w]}/name`).get()).val(); return n ? String(n).slice(0, 16) : "player"; },
+      glyph: i => val[i] === 3 ? 100 + flagId[i] : val[i] === 2 ? 99 : here ? count(i % size, Math.floor(i / size)) : 0, // numbers only for the board you're on: older ones had other mines
+      sprite: (c, k, s) => { if (k >= 100) { cover(c, s); drawFlag(c, 0, 0, s, k - 100); } else if (k === 99) { c.fillStyle = "#111"; c.beginPath(); c.arc(s / 2, s / 2, s * .27, 0, 7); c.fill(); } else { c.fillStyle = NUMC[k]; c.font = `bold ${s * .72}px "Courier New",monospace`; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(k, s / 2, s / 2 + 1); } }, cover,
+      legend: [["#a3202f", "Mines hit"]],
+      note: timed.length === order.length ? "" : timed.length ? "Squares from before Dec 24, 2026 have no recorded time, so the order of those is a guess." : order.length ? "This map was dug before times were recorded (Dec 24, 2026), so the order is a guess, spreading out from the middle." : "Nothing has been dug here yet.",
       pick: all.length > 1 ? { list: all.map(a => [a[0], a[1]]), now: path, go: tlOpen } : null });
   } catch (e) { console.error(e); toast("Couldn't load the timelapse.", "#ef4444"); }
   b.disabled = false;
@@ -5135,6 +5143,7 @@ function paintHidden(c, px, py, face) {
 }
 function paint(k, v) {
   const [x, y] = k.split("_").map(Number), px = x * DETAIL, py = y * DETAIL, c = overview;
+  flat.fillStyle = v >= 10 ? FLAG_COLORS[colorOf(v - 10)] : v === BOOM ? "#f00" : v ? T.open : x === MID && y === MID ? T.start : flatHid; flat.fillRect(x, y, 1, 1);
   if (!v || v >= 10) {
     paintHidden(c, px, py, (x === MID && y === MID && !v) ? T.start : T.hidden);
     if (v) {
@@ -5158,21 +5167,29 @@ function paint(k, v) {
     c.fillText(n, px + DETAIL / 2, py + DETAIL / 2 + 1);
   }
 }
+let flatHid = "";
+function farHidden() { // covered squares lose their raised edges far out, so push their color a little away from the dug ones
+  const one = document.createElement("canvas").getContext("2d"), at = (c, x) => { one.fillStyle = c; one.fillRect(x, 0, 1, 1); return one.getImageData(x, 0, 1, 1).data; }, h = at(T.hidden, 0), o = at(T.open, 1), sum = c => c[0] + c[1] + c[2], d = sum(h) - sum(o);
+  const k = Math.max(0, 1 - Math.abs(d) / 330) * .3, to = d > 0 ? 255 : 0;
+  return `rgb(${[0, 1, 2].map(i => Math.round(h[i] + (to - h[i]) * k)).join()})`;
+}
 function drawOverview(left, top) {
   if (!overview) {
     const canvas = document.createElement("canvas"), one = document.createElement("canvas");
     canvas.width = canvas.height = SIZE * DETAIL;
     one.width = one.height = DETAIL;
     overview = canvas.getContext("2d");
+    const small = document.createElement("canvas"); small.width = small.height = SIZE; flat = small.getContext("2d"); flatHid = farHidden(); flat.fillStyle = flatHid; flat.fillRect(0, 0, SIZE, SIZE);
     paintHidden(one.getContext("2d"), 0, 0, T.hidden);
     overview.fillStyle = overview.createPattern(one, "repeat");
     overview.fillRect(0, 0, canvas.width, canvas.height);
     paint(MID + "_" + MID, cells.get(MID + "_" + MID));
     cells.forEach((v, k) => paint(k, v));
   }
-  g.imageSmoothingEnabled = true;
-  g.imageSmoothingQuality = "high";
-  g.drawImage(overview.canvas, -left * zoom, -top * zoom, SIZE * zoom, SIZE * zoom);
+  // Squares only a few pixels wide have no room for lines and numbers: shrinking those made wavy patterns, so far out it's plain colors. The detail fades in as you get closer
+  const s = zoom * cvDpr(), near = Math.max(0, Math.min(1, (s - 5) / 2));
+  if (near < 1) { g.save(); g.setTransform(1, 0, 0, 1, 0, 0); NOVA_SHARE.crisp(g, flat.canvas, left, top, s); g.restore(); }
+  if (near) { g.save(); g.globalAlpha = near; g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high"; g.drawImage(overview.canvas, -left * zoom, -top * zoom, SIZE * zoom, SIZE * zoom); g.restore(); }
   g.strokeStyle = "#6366f1"; g.lineWidth = 2; // outline of the whole board
   g.strokeRect(-left * zoom, -top * zoom, SIZE * zoom, SIZE * zoom);
 }
@@ -5381,6 +5398,9 @@ let dBump = 0;
 setInterval(() => { if (document.hidden || (LQ && (dTick ^= 1))) return; if (++dBump % 10 === 0) boardVer++; draw(); }, 500); // a hidden tab has nothing to repaint; Low repaints every second; every few seconds the cached squares are thrown away as a safety net
 
 let down = null, timer = null;
+// Dragging holds on to one spot of the board (down.wx, down.wy) and keeps it under the pointer, also while the wheel is zooming
+function dragGrab(x, y) { down.wx = camX + (x - innerWidth / 2) / zoom; down.wy = camY + (y - innerHeight / 2) / zoom; }
+function dragTo(x, y) { camX = down.wx - (x - innerWidth / 2) / zoom; camY = down.wy - (y - innerHeight / 2) / zoom; }
 function cellAt(e) {
   return [Math.floor(camX + (e.clientX - innerWidth / 2) / zoom),
           Math.floor(camY + (e.clientY - innerHeight / 2) / zoom)];
@@ -5395,7 +5415,7 @@ cv.onpointerdown = e => {
   if (pressKey) draw();
   sendCursor(e.clientX, e.clientY);
   if (audio) audio.resume();
-  down = { x: e.clientX, y: e.clientY, camX, camY, moved: false, used: false };
+  down = { x: e.clientX, y: e.clientY, moved: false, used: false };
   if (e.pointerType === "touch")
     timer = setTimeout(() => { down.used = true; navigator.vibrate?.(30); tapX = e.clientX; tapY = e.clientY; tap(cellAt(e), true); }, 450);
 };
@@ -5410,13 +5430,15 @@ cv.onpointermove = e => {
     else if (k !== whoShown) showWho(x, y, e.clientX, e.clientY);
     return;
   }
+  if (e.pointerType === "mouse" && !e.buttons) { down = track = null; return; } // the button came up somewhere we couldn't see it
   const dx = e.clientX - down.x, dy = e.clientY - down.y;
-  if (Math.hypot(dx, dy) > (e.pointerType === "touch" ? 14 : 8)) { down.moved = true; clearTimeout(timer); if (pressKey) { pressKey = ""; draw(); } }
+  if (Math.hypot(dx, dy) > (e.pointerType === "touch" ? 14 : 8) && !down.moved) { down.moved = true; dragGrab(e.clientX, e.clientY); clearTimeout(timer); if (pressKey) { pressKey = ""; draw(); } }
   if (down.moved) {
     const t = performance.now();
     if (track) { const w = Math.max(1, t - track.t); track.vx = .7 * track.vx + .3 * (e.clientX - track.x) / w; track.vy = .7 * track.vy + .3 * (e.clientY - track.y) / w; track.x = e.clientX; track.y = e.clientY; track.t = t; }
     else track = { x: e.clientX, y: e.clientY, t, vx: 0, vy: 0 };
-    camX = down.camX - dx / zoom; camY = down.camY - dy / zoom; draw();
+    tween = null; if (zoomGoal) { zoomGoal.x = e.clientX; zoomGoal.y = e.clientY; }
+    dragTo(e.clientX, e.clientY); draw();
   }
 };
 cv.onpointerup = e => {
@@ -5440,6 +5462,7 @@ cv.onpointerup = e => {
 cv.onpointercancel = () => { clearTimeout(timer); down = null; if (pressKey) { pressKey = ""; draw(); } };
 cv.onpointerleave = () => { hideWho(); if (hoverKey || pressKey) { hoverKey = pressKey = ""; draw(); } };
 cv.oncontextmenu = e => e.preventDefault();
+cv.addEventListener("mousedown", e => { if (e.button === 1) e.preventDefault(); }); // no browser autoscroll fighting a wheel-button drag
 
 // zoomed out far, a tap zooms in on that spot instead of digging
 function tap([x, y], flag) {
@@ -5717,6 +5740,7 @@ addEventListener("wheel", e => {
   if (!e.ctrlKey && e.target !== cv) return; // let menus scroll
   e.preventDefault();
   const f = Math.exp(-Math.max(-30, Math.min(30, e.deltaY)) * (e.ctrlKey ? .01 : .005));
+  if (down && !down.moved) { down.moved = true; clearTimeout(timer); pressKey = ""; dragGrab(e.clientX, e.clientY); } // zooming with the button held: it's a drag now, not a dig
   if (REDUCE.matches) return zoomAt(f, e.clientX, e.clientY);
   zoomGoal = { z: clampZoom((zoomGoal ? zoomGoal.z : zoom) * f), x: e.clientX, y: e.clientY };
   draw();
@@ -6580,7 +6604,7 @@ function hubLeave() {
 }
 // pointing at a card: its game plays until you leave, and then finishes the move it's in
 document.querySelectorAll(".hub-game").forEach(card => {
-  const last = [...card.querySelectorAll(".t,.f,.ln,.p,.bl-x")].pop(); let leave = false; // .p: the last row starts last, so when it comes around everything is back in place
+  const last = [...card.querySelectorAll(".t,.f,.ln,.ro,.bl-x")].pop(); let leave = false;
   const lead = card.id === "hub-ms" ? [...card.querySelectorAll(".t")].sort((a, b) => parseFloat(b.style.getPropertyValue("--d")) - parseFloat(a.style.getPropertyValue("--d")))[0] : last;
   card.addEventListener("pointerenter", e => { if (e.pointerType !== "mouse") return; leave = false; card.classList.add("play"); });
   card.addEventListener("pointerleave", () => { leave = true; if (REDUCE.matches || LQ) card.classList.remove("play"); });
@@ -7621,7 +7645,7 @@ addEventListener("keydown", e => { if (e.key === "Escape" && !$("prof").hidden) 
 // ===== news =====
 // To post an update: add an entry at the TOP of NEWS for each game that changed, and change NEWS_VERSION to today's date.
 // g: which game it's about (nova, sv, bx, gp or sk; left out = Sweepverse). A day with several games gets a tab for each one.
-const NEWS_VERSION = "2026-12-24-f";
+const NEWS_VERSION = "2026-12-24-g";
 // Every update gets a real name (never "New moves" or "Fixes"): one per day, shown on its tab. Add a line here with each new date.
 const DAY_NAMES = { "Dec 24, 2026": "Full Court", "Dec 22, 2026": "Nova Rising" };
 const NEWS = [
@@ -7637,6 +7661,7 @@ const NEWS = [
     "On phones the camera follows the ball.",
   ] },
   { tab: "Full Court", g: "gp", date: "Dec 24, 2026", title: "Pictures of actual things", items: [
+    "Mural timelapses show the squares and a live graph of who painted the most so far.",
     "BIGGER MURALS: the next ones are up to 40 squares wide, more than twice the wall. A mural that's already being painted stays as it is until it's finished.",
     "50 big pictures to uncover, 24 of them brand new.",
     "On phones the big ones get bigger squares and a Move button (two fingers work too), and the numbers stay on screen while you move around.",
@@ -7648,7 +7673,11 @@ const NEWS = [
   { tab: "Full Court", g: "bx", date: "Dec 24, 2026", title: "Gold stars", items: [
     "Win and your boxes jump one by one, paper scraps fly, and your graded sheet gets up to three gold stars.",
   ] },
-  { tab: "Full Court", g: "sv", date: "Dec 24, 2026", title: "Wins that feel like wins", items: [
+  { tab: "Full Court", g: "sv", date: "Dec 24, 2026", title: "Better timelapses, steadier camera", items: [
+    "TIMELAPSE: you see real tiles now, flags show up in their own colors, and a live graph next to the map shows who dug the most so far. Watch people pass each other as it plays.",
+    "Zoom into a timelapse with the wheel, two fingers or the + button, and drag to move around. Close up you see the numbers and everyone's actual flags.",
+    "Zoomed all the way out, the map is clean instead of covered in wavy lines.",
+    "Fixed the camera jumping when you zoom while dragging. The spot you grabbed stays under your mouse.",
     "Duel wins come with a medal, and duels, dailies, Arcade boards and finished maps all get proper confetti.",
   ] },
   { tab: "Full Court", g: "nova", date: "Dec 24, 2026", title: "The front page plays along", items: [
