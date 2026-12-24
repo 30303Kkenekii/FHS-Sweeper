@@ -2,13 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="nova-build" content="f161611b1468">
+<meta name="nova-build" content="e460a2c635ed">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Cloud Nine · Nova</title>
 <meta name="description" content="Cloud Nine: sudoku in the sky, on Nova. Daily puzzles, fog, and races.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🪁%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="nova.css?b=f161611b1468">
-<link rel="stylesheet" href="play.css?b=f161611b1468">
+<link rel="stylesheet" href="nova.css?b=e460a2c635ed">
+<link rel="stylesheet" href="play.css?b=e460a2c635ed">
 <style>
 @font-face{font-family:"DynaPuff";font-display:swap;src:url(fonts/dynapuff-latin-600-normal.woff2) format("woff2")}
 @font-face{font-family:"Lexend";font-weight:100 900;font-display:swap;src:url(fonts/lexend-latin-wght-normal.woff2) format("woff2")}
@@ -57,7 +57,7 @@ html{background:#8fc7f2}body{background:none;color:var(--text)}
 #hot{position:absolute;right:0;top:-14px;font:400 26px/1 var(--head);color:#fff;-webkit-text-stroke:7px var(--ink);paint-order:stroke fill;pointer-events:none;z-index:3}
 #rush{height:10px;border-radius:99px;background:#1d2b5c33;overflow:hidden;position:absolute;left:0;right:0;bottom:-20px}#rush i{display:block;height:100%;background:#ff5d4a;transform-origin:left}
 .how li{margin:5px 0}.how ul{padding-left:20px;margin:0 0 12px}
-@media (max-width:860px){#home{grid-template-columns:1fr}#game{grid-template-columns:1fr;gap:12px;justify-items:center}#info,#stage,#side{grid-column:1}#info{width:100%}#stage{--sz:min(calc(100vw - 30px),calc(100vh - 330px),620px)}#side{width:min(100%,620px)}#pad{grid-template-columns:repeat(var(--n),1fr);gap:4px}#pad button{min-height:54px;font-size:25px;border-radius:9px}#tools{grid-template-columns:repeat(5,1fr);gap:5px}#t-auto{grid-column:auto}#tools button{font-size:13px;padding:6px 4px}.foe{grid-template-columns:44px 1fr}.foe .mini{width:44px;height:44px}#foes.many{grid-template-columns:1fr 1fr}}
+@media (max-width:860px){#stage:has(#rush:not([hidden])){margin-bottom:14px}#home{grid-template-columns:1fr}#game{grid-template-columns:1fr;gap:12px;justify-items:center}#info,#stage,#side{grid-column:1}#info{width:100%}#stage{--sz:min(calc(100vw - 30px),calc(100vh - 330px),620px)}#side{width:min(100%,620px)}#pad{grid-template-columns:repeat(var(--n),1fr);gap:4px}#pad button{min-height:54px;font-size:25px;border-radius:9px}#tools{grid-template-columns:repeat(5,1fr);gap:5px}#t-auto{grid-column:auto}#tools button{font-size:13px;padding:6px 4px}.foe{grid-template-columns:44px 1fr}.foe .mini{width:44px;height:44px}#foes.many{grid-template-columns:1fr 1fr}}
 @media (max-width:460px){.modes>button{font-size:20px;min-height:92px}.modes>button{min-height:122px}.modes>button:not(.wide) .pc{transform:scale(.8);transform-origin:100% 0}.modes>button.wide{font-size:26px}.modes>button.wide .pc{width:116px}#info b{font-size:17px}}
 @media (prefers-reduced-motion:reduce){.pf2{transition:opacity 200ms}.pf2.off{transform:none}.bx .pf{transition:none}}
 </style>
@@ -102,12 +102,12 @@ html{background:#8fc7f2}body{background:none;color:var(--text)}
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
-<script src="shared.js?b=f161611b1468"></script>
-<script src="nova.js?b=f161611b1468"></script>
-<script src="party.js?b=f161611b1468"></script>
-<script src="race.js?b=f161611b1468"></script>
-<script src="kites.js?b=f161611b1468"></script>
-<script src="cloudnine.js?b=f161611b1468"></script>
+<script src="shared.js?b=e460a2c635ed"></script>
+<script src="nova.js?b=e460a2c635ed"></script>
+<script src="party.js?b=e460a2c635ed"></script>
+<script src="race.js?b=e460a2c635ed"></script>
+<script src="kites.js?b=e460a2c635ed"></script>
+<script src="cloudnine.js?b=e460a2c635ed"></script>
 <script>
 (function () {
 "use strict";
