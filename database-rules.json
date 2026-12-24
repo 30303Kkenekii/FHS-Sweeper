@@ -624,6 +624,9 @@
         "v": {
           ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 999"
         },
+        "a": {
+          ".validate": "newData.isString() && newData.val().matches(/^[0-9a-z]{28}[0-9]{2}$/)"
+        },
         "$other": {
           ".validate": false
         }
@@ -671,6 +674,9 @@
               },
               "i": {
                 ".validate": "newData.isNumber() && newData.val() >= -1 && newData.val() <= 99"
+              },
+              "a": {
+                ".validate": "newData.isString() && newData.val().matches(/^[0-9a-z]{28}[0-9]{2}$/)"
               },
               "$other": {
                 ".validate": false
@@ -820,6 +826,9 @@
               "i": {
                 ".validate": "newData.isNumber() && newData.val() >= -1 && newData.val() <= 99"
               },
+              "a": {
+                ".validate": "newData.isString() && newData.val().matches(/^[0-9a-z]{28}[0-9]{2}$/)"
+              },
               "$other": {
                 ".validate": false
               }
@@ -828,6 +837,13 @@
           "$other": {
             ".validate": false
           }
+        }
+      },
+      "lk": {
+        "$uid": {
+          ".read": "auth != null",
+          ".write": "auth != null && !root.child('banned').child(auth.uid).exists() && auth.uid === $uid && newData.exists()",
+          ".validate": "newData.isString() && newData.val().matches(/^[0-9a-z]{28}[0-9]{2}$/)"
         }
       }
     },

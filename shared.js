@@ -1,4 +1,4 @@
-// Shared by every Nova page (index.html, boxedin.html, gridpaint.html, skyhook.html): the chat word filter and the game cosmetics the Locker shows.
+// Shared by every Nova page (index.html and the game pages): the chat word filter and the game cosmetics the Locker shows.
 (function () {
 "use strict";
 // ANYWHERE words are caught even inside longer words; WHOLE words only on their own

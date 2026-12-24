@@ -30,14 +30,17 @@ const FOES = {
   minnow: [8, 1.5, 6, 11, 1], crab: [24, .85, 10, 16, 2], jelly: [15, 1, 8, 15, 1], eel: [20, 1.75, 9, 13, 2], puffer: [42, .8, 11, 19, 3], urchin: [34, .3, 9, 17, 3], angler: [70, 1, 15, 22, 5], turtle: [140, .6, 14, 27, 8], ray: [55, 1.35, 12, 22, 4], squid: [46, 1.15, 11, 18, 4],
 };
 const ZONES = [ // name, who lives there (in the order they turn up), who guards the bottom, colors
-  { n: "Coral Shelf", foes: ["minnow", "crab", "jelly", "puffer", "angler"], boss: "King Crab", kind: "crab", moves: ["charge", "ring", "call"] },
-  { n: "Kelp Forest", foes: ["minnow", "eel", "crab", "urchin", "ray"], boss: "Old Moray", kind: "eel", moves: ["charge", "charge", "spiral"] },
-  { n: "Sunken Fleet", foes: ["minnow", "squid", "crab", "urchin", "turtle"], boss: "The Wrecker", kind: "squid", moves: ["ring", "call", "spiral"] },
-  { n: "Smoker Fields", foes: ["jelly", "eel", "puffer", "turtle", "angler"], boss: "Vent Tortoise", kind: "turtle", moves: ["ring", "quake", "charge"] },
-  { n: "The Hadal", foes: ["minnow", "angler", "squid", "ray", "turtle"], boss: "Lantern Mother", kind: "angler", moves: ["spiral", "call", "charge", "ring"] },
+  { n: "Harbor Front", foes: ["minnow", "crab", "jelly", "puffer", "angler"], boss: "King Crab", kind: "crab", moves: ["charge", "ring", "call"] },
+  { n: "Drowned Streets", foes: ["minnow", "eel", "crab", "urchin", "ray"], boss: "Old Moray", kind: "eel", moves: ["charge", "charge", "spiral"] },
+  { n: "Broken Fleet", foes: ["minnow", "squid", "crab", "urchin", "turtle"], boss: "The Wrecker", kind: "squid", moves: ["ring", "call", "spiral"] },
+  { n: "Burning Refinery", foes: ["jelly", "eel", "puffer", "turtle", "angler"], boss: "Vent Tortoise", kind: "turtle", moves: ["ring", "quake", "charge"] },
+  { n: "The Eye", foes: ["minnow", "angler", "squid", "ray", "turtle"], boss: "Lantern Mother", kind: "angler", moves: ["spiral", "call", "charge", "ring"] },
 ];
-const LAST = 60, zoneOf = d => ZONES[(d - 1) % 5], meters = d => d * 150;
+const LAST = 60, zoneOf = d => ZONES[(d - 1) % 5], meters = d => 8 + d * 2; // how high the waves get
 const ELITES = [110, 230], BOSS = 350; // seconds
+// The tsunami: a wall of water crosses the screen every WAVE.every seconds. It has gaps, always in the same places for everyone in a dive.
+const WAVE = { first: 38, every: 55, warn: 4.5 * TICK, v: 9.5, deep: 105, start: 1000, lane: 800, gap: 230 };
+const DASH = { t: 11, v: 9.5, inv: 20, cd: 150 };
 const foeHp = d => Math.pow(1.17, min(d, 20) - 1) * Math.pow(1.105, max(0, d - 20)), foeDmg = d => Math.pow(1.085, min(d, 20) - 1) * Math.pow(1.04, max(0, d - 20)), pay = d => Math.pow(1.15, d - 1);
 
 const BASE = { hp: 100, hpp: 0, dmg: 0, area: 0, cdr: 0, spd: 0, armor: 0, regen: 0, crit: .05, critd: 0, cnt: 0, mag: 0, xp: 0, sal: 0, luck: 0, dur: 0, rev: 0, rr: 1, boss: 0, slots: 5 };
@@ -48,11 +51,11 @@ class Run {
   // players: [{ name, diver, start weapon, stats, local, look }]; seats keep their number for the whole dive
   constructor(o) {
     Object.assign(this, { dive: 1, online: false, seed: floor(Math.random() * 2147483647) }, o);
-    this.R = rng(this.seed); this.t = 0; this.foes = []; this.shots = []; this.bullets = []; this.gems = []; this.pools = []; this.fx = []; this.ev = []; this.grid = new Map(); this.over = ""; this.kills = 0; this.boss = null; this.dealt = 0; this.far = {}; this.spawnAcc = 0; this.elite = 0; this.salvage = 0; this.crates = 0; this.zone = zoneOf(this.dive); this.downAll = 0;
+    this.R = rng(this.seed); this.t = 0; this.foes = []; this.shots = []; this.bullets = []; this.gems = []; this.pools = []; this.fx = []; this.ev = []; this.grid = new Map(); this.over = ""; this.kills = 0; this.boss = null; this.dealt = 0; this.far = {}; this.spawnAcc = 0; this.elite = 0; this.salvage = 0; this.crates = 0; this.wave = null; this.waves = 0; this.zone = zoneOf(this.dive); this.downAll = 0;
     this.players = o.players.map((p, i) => this.addPlayer(p, i));
   }
   addPlayer(o, i) {
-    const p = { ...o, i, x: (i - (this.players0 || 0)) * 60, y: 0, dx: 0, dy: 0, fx: 1, fy: 0, face: 1, w: [], pa: {}, lv: 1, xp: 0, picks: 0, choices: null, inv: 60, down: false, help: 0, kills: 0, did: {}, moved: 0, hurt: 0, drones: [], gone: false, meta: { ...BASE, ...o.stats } };
+    const p = { ...o, i, x: (i - (this.players0 || 0)) * 60, y: 0, dx: 0, dy: 0, fx: 1, fy: 0, face: 1, w: [], pa: {}, lv: 1, xp: 0, picks: 0, choices: null, inv: 60, down: false, help: 0, kills: 0, did: {}, moved: 0, hurt: 0, dash: 0, dcd: 0, swept: 0, drones: [], gone: false, meta: { ...BASE, ...o.stats } };
     p.rev = p.meta.rev; p.rr = p.meta.rr; this.learn(p, p.start || "harpoon"); this.sum(p); p.hp = p.mhp; if (p.local) for (let k = 0; k < (p.meta.head | 0); k++) p.picks++; return p;
   }
   sum(p) { // everything that makes this diver stronger, added up
@@ -79,6 +82,24 @@ class Run {
     this.sum(p); p.inv = max(p.inv, 40);
   }
   gain(n) { for (const p of this.players) if (p.local && !p.gone) { p.xp += n * (1 + p.s.xp); while (p.xp >= needXp(p.lv)) { p.xp -= needXp(p.lv); p.lv++; p.picks++; this.ev.push({ k: "level", p: p.i }); } } }
+
+  // ----- the sea -----
+  dashNow(p) { // a quick burst that nothing can hurt, not even the wave
+    if (p.down || p.gone || p.dcd > 0 || p.choices) return false; p.dash = DASH.t; p.dcd = DASH.cd * p.cd; p.inv = max(p.inv, DASH.inv); p.ax = p.fx; p.ay = p.fy; this.ev.push({ k: "dash", p: p.i, x: p.x, y: p.y }); return true;
+  }
+  inGap(x, y, spare = 0) { const w = this.wave, m = (((-x * w.uy + y * w.ux + w.off) % WAVE.lane) + WAVE.lane) % WAVE.lane; return m > -spare && m < WAVE.gap + spare || m > WAVE.lane - spare; }
+  front() { const w = this.wave; return w.c - WAVE.start + (w.t - WAVE.warn) * WAVE.v; } // how far the wall has come, measured along its way
+  sea() {
+    const s = this.t / TICK; if (!this.wave && s >= WAVE.first + this.waves * WAVE.every) {
+      const live = this.players.filter(p => !p.gone), R = rng(this.seed + this.waves * 7919), a = R() * TAU, ux = cos(a), uy = sin(a), n = live.length || 1; this.waves++;
+      this.wave = { a, ux, uy, t: 0, off: R() * WAVE.lane, c: live.reduce((q, p) => q + p.x * ux + p.y * uy, 0) / n, hit: new Set() }; this.ev.push({ k: "siren", n: this.waves }); }
+    const w = this.wave; if (!w) return; if (++w.t < WAVE.warn) return; if (w.t === WAVE.warn) this.ev.push({ k: "wave" }); const F = this.front();
+    for (const e of this.foes) { if (e.boss || e.hp <= 0) continue; const d = F - (e.x * w.ux + e.y * w.uy); if (d < -e.r || d > WAVE.deep || this.inGap(e.x, e.y)) continue; if (!e.elite) { e.x += w.ux * 6; e.y += w.uy * 6; }
+      if (!w.hit.has(e.id)) { w.hit.add(e.id); e.hit = 6; e.hp -= e.mhp * (e.elite ? .06 : .55); if (e.hp <= 0) this.kill(e, this.players.find(p => p.local)); } } // it hits the swarm just as hard
+    for (const p of this.players) { if (!p.local || p.down || p.gone || w.hit.has(p)) continue; const d = F - (p.x * w.ux + p.y * w.uy); if (d < -8 || d > WAVE.deep) continue; if (this.inGap(p.x, p.y, 12)) { if (d > WAVE.deep - 20 && !p.rode) { p.rode = true; this.ev.push({ k: "rode", p: p.i }); } continue; }
+      if (p.inv > 0) continue; w.hit.add(p); p.swept = 40; this.bite(p, p.mhp * .3 + p.s.armor); this.ev.push({ k: "swept", p: p.i }); }
+    if (F > w.c + WAVE.start) { for (const p of this.alive()) if (p.local) for (let i = 0; i < 2; i++) { const a = Math.random() * TAU; this.gems.push({ k: "sal", v: (2 + Math.random() * 2) * pay(this.dive), x: p.x + cos(a) * 190, y: p.y + sin(a) * 150, t: 0 }); } for (const p of this.players) p.rode = false; this.wave = null; } // the sea leaves something behind
+  }
 
   // ----- the swarm -----
   alive() { return this.players.filter(p => !p.down && !p.gone); }
@@ -202,11 +223,12 @@ class Run {
       if (!p.local) { p.x += ((p.tx ?? p.x) + p.dx * p.speed * (p.age || 0) - p.x) * .14; p.y += ((p.ty ?? p.y) + p.dy * p.speed * (p.age || 0) - p.y) * .14; p.age = min(40, (p.age || 0) + 1); }
       if (p.down) { // someone swims over and stays for three seconds
         if (p.local) { p.help = P.some(q => q !== p && !q.down && !q.gone && (q.x - p.x) ** 2 + (q.y - p.y) ** 2 < 95 ** 2) ? p.help + 1 : max(0, p.help - .5); if (p.help >= 180) { p.down = false; p.hp = p.mhp * .4; p.inv = 150; this.ev.push({ k: "up", p: p.i }); } } continue; }
-      if (p.local) { const l = sqrt(p.dx * p.dx + p.dy * p.dy); if (l > .05) { const v = p.speed * min(1, l); p.x += p.dx / l * v; p.y += p.dy / l * v; p.fx = p.dx / l; p.fy = p.dy / l; p.moved++; } p.hp = min(p.mhp, p.hp + p.s.regen / TICK); if (p.choices && this.online) { p.inv = max(p.inv, 3); if (++p.wait > 600) this.pick(p, 0); } }
+      if (p.dcd > 0) p.dcd--; if (p.dash > 0) { p.dash--; p.x += p.ax * DASH.v; p.y += p.ay * DASH.v; } if (p.swept > 0 && this.wave) { const k = p.swept-- / 40 * 7.5; p.x += this.wave.ux * k; p.y += this.wave.uy * k; }
+      if (p.local) { const l = sqrt(p.dx * p.dx + p.dy * p.dy); if (l > .05) { const v = p.dash > 0 ? 0 : p.speed * min(1, l); p.x += p.dx / l * v; p.y += p.dy / l * v; p.fx = p.dx / l; p.fy = p.dy / l; p.moved++; } p.hp = min(p.mhp, p.hp + p.s.regen / TICK); if (p.choices && this.online) { p.inv = max(p.inv, 3); if (++p.wait > 600) this.pick(p, 0); } }
       else if (p.dx || p.dy) { const l = sqrt(p.dx * p.dx + p.dy * p.dy) || 1; p.fx = p.dx / l; p.fy = p.dy / l; }
       if (abs(p.fx) > .2) p.face = p.fx > 0 ? 1 : -1; for (const w of p.w) this.fire(p, w);
     }
-    this.director(); this.moveFoes(); this.moveShots(); this.pickups();
+    this.director(); this.moveFoes(); this.sea(); this.moveShots(); this.pickups();
     if (this.boss && this.online) { let far = 0; for (const k in this.far) far += this.far[k]; const h = this.boss.mhp - this.dealt - far; if (h < this.boss.hp) this.boss.hp = max(0, h); if (this.boss.hp <= 0 && !this.over) this.kill(this.boss, P.find(p => p.local)); }
     for (let i = this.fx.length - 1; i >= 0; i--) if (--this.fx[i].t <= 0) { this.fx[i] = this.fx[this.fx.length - 1]; this.fx.pop(); }
     if (P.every(p => p.down || p.gone)) { if (++this.downAll > (this.online ? 150 : 50)) { this.over = "lost"; this.ev.push({ k: "lost" }); } } else this.downAll = 0;
@@ -244,12 +266,12 @@ const DIVERS = [ // name, first weapon, what's special, price in cores, suit col
 const LOG = [ // id, name, what to do, how far, goal, cores
   ["k1", "First Catch", "Defeat 500 enemies", s => s.st.k, 500, 2], ["k2", "Trawler", "Defeat 10,000 enemies", s => s.st.k, 10000, 6], ["k3", "Exterminator", "Defeat 100,000 enemies", s => s.st.k, 100000, 25], ["k4", "The Quiet Sea", "Defeat 500,000 enemies", s => s.st.k, 500000, 60],
   ["b1", "Crab Dinner", "Beat a boss", s => s.st.b, 1, 3], ["b2", "Trophy Wall", "Beat 10 bosses", s => s.st.b, 10, 8], ["b3", "Apex", "Beat 50 bosses", s => s.st.b, 50, 25], ["b4", "Nothing Left to Fear", "Beat 200 bosses", s => s.st.b, 200, 70],
-  ["d1", "Off the Shelf", "Clear dive 3", s => s.dive - 1, 3, 4], ["d2", "Lights Out", "Clear dive 5", s => s.dive - 1, 5, 6], ["d3", "Pressure Test", "Clear dive 10", s => s.dive - 1, 10, 12], ["d4", "Crush Depth", "Clear dive 20", s => s.dive - 1, 20, 25], ["d5", "No Daylight", "Clear dive 35", s => s.dive - 1, 35, 50], ["d6", "The Bottom", "Clear dive 60", s => s.dive - 1, 60, 150],
+  ["d1", "Out of the Harbor", "Clear dive 3", s => s.dive - 1, 3, 4], ["d2", "Into the Eye", "Clear dive 5", s => s.dive - 1, 5, 6], ["d3", "High Water", "Clear dive 10", s => s.dive - 1, 10, 12], ["d4", "Tidal Wall", "Clear dive 20", s => s.dive - 1, 20, 25], ["d5", "No Coastline", "Clear dive 35", s => s.dive - 1, 35, 50], ["d6", "The Last Wave", "Clear dive 60", s => s.dive - 1, 60, 150],
   ["e1", "Metamorphosis", "Evolve a weapon", s => s.st.e, 1, 3], ["e2", "Natural Selection", "Evolve 25 weapons", s => s.st.e, 25, 10], ["e3", "Full Collection", "Evolve all 10 kinds of weapon", s => Object.keys(s.evo).length, 10, 25],
-  ["t1", "Sea Legs", "Spend an hour underwater", s => s.st.t / 60, 60, 5], ["t2", "Gills", "Spend 10 hours underwater", s => s.st.t / 60, 600, 30], ["c1", "Buddy System", "Finish 5 dives with someone", s => s.st.c, 5, 5], ["c2", "Dive Club", "Finish 50 dives with someone", s => s.st.c, 50, 25], ["r1", "Lifeguard", "Get teammates back up 10 times", s => s.st.r, 10, 8],
+  ["t1", "Sea Legs", "Spend an hour in the storm", s => s.st.t / 60, 60, 5], ["t2", "Gills", "Spend 10 hours in the storm", s => s.st.t / 60, 600, 30], ["c1", "Buddy System", "Finish 5 dives with someone", s => s.st.c, 5, 5], ["c2", "Dive Club", "Finish 50 dives with someone", s => s.st.c, 50, 25], ["r1", "Lifeguard", "Get teammates back up 10 times", s => s.st.r, 10, 8],
   ["g1", "Blue Glow", "Own a Rare item", s => topRar(s), 2, 3], ["g2", "Purple Reign", "Own an Epic item", s => topRar(s), 3, 8], ["g3", "Golden Age", "Own a Legendary item", s => topRar(s), 4, 20], ["g4", "Mythmaker", "Own a Mythic item", s => topRar(s), 5, 45], ["g5", "Abyssal", "Own an Abyssal item", s => topRar(s), 6, 100], ["v1", "Full Crew", "Unlock every diver", s => s.divers.length, 10, 40],
 ];
-const TASKS = [["k", "Defeat {n} enemies", [800, 1500, 2500]], ["b", "Beat {n} boss", [1, 2]], ["t", "Spend {n} minutes underwater", [8, 14, 20]], ["e", "Evolve {n} weapons", [1, 2]], ["l", "Reach level {n} in one dive", [20, 26]], ["cr", "Bring up {n} crates", [2, 4]]];
+const TASKS = [["k", "Defeat {n} enemies", [800, 1500, 2500]], ["b", "Beat {n} boss", [1, 2]], ["t", "Spend {n} minutes in the storm", [8, 14, 20]], ["e", "Evolve {n} weapons", [1, 2]], ["l", "Reach level {n} in one dive", [20, 26]], ["cr", "Bring up {n} crates", [2, 4]]];
 const topRar = s => max(-1, ...Object.keys(s.items).filter(k => s.items[k] > 0).map(k => +k.split(".")[1]), ...s.eq.filter(Boolean).map(k => +k.split(".")[1]));
 const fresh = () => ({ v: 1, n: 0, sal: 0, core: 0, rank: 0, dive: 1, best: {}, dock: {}, items: { "0.0": 1, "3.0": 1 }, eq: [null, null, null, null, null, null], slot: [0, 0, 0, 0, 0, 0], divers: [0], diver: 0, mast: {}, evo: {}, log: [], st: { k: 0, b: 0, e: 0, t: 0, c: 0, r: 0, n: 0 }, task: null, shop: null, top: 0, haul: 0, trail: 0 });
 function mend(s) { // a save from anywhere: keep what makes sense
@@ -268,5 +290,5 @@ const power = s => { const o = stats(s); return Math.round(100 * (1 + o.dmg) * (
 const wants = d => Math.round(100 * Math.pow(foeHp(d), .8) * Math.pow(foeDmg(d), .45) * (1 + (d - 1) * .03)); // roughly the power a dive asks for
 const rankOf = xp => { let l = 1, n = 60; while (xp >= n) { xp -= n; l++; n = 60 + l * 25; } return { lv: l, into: xp, need: n }; };
 function crate(d, R = Math.random) { const x = R() * (1 + d * .03); return `${floor(R() * GEAR.length)}.${x > .985 ? 3 : x > .9 ? 2 : x > .58 ? 1 : 0}`; }
-root.FA = { TICK, LAST, WEAPONS, PASSIVES, PMAX, WMAX, FOES, ZONES, ELITES, BOSS, Run, zoneOf, meters, needXp, pay, VER: 1, RARE, SLOTS, GEAR, STAT, DOCK, DIVERS, LOG, TASKS, fresh, mend, stats, power, wants, slotPrice, dockPrice, gearStats, mastLv, rankOf, crate, topRar };
+root.FA = { TICK, LAST, WEAPONS, PASSIVES, PMAX, WMAX, WAVE, DASH, FOES, ZONES, ELITES, BOSS, Run, zoneOf, meters, needXp, pay, VER: 2, RARE, SLOTS, GEAR, STAT, DOCK, DIVERS, LOG, TASKS, fresh, mend, stats, power, wants, slotPrice, dockPrice, gearStats, mastLv, rankOf, crate, topRar };
 })(typeof window !== "undefined" ? window : globalThis);
