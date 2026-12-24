@@ -2,12 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="nova-build" content="6ef9465ce55a">
+<meta name="nova-build" content="a89db523b41c">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Skyhook · Nova</title>
 <meta name="description" content="Skyhook: one-button, two-a-side basketball on Nova.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🏀%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="nova.css?b=6ef9465ce55a">
+<link rel="stylesheet" href="nova.css?b=a89db523b41c">
 <style>
 @font-face{font-family:"Barlow Condensed";font-style:italic;font-weight:800;font-display:swap;src:url(fonts/barlow-condensed-latin-800-italic.woff2) format("woff2")}
 @font-face{font-family:"Barlow Condensed";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/barlow-condensed-latin-700-normal.woff2) format("woff2")}
@@ -156,7 +156,7 @@ kbd{display:inline-block;min-width:26px;padding:1px 7px;text-align:center;font:7
     </div>
     <div class="panel setup" id="s-mods" hidden>
       <h3>Modifiers</h3>
-      <div class="tabs" id="md"><button data-v="0">On</button><button data-v="2">Chaos, two at a time</button><button data-v="1">Off</button></div>
+      <div class="tabs" id="md"><button data-v="0">On</button><button data-v="2">Chaos, two to four at a time</button><button data-v="1">Off</button></div>
       <details id="pool-box"><summary>Choose which ones can turn up</summary><div id="pool"></div><small>For bots and games on this computer. Turn all of them off to use every modifier.</small></details>
       <p id="md-note" hidden><small></small></p>
     </div>
@@ -171,9 +171,9 @@ kbd{display:inline-block;min-width:26px;padding:1px 7px;text-align:center;font:7
         <p><b>Step-back:</b> do that near the hoop and yellow arrows show up behind you: jump again right away to go backwards, away from the hoop and whoever is guarding you, and shoot from there.</p>
         <p><b>Steal:</b> press when you're right next to the player with the ball. Time it, because a pump fake makes you miss.</p>
         <p><b>Dunk</b> by carrying the ball down through the hoop.</p>
-        <p>Every basket is 1 point, from anywhere. First to 5 wins.</p>
+        <p>Every basket is 1 point, from anywhere, unless the <b>Rainbow ball</b> is out: then it's 2. First to 5 wins.</p>
         <h3>Modifiers</h3>
-        <p>Most points come with a modifier, and later in a match two can hit at once.</p>
+        <p>Most points come with a modifier. Sometimes they stack: two, three or even four at once.</p>
         <div class="cards" id="cards"></div>
       </div>
     </div>
@@ -217,9 +217,9 @@ kbd{display:inline-block;min-width:26px;padding:1px 7px;text-align:center;font:7
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
-<script src="shared.js?b=6ef9465ce55a"></script>
-<script src="nova.js?b=6ef9465ce55a"></script>
-<script src="skyhook.js?b=6ef9465ce55a"></script>
+<script src="shared.js?b=a89db523b41c"></script>
+<script src="nova.js?b=a89db523b41c"></script>
+<script src="skyhook.js?b=a89db523b41c"></script>
 <script>
 (function () {
 "use strict";
@@ -458,11 +458,12 @@ function drawPlayer(c, s, i, col, trim, band, tag, v) {
   disc(c, INK, q.gx, q.gy, 9.8 * z); disc(c, who.skin, q.gx, q.gy, 7.4 * z);
   if (tag) { c.font = '700 22px "Barlow Condensed",sans-serif'; c.textAlign = "center"; const w = c.measureText(tag).width + 16, ty = Math.min(q.hy, y - 90 * z) - 46 * z * (cd.hd || 1) - 10; c.fillStyle = INK; rr(c, x - w / 2, ty - 20, w, 26, 5); c.fill(); c.fillStyle = "#fff"; c.fillText(tag, x, ty); poly(c, INK, x - 6, ty + 5, x + 6, ty + 5, x, ty + 12); }
 }
+const RAINBOW = ["", "#ff4d6d", "#ffffffd9"], SPECTRUM = ["#ff4d6d", "#ff9f1c", "#ffe14d", "#3ddc84", "#38b6ff", "#a66bff"]; // the 2-point ball
 function drawBall(c, x, y, r, rot, skin, vx, vy) {
   c.save(); c.translate(x, y);
   const sp = Math.sqrt(vx * vx + vy * vy), st = N.REDUCE.matches ? 0 : Math.min(.13, sp * .007), an = Math.atan2(vy, vx); c.rotate(an); c.scale(1 + st, 1 - st); c.rotate(rot - an);
   disc(c, INK, 0, 0, r + 2.6); disc(c, skin[1], 0, 0, r);
-  c.save(); c.beginPath(); c.arc(0, 0, r, 0, 7); c.clip(); c.strokeStyle = skin[2]; c.lineWidth = Math.max(1.6, r * .12); c.beginPath(); c.moveTo(-r, 0); c.lineTo(r, 0); c.moveTo(0, -r); c.lineTo(0, r); c.moveTo(-r * .4, -r); c.quadraticCurveTo(r * .1 - r * .55, 0, -r * .4, r); c.moveTo(r * .4, -r); c.quadraticCurveTo(r * .45, 0, r * .4, r); c.stroke();
+  c.save(); c.beginPath(); c.arc(0, 0, r, 0, 7); c.clip(); if (skin === RAINBOW) SPECTRUM.forEach((h, i) => { c.fillStyle = h; c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, r + 1, i * 1.0472, (i + 1.04) * 1.0472); c.fill(); }); c.strokeStyle = skin[2]; c.lineWidth = Math.max(1.6, r * .12); c.beginPath(); c.moveTo(-r, 0); c.lineTo(r, 0); c.moveTo(0, -r); c.lineTo(0, r); c.moveTo(-r * .4, -r); c.quadraticCurveTo(r * .1 - r * .55, 0, -r * .4, r); c.moveTo(r * .4, -r); c.quadraticCurveTo(r * .45, 0, r * .4, r); c.stroke();
   c.rotate(-rot); c.fillStyle = "#00000026"; c.beginPath(); c.arc(-r * .28, -r * .34, r * 1.12, 0, 7); c.rect(r * 3, -r * 3, -r * 6, r * 6); c.fill("evenodd"); c.restore();
   c.restore();
 }
@@ -525,7 +526,7 @@ function drawScene(c, s, v, look) { // c is already scaled to the court (SKY.W x
   const r = SKY.ballR(s), bx = s[K.BX], by = s[K.BY], bvx = held < 0 ? s[K.BVX] : 0, bvy = held < 0 ? s[K.BVY] : 0;
   if (!calm) { // a tapered streak behind a flying ball
     if (held < 0) v.trail.push([bx, by]); else v.trail.length = 0; if (v.trail.length > 13) v.trail.shift();
-    c.lineCap = "round"; c.strokeStyle = look.ball[1]; for (let i = 1; i < v.trail.length; i++) { const a = v.trail[i - 1], b = v.trail[i]; if (Math.abs(a[0] - b[0]) > 90) continue; c.globalAlpha = i / 13 * .42; c.lineWidth = r * 1.7 * i / 13; c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.stroke(); } c.globalAlpha = 1;
+    c.lineCap = "round"; c.strokeStyle = look.ball[1]; for (let i = 1; i < v.trail.length; i++) { if (cd.x2) c.strokeStyle = SPECTRUM[(i >> 1) % 6]; const a = v.trail[i - 1], b = v.trail[i]; if (Math.abs(a[0] - b[0]) > 90) continue; c.globalAlpha = i / 13 * (cd.x2 ? .8 : .42); c.lineWidth = r * 1.7 * i / 13; c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.stroke(); } c.globalAlpha = 1;
     for (let i = 0; i < 4; i++) { const p = K.P + i * K.PN, g = s[p + K.G] || (s[p + K.Y] > SKY.FLOOR - 1); if (g && !v.feet[i]) for (let n = -2; n <= 2; n++) if (n) v.dust.push({ x: s[p + K.X] + n * 7, y: GY + 6, vx: n * 1.1, n: 16 }); v.feet[i] = g ? 1 : 0; }
     for (let i = v.dust.length - 1; i >= 0; i--) { const d = v.dust[i]; d.x += d.vx; d.y -= .35; d.vx *= .9; if (--d.n <= 0) { v.dust.splice(i, 1); continue; } c.globalAlpha = d.n / 26; disc(c, "#fff", d.x, d.y, 9 - d.n * .28); } c.globalAlpha = 1;
   }
@@ -534,7 +535,8 @@ function drawScene(c, s, v, look) { // c is already scaled to the court (SKY.W x
   for (let i = 0; i < 4; i++) if (i !== held) drawPlayer(c, s, i, ...look.bots[i], look.tag && look.tag(i), v);
   if (held >= 0) drawPlayer(c, s, held, ...look.bots[held], look.tag && look.tag(held), v);
   if (cd.hot && held >= 0) { const t = Math.min(1, s[K.HELD] / cd.hot); c.strokeStyle = INK; c.lineWidth = 9; c.beginPath(); c.arc(bx, by, r + 9, -1.57, -1.57 + 6.28 * (1 - t)); c.stroke(); c.strokeStyle = t > .6 ? "#ff5436" : "#ffb02e"; c.lineWidth = 5; c.stroke(); }
-  drawBall(c, bx, by, r, v.rot, look.ball, bvx, bvy);
+  if (cd.x2) for (let i = 0; i < 6; i++) { const a = i * 1.0472 + (calm ? 0 : s[K.F] * .035), d = r + 9 + (calm ? 0 : Math.sin(s[K.F] * .11 + i * 2) * 3); c.lineWidth = 4; c.lineCap = "round"; c.strokeStyle = SPECTRUM[i]; c.beginPath(); c.arc(bx, by, d, a, a + .6); c.stroke(); } // turning ring: this one counts double
+  drawBall(c, bx, by, r, v.rot, cd.x2 ? RAINBOW : look.ball, bvx, bvy);
   for (const i of [0, 1]) drawHoop(c, s, i, true, v.net[i]);
   if (cd.dark) lightsOut(c, s);
   if (look.aim && held >= 0 && s[K.PH] === 1 && look.aim(held)) drawAim(c, s, held);
@@ -558,11 +560,13 @@ function shout(c, text, sub, y, col, k) { // k: 0..1 how far it has come in
   c.restore();
 }
 function banner(c, list, k, gone) { // the modifiers for this point, on slanted slabs that slide in from the side
-  const calm = N.REDUCE.matches;
+  const calm = N.REDUCE.matches, many = list.length > 2, z = many ? .8 : 1, gap = many ? 78 : 92;
+  if (list.length > 1) { const e = out4(k * 1.5 - list.length * .35) * (1 - Math.max(0, Math.min(1, gone))); c.save(); c.globalAlpha = e; c.textAlign = "center"; c.lineJoin = "round"; c.font = font(34); c.lineWidth = 9; c.strokeStyle = INK; const t = ["DOUBLE UP", "TRIPLE STACK", "QUADRUPLE STACK"][list.length - 2], y = 160 + (list.length - 1) / 2 * gap + 78 * z; c.strokeText(t, 480, y); c.fillStyle = "#ffe14d"; c.fillText(t, 480, y); c.restore(); }
   list.forEach((m, i) => {
-    const e = out4(k * 1.5 - i * .35) * (1 - Math.max(0, Math.min(1, gone))), y = 150 + i * 92 - (list.length - 1) * 36;
-    c.save(); c.globalAlpha = calm ? e : Math.min(1, e * 1.6); c.translate(calm ? 0 : (1 - e) * (i % 2 ? 260 : -260), 0); c.font = font(54); const w = Math.max(c.measureText(m.n.toUpperCase()).width, 230) + 74;
-    poly(c, INK, 480 - w / 2 + 14, y - 46, 480 + w / 2 + 14, y - 46, 480 + w / 2 - 14, y + 38, 480 - w / 2 - 14, y + 38); poly(c, i % 2 ? "#ff6a3d" : "#ffe14d", 480 - w / 2 + 14, y - 46, 480 - w / 2 + 25, y - 46, 480 - w / 2 - 3, y + 38, 480 - w / 2 - 14, y + 38);
+    const e = out4(k * 1.5 - i * .35) * (1 - Math.max(0, Math.min(1, gone))), y = 160 + (i - (list.length - 1) / 2) * gap - (list.length === 1 ? 10 : 0);
+    c.save(); c.globalAlpha = calm ? e : Math.min(1, e * 1.6); c.translate(480 + (calm ? 0 : (1 - e) * (i % 2 ? 260 : -260)), y); c.scale(z, z); c.translate(-480, -y); c.font = font(54); const w = Math.max(c.measureText(m.n.toUpperCase()).width, 230) + 74;
+    poly(c, INK, 480 - w / 2 + 14, y - 46, 480 + w / 2 + 14, y - 46, 480 + w / 2 - 14, y + 38, 480 - w / 2 - 14, y + 38); let col = i % 2 ? "#ff6a3d" : "#ffe14d"; if (m.x2) { col = c.createLinearGradient(0, y - 46, 0, y + 38); SPECTRUM.forEach((h, q) => col.addColorStop(q / 5, h)); }
+    poly(c, col, 480 - w / 2 + 14, y - 46, 480 - w / 2 + 25, y - 46, 480 - w / 2 - 3, y + 38, 480 - w / 2 - 14, y + 38);
     c.textAlign = "center"; c.fillStyle = "#fff"; c.fillText(m.n.toUpperCase(), 484, y + 4); c.font = '700 20px "Barlow Condensed",sans-serif'; c.fillStyle = "#ffffffc0"; c.fillText(m.d, 480, y + 27); c.restore();
   });
 }
@@ -694,7 +698,7 @@ function frame(g, t) {
   curtain(c, s, g.cols[Math.max(0, s[K.LAST])]);
   if (g.online && g.f <= 0) shout(c, "GET READY", `Tip-off in ${Math.max(1, Math.ceil((g.t0 - N.now()) / 1000))}`, 230, "#fff", 1);
   else if (s[K.PH] === 0) { if (mods.length) banner(c, mods, (72 - s[K.T]) / 14, (9 - s[K.T]) / 9); }
-  else if (s[K.PH] === 2 && v.said === total && (s[K.T] > 12 || s[K.WINNER] >= 0)) shout(c, s[K.WINNER] >= 0 ? "GAME!" : say(s), s[K.WINNER] >= 0 ? say(s).toLowerCase().replace(/^./, x => x.toUpperCase()) + " for the win" : "+1 point", 190, g.cols[s[K.LAST]], fr / 13);
+  else if (s[K.PH] === 2 && v.said === total && (s[K.T] > 12 || s[K.WINNER] >= 0)) shout(c, s[K.WINNER] >= 0 ? "GAME!" : say(s), s[K.WINNER] >= 0 ? say(s).toLowerCase().replace(/^./, x => x.toUpperCase()) + " for the win" : s[K.PTS] > 1 ? "+2 points" : "+1 point", 190, g.cols[s[K.LAST]], fr / 13);
   for (const i of [0, 1]) if (g.score[i] !== s[K.S0 + i] && (s[K.PH] !== 2 || v.said === total)) { const e = $("pl" + i).querySelector(".sc"); if (g.score[i] >= 0 && !N.REDUCE.matches) e.animate([{ transform: "translateY(60%)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 220, easing: "cubic-bezier(.23,1,.32,1)" }); e.textContent = g.score[i] = s[K.S0 + i]; }
   const sec = Math.floor(s[K.PLAY] / 60), txt = `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}`;
   if (g.clock !== txt) { g.clock = txt; $("clock").replaceChildren(txt, el("small", "", "first to 5")); }

@@ -5,7 +5,7 @@
 (function (root) {
 "use strict";
 const W = 1280, H = 720, FLOOR = 637, RIM = 352, BOARD = 60, R0 = 73, R1 = 147, MAN = .86; // the left hoop; the right one is mirrored. MAN: how big everyone is
-const WIN = 5, CAP = 36000, ARM = 50; // first to 5, every basket is 1 point. CAP: a match nobody finishes in 10:00 goes to whoever is ahead
+const WIN = 5, CAP = 36000, ARM = 50; // first to 5, every basket is 1 point (2 with the rainbow ball). CAP: a match nobody finishes in 10:00 goes to whoever is ahead
 const TAU = 6.283185307179586;
 function sn(x) { // sine from plain arithmetic
   x = x / TAU; x = (x - Math.floor(x + .5)) * TAU;
@@ -15,9 +15,10 @@ function sn(x) { // sine from plain arithmetic
 }
 const cs = x => sn(x + TAU / 4);
 
-// Modifiers: drawn before a tip-off, sometimes two at once (never two of the same kind k).
+// Modifiers: drawn before a tip-off, sometimes two, three or four at once (never two of the same kind k).
 // g gravity, bg ball gravity, br ball size, b bounce, arm reach, ice, wind, mv moving hoops, rim hoop height, wide hoop, hop jump, sz player size, hd head size,
-// dj second hop in the air, tr bouncy floor, safe no steals, hot ball slips out after this many frames, mag hoops pull the ball in, rk hop length, dark lights out
+// dj second hop in the air, tr bouncy floor, safe no steals, hot ball slips out after this many frames, mag hoops pull the ball in, rk hop length, dark lights out, x2 baskets are worth 2.
+// New ones go at the end: saved picks and matches use the position in this list
 const CARDS = [
   { n: "House rules", d: "Nothing funny going on.", k: "" },
   { n: "Moon court", d: "Low gravity.", k: "air", g: .55, hop: .86, sc: 4 },
@@ -42,13 +43,14 @@ const CARDS = [
   { n: "Sugar rush", d: "Every hop goes a lot further.", k: "legs", rk: 1.7 },
   { n: "High rims", d: "Put some air under it.", k: "rim", rim: -52 },
   { n: "Bowling ball", d: "Heavy. Very heavy.", k: "ball", bg: 1.55, b: .38 },
+  { n: "Rainbow ball", d: "Every basket is worth 2.", k: "x2", x2: 1 },
 ];
 const SCENES = 5; // 0 rooftop, 1 beach, 2 gym, 3 snow, 4 moon base (sc above: a modifier's own court)
 
 // The whole game state is one array of numbers, so saving and rewinding it is a plain copy.
 const F = 0, PH = 1, T = 2, S0 = 3, S1 = 4, CARD = 5, RNG = 6, PLAY = 7, LAST = 8, WINNER = 9, PTS = 10, HOW = 11, // PH: 0 tip-off, 1 play, 2 point scored, 3 over
   BX = 12, BY = 13, BVX = 14, BVY = 15, HOLD = 16, HELD = 17, THR = 18, THRT = 19, THRX = 20, WIND = 21,
-  N_HOP = 22, N_BNC = 23, N_CATCH = 24, N_THROW = 25, N_RIM = 26, N_STEAL = 27, LOOSE = 28, CARD2 = 29, SCENE = 30, CLEAN = 31, N_FAKE = 32, FADE = 33, DRB = 34, C = 35, CN = 5, P = C + 4 * CN, PN = 18; // CLEAN: the shot hasn't touched the rim, FADE: it was thrown off a step-back, DRB: how far below the hand the ball is while dribbling
+  N_HOP = 22, N_BNC = 23, N_CATCH = 24, N_THROW = 25, N_RIM = 26, N_STEAL = 27, LOOSE = 28, CARD2 = 29, SCENE = 30, CLEAN = 31, N_FAKE = 32, FADE = 33, DRB = 34, CARD3 = 35, CARD4 = 36, C = 37, CN = 5, P = C + 4 * CN, PN = 18; // CLEAN: the shot hasn't touched the rim, FADE: it was thrown off a step-back, DRB: how far below the hand the ball is while dribbling
 // per controller (4): button, frames held, bot wait, bot noise, bot hold time
 const cB = 0, cT = 1, cW = 2, cN = 3, cH = 4;
 // per player (4): foot x y, speed, lean, spare, stride, arm 0..1, facing -1..1, on the ground, wants to hop, armed to throw, squash, air time, used the second hop,
@@ -63,28 +65,27 @@ function rnd(s) { // mulberry32, kept in the state
   let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
   return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
 }
-const MIX = {}; // two modifiers together, worked out once per pair
-const card = s => { const a = s[CARD] > 0 ? s[CARD] : 0, b = s[CARD2] > 0 ? s[CARD2] : 0, k = a * 64 + b; return MIX[k] || (MIX[k] = b ? { ...CARDS[a], ...CARDS[b], hop: (CARDS[a].hop || 1) * (CARDS[b].hop || 1) } : CARDS[a] || CARDS[0]); };
-const names = s => [s[CARD], s[CARD2]].filter(c => c > 0).map(c => CARDS[c]);
+const SLOTS = [CARD, CARD2, CARD3, CARD4], MIX = {}; // the modifiers on this point, and what they add up to (worked out once per combination)
+const names = s => SLOTS.map(c => s[c]).filter(c => c > 0).map(c => CARDS[c]);
+const card = s => { let k = 0; for (const c of SLOTS) k = k * 64 + (s[c] > 0 ? s[c] : 0); return MIX[k] || (MIX[k] = names(s).reduce((a, b) => ({ ...a, ...b, hop: (a.hop || 1) * (b.hop || 1) }), CARDS[0])); };
 const team = i => i >> 1;
 const rimY = s => { const c = card(s); return RIM + (c.rim || 0) + (c.mv ? c.mv * sn(s[F] * .022) : 0); };
 const rimSpan = (s, side) => { const w = card(s).wide || 0; return side ? [W - R1 - w, W - R0] : [R0, R1 + w]; }; // side 0 = left hoop
 const ballR = s => card(s).br || 17;
 const ballG = s => .42 * (card(s).g || 1) * (card(s).bg || 1);
 
-// setup.mods: 0 modifiers on, 1 off, 2 chaos (always two). setup.pool: only these modifiers can turn up
-function draw(s, setup, not) {
+// setup.mods: 0 modifiers on, 1 off, 2 chaos (two to four, every point). setup.pool: only these modifiers can turn up
+const RB = CARDS.findIndex(c => c.x2); // the rainbow ball turns up twice as often as the others
+const STACK = [.85, .42, .4, .4], WILD = [1, 1, .55, .5]; // the chance of a first, second, third and fourth modifier
+function draw(s, setup, got) { // one that isn't like the ones already on, and wasn't the main one last time
   const pool = setup.pool && setup.pool.length ? setup.pool : null;
-  for (let t = 0; t < 12; t++) { const c = pool ? pool[Math.floor(rnd(s) * pool.length)] : 1 + Math.floor(rnd(s) * (CARDS.length - 1)); if (CARDS[c] && c !== s[CARD] && (!not || CARDS[c].k !== not)) return c; }
+  for (let t = 0; t < 12; t++) { const c = pool ? pool[Math.floor(rnd(s) * pool.length)] : Math.floor(rnd(s) * CARDS.length) || RB; if (CARDS[c] && c !== s[CARD] && !got.some(g => CARDS[g].k === CARDS[c].k)) return c; }
   return 0;
 }
 function tipoff(s, setup, first) {
-  const chaos = setup.mods === 2; let a = 0, b = 0;
-  if (setup.mods !== 1 && (chaos || (!first && rnd(s) < .85))) {
-    a = draw(s, setup, "");
-    if (a && (chaos || (s[S0] + s[S1] >= 3 && rnd(s) < .35))) b = draw(s, setup, CARDS[a].k);
-  }
-  s[CARD] = a; s[CARD2] = b === a ? 0 : b; s[PH] = 0; s[T] = 80;
+  const got = [], odds = setup.mods === 2 ? WILD : STACK;
+  if (setup.mods !== 1 && (setup.mods === 2 || !first)) for (const o of odds) { if (rnd(s) >= o) break; const c = draw(s, setup, got); if (!c) break; got.push(c); }
+  SLOTS.forEach((c, i) => { s[c] = got[i] || 0; }); s[PH] = 0; s[T] = 80;
   const own = card(s).sc; let sc = Math.floor(rnd(s) * SCENES); if (sc === s[SCENE]) sc = (sc + 1) % SCENES;
   s[SCENE] = own === undefined ? sc : own; s[CLEAN] = 0; s[FADE] = 0;
   s[WIND] = card(s).wind ? (rnd(s) < .5 ? -1 : 1) * card(s).wind : 0;
@@ -136,7 +137,7 @@ function letGo(s, i) {
 }
 function grab(s, i) { s[HOLD] = i; s[HELD] = 0; s[CLEAN] = 0; s[FADE] = 0; s[P + i * PN + BK] = 0; s[P + i * PN + FK] = 0; s[P + i * PN + GA] = 0; s[P + i * PN + TH] = 0; s[THR] = -1; s[N_CATCH]++; }
 function point(s, t, how) {
-  s[S0 + t]++; s[LAST] = t; s[PTS] = 1; s[HOW] = how; s[PH] = 2; s[T] = 105;
+  const n = card(s).x2 ? 2 : 1; s[S0 + t] += n; s[LAST] = t; s[PTS] = n; s[HOW] = how; s[PH] = 2; s[T] = 105;
   if (s[S0 + t] >= WIN) s[WINNER] = t;
 }
 
@@ -374,7 +375,7 @@ class Match {
 }
 // ranked online: turns the raw presses into the same list on every screen. A press counts at the frame it was made, but never more
 // than LATE frames before the server got it, so nobody can rewrite the past.
-const LATE = 60, VER = 5; // VER goes up whenever the rules of the game change: two people on different versions can't play each other
+const LATE = 60, VER = 6; // VER goes up whenever the rules of the game change: two people on different versions can't play each other
 function clean(list, t0) { // list: [{f, d, t}] in the order they were sent
   const out = []; let last = -1, was = 0;
   for (const m of list) {
@@ -385,5 +386,5 @@ function clean(list, t0) { // list: [{f, d, t}] in the order they were sent
   return out;
 }
 root.SKY = { VER, TAP, goTo, MAN, BOARD, SCENES, aim, names, W, H, FLOOR, WIN, CARDS, SIZE, LATE, create, step, parts, card, rimY, rimSpan, ballR, team, sn, cs, Match, clean,
-  K: { F, PH, T, S0, S1, CARD, PLAY, LAST, WINNER, PTS, HOW, BX, BY, BVX, BVY, HOLD, HELD, THR, WIND, N_HOP, N_BNC, N_CATCH, N_THROW, N_RIM, N_STEAL, CARD2, SCENE, CLEAN, N_FAKE, FADE, DRB, C, CN, P, PN, X, Y, VX, VY, A, AR, D, G, AIR, SQ, TH, RK, BK, FK, cB, cT } };
+  K: { F, PH, T, S0, S1, CARD, PLAY, LAST, WINNER, PTS, HOW, BX, BY, BVX, BVY, HOLD, HELD, THR, WIND, N_HOP, N_BNC, N_CATCH, N_THROW, N_RIM, N_STEAL, CARD2, CARD3, CARD4, SCENE, CLEAN, N_FAKE, FADE, DRB, C, CN, P, PN, X, Y, VX, VY, A, AR, D, G, AIR, SQ, TH, RK, BK, FK, cB, cT } };
 })(typeof window === "undefined" ? module.exports : window);
