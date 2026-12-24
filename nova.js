@@ -150,7 +150,7 @@ window.novaKit = function (gameTitle) {
   else setTimeout(() => gotUser(null));
 
   // ===== the top bar =====
-  const bar = el("header", "nv-top"), back = el("a", "", "✦ Nova"), title = el("div", "t", gameTitle), who = el("a", "nv-chip"), talk = el("button", "nv-talk", "💬");
+  const bar = el("header", "nv-top"), back = el("a", "", "← Nova"), title = el("div", "t", gameTitle), who = el("a", "nv-chip"), talk = el("button", "nv-talk", "💬");
   back.href = "index.html"; back.title = "Back to all games";
   talk.title = "Chat with everyone on Nova"; talk.setAttribute("aria-label", "Chat"); talk.hidden = true;
   const fb = el("a", "nv-fb", "💡"); // feedback goes to the admin's inbox on the Nova page
