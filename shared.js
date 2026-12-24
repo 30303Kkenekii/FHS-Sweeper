@@ -140,7 +140,10 @@ window.NOVA_SHARE = { party,
   // Quicksand sand: [name, six colors (a game uses the first 3 to 6), grains cleared needed]. Neighbors in a set must stay easy to tell apart
   SANDS: [["Canyon", ["#d9472b", "#1f9e97", "#f2b32c", "#4a58c4", "#e86fa0", "#6fa534"], 0], ["Clear sight", ["#d55e00", "#56b4e9", "#f0e442", "#0b4f8a", "#cc79a7", "#00a676"], 0], ["Candy", ["#ff5d8f", "#4fd3d9", "#ffe066", "#8b4fe0", "#ff9f45", "#57cc7a"], 20000],
     ["Reef", ["#ff6b5e", "#16c5c0", "#fff0b8", "#2a5fd0", "#f59e2b", "#8a4fd6"], 60000], ["Harvest", ["#b5391f", "#e9a23b", "#5b7f2b", "#f3e2bd", "#7a3f68", "#2f7f86"], 150000], ["Neon", ["#ff2e63", "#08e0b8", "#f9f871", "#7a3cff", "#ff8c1a", "#2fa8ff"], 350000],
-    ["Jewel", ["#c1123c", "#0d8f6b", "#f6c445", "#2742b8", "#8d3bb5", "#e7e9f5"], 700000], ["Moonrock", ["#e8e4da", "#e0653a", "#4d7ea8", "#f4c95d", "#9a5fb0", "#5fa777"], 1500000], ["Tide pool", ["#0077b6", "#ffd166", "#ef476f", "#06d6a0", "#6a4c93", "#f78c3b"], 2500000], ["Festival", ["#e63946", "#ffb703", "#219ebc", "#8ac926", "#ff70a6", "#5a189a"], 4000000]]
+    ["Jewel", ["#c1123c", "#0d8f6b", "#f6c445", "#2742b8", "#8d3bb5", "#e7e9f5"], 700000], ["Moonrock", ["#e8e4da", "#e0653a", "#4d7ea8", "#f4c95d", "#9a5fb0", "#5fa777"], 1500000], ["Tide pool", ["#0077b6", "#ffd166", "#ef476f", "#06d6a0", "#6a4c93", "#f78c3b"], 2500000], ["Festival", ["#e63946", "#ffb703", "#219ebc", "#8ac926", "#ff70a6", "#5a189a"], 4000000]],
+  // Cloud Nine kites: [name, three colors, meters climbed needed]. The order is also the shape (kite() in kites.js)
+  KITES: [["Diamond", ["#ff5d4a", "#ffcf3d", "#ffffff"], 0], ["Delta", ["#2f7de0", "#bfe7ff", "#ffcf3d"], 0], ["Goldfish", ["#ff8a2b", "#ffd166", "#fff4d6"], 300], ["Box", ["#12a08a", "#f6e7b4", "#ff5d4a"], 800], ["Swallow", ["#253a8e", "#f4efe2", "#ff5d4a"], 1600],
+    ["Manta", ["#6a4bd0", "#c9b8ff", "#ff9ec4"], 3000], ["Lantern", ["#d92f4b", "#ffb52e", "#ffe9a8"], 5000], ["Dragon", ["#1f9d55", "#ffd23f", "#ff5d4a"], 8000], ["Paper plane", ["#ffffff", "#c9d8f2", "#ff5d4a"], 13000], ["Star", ["#ffc21f", "#fff3b8", "#ff7a59"], 21000], ["Moon", ["#f3eedd", "#cfc6ea", "#7f8cf5"], 35000]]
 };
 })();
 

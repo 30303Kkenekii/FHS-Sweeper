@@ -581,3 +581,21 @@ This Font Software is licensed under the SIL Open Font License, Version 1.1 (the
 -----------------------------------------------------------
 Copyright 2020 The Dela Gothic Project Authors (https://github.com/syakuzen/DelaGothic)
 This Font Software is licensed under the SIL Open Font License, Version 1.1 (the same text as above).
+Copyright 2021 The DynaPuff Project Authors (https://github.com/googlefonts/dynapuff)
+This Font Software is licensed under the SIL Open Font License, Version 1.1 (the same text as above).
+-----------------------------------------------------------
+Copyright (c) 2015 Jonny Pinhorn (jonpinhorn.typedesign@gmail.com)
+This Font Software is licensed under the SIL Open Font License, Version 1.1 (the same text as above).
+-----------------------------------------------------------
+Copyright (c) 2011 by vernon adams (vern@newtypography.co.uk), with Reserved Font Names "Bowlby" "Bowlby One" and "Bowlby One SC". This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is available with a FAQ at: http://scripts.sil.org/OFL
+This Font Software is licensed under the SIL Open Font License, Version 1.1 (the same text as above).
+-----------------------------------------------------------
+Copyright 2019 The Lexend Project Authors (https://github.com/googlefonts/lexend)
+This Font Software is licensed under the SIL Open Font License, Version 1.1 (the same text as above).
+-----------------------------------------------------------
+Copyright 2019 The Karla Project Authors (https://github.com/googlefonts/karla) Karla-Italic[wght].ttf: Copyright 2019 The Karla Project Authors (https://github.com/googlefonts/karla)
+This Font Software is licensed under the SIL Open Font License, Version 1.1 (the same text as above).
+-----------------------------------------------------------
+Copyright 2021 The Familjen Grotesk Project Authors (https://github.com/Familjen-Sthlm/Familjen-Grotesk) FamiljenGrotesk-Italic[wght].ttf: Copyright 2021 The Familjen Grotesk Project Authors (https://github.com/Familjen-Sthlm/Familjen-Grotesk)
+This Font Software is licensed under the SIL Open Font License, Version 1.1 (the same text as above).
+-----------------------------------------------------------
