@@ -10,6 +10,8 @@ h1,h2,h3,.big{font-family:var(--head);font-weight:400;line-height:1.05}
 h2{font-size:30px}h3{font-size:20px;margin:16px 0 8px}h3:first-child{margin-top:0}p{margin:0 0 10px}
 .panel{background:var(--panel);color:var(--text);border:0;border-radius:calc(var(--r) * 1.4);padding:16px 18px}
 .wrap{max-width:1180px;padding:14px 14px 28px}
+.toys{position:relative;z-index:2;display:flex;gap:4px;align-items:center;margin:0 0 12px;padding:4px;background:var(--panel);color:var(--text);border-radius:var(--r);width:fit-content;max-width:100%}.toys b{padding:0 10px 0 8px;font:700 14px var(--body);opacity:.7}.toys a{padding:9px 13px;border-radius:calc(var(--r) * .7);font:700 14px/1 var(--body);color:inherit;text-decoration:none;white-space:nowrap}.toys a[aria-current]{background:var(--go);color:var(--go-ink)}.toys:has(~ #home[hidden]){display:none}
+@media (hover:hover) and (pointer:fine){.toys a:not([aria-current]):hover{background:var(--line)}}@media (max-width:480px){.toys{width:auto;justify-content:space-between}.toys b{display:none}.toys a{padding:10px 8px;flex:1;text-align:center}}
 .screen{animation:scr 220ms var(--ease-out)}@keyframes scr{from{opacity:0;transform:translateY(6px)}}
 .muted{opacity:.75}.err{color:var(--bad,#c62828);font-weight:700;margin:8px 0 0}.err:empty{display:none}
 .nv-top{background:var(--bar,var(--panel));color:var(--bar-ink,var(--text));border-bottom:0}.nv-top .t{font:400 24px/1 var(--head)}.nv-top button{min-height:0;background:none;color:inherit}

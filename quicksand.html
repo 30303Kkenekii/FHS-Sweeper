@@ -2,12 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="nova-build" content="e460a2c635ed">
+<meta name="nova-build" content="7b3f89bf9d13">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Quicksand · Nova</title>
 <meta name="description" content="Quicksand: falling blocks that crumble into sand, on Nova.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E⏳%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="nova.css?b=e460a2c635ed">
+<link rel="stylesheet" href="nova.css?b=7b3f89bf9d13">
 <style>
 @font-face{font-family:"Caprasimo";font-display:swap;src:url(fonts/caprasimo-latin-400-normal.woff2) format("woff2")}
 @font-face{font-family:"Figtree";font-weight:300 900;font-display:swap;src:url(fonts/figtree-latin-wght-normal.woff2) format("woff2")}
@@ -152,10 +152,10 @@ kbd{display:inline-block;min-width:26px;padding:2px 8px;text-align:center;font:7
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
-<script src="shared.js?b=e460a2c635ed"></script>
-<script src="nova.js?b=e460a2c635ed"></script>
-<script src="party.js?b=e460a2c635ed"></script>
-<script src="quicksand.js?b=e460a2c635ed"></script>
+<script src="shared.js?b=7b3f89bf9d13"></script>
+<script src="nova.js?b=7b3f89bf9d13"></script>
+<script src="party.js?b=7b3f89bf9d13"></script>
+<script src="quicksand.js?b=7b3f89bf9d13"></script>
 <script>
 (function () {
 "use strict";
@@ -464,8 +464,9 @@ async function joinMatch(id) {
   const o = m.k === 1 ? { speed: 1, colors: 4 } : { speed: Math.floor(m.o / 10) % 4, colors: [3, 4, 5, 6].includes(m.o % 10) ? m.o % 10 : 4 }, game = newGame({ ...o, seed: m.x | 0 }), foe = new Side({ name: N.nameOf(them.u, them.n), sand: sandI(S.sand), color: PAL.p2, goal: true, small: true, game: null });
   begin({ kind: m.k === 1 ? "ranked" : "friend", online: true, id, at, i, r: Number(them.r) || 1000, hb: 0, sides: [new Side({ ...mine(), goal: true, game }), foe], keys: keyset(ONE, 0), t0: performance.now() + Math.max(600, (Number(m.t) || N.now()) + 3600 - N.now()) });
   const g = G, t1 = Number(m.t) || N.now(), here = () => at.child("hb/" + i).set(N.TS()).catch(() => {}), post = () => at.child("b/" + i).set({ g: game.pack(), p: game.points, c: Math.min(9999, game.clears), t: N.TS() }), on = (p, ev, f) => { const r = at.child(p); r.on(ev, f); refs.push(r); };
+  const ends = v => at.child("end").transaction(old => (old ? undefined : { ...v, t: N.TS() }), null, false); g.quit = () => ends({ w: 1 - i, why: "resign" }).catch(() => {}); // nobody sees a result, not even your own screen, until the server has taken it: two people can finish at the same moment
   g.send = n => { at.child("a/" + i).push({ n: Math.max(1, Math.min(6000, Math.round(n))), t: N.TS() }).catch(() => {}); };
-  g.won = () => { if (g.told) return; g.told = true; post().then(() => at.child("end").set({ w: i, why: "goal", t: N.TS() })).catch(e => { console.warn(e); setTimeout(() => { g.told = false; }, 1500); }); };
+  g.won = () => { if (g.told) return; g.told = true; post().then(() => ends({ w: i, why: "goal" })).catch(e => { console.warn(e); setTimeout(() => { g.told = false; }, 1500); }); };
   here(); on("hb/" + (1 - i), "value", s => { g.hb = Number(s.val()) || 0; });
   on("b/" + (1 - i), "value", s => { const v = s.val(); if (!v) return; QS.unpack(v.g, foe.view); if (v.p > (foe.points | 0) && !CALM()) foe.shake = 3; foe.points = Math.max(0, Math.min(GOAL, Number(v.p) || 0)); });
   on("a/" + (1 - i), "child_added", s => { const v = s.val(); if (v && v.n > 0) game.gift(Math.min(6000, v.n)); });
@@ -474,13 +475,13 @@ async function joinMatch(id) {
     if (G !== g || g.done) return clearInterval(beat);
     if (document.hidden) advance(g, performance.now()); if (g.done) return;
     if (++n % 4 === 0) here(); if (performance.now() > g.t0) post().catch(() => {});
-    const now = N.now(), gone = g.hb ? now - g.hb > 13000 : now - t1 > 16000; if (gone) at.child("end").set({ w: i, why: g.hb ? "left" : "noshow", t: N.TS() }).catch(() => {});
+    const now = N.now(), gone = g.hb ? now - g.hb > 13000 : now - t1 > 16000; if (gone) ends({ w: i, why: g.hb ? "left" : "noshow" }).catch(() => {});
   }, 1000);
 }
 addEventListener("beforeunload", e => { if (G && G.kind === "ranked" && !G.done) { e.preventDefault(); e.returnValue = ""; } });
 function quitGame() {
   const g = G; if (!g || g.done) return;
-  if (g.online) { if (confirm(g.kind === "ranked" ? "Resign this match? It counts as a loss." : "Leave this match?")) g.at.child("end").set({ w: 1 - g.i, why: "resign", t: N.TS() }).catch(() => {}); return; }
+  if (g.online) { if (confirm(g.kind === "ranked" ? "Resign this match? It counts as a loss." : "Leave this match?")) g.quit(); return; }
   if (g.kind === "lrank" && !confirm("Stop this ranked match? It won't count for either of you.")) return;
   if (g.kind === "solo" && g.sides[0].game.clears) return finish(g, 0); // a solo run you leave still counts
   NOVA_SHARE.hold(false); G = null; show("home");
