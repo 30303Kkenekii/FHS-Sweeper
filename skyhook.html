@@ -2,12 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="nova-build" content="a89db523b41c">
+<meta name="nova-build" content="84cb138ee62b">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Skyhook · Nova</title>
 <meta name="description" content="Skyhook: one-button, two-a-side basketball on Nova.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🏀%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="nova.css?b=a89db523b41c">
+<link rel="stylesheet" href="nova.css?b=84cb138ee62b">
 <style>
 @font-face{font-family:"Barlow Condensed";font-style:italic;font-weight:800;font-display:swap;src:url(fonts/barlow-condensed-latin-800-italic.woff2) format("woff2")}
 @font-face{font-family:"Barlow Condensed";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/barlow-condensed-latin-700-normal.woff2) format("woff2")}
@@ -164,11 +164,10 @@ kbd{display:inline-block;min-width:26px;padding:1px 7px;text-align:center;font:7
     <div class="panel">
       <div id="t-lb" class="rows"></div>
       <div id="t-how" hidden>
-        <p><b>One button does everything.</b> Nobody walks. The only way to move is to jump, and every press makes your players jump. They go after a loose ball, toward the hoop when they have it, and back to guard when they don't. The little arrows show which way.</p>
-        <p><b>Shoot:</b> with the ball, press and hold to jump and raise your arm, then let go near the top of the jump. The dots show where the ball is going, and they turn yellow when the shot is on. Too early falls short, too late flies long.</p>
-        <p><b>Pump fake:</b> tap the button quickly instead of holding it. Your arm goes up but you keep the ball, and nobody can steal it while you do.</p>
-        <p><b>Move with the ball:</b> jump and keep holding until you land. You keep the ball and you're closer to the hoop.</p>
-        <p><b>Step-back:</b> do that near the hoop and yellow arrows show up behind you: jump again right away to go backwards, away from the hoop and whoever is guarding you, and shoot from there.</p>
+        <p><b>One button does everything.</b> Your players swing back and forth all the time. Press, and they jump the way they're leaning at that moment. Leaning forward goes forward, leaning back goes back, straight up goes straight up. Nobody walks.</p>
+        <p><b>Shoot:</b> hold the button and the arm swings up, let go and the ball flies. Near the top of the jump is best. The dots show where the ball is going, and they turn yellow when the shot is on. Too early falls short, too late flies long.</p>
+        <p><b>Catch:</b> touch the ball and it's yours. Catch it in the air with your arm up and you can shoot right away.</p>
+        <p><b>Move with the ball:</b> tap to hop and keep it, or keep holding until you land. A quick tap is also a pump fake: nobody can steal the ball while you do it.</p>
         <p><b>Steal:</b> press when you're right next to the player with the ball. Time it, because a pump fake makes you miss.</p>
         <p><b>Dunk</b> by carrying the ball down through the hoop.</p>
         <p>Every basket is 1 point, from anywhere, unless the <b>Rainbow ball</b> is out: then it's 2. First to 5 wins.</p>
@@ -217,9 +216,9 @@ kbd{display:inline-block;min-width:26px;padding:1px 7px;text-align:center;font:7
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
-<script src="shared.js?b=a89db523b41c"></script>
-<script src="nova.js?b=a89db523b41c"></script>
-<script src="skyhook.js?b=a89db523b41c"></script>
+<script src="shared.js?b=84cb138ee62b"></script>
+<script src="nova.js?b=84cb138ee62b"></script>
+<script src="skyhook.js?b=84cb138ee62b"></script>
 <script>
 (function () {
 "use strict";
@@ -540,14 +539,6 @@ function drawScene(c, s, v, look) { // c is already scaled to the court (SKY.W x
   for (const i of [0, 1]) drawHoop(c, s, i, true, v.net[i]);
   if (cd.dark) lightsOut(c, s);
   if (look.aim && held >= 0 && s[K.PH] === 1 && look.aim(held)) drawAim(c, s, held);
-  if (s[K.PH] === 1 && look.yours) for (let i = 0; i < 4; i++) { // which way your next jump goes
-    const p = K.P + i * K.PN, x = s[p + K.X], to = SKY.goTo(s, i) - x, d = to < 0 ? -1 : 1; if (!look.yours(i) || !s[p + K.G] || s[p + K.BK] > 0 || Math.abs(to) < 45) continue;
-    c.lineCap = c.lineJoin = "round"; for (const [w, col] of [[8, INK], [4, "#fff"]]) { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); c.moveTo(x + d * 38, GY - 9); c.lineTo(x + d * 46, GY - 1); c.lineTo(x + d * 38, GY + 7); c.stroke(); }
-  }
-  if (held >= 0 && s[K.PH] === 1 && look.yours && look.yours(held) && s[K.P + held * K.PN + K.BK] > 0 && s[K.P + held * K.PN + K.G]) { // just landed with the ball: arrows show the step-back is ready
-    const p = K.P + held * K.PN, d = SKY.team(held) ? 1 : -1, x = s[p + K.X] + d * 40, m = calm ? 0 : (s[K.F] % 18) / 18 * 8; c.lineCap = c.lineJoin = "round";
-    for (const [w, col] of [[9, INK], [4.5, "#ffe14d"]]) { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); for (let k = 0; k < 3; k++) { const q = x + d * (k * 14 + m); c.moveTo(q, GY - 23); c.lineTo(q + d * 8, GY - 15); c.lineTo(q, GY - 7); } c.stroke(); }
-  }
   for (let i = v.pops.length - 1; i >= 0; i--) { const b = v.pops[i]; if (--b.n <= 0) { v.pops.splice(i, 1); continue; } const k = out4((46 - b.n) / 10); c.save(); c.globalAlpha = Math.min(1, b.n / 12); c.translate(Math.max(90, Math.min(VW - 90, b.x)), Math.max(110, b.y) - (calm ? 0 : k * 16)); c.font = 'italic 800 46px "Barlow Condensed",sans-serif'; c.textAlign = "center"; c.lineJoin = "round"; c.strokeStyle = INK; c.lineWidth = 9; c.strokeText(b.t, 0, 0); c.fillStyle = b.col; c.fillText(b.t, 0, 0); c.restore(); }
   for (let i = v.bits.length - 1; i >= 0; i--) { const b = v.bits[i]; b.x += b.vx; b.y += b.vy; b.vy += .2; b.vx *= .985; b.r += b.w; if (--b.n <= 0) { v.bits.splice(i, 1); continue; } c.save(); c.globalAlpha = Math.min(1, b.n / 20); c.translate(b.x, b.y); c.rotate(b.r); c.scale(1, Math.cos(b.r * 1.7)); c.fillStyle = b.c; c.fillRect(-5, -3, 10, 6); c.restore(); }
   c.globalAlpha = 1; c.restore();
@@ -590,7 +581,7 @@ function sfx(kind) {
 }
 function sounds(s, v) { // only what is new since the last frame
   const o = v.seen, now = { h: s[K.N_HOP], b: s[K.N_BNC], c: s[K.N_CATCH], t: s[K.N_THROW], r: s[K.N_RIM], s: s[K.N_STEAL], p: s[K.PH], f: s[K.N_FAKE] };
-  if (o && now.p === 1) { const pop = (t, col) => { v.pops = v.pops.filter(p => p.t !== t); v.pops.push({ t, col, x: s[K.BX], y: s[K.BY] - 70, n: 46 }); }; if (now.s > o.s) pop("STEAL!", "#ffe14d"); if (now.f > o.f) { pop("FAKE", "#fff"); sfx("fake"); } }
+  if (o && now.p === 1) { const pop = (t, col) => { v.pops = v.pops.filter(p => p.t !== t); v.pops.push({ t, col, x: s[K.BX], y: s[K.BY] - 70, n: 46 }); }; if (now.s > o.s) pop("STEAL!", "#ffe14d"); if (now.f > o.f && s[K.HOLD] >= 0) { const h = s[K.HOLD], x = s[K.P + h * K.PN + K.X]; if ([0, 1, 2, 3].some(i => SKY.team(i) !== SKY.team(h) && Math.abs(s[K.P + i * K.PN + K.X] - x) < 150)) { pop("FAKE", "#fff"); sfx("fake"); } } }
   if (o) { if (now.s > o.s) sfx("steal"); else if (now.t > o.t) sfx("throw"); else if (now.c > o.c) sfx("grab"); if (now.r > o.r) sfx("rim"); if (now.b > o.b) sfx("bounce"); if (now.h > o.h) sfx("hop"); if (now.p === 1 && o.p === 0) sfx("whistle"); }
   v.seen = now;
 }
@@ -644,7 +635,7 @@ function begin(o) {
     p.style.setProperty("--c", G.cols[t]);
     p.querySelector(".nm").replaceChildren(...who.map(k => { const s = G.seats[k], key = G.caps && G.caps[k], d = el("span"); if (key) d.append(el("kbd", "", key), " "); d.append((s.bot ? "" : N.iconOf(s.i)) + safe(s.n) + (k === G.me ? " (you)" : "")); return d; }));
   }
-  $("keys").replaceChildren(...(G.caps ? [] : matchMedia("(pointer:coarse)").matches ? ["Tap to jump. Hold and let go at the top to shoot, quick tap to fake."] : [el("kbd", "", "Space"), " or click. Hold and let go at the top to shoot, quick tap to fake."]));
+  $("keys").replaceChildren(...(G.caps ? [] : matchMedia("(pointer:coarse)").matches ? ["Tap to jump the way you're leaning. Hold to raise the arm, let go to shoot."] : [el("kbd", "", "Space"), " or click to jump the way you're leaning. Hold to raise the arm, let go to shoot."]));
   $("quit").textContent = G.kind === "ranked" ? "Resign" : "Quit";
   $("end").hidden = true; stopLoop = false; N.xpMark(); N.fest({ cols: [...G.cols, "#ffe14d", "#fff"] });
   show("game"); fit();
@@ -673,7 +664,7 @@ function advance(g, t) { // moves the match to "now"; returns how far we are bet
   if (g.over && !g.done && (!g.online || g.m.frame - g.over > SKY.LATE + 30)) finish(null); // online: wait until no late press can still change the result
   return g.f - f;
 }
-const say = s => (s[K.HOW] === 2 ? "SLAM" : s[K.HOW] === 3 ? "FROM DOWNTOWN" : s[K.HOW] === 4 ? "WRONG HOOP" : s[K.FADE] ? "STEP-BACK" : s[K.CLEAN] ? "SWISH" : "BUCKET");
+const say = s => (s[K.HOW] === 2 ? "SLAM" : s[K.HOW] === 3 ? "FROM DOWNTOWN" : s[K.HOW] === 4 ? "WRONG HOOP" : s[K.FADE] ? "FADEAWAY" : s[K.CLEAN] ? "SWISH" : "BUCKET");
 function frame(g, t) {
   if (document.hidden && !g.online) { g.t = t; return; }
   const k = g.done ? 1 : advance(g, t), m = g.m, s = blend(g.v, g.prev, m.s, k, m.rewinds), v = g.v, cv = $("cv"), c = cv.getContext("2d");
