@@ -2,12 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="nova-build" content="25bb35c4f782">
+<meta name="nova-build" content="a4d9edd09ab8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Skyhook · Nova</title>
 <meta name="description" content="Skyhook: one-button, two-a-side basketball on Nova.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🏀%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="nova.css?b=25bb35c4f782">
+<link rel="stylesheet" href="nova.css?b=a4d9edd09ab8">
 <style>
 @font-face{font-family:"Barlow Condensed";font-style:italic;font-weight:800;font-display:swap;src:url(fonts/barlow-condensed-latin-800-italic.woff2) format("woff2")}
 @font-face{font-family:"Barlow Condensed";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/barlow-condensed-latin-700-normal.woff2) format("woff2")}
@@ -35,6 +35,7 @@
 .locker span{display:flex;gap:5px}
 .locker i{width:22px;height:22px;display:block;border-radius:5px;box-shadow:0 0 0 2px var(--ink)}
 .locker i+i{border-radius:50%}
+#team-box{margin-bottom:12px}#team-top{display:flex;gap:16px;align-items:center}#team-top canvas{width:206px;height:136px;flex:none}#team-top h3{margin:0;font:700 24px/1.1 var(--disp)}#team-top p{margin:4px 0 10px;line-height:1.4}#team-ed{margin-top:14px}@media (max-width:640px){#team-top{gap:10px}#team-top canvas{width:142px;height:94px}}
 #modes{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}
 #modes button{display:flex;flex-direction:column;justify-content:flex-start;padding:14px 14px 12px;font:italic 800 clamp(23px,3vw,28px)/1 var(--disp);text-align:left}
 #modes small{display:block;font:700 15px/1.2 var(--disp);margin-top:5px;opacity:.85}
@@ -155,17 +156,21 @@ kbd{display:inline-block;min-width:26px;padding:1px 7px;text-align:center;font:7
       <details id="pool-box"><summary>Choose which ones can turn up</summary><div id="pool"></div><small>For bots and games on this computer. Turn all of them off to use every modifier.</small></details>
       <p id="md-note" hidden><small></small></p>
     </div>
+    <div class="panel" id="team-box">
+      <div id="team-top"><canvas id="team-cv" width="412" height="272" role="img" aria-label="Your two players"></canvas><div><h3>Your players</h3><p>Skin, hair, hats, jerseys, shoes: dress both of them. Everyone you play sees them like this.</p><button id="team-b">Change their looks</button></div></div>
+      <div id="team-ed" hidden></div>
+    </div>
     <div class="tabs" id="tabs" style="margin-bottom:8px"><button data-t="lb" class="on">Leaderboard</button><button data-t="how">How to play</button></div>
     <div class="panel">
       <div id="t-lb" class="rows"></div>
       <div id="t-how" hidden>
         <p><b>One button does everything.</b> Your players swing back and forth all the time. Press, and they jump the way they're leaning at that moment. Leaning forward goes forward, leaning back goes back, straight up goes straight up. Nobody walks. Jump in the middle of a swing and you keep turning in the air, so you can land flat on your face. You rock back up.</p>
-        <p><b>Shoot:</b> hold the button and the arm swings up, let go and the ball flies. You want the arm all the way up near the top of the jump. Let go early and it falls short, late and it flies long. Leaning toward the hoop throws it further, leaning away throws it shorter.</p>
-        <p><b>Block:</b> jump at a shot with your arm up and you swat it away. Get close, because the ball leaves the hand high.</p>
-        <p><b>Catch:</b> touch the ball and it's yours. Catch it in the air with your arm up and you can shoot right away.</p>
-        <p><b>Move with the ball:</b> tap to hop and keep it, or keep holding until you land. A quick tap is also a pump fake: nobody can steal the ball while you do it.</p>
+        <p><b>Shoot:</b> hold the button and the arm swings up, let go and the ball flies. The dotted line shows where it would go if you let go right now, and it turns yellow when it's going in. You want the arm all the way up near the top of the jump. Leaning toward the hoop throws it further, leaning away throws it shorter.</p>
+        <p><b>No travelling:</b> with the ball you only jump straight up. Shoot from where you caught it, from anywhere on the court.</p>
+        <p><b>Block:</b> jump at a shot with your arm up. Touch it and the ball is in your hands. Let go while you're still in the air to throw it right back.</p>
+        <p><b>Pump fake:</b> a quick tap with the ball is only a little hop. You keep the ball and nobody can steal it while you do it.</p>
         <p><b>Steal:</b> press when you're right next to the player with the ball. Time it, because a pump fake makes you miss.</p>
-        <p><b>Dunk</b> by carrying the ball down through the hoop.</p>
+        <p><b>Dunk</b> by catching the ball in the air and coming down through the hoop with it.</p>
         <p>Every basket is 1 point, from anywhere, unless the <b>Rainbow ball</b> is out: then it's 2. First to 5 wins.</p>
         <h3>Modifiers</h3>
         <p>Most points come with a modifier. Sometimes they stack: two, three or even four at once.</p>
@@ -212,13 +217,14 @@ kbd{display:inline-block;min-width:26px;padding:1px 7px;text-align:center;font:7
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
-<script src="shared.js?b=25bb35c4f782"></script>
-<script src="nova.js?b=25bb35c4f782"></script>
-<script src="skyhook.js?b=25bb35c4f782"></script>
+<script src="shared.js?b=a4d9edd09ab8"></script>
+<script src="nova.js?b=a4d9edd09ab8"></script>
+<script src="skylook.js?b=a4d9edd09ab8"></script>
+<script src="skyhook.js?b=a4d9edd09ab8"></script>
 <script>
 (function () {
 "use strict";
-const N = novaKit("Skyhook"), { $, el, load, store } = N, K = SKY.K, { KITS, BALLS } = NOVA_SHARE;
+const N = novaKit("Skyhook"), { $, el, load, store } = N, K = SKY.K, { KITS, BALLS } = NOVA_SHARE, LOOK = SKYLOOK;
 const VW = SKY.W, VH = SKY.H, GY = SKY.FLOOR; // the court is bigger than the 960 x 540 the backgrounds and words are drawn at
 const TIERS = [[0, "🥉 Bronze"], [1100, "🥈 Silver"], [1250, "🥇 Gold"], [1400, "💠 Platinum"], [1550, "💎 Diamond"], [1700, "✦ Nova"]];
 const tierOf = r => TIERS.filter(t => r >= t[0]).pop(), nextTier = r => TIERS.find(t => t[0] > r);
@@ -227,7 +233,7 @@ const LEVELS = ["", "Easy", "Normal", "Hard"], int = (v, d) => (Number.isInteger
 
 // ===== your stats (rating also saved online) =====
 let S = null;
-const fresh = () => ({ r: 1000, w: 0, l: 0, bw: 0, bwn: 0, bl: 0, tw: 0, tl: 0, kit: 0, ball: 0, xpd: "", xpb: 0, done: [], pairs: {} });
+const fresh = () => ({ r: 1000, w: 0, l: 0, bw: 0, bwn: 0, bl: 0, tw: 0, tl: 0, kit: 0, ball: 0, look: "", xpd: "", xpb: 0, done: [], pairs: {} });
 const sKey = () => "skS_" + N.uid(), sSave = () => store(sKey(), S), wins = () => S.w + S.bwn + S.tw;
 const kitI = i => (KITS[i] ? i : 0), ballI = i => (BALLS[i] ? i : 0);
 async function sLoad() {
@@ -236,10 +242,17 @@ async function sLoad() {
     const v = (await N.db.ref("sk/pl/" + N.uid()).get()).val();
     if (v) for (const k of ["r", "w", "l"]) if (Number.isFinite(v[k])) S[k] = v[k]; // online is the truth for ranked numbers
   } catch (e) {}
+  if (N.online()) try { // your players' looks follow you to every computer; a change made while offline wins
+    const v = (await N.db.ref("sk/lk/" + N.uid()).get()).val();
+    if (S.lookNew) lookPush(); else if (typeof v === "string" && v.length === LOOK.LEN) S.look = v;
+  } catch (e) {}
+  S.look = LOOK.both(S.look);
   if (wins() < KITS[kitI(S.kit)][3]) S.kit = 0;
   if (wins() < BALLS[ballI(S.ball)][3]) S.ball = 0;
   sSave(); homeDraw();
 }
+let lookT = 0;
+function lookPush() { if (!N.online()) return; clearTimeout(lookT); lookT = setTimeout(() => { const v = S.look; N.db.ref("sk/lk/" + N.uid()).set(v).then(() => { if (S.look === v) { S.lookNew = 0; sSave(); } }).catch(e => console.error(e)); }, 700); }
 const iconNo = () => int(N.myIcon(), -1);
 // a rating is written by the person it belongs to: you with your login, Player 2 with theirs
 function pushRating(db, uid, rec, tries = 2) {
@@ -268,10 +281,20 @@ function homeDraw() {
   $("me-name").textContent = N.name(); $("me-tier").textContent = t[1]; $("me-r").textContent = Math.round(S.r) + " rating";
   $("me-fill").style.transform = `scaleX(${nx ? Math.max(0, Math.min(1, (S.r - lo) / (nx[0] - lo))) : 1})`;
   $("me-sub").textContent = `Ranked ${S.w} W – ${S.l} L · 2v2 ${S.tw} W – ${S.tl} L · Bots ${S.bw} W – ${S.bl} L`;
-  $("me-kit").style.background = KITS[kitI(S.kit)][1]; $("me-ball").style.background = BALLS[ballI(S.ball)][1];
+  $("me-kit").style.background = KITS[kitI(S.kit)][1]; $("me-ball").style.background = BALLS[ballI(S.ball)][1]; teamDraw();
   for (const m of ["ranked", "online"]) { const b = $("modes").querySelector(`[data-m=${m}]`); b.disabled = !N.online(); b.title = N.online() ? "" : "Log in on the Nova page first"; }
   localDraw();
 }
+// ===== your two players: a picture, and the editor behind a button =====
+function teamDraw() {
+  const cv = $("team-cv"), c = cv.getContext("2d"), k = KITS[kitI(S.kit)], t = { col: k[1], trim: k[2], band: k[2] };
+  c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height); c.scale(2, 2); c.fillStyle = "#0003"; for (const x of [58, 148]) { c.beginPath(); c.ellipse(x, 131, 28, 5, 0, 0, 7); c.fill(); }
+  LOOK.pose(c, LOOK.parse(S.look, 0), t, 58, 129, .9, {}); LOOK.pose(c, LOOK.parse(S.look, 1), t, 148, 129, .9, { dir: -1 });
+}
+$("team-b").onclick = () => {
+  const box = $("team-ed"), open = box.hidden; box.hidden = !open; $("team-b").textContent = open ? "Done" : "Change their looks"; $("team-b").classList.toggle("on", open);
+  if (open) LOOK.editor(box, { get: () => S.look, set: v => { S.look = v; S.lookNew = 1; sSave(); lookPush(); teamDraw(); }, kit: () => KITS[kitI(S.kit)], wins: wins() }); else box.replaceChildren();
+};
 // ===== modifiers: on, off or chaos, and which ones may turn up (bots and same-computer games) =====
 const MODS = Object.assign({ m: 0, pool: [] }, load("skMods", {})); MODS.pool = (Array.isArray(MODS.pool) ? MODS.pool : []).filter(i => i > 0 && SKY.CARDS[i]);
 const modSetup = () => ({ mods: MODS.m, pool: MODS.pool });
@@ -414,44 +437,14 @@ function alive(c, s, v, calm) { // the parts of a court that move
   if (n === 0) { c.strokeStyle = "#1f1630"; c.lineWidth = 2; c.beginPath(); for (let k = 0; k < 4; k++) { c.moveTo(k * 240, 34); c.quadraticCurveTo(k * 240 + 120, 82, k * 240 + 240, 34); } c.stroke(); for (let k = 0; k < 24; k++) { const t = (k % 6 + .5) / 6, x = Math.floor(k / 6) * 240 + t * 240, y = 34 + 96 * t * (1 - t); disc(c, "#ffd98a33", x, y + 5, 11); disc(c, "#ffe9b8", x, y + 5, 4.2); } }
   if (n === 1 && !calm) { c.strokeStyle = "#ffffffcc"; c.lineWidth = 2.5; c.lineCap = "round"; for (let i = 0; i < 3; i++) { const x = (i * 340 + f * .7) % 1060 - 50, y = 150 + i * 34 + Math.sin(f * .02 + i * 2) * 8, w = 7 + Math.sin(f * .16 + i) * 3; c.beginPath(); c.moveTo(x - 11, y - w * .5); c.quadraticCurveTo(x - 4, y - w, x, y); c.quadraticCurveTo(x + 4, y - w, x + 11, y - w * .5); c.stroke(); } }
 }
-const FOLK = [{ skin: "#8a5636", hair: "#1c1410", cut: 0, no: "4" }, { skin: "#f2c79c", hair: "#a4502a", cut: 1, no: "11" }, { skin: "#c98f62", hair: "#2a1a14", cut: 2, no: "7" }, { skin: "#5d3a27", hair: "#141014", cut: 3, no: "30" }];
-const Z = {}; // reused by drawPlayer
+const Z = {}, LINE = { n: 0, xy: [], hit: false }; // reused by drawPlayer and the shooting line
 const limb = (c, col, w, ...p) => { const go = () => { c.beginPath(); c.moveTo(p[0], p[1]); if (p.length > 4) c.quadraticCurveTo(p[2], p[3], p[4], p[5]); else c.lineTo(p[2], p[3]); c.stroke(); }; c.strokeStyle = INK; c.lineWidth = w + 5; go(); c.strokeStyle = col; c.lineWidth = w; go(); };
-function drawPlayer(c, s, i, col, trim, band, tag, v) {
-  const p = K.P + i * K.PN, who = FOLK[i], cd = SKY.card(s), z = (cd.sz || 1) * SKY.MAN, a = s[p + K.A], x = s[p + K.X], y = s[p + K.Y], q = SKY.parts(s, i, Z), sq = s[p + K.SQ], air = !s[p + K.G], dir = s[p + K.D] < 0 ? -1 : 1, vx = s[p + K.VX], vy = s[p + K.VY], k = 1 - sq * .22;
+function drawPlayer(c, s, i, col, trim, band, who, tag, v) {
+  const p = K.P + i * K.PN, cd = SKY.card(s), z = (cd.sz || 1) * SKY.MAN, x = s[p + K.X], y = s[p + K.Y], q = SKY.parts(s, i, Z), air = !s[p + K.G], vy = s[p + K.VY];
   const fl = v.flop[i]; fl.v += (((air ? (vy > 0 ? 1.9 : .7) : .25) - fl.a) * .055) - fl.v * .13; fl.a += fl.v; // the free arm just flops along
   disc(c, "#0000003d", x, GY + 9, 27 * z * (1 - Math.min(.6, (SKY.FLOOR - y) / 400)), 6);
-  c.lineJoin = c.lineCap = "round";
-  c.save(); c.translate(x, y); c.rotate(a); c.scale(z, z);
-  const sy = -74 * k, hip = -36 * k, tr = Math.max(-15, Math.min(15, vx * 1.5));
-  limb(c, who.skin, 9, -dir * 13, sy + 2, -dir * (22 + 6 * Math.sin(fl.a)), sy + 18 - 10 * fl.a, -dir * (20 + 12 * Math.sin(Math.min(1.57, fl.a))) , sy + 34 - 24 * fl.a); // free arm
-  for (const j of [-1, 1]) { // legs: straight on the ground, trailing in the air
-    const fx = j * 9 + (air ? -tr + j * 5 : 0), fy = air ? -1 - (j === dir ? 5 : 0) : -5, kx = (j * 8 + fx) / 2 + dir * (3 + sq * 13 + (air ? 5 : 0));
-    limb(c, who.skin, 9, j * 8, hip, kx, (hip + fy) / 2, fx, fy - 4); limb(c, "#fff", 9, fx, fy - 9, fx, fy - 5);
-    c.fillStyle = INK; rr(c, fx - 9 + dir * 4 - 2, fy - 8, 22, 13, 5); c.fill(); c.fillStyle = band; rr(c, fx - 9 + dir * 4, fy - 6, 18, 6, 3); c.fill(); c.fillStyle = "#fff"; c.fillRect(fx - 9 + dir * 4, fy, 18, 3);
-  }
-  c.fillStyle = INK; rr(c, -19, hip - 9, 38, 23, 6); c.fill(); c.fillStyle = col; rr(c, -16.5, hip - 7, 33, 18, 4); c.fill(); c.fillStyle = "#0000002e"; c.fillRect(-16.5, hip + 4, 33, 7); c.fillStyle = INK; c.fillRect(-1.2, hip + 3, 2.4, 9); c.fillStyle = trim; c.fillRect(dir * -16.5 - (dir < 0 ? 4 : 0), hip - 7, 4, 18); // shorts
-  const top = sy - 9, h = hip - top - 1; // jersey
-  c.fillStyle = INK; rr(c, -21, top - 2.5, 42, h + 5, 11); c.fill(); c.fillStyle = col; rr(c, -18.5, top, 37, h, 9); c.fill();
-  c.save(); rr(c, -18.5, top, 37, h, 9); c.clip(); c.fillStyle = "#0000002b"; c.fillRect(dir > 0 ? -18.5 : 9, top, 9.5, h); c.fillStyle = trim; c.fillRect(-18.5, top + h - 6, 37, 3.5); c.restore();
-  c.fillStyle = who.skin; c.beginPath(); c.moveTo(-8, top - 1); c.quadraticCurveTo(0, top + 11, 8, top - 1); c.fill(); c.strokeStyle = trim; c.lineWidth = 2.6; c.beginPath(); c.moveTo(-8.5, top); c.quadraticCurveTo(0, top + 12, 8.5, top); c.stroke();
-  c.fillStyle = trim; c.font = font(21); c.textAlign = "center"; c.textBaseline = "alphabetic"; c.fillText(who.no, -1, top + h * .5 + 11);
-  // head
-  c.translate(dir * 2, top + 2); c.rotate(-a * .35); const hd = cd.hd || 1; c.scale(hd, hd);
-  if (who.cut === 2) { disc(c, INK, -dir * 9, -42, 10.5); disc(c, who.hair, -dir * 9, -42, 8); }
-  if (who.cut === 3) for (const [dx, dy] of [[-17, -27], [-15, -37], [-6, -43], [5, -43], [14, -38], [17, -28]]) disc(c, INK, dx, dy, 10.5);
-  c.fillStyle = INK; rr(c, -19.5, -39, 39, 39, 15); c.fill(); disc(c, INK, -dir * 17, -17, 7); c.fillStyle = who.skin; rr(c, -17, -36.5, 34, 34, 13); c.fill(); disc(c, who.skin, -dir * 16.5, -17, 4.6);
-  c.save(); rr(c, -17, -36.5, 34, 34, 13); c.clip(); c.fillStyle = "#00000022"; c.fillRect(dir > 0 ? -17 : 9, -37, 8, 35); c.fillStyle = who.hair; if (who.cut !== 1) c.fillRect(-17, -37, 34, 10); else { c.beginPath(); c.moveTo(-17, -25); c.quadraticCurveTo(0, -31, 17, -28); c.lineTo(17, -38); c.lineTo(-17, -38); c.fill(); } c.fillStyle = band; c.fillRect(-17, -29, 34, 6.5); c.fillStyle = "#ffffff38"; c.fillRect(-17, -29, 34, 2); c.restore();
-  if (who.cut === 0) { c.fillStyle = INK; rr(c, -18.5, -51, 37, 17, 5); c.fill(); c.fillStyle = who.hair; rr(c, -16, -48.5, 32, 16, 3.5); c.fill(); }
-  if (who.cut === 3) for (const [dx, dy] of [[-17, -27], [-15, -37], [-6, -43], [5, -43], [14, -38], [17, -28]]) disc(c, who.hair, dx, dy, 8.2);
-  if (who.cut === 1) { c.fillStyle = who.hair; c.beginPath(); c.moveTo(-dir * 17, -34); c.lineTo(dir * 20, -45); c.lineTo(dir * 15, -31); c.fill(); }
-  const ex = Math.max(-1, Math.min(1, (s[K.BX] - x) / 150)) * 2.1, ey = Math.max(-1, Math.min(1, (s[K.BY] - y + 100) / 150)) * 2.1, shut = (s[K.F] + i * 47) % 210 < 7, up = s[p + K.AR];
-  for (const e of [-6.5, 6.5]) { const cx = e + dir * 4.5; if (shut) { c.fillStyle = INK; c.fillRect(cx - 4, -15, 8, 2); } else { disc(c, "#fff", cx, -15, 4.7, 5.4); disc(c, INK, cx + ex, -15 + ey, 2.5, 2.8); } }
-  c.strokeStyle = INK; c.lineWidth = 2.3; if (up > .5) disc(c, "#5c1f24", dir * 5, -5.5, 3.8, 3); else { c.beginPath(); c.moveTo(dir * 1, -5.8); c.quadraticCurveTo(dir * 5, -4, dir * 9, -6.4); c.stroke(); }
-  c.restore();
-  const bend = .2 * dir * (1 - up * .7), mx = (q.sx + q.gx) / 2 - (q.gy - q.sy) * bend, my = (q.sy + q.gy) / 2 + (q.gx - q.sx) * bend; // the shooting arm
-  limb(c, who.skin, 10 * z, q.sx, q.sy, mx, my, q.gx, q.gy); limb(c, col, 13 * z, q.sx, q.sy, q.sx + (mx - q.sx) * .42, q.sy + (my - q.sy) * .42);
-  disc(c, INK, q.gx, q.gy, 9.8 * z); disc(c, who.skin, q.gx, q.gy, 7.4 * z);
+  LOOK.draw(c, who, { col, trim, band }, { x, y, a: s[p + K.A], z, sq: s[p + K.SQ], ar: s[p + K.AR], dir: s[p + K.D] < 0 ? -1 : 1, air, vx: s[p + K.VX], fl: fl.a, hd: cd.hd || 1, sx: q.sx, sy: q.sy, gx: q.gx, gy: q.gy,
+    ex: Math.max(-1, Math.min(1, (s[K.BX] - x) / 150)) * 2.1, ey: Math.max(-1, Math.min(1, (s[K.BY] - y + 100) / 150)) * 2.1, shut: (s[K.F] + i * 47) % 210 < 7 });
   if (tag) { c.font = '700 22px "Barlow Condensed",sans-serif'; c.textAlign = "center"; const w = c.measureText(tag).width + 16, ty = Math.min(q.hy, y - 90 * z) - 46 * z * (cd.hd || 1) - 10; c.fillStyle = INK; rr(c, x - w / 2, ty - 20, w, 26, 5); c.fill(); c.fillStyle = "#fff"; c.fillText(tag, x, ty); poly(c, INK, x - 6, ty + 5, x + 6, ty + 5, x, ty + 12); }
 }
 const RAINBOW = ["", "#ff4d6d", "#ffffffd9"], SPECTRUM = ["#ff4d6d", "#ff9f1c", "#ffe14d", "#3ddc84", "#38b6ff", "#a66bff"]; // the 2-point ball
@@ -523,8 +516,12 @@ function drawScene(c, s, v, look) { // c is already scaled to the court (SKY.W x
   }
   v.rot += s[K.BVX] * .035;
   disc(c, "#00000038", bx, GY + 9, r * (1 - Math.min(.6, (SKY.FLOOR - by) / 500)), 4.5);
-  for (let i = 0; i < 4; i++) if (i !== held) drawPlayer(c, s, i, ...look.bots[i], look.tag && look.tag(i), v);
-  if (held >= 0) drawPlayer(c, s, held, ...look.bots[held], look.tag && look.tag(held), v);
+  for (let i = 0; i < 4; i++) if (i !== held) drawPlayer(c, s, i, ...look.bots[i], look.folk[i], look.tag && look.tag(i), v);
+  if (held >= 0) drawPlayer(c, s, held, ...look.bots[held], look.folk[held], look.tag && look.tag(held), v);
+  if (held >= 0 && s[K.PH] === 1 && look.yours && look.yours(held) && s[K.P + held * K.PN + K.TH] && s[K.C + look.ctl[held] * K.CN + K.cT] > 4) { // where the ball would go if you let go right now
+    const l = SKY.path(s, held, LINE); c.fillStyle = l.hit ? "#ffe14d" : "#fff"; c.strokeStyle = INK; c.lineWidth = 2.5;
+    for (let k = 1; k < l.n; k++) { c.globalAlpha = Math.max(.3, 1 - k / l.n * .6); c.beginPath(); c.arc(l.xy[k * 2], l.xy[k * 2 + 1], (l.hit ? 5.4 : 4.4) * (1 - k / l.n * .3), 0, 7); c.stroke(); c.fill(); } c.globalAlpha = 1;
+  }
   if (cd.hot && held >= 0) { const t = Math.min(1, s[K.HELD] / cd.hot); c.strokeStyle = INK; c.lineWidth = 9; c.beginPath(); c.arc(bx, by, r + 9, -1.57, -1.57 + 6.28 * (1 - t)); c.stroke(); c.strokeStyle = t > .6 ? "#ff5436" : "#ffb02e"; c.lineWidth = 5; c.stroke(); }
   if (cd.x2) for (let i = 0; i < 6; i++) { const a = i * 1.0472 + (calm ? 0 : s[K.F] * .035), d = r + 9 + (calm ? 0 : Math.sin(s[K.F] * .11 + i * 2) * 3); c.lineWidth = 4; c.lineCap = "round"; c.strokeStyle = SPECTRUM[i]; c.beginPath(); c.arc(bx, by, d, a, a + .6); c.stroke(); } // turning ring: this one counts double
   drawBall(c, bx, by, r, v.rot, cd.x2 ? RAINBOW : look.ball, bvx, bvy);
@@ -578,7 +575,7 @@ function sounds(s, v) { // only what is new since the last frame
 }
 
 // ===== the little match running on the home page =====
-const curtain = (c, s, col) => wipe(c, s[K.PH] === 2 && s[K.WINNER] < 0 ? 1 - s[K.T] / 14 : s[K.PH] === 0 && s[K.F] > 100 ? (s[K.T] - 66) / 14 : 0, col);
+const curtain = (c, s, col) => wipe(c, s[K.PH] === 2 && s[K.WINNER] < 0 ? 1 - s[K.T] / 14 : s[K.PH] === 0 && s[K.F] > 100 ? (s[K.T] - SKY.tipTime(s) + 14) / 14 : 0, col);
 let demo = null, demoOn = false;
 function demoStart() {
   if (demoOn) return;
@@ -597,7 +594,7 @@ function demoStart() {
       if (demo.m.s[K.PH] === 3) demo = make();
       const a = KITS[S ? kitI(S.kit) : 0], b = a === KITS[1] ? KITS[0] : KITS[1];
       c.save(); c.translate(0, -140); c.save(); c.scale(960 / VW, 960 / VW);
-      drawScene(c, blend(demo.v, null, demo.m.s, 1, 0), demo.v, { bots: [a, a, b, b].map(k => [k[1], k[2], k[2]]), ball: BALLS[S ? ballI(S.ball) : 0] }); c.restore(); curtain(c, demo.m.s, a[1]);
+      drawScene(c, blend(demo.v, null, demo.m.s, 1, 0), demo.v, { bots: [a, a, b, b].map(k => [k[1], k[2], k[2]]), folk: [LOOK.parse(S && S.look, 0), LOOK.parse(S && S.look, 1), LOOK.parse(LOOK.bot(0)), LOOK.parse(LOOK.bot(1))], ball: BALLS[S ? ballI(S.ball) : 0] }); c.restore(); curtain(c, demo.m.s, a[1]);
       c.restore();
     }
     if (!still) requestAnimationFrame(loop); else demoOn = false;
@@ -615,7 +612,8 @@ function begin(o) {
   const kits = o.seats.map(s => kitI(s.kit));
   if (!two && kits[0] === kits[1]) { const other = G.me === 1 ? 0 : 1; kits[other] = kits[other] === 1 ? 0 : 1; } // never the same color
   G.cols = two ? HUES : kits.map(k => KITS[k][1]);
-  G.look = {
+  G.look = { ctl,
+    folk: [0, 1, 2, 3].map(i => { const s = o.seats[ctl[i]]; return LOOK.parse(typeof s.a === "string" ? s.a : LOOK.bot(two ? i : i & 1) + LOOK.bot(two ? i : i & 1), two ? 0 : i & 1); }),
     bots: [0, 1, 2, 3].map(i => { const k = KITS[kits[ctl[i]]]; return two ? [HUES[i >> 1], "#fff", k[1] === HUES[i >> 1] ? "#fff" : k[1]] : [k[1], k[2], k[2]]; }), ball: BALLS[ballI(S.ball)],
     tag: i => (two ? clip(G.seats[ctl[i]].n, 12) : G.me === ctl[i] && G.m.frame < 260 ? "YOU" : ""),
     yours: i => { const k = ctl[i]; return !!G && !G.seats[k].bot && (G.me < 0 || G.me === k); },
@@ -675,10 +673,10 @@ function frame(g, t) {
   drawScene(c, s, v, g.look);
   c.setTransform(cv.width / 960, 0, 0, cv.width / 960, 0, 0);
   const mods = SKY.names(s);
-  if (mods.length && s[K.PH] !== 0) { const txt = mods.map(x => x.n).join("  +  "); c.font = '700 19px "Barlow Condensed",sans-serif'; c.textAlign = "center"; const w = c.measureText(txt).width + 26; c.fillStyle = "#1b1626d9"; rr(c, 480 - w / 2, 12, w, 28, 5); c.fill(); c.fillStyle = "#fff"; c.fillText(txt, 480, 32); }
+  if (mods.length && s[K.PH] !== 0) { const txt = mods.map(x => x.n).join("  +  "); c.font = '700 25px "Barlow Condensed",sans-serif'; c.textAlign = "center"; const w = c.measureText(txt).width + 34; poly(c, "#1b1626e6", 480 - w / 2 + 7, 10, 480 + w / 2 + 7, 10, 480 + w / 2 - 7, 45, 480 - w / 2 - 7, 45); c.fillStyle = "#ffe14d"; c.fillText(txt, 480, 36); }
   curtain(c, s, g.cols[Math.max(0, s[K.LAST])]);
   if (g.online && g.f <= 0) shout(c, "GET READY", `Tip-off in ${Math.max(1, Math.ceil((g.t0 - N.now()) / 1000))}`, 230, "#fff", 1);
-  else if (s[K.PH] === 0) { if (mods.length) banner(c, mods, (72 - s[K.T]) / 14, (9 - s[K.T]) / 9); }
+  else if (s[K.PH] === 0) { if (mods.length) banner(c, mods, (SKY.tipTime(s) - 8 - s[K.T]) / 14, (9 - s[K.T]) / 9); }
   else if (s[K.PH] === 2 && v.said === total && (s[K.T] > 12 || s[K.WINNER] >= 0)) shout(c, s[K.WINNER] >= 0 ? "GAME!" : say(s), s[K.WINNER] >= 0 ? say(s).toLowerCase().replace(/^./, x => x.toUpperCase()) + " for the win" : s[K.PTS] > 1 ? "+2 points" : "+1 point", 190, g.cols[s[K.LAST]], fr / 13);
   for (const i of [0, 1]) if (g.score[i] !== s[K.S0 + i] && (s[K.PH] !== 2 || v.said === total)) { const e = $("pl" + i).querySelector(".sc"); if (g.score[i] >= 0 && !N.REDUCE.matches) e.animate([{ transform: "translateY(60%)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 220, easing: "cubic-bezier(.23,1,.32,1)" }); e.textContent = g.score[i] = s[K.S0 + i]; }
   const sec = Math.floor(s[K.PLAY] / 60), txt = `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}`;
@@ -715,7 +713,7 @@ $("game").addEventListener("pointerdown", e => {
 for (const ev of ["pointerup", "pointercancel"]) addEventListener(ev, e => { if (e.pointerId in touching) { press(touching[e.pointerId], "p" + e.pointerId, false); delete touching[e.pointerId]; } });
 $("game").addEventListener("contextmenu", e => e.preventDefault());
 const solo = me => ({ me, who: Object.fromEntries(SOLO.map(c => [c, me])), zone: () => me });
-const mySeat = () => ({ n: N.name(), i: iconNo(), kit: S.kit, ball: S.ball });
+const mySeat = () => ({ n: N.name(), i: iconNo(), kit: S.kit, ball: S.ball, a: S.look });
 const botSeat = (lv, kit = 1) => ({ n: LEVELS[lv] + " bot", i: -1, kit, bot: lv });
 
 // ===== bots =====
@@ -732,7 +730,7 @@ $("b-go").onclick = startBots;
 // ===== same computer =====
 let P2 = null, lSeats = load("skLS", [1, 1, 1, 1]);
 const couch = N.couch($("l-c"), { keys: [["W"], ["↑"]], touch: ["or tap the left half", "or tap the right half"], guest: "Log in to play ranked", pick: true,
-  onIn: async p => { const v = (await p.db.ref("sk/pl/" + p.uid).get()).val() || {}; Object.assign(p, { r: Number(v.r) || 1000, w: v.w | 0, l: v.l | 0, kit: kitI(int(v.k, 1)), i: int(v.i, -1) }); return `${tierOf(p.r)[1]} ${Math.round(p.r)}`; },
+  onIn: async p => { const v = (await p.db.ref("sk/pl/" + p.uid).get()).val() || {}; const a = (await p.db.ref("sk/lk/" + p.uid).get().catch(() => null)); Object.assign(p, { a: (a && a.val()) || undefined, r: Number(v.r) || 1000, w: v.w | 0, l: v.l | 0, kit: kitI(int(v.k, 1)), i: int(v.i, -1) }); return `${tierOf(p.r)[1]} ${Math.round(p.r)}`; },
   note: c => c.ranked ? `Ranked: this game counts for both of your ratings. Game ${Math.min(PAIR_DAY, (S.pairs[N.today() + ":" + c.p2.uid] | 0) + 1)} of ${PAIR_DAY} you two can play here today.` : "Just for fun: nobody's rating changes.",
   change: c => { P2 = c.p2; if (openMode) modsDraw(); } });
 pick("l-fm", () => lFm, v => { lFm = v; store("skLFm", v); localDraw(); modsDraw(); });
@@ -762,15 +760,15 @@ function startLocal() {
   if (couch.ranked) {
     if ((S.pairs[pairKey()] | 0) >= PAIR_DAY) { couch.err(`You two already played ${PAIR_DAY} ranked games here today. Play 1v1 for fun, or come back tomorrow.`); show("home"); return; }
     NOVA_SHARE.hold(true);
-    return begin({ kind: "lrank", p2: P2, seats: [mySeat(), { n: P2.name, i: P2.i, kit: P2.kit }], ...o });
+    return begin({ kind: "lrank", p2: P2, seats: [mySeat(), { n: P2.name, i: P2.i, kit: P2.kit, a: P2.a }], ...o });
   }
-  begin({ kind: "local", seats: [mySeat(), P2 ? { n: P2.name, i: P2.i, kit: P2.kit } : { n: "Guest", i: -1, kit: S.kit === 1 ? 0 : 1 }], ...o, ...modSetup() });
+  begin({ kind: "local", seats: [mySeat(), P2 ? { n: P2.name, i: P2.i, kit: P2.kit, a: P2.a } : { n: "Guest", i: -1, kit: S.kit === 1 ? 0 : 1 }], ...o, ...modSetup() });
 }
 $("l-go").onclick = startLocal;
 
 // ===== ranked: find an opponent (the same one-slot queue as Boxed In) =====
 let searching = false, waitRef = null, ptrRef = null, waitBeat = 0, waitClock = 0;
-const entry = () => ({ u: N.uid(), n: clip(N.name()), r: Math.round(S.r), k: S.kit, i: iconNo(), v: SKY.VER, t: N.now() });
+const entry = () => ({ u: N.uid(), n: clip(N.name()), r: Math.round(S.r), k: S.kit, i: iconNo(), a: LOOK.both(S.look), v: SKY.VER, t: N.now() });
 async function findMatch() {
   if (!N.online()) return N.toast("Log in on the Nova page to play ranked.", "#ef4444");
   const db = N.db, me = N.uid();
@@ -789,7 +787,7 @@ async function findMatch() {
     const mid = db.ref("sk/m").push().key;
     try {
       await db.ref().update({
-        ["sk/m/" + mid]: { k: 1, v: SKY.VER, by: me, b: 2, x: Math.floor(Math.random() * 2147483647), t: N.TS(), s: { 0: { u: partner.u, n: clip(partner.n), r: Number(partner.r) || 1000, k: kitI(int(partner.k, 0)), i: int(partner.i, -1) }, 1: { u: me, n: clip(N.name()), r: Math.round(S.r), k: S.kit, i: iconNo() } } },
+        ["sk/m/" + mid]: { k: 1, v: SKY.VER, by: me, b: 2, x: Math.floor(Math.random() * 2147483647), t: N.TS(), s: { 0: { u: partner.u, n: clip(partner.n), r: Number(partner.r) || 1000, k: kitI(int(partner.k, 0)), i: int(partner.i, -1), a: LOOK.both(partner.a) }, 1: { u: me, n: clip(N.name()), r: Math.round(S.r), k: S.kit, i: iconNo(), a: LOOK.both(S.look) } } },
         ["sk/p/" + partner.u]: mid,
       });
     } catch (e) { console.error(e); stopSearch(); show("home"); return N.toast("Couldn't start the match. Try again.", "#ef4444"); }
@@ -822,7 +820,7 @@ async function joinMatch(mid) {
   netOff(); store("skCur", mid); if (m.k === 1) NOVA_SHARE.hold(true);
   const old = load("skOld", []); if (!old.includes(mid)) store("skOld", [...old, mid].slice(-30));
   begin({ kind: m.k === 2 ? "team" : "ranked", online: true, mid, at, mods: m.k === 2 ? int(m.o, 0) : 0, seed: m.x | 0, t0: (Number(m.t) || N.now()) + 3500, raw: ss.map(() => ({})), hb: {}, uids: ss.map(s => (s ? s.u : "")),
-    seats: ss.map((s, i) => (s ? { n: clip(s.n), i: int(s.i, -1), kit: int(s.k, 0), r: Number(s.r) || 1000 } : botSeat(lv, i))), ...solo(mine) });
+    seats: ss.map((s, i) => (s ? { n: clip(s.n), i: int(s.i, -1), kit: int(s.k, 0), r: Number(s.r) || 1000, a: LOOK.both(s.a) } : botSeat(lv, i))), ...solo(mine) });
   const g = G, here = () => at.child("hb/" + mine).set(N.TS()).catch(() => {});
   here(); at.child("hb").on("value", s => { g.hb = s.val() || {}; }); refs.push(at.child("hb"));
   ss.forEach((s, k) => { if (!s) return; const r = at.child("ev/" + k), got = x => { g.raw[k][x.key] = x.val(); apply(g, k); }; r.on("child_added", got); r.on("child_changed", got); refs.push(r); });
@@ -918,7 +916,7 @@ $("end-home").onclick = () => { $("end").hidden = true; G = null; roomLeave(); s
 let R = null, rRef = null, rTimer = 0;
 const ABC = "ABCDEFGHJKLMNPQRSTUVWXYZ"; // no I or O
 const roomErr = t => { $("o-err").textContent = t; };
-const seatMe = () => ({ u: N.uid(), n: clip(N.name()), i: iconNo(), k: S.kit });
+const seatMe = () => ({ u: N.uid(), n: clip(N.name()), i: iconNo(), k: S.kit, a: LOOK.both(S.look) });
 async function roomMake(open) {
   roomErr("");
   for (let tries = 0; tries < 5; tries++) {
@@ -995,7 +993,7 @@ async function roomStart() {
   if (!R || !R.v || R.v.h !== N.uid() || R.busy) return;
   R.busy = true;
   const v = R.v, mid = N.db.ref("sk/m").push().key, s = {};
-  for (let i = 0; i < 4; i++) if (v.s[i]) s[i] = { u: v.s[i].u, n: clip(v.s[i].n), r: 1000, k: kitI(int(v.s[i].k, 0)), i: int(v.s[i].i, -1) };
+  for (let i = 0; i < 4; i++) if (v.s[i]) s[i] = { u: v.s[i].u, n: clip(v.s[i].n), r: 1000, k: kitI(int(v.s[i].k, 0)), i: int(v.s[i].i, -1), a: LOOK.both(v.s[i].a) };
   try { await N.db.ref().update({ ["sk/m/" + mid]: { k: 2, v: SKY.VER, o: v.q ? 0 : MODS.m, by: N.uid(), b: 2, x: Math.floor(Math.random() * 2147483647), t: N.TS(), s }, [`sk/r/${R.code}/go`]: mid }); }
   catch (e) { console.error(e); N.toast("Couldn't start. Try again.", "#ef4444"); }
   if (R) R.busy = false;

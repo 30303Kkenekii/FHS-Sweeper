@@ -12,7 +12,7 @@ import hashlib, json, os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PAGES = ["index.html", "boxedin.html", "gridpaint.html", "skyhook.html", "quicksand.html", "fathom.html"]
-SHARED = ["shared.js", "nova.js", "nova.css", "skyhook.js", "quicksand.js", "fathom.js", "party.js", "lapse.js"]
+SHARED = ["shared.js", "nova.js", "nova.css", "skyhook.js", "skylook.js", "boxeval.js", "quicksand.js", "fathom.js", "party.js", "lapse.js"]
 META = re.compile(r'<meta name="nova-build" content="[^"]*">\n')
 REF = re.compile(r'((?:src|href)="(?:%s))(?:\?b=[0-9a-f]*)?(")' % "|".join(re.escape(f) for f in SHARED))
 

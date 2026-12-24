@@ -2,12 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="nova-build" content="25bb35c4f782">
+<meta name="nova-build" content="a4d9edd09ab8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Boxed In · Nova</title>
 <meta name="description" content="Boxed In: quick 1v1 dots-and-boxes duels on Nova.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🔲%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="nova.css?b=25bb35c4f782">
+<link rel="stylesheet" href="nova.css?b=a4d9edd09ab8">
 <style>
 @font-face{font-family:"Gochi Hand";font-display:swap;src:url(fonts/gochi-hand-latin-400-normal.woff2) format("woff2")}
 @font-face{font-family:"Patrick Hand";font-display:swap;src:url(fonts/patrick-hand-latin-400-normal.woff2) format("woff2")}
@@ -95,7 +95,16 @@ main .pc.turn{border-color:var(--pc);background:color-mix(in srgb,var(--pc) 9%,#
 @keyframes stamp{from{opacity:0;transform:scale(1.25) rotate(4deg)}}
 #grade text{font:400 74px var(--big);fill:var(--red);text-anchor:middle;dominant-baseline:central}
 #grade path{fill:none;stroke:var(--red);stroke-width:4;stroke-linecap:round}
-#end .tabs{margin-top:16px;gap:10px}
+#end .tabs{margin-top:16px;gap:10px}#end-rev{margin-top:12px;width:100%}
+#rv-h{font:400 46px/1 var(--big);margin:0 0 10px}#review .nv-bar{margin-bottom:16px}
+#rv-who{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.rv-p{border-bottom:5px solid var(--pc);padding:2px 4px 8px;display:flex;align-items:center;gap:14px}.rv-p>b{font:400 52px/1 var(--big);color:var(--pc)}.rv-p>b small{font-size:24px}.rv-p div{min-width:0;line-height:1.25}.rv-p div b{display:block;font-weight:400;font-size:21px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#rv-g{width:100%;display:block;margin:14px 0 6px;overflow:visible;cursor:pointer;touch-action:manipulation}#rv-g text{font:16px var(--hand);fill:#22304a}
+#rv-main{display:grid;grid-template-columns:minmax(0,1fr) minmax(210px,250px);gap:22px;align-items:start}
+#rv-bd{width:100%;max-width:430px;margin:0 auto;aspect-ratio:1;display:block;overflow:visible}#rv-bd .best{fill:none;stroke:#15803d;stroke-width:6;stroke-linecap:round;stroke-dasharray:9 10}#rv-bd .now{fill:none;stroke:var(--k);stroke-width:17;stroke-linecap:round;opacity:.42}
+#rv-tag{font:400 40px/1 var(--big);color:var(--k);min-height:1em}#rv-pct{font-size:20px;margin-top:6px}#rv-note{min-height:5.4em;margin:8px 0 10px}
+#rv-side .tabs{gap:6px}#rv-side .tabs button{padding:9px 0;flex:1;min-height:44px}#rv-bad{width:100%;margin-top:8px}#rv-foot{margin-top:18px;gap:10px}
+@media (max-width:640px){#rv-main{grid-template-columns:1fr;gap:10px}#rv-bd{max-width:330px}#rv-note{min-height:3em}.rv-p{gap:8px}.rv-p>b{font-size:38px}.rv-p div{font-size:16px}#rv-h{font-size:38px}}
 @media (prefers-reduced-motion:reduce){
   .screen,#end .panel,#grade{animation-name:nv-fade-in}
   .brd .bx,.brd .bt,.pc{transition:none}.brd .bx{transform:none}
@@ -161,6 +170,26 @@ main .pc.turn{border-color:var(--pc);background:color-mix(in srgb,var(--pc) 9%,#
     <p id="msg"></p>
     <div id="g-foot"><button id="resign">Resign</button></div>
   </section>
+
+  <section id="review" class="screen" hidden>
+    <h2 id="rv-h">Checking every line…</h2>
+    <div class="nv-bar" id="rv-bar"><i></i></div>
+    <div id="rv" hidden>
+      <div id="rv-who"></div>
+      <svg id="rv-g" viewBox="0 0 640 176" role="img" aria-label="Your chance of winning after every line"></svg>
+      <div id="rv-main">
+        <svg id="rv-bd" class="brd" role="img" aria-label="The board at this point"></svg>
+        <div id="rv-side">
+          <div id="rv-tag"></div>
+          <div id="rv-pct"></div>
+          <p id="rv-note" aria-live="polite"></p>
+          <div class="tabs"><button id="rv-first" aria-label="First line">⏮</button><button id="rv-prev" aria-label="One line back">◀</button><button id="rv-next" aria-label="Next line">▶</button><button id="rv-last" aria-label="Last line">⏭</button></div>
+          <button id="rv-bad" class="go">Next mistake</button>
+        </div>
+      </div>
+    </div>
+    <div class="tabs" id="rv-foot"><button id="rv-again"></button><button id="rv-home">Home</button></div>
+  </section>
 </main>
 <div id="end" hidden><div class="panel" role="dialog" aria-labelledby="end-h">
   <svg id="grade" viewBox="0 0 150 112" aria-hidden="true"><path d="M30 20C70 -4 138 12 138 56C138 98 76 110 38 98C2 86 4 40 40 18C58 8 84 6 104 14"/><text x="74" y="58"></text></svg>
@@ -168,14 +197,16 @@ main .pc.turn{border-color:var(--pc);background:color-mix(in srgb,var(--pc) 9%,#
   <p id="end-s"></p>
   <p id="end-r"></p>
   <div id="stars" aria-hidden="true"></div><div id="end-xp"></div>
+  <button id="end-rev">See where it was won and lost</button>
   <div class="tabs"><button id="end-again" class="go"></button><button id="end-home">Home</button></div>
 </div></div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
-<script src="shared.js?b=25bb35c4f782"></script>
-<script src="nova.js?b=25bb35c4f782"></script>
+<script src="shared.js?b=a4d9edd09ab8"></script>
+<script src="nova.js?b=a4d9edd09ab8"></script>
+<script src="boxeval.js?b=a4d9edd09ab8"></script>
 <script>
 (function () {
 "use strict";
@@ -216,12 +247,12 @@ function pushStats() {
 
 // ===== screens =====
 function show(id) {
-  for (const s of ["home", "wait", "game"]) $(s).hidden = s !== id;
+  for (const s of ["home", "wait", "game", "review"]) $(s).hidden = s !== id;
   window.scrollTo(0, 0);
   // what the Crew list on the Nova page says you're doing
   if (id === "wait") N.status("q");
   else if (id === "game" && G) N.status(G.online ? "m" : "p", G.online ? { w: String(G.names[1 - G.me] || "").slice(0, 16) } : { b: G.bot });
-  else { N.status("h"); demoStart(); }
+  else if (id !== "review") { N.status("h"); demoStart(); }
 }
 function homeDraw() {
   if (!S) return;
@@ -266,9 +297,9 @@ async function lbDraw() {
 // ===== the rules of the game =====
 function newGame(n, opts) {
   const H = (n + 1) * n, L = 2 * H;
-  return Object.assign({ n, H, L, lines: new Int8Array(L).fill(-1), boxes: new Int8Array(n * n).fill(-1), turn: 0, sc: [0, 0], over: false, last: -1 }, opts);
+  return Object.assign({ n, H, L, lines: new Int8Array(L).fill(-1), boxes: new Int8Array(n * n).fill(-1), turn: 0, sc: [0, 0], over: false, last: -1, log: [] }, opts); // log: every line in order, for the review
 }
-const clone = g => Object.assign({}, g, { lines: g.lines.slice(), boxes: g.boxes.slice(), sc: g.sc.slice() });
+const clone = g => Object.assign({}, g, { lines: g.lines.slice(), boxes: g.boxes.slice(), sc: g.sc.slice(), log: [] });
 function linesOfBox(n, b) { const r = Math.floor(b / n), c = b % n, H = (n + 1) * n; return [r * n + c, (r + 1) * n + c, H + r * (n + 1) + c, H + r * (n + 1) + c + 1]; }
 function boxesOfLine(n, l) {
   const H = (n + 1) * n, out = [];
@@ -279,7 +310,7 @@ function boxesOfLine(n, l) {
 const sides = (g, b) => linesOfBox(g.n, b).reduce((s, l) => s + (g.lines[l] >= 0), 0);
 function play(g, l, p) { // null when the move isn't allowed, otherwise how many boxes it closed
   if (g.over || p !== g.turn || !(l >= 0 && l < g.L) || g.lines[l] >= 0) return null;
-  g.lines[l] = p; g.last = l;
+  g.lines[l] = p; g.last = l; g.log.push({ l, p });
   let made = 0;
   for (const b of boxesOfLine(g.n, l)) if (g.boxes[b] < 0 && sides(g, b) === 4) { g.boxes[b] = p; g.sc[p]++; made++; }
   if (!made) g.turn = 1 - p;
@@ -581,7 +612,7 @@ function replay() { // rebuild the board from every move in order; moves that ar
     if (play(fresh, m.l, p) !== null) { count++; lastT = Number(m.t) || N.now(); }
   }
   const newBox = fresh.sc[0] + fresh.sc[1] > g.sc[0] + g.sc[1], newLine = count > g.count;
-  Object.assign(g, { lines: fresh.lines, boxes: fresh.boxes, sc: fresh.sc, turn: fresh.turn, last: fresh.last, chain: fresh.chain, count });
+  Object.assign(g, { lines: fresh.lines, boxes: fresh.boxes, sc: fresh.sc, turn: fresh.turn, last: fresh.last, log: fresh.log, chain: fresh.chain, count });
   if (fresh.over) g.over = true;
   if (count) g.deadline = lastT + TURN_MS;
   if (newLine) sound(newBox);
@@ -661,11 +692,68 @@ function finish() {
     const share = g.sc[g.me] / Math.max(1, g.sc[0] + g.sc[1]); // graded like homework
     $("grade").lastElementChild.textContent = win === null || noshow ? "?" : g.ended ? (win ? "A" : "F") : win ? (share >= .8 ? "A+" : share >= .64 ? "A" : "B+") : share >= .4 ? "C+" : share >= .2 ? "C" : "D";
     $("end-again").textContent = g.online ? "Find another" : "Play again";
+    $("end-rev").hidden = g.log.length < 8;
     $("end").hidden = false;
     $("end-again").focus();
   }, win ? 1900 : 700);
   homeDraw();
 }
+// ===== the review: how likely the win was after every line, and which lines were mistakes (worked out by boxeval.js) =====
+const KIND = [["Good line", "#15803d"], ["Slip", "#b7791f"], ["Mistake", "#d9621a"], ["Blunder", "#c81e3a"]];
+let RV = null;
+async function review() {
+  const g = G; if (!g) return; $("end").hidden = true; show("review"); $("rv").hidden = true; $("rv-bar").hidden = false; $("rv-h").textContent = "Checking every line…"; $("rv-again").textContent = $("end-again").textContent;
+  const bar = $("rv-bar").firstElementChild; bar.style.transform = "scaleX(0)";
+  const r = await BXE.review(g.n, g.log, k => { bar.style.transform = `scaleX(${k})`; return G === g && !$("review").hidden; });
+  if (!r || G !== g || $("review").hidden) return;
+  RV = { g, ...r, at: 0, bd: makeBoard($("rv-bd"), g.n, null) }; RV.mark = svgEl("g", {}); $("rv-bd").insertBefore(RV.mark, RV.bd.lines[0]);
+  $("rv-bar").hidden = true; $("rv").hidden = false; $("rv-h").textContent = "How it went";
+  $("rv-who").replaceChildren(...[g.me, 1 - g.me].map(p => {
+    const d = el("div", "rv-p"), n = k => r.moves.filter(m => m.p === p && m.kind === k).length, a = el("b", "", r.acc[p]), t = el("div"); d.style.setProperty("--pc", penCol(g.pens[p])); a.append(el("small", "", "%"));
+    t.append(el("b", "", g.names[p] + (p === g.me ? " (you)" : "")), `accuracy · ${n(3)} blunder${n(3) === 1 ? "" : "s"}, ${n(2)} mistake${n(2) === 1 ? "" : "s"}, ${n(1)} slip${n(1) === 1 ? "" : "s"}`); d.append(a, t); return d;
+  }));
+  const bad = r.moves.map((m, i) => [m, i]).filter(x => x[0].p === g.me && x[0].kind).sort((a, b) => b[0].loss - a[0].loss)[0]; // opens on your worst line
+  rvGo(bad ? bad[1] + 1 : g.log.length);
+}
+const mineP = i => (RV.g.me ? 1 - RV.w[i] : RV.w[i]), GX = i => 40 + i / Math.max(1, RV.moves.length) * 590, GY = v => 14 + (1 - v) * 140, pct = v => Math.round(Math.max(.01, Math.min(.99, v)) * 100) + "%";
+function rvGraph() {
+  const { g, moves, at } = RV, col = penCol(g.pens[g.me]), n = moves.length; let d = ""; for (let i = 0; i <= n; i++) d += `${i ? "L" : "M"}${GX(i).toFixed(1)} ${GY(mineP(i)).toFixed(1)}`;
+  const out = [svgEl("path", { d: d + `L${GX(n)} ${GY(.5)}L${GX(0)} ${GY(.5)}Z`, fill: col, opacity: .13 }), svgEl("path", { d: `M40 ${GY(.5)}H630`, stroke: "#22304a", "stroke-width": 1.5, "stroke-dasharray": "3 6", opacity: .5 }), svgEl("path", { d: "M40 10V158", stroke: "#22304a", "stroke-width": 2.5, "stroke-linecap": "round" }), svgEl("path", { d, fill: "none", stroke: col, "stroke-width": 3.5, "stroke-linejoin": "round", "stroke-linecap": "round" })];
+  for (const [t, v] of [["100%", 1], ["50%", .5], ["0%", 0]]) { const x = svgEl("text", { x: 34, y: GY(v) + 5, "text-anchor": "end" }); x.textContent = t; out.push(x); }
+  const cap = svgEl("text", { x: 630, y: 174, "text-anchor": "end" }); cap.textContent = "your chance of winning, line by line"; out.push(cap);
+  moves.forEach((m, i) => { if (m.kind) out.push(svgEl("circle", { cx: GX(i + 1), cy: GY(mineP(i + 1)), r: m.kind === 3 ? 6.5 : 5, fill: m.p === g.me ? KIND[m.kind][1] : "#fdfefe", stroke: KIND[m.kind][1], "stroke-width": 2.5 })); });
+  out.push(svgEl("path", { d: `M${GX(at)} 8V158`, stroke: "#22304a", "stroke-width": 2 }), svgEl("circle", { cx: GX(at), cy: GY(mineP(at)), r: 5, fill: "#22304a" }));
+  $("rv-g").replaceChildren(...out);
+}
+function rvNote(m, i, was) { // what was wrong with it, in words
+  const { g, moves } = RV, me = m.p === g.me, who = me ? "You" : g.names[m.p], other = me ? g.names[1 - m.p] : "you"; let took = 0; for (let k = i + 1; k < moves.length && moves[k].p !== m.p; k++) took += moves[k].made;
+  const had = greedyGain(Object.assign(clone(was), { turn: m.p })), bestTakes = boxesOfLine(g.n, m.best).some(b => sides(was, b) === 3), s = n => `${n} box${n === 1 ? "" : "es"}`;
+  if (!m.kind) return m.made ? `${who} closed ${s(m.made)}.` : m.l === m.best ? "The best line here." : "Nothing wrong with this one.";
+  const green = " The dashed green line was better.";
+  if (m.made && !bestTakes) return `Taking this one was a trap. Leave the last two boxes and ${other} would have had to open the next chain.` + green;
+  if (!m.made && had && bestTakes) return `${who} left ${s(had)} on the table.` + green;
+  if (took) return `This let ${other} take ${s(took)} in a row.` + green;
+  return `This changed who runs out of safe lines first, and that's ${me ? "you" : who}.` + green;
+}
+function rvGo(i) {
+  const { g, moves, bd, mark } = RV; i = RV.at = Math.max(0, Math.min(moves.length, i)); const p = newGame(g.n, {}); p.turn = moves.length ? moves[0].p : 0; let was = p;
+  for (let k = 0; k < i; k++) { if (k === i - 1) was = clone(p); play(p, moves[k].l, moves[k].p); }
+  bd.shown = null; drawBoard(bd, p, g.pens, g.names, () => false); rvGraph(); mark.replaceChildren();
+  const m = i ? moves[i - 1] : null, line = (l, cls) => { const [x1, y1, x2, y2] = ends(g.n, bd.H, l); mark.append(svgEl("path", { class: cls, d: `M${x1} ${y1}L${x2} ${y2}` })); };
+  $("review").style.setProperty("--k", m ? KIND[m.kind][1] : "#22304a");
+  if (m) { line(m.l, "now"); if (m.kind && m.best !== m.l) line(m.best, "best"); }
+  $("rv-tag").textContent = m ? (m.kind ? KIND[m.kind][0] : m.l === m.best ? "Best line" : "Good line") : "The start";
+  $("rv-pct").textContent = m ? `Line ${i} of ${moves.length} · your chance ${pct(mineP(i - 1))} → ${pct(mineP(i))}` : `${moves.length} lines were drawn. Even game.`;
+  $("rv-note").textContent = m ? rvNote(m, i - 1, was) : "Step through with the arrows, or tap anywhere on the graph.";
+  $("rv-first").disabled = $("rv-prev").disabled = !i; $("rv-next").disabled = $("rv-last").disabled = i === moves.length;
+  $("rv-bad").hidden = !moves.some(x => x.p === g.me && x.kind > 1);
+}
+$("end-rev").onclick = review;
+$("rv-first").onclick = () => rvGo(0); $("rv-prev").onclick = () => rvGo(RV.at - 1); $("rv-next").onclick = () => rvGo(RV.at + 1); $("rv-last").onclick = () => rvGo(1e9);
+$("rv-bad").onclick = () => { const m = RV.moves, bad = i => m[i].p === RV.g.me && m[i].kind > 1; for (let k = 0; k < m.length; k++) { const i = (RV.at + k) % m.length; if (bad(i)) return rvGo(i + 1); } };
+$("rv-g").onclick = e => { const r = $("rv-g").getBoundingClientRect(); rvGo(Math.round(((e.clientX - r.left) / r.width * 640 - 40) / 590 * RV.moves.length)); };
+addEventListener("keydown", e => { if ($("review").hidden || $("rv").hidden || /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return; const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (d) { e.preventDefault(); rvGo(RV.at + d); } });
+$("rv-again").onclick = () => $("end-again").click(); $("rv-home").onclick = () => $("end-home").click();
 $("end-again").onclick = () => { $("end").hidden = true; if (G && G.online) findMatch(); else startPractice(); };
 $("end-home").onclick = () => { $("end").hidden = true; G = null; show("home"); lbAt = 0; lbDraw(); };
 
