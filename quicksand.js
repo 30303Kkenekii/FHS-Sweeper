@@ -15,9 +15,9 @@ const SHAPES = [["....", "####", "....", "...."], ["##", "##"], [".#.", "###", "
 });
 const SPEEDS = [["Slow", .17, 1], ["Normal", .29, 1.3], ["Fast", .52, 1.8], ["Blazing", .9, 2.6]]; // name, grains per tick, score multiplier
 const COLOR_MULT = { 3: 1, 4: 1.5, 5: 2.4, 6: 3.6 };
-const MODES = { endless: "Endless", rush: "Two minutes", storm: "Sandstorm", zen: "Zen", vs: "Versus" };
+const MODES = { endless: "Endless", rush: "Two minutes", storm: "Sandstorm", zen: "Zen", vs: "Versus", dig: "Buried" };
 const RUSH = 120 * TICK, STORM = 16 * TICK, FLASH = 26, GOAL = 20000, SPILL = 3000, // a match: first to GOAL grains; overflowing empties your well and costs SPILL
-  LOCK = 3, RAMP = .17, GROW = 5; // ticks a block rests before it turns to sand; how much faster each level is
+  LOCK = 3, RAMP = .17, GROW = 5, RELIC = 1500, DEEPER = 2500, REACH_DIG = 9; // ticks a block rests before it turns to sand; how much faster each level is
 
 const rng = seed => { let a = seed >>> 0; return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; };
 
@@ -74,8 +74,21 @@ class Game {
     this.grow = 1 + GROW; this.g = new Uint8Array(W * H); this.solids = []; this.t = 0; this.bag = []; this.cbag = []; this.next = []; this.hold = null; this.held = false;
     this.score = 0; this.clears = 0; this.grains = 0; this.best = 0; this.chain = 0; this.maxChain = 0; this.last = -9999; this.pieces = 0; this.level = 1; this.over = false; this.why = "";
     this.flash = null; this.pend = 0; this.pour = 0; this.pourX = W / 2; this.dirty = false; this.warn = 0; this.stormy = 0; this.jam = 0; this.late = null; this.keys = { l: 0, r: 0, d: 0 }; this.ev = []; this.out = 0; this.points = 0; this.spills = 0;
+    this.layer = 0; this.found = 0; if (this.mode === "dig") this.bury();
     while (this.next.length < 3) this.next.push(this.draw());
     this.spawn();
+  }
+  bury() { // Buried: a fresh layer of ash with gold relics in it. Relics are solid, so they sink as the ash under them goes
+    this.layer++; this.g.fill(0); this.solids = []; const rows = Math.min(72, 32 + this.layer * 8), S = 14, many = Math.min(5, 2 + this.layer), spots = [], top = H - rows;
+    for (let y = top; y < H; y++) for (let x = 0; x < W; x++) this.g[y * W + x] = ASH | Math.floor(this.N() * 4) << 3;
+    for (let t = 0; spots.length < many && t < 4000; t++) { const x = 1 + Math.floor(this.N() * (W - S - 2)), y = top + 5 + Math.floor(this.N() * (rows - S - 5)); if (spots.every(q => Math.abs(q[0] - x) > S + 1 || Math.abs(q[1] - y) > S + 1)) spots.push([x, y]); }
+    this.relics = spots.length; for (const [x, y] of spots) { const s = new Set(); for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) { const e = Math.min(i, j, S - 1 - i, S - 1 - j), q = (y + j) * W + x + i; this.g[q] = ASH | HARD | (e === 0 ? (i === 0 || j === 0 ? 3 : 0) : e === 3 ? 0 : 1) << 3; s.add(q); } s.relic = true; this.solids.push(s); }
+    this.dirty = true;
+  }
+  dug(near) { // a clear blows the ash around it away, and frees every relic it touches
+    for (let k = this.solids.length - 1; k >= 0; k--) { const s = this.solids[k]; if (!s.relic || ![...s].some(i => near.has(i))) continue; let c = 0; for (const i of s) { c += i; this.g[i] = 0; } this.solids.splice(k, 1); this.relics--; this.found++; const pts = Math.round(RELIC * this.mult() * (1 + (this.layer - 1) * .25)); this.score += pts; this.ev.push({ k: "relic", pts, at: Math.round(c / s.size), left: this.relics }); }
+    if (this.relics > 0) return; const pts = Math.round(DEEPER * this.layer * this.mult()); this.score += pts; this.ev.push({ k: "layer", n: this.layer + 1, pts }); this.bury();
+    if (this.layer % 2 && this.colors < 6) { this.colors++; this.ev.push({ k: "color", c: this.colors }); }
   }
   shuffle(a, R) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
   draw() {
@@ -128,7 +141,7 @@ class Game {
     let moved = false; const g = this.g;
     for (let k = this.solids.length - 1; k >= 0; k--) { let s = this.solids[k], ok = true; for (const i of s) if (g[i] < HARD) s.delete(i); if (!s.size) { this.solids.splice(k, 1); continue; }
       for (const i of s) if (i + W >= W * H || (g[i + W] && !s.has(i + W))) { ok = false; break; } if (!ok) continue;
-      const list = [...s].sort((a, b) => b - a), next = new Set(); for (const i of list) { g[i + W] = g[i]; g[i] = 0; next.add(i + W); } this.solids[k] = next; moved = true; }
+      const list = [...s].sort((a, b) => b - a), next = new Set(); next.relic = s.relic; for (const i of list) { g[i + W] = g[i]; g[i] = 0; next.add(i + W); } this.solids[k] = next; moved = true; }
     return moved;
   }
   rate() { return Math.min(2.8, SPEEDS[this.speed][1] * (1 + (this.level - 1) * RAMP)); }
@@ -138,10 +151,10 @@ class Game {
     if (this.over) return; this.t++;
     if (this.flash) { // everything stops while a bridge flashes, then it's gone
       if (--this.flash.n > 0) return;
-      const near = this.flash.cells; let ash = 0;
-      for (const i of near) { const x = i % W, y = (i - x) / W; for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) { const q = (y + dy) * W + x + dx; if (x + dx >= 0 && x + dx < W && q >= 0 && q < W * H && (this.g[q] & 7) === ASH) { this.g[q] = 0; ash++; } } }
+      const near = this.flash.cells, dig = this.mode === "dig", R = dig ? REACH_DIG : 4, hit = dig ? new Set() : null; let ash = 0;
+      for (const i of near) { const x = i % W, y = (i - x) / W; if (dig && !(i % W % 3 === 0 || x === W - 1)) continue; for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++) { const q = (y + dy) * W + x + dx; if (x + dx >= 0 && x + dx < W && q >= 0 && q < W * H && (this.g[q] & 7) === ASH) { if (this.g[q] >= HARD) hit.add(q); else { this.g[q] = 0; ash++; } } } }
       for (const i of near) this.g[i] = 0;
-      this.flash = null; this.dirty = true; this.last = this.pieces;
+      this.flash = null; this.dirty = true; this.last = this.pieces; if (hit) this.dug(hit);
     }
     if (this.mode === "rush" && this.t >= RUSH) return this.end("time");
     if (this.mode === "vs") this.level = 1 + Math.floor(this.t / TICK / 15); // a match speeds up by the clock, so waiting doesn't help

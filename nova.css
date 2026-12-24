@@ -82,3 +82,4 @@ button.go{background:var(--accent);color:#fff}
 .cp-note{margin:8px 0!important;line-height:1.4}
 @media (max-width:520px){.cp{grid-template-columns:1fr}}
 .cp-key{display:flex;align-items:center;gap:4px}.cp-key small{flex-basis:auto!important;margin-right:6px}
+@media (max-width:480px){.nv-top{gap:4px;padding:6px}.nv-talk{padding:4px 5px}.nv-top .t{font-size:16px!important}.nv-top .nv-chip{font-size:12px}} /* three buttons and the game's name have to share a phone */

@@ -2,12 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="nova-build" content="f1ac0682580c">
+<meta name="nova-build" content="56c17a1b4a12">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Boxed In · Nova</title>
 <meta name="description" content="Boxed In: quick 1v1 dots-and-boxes duels on Nova.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🔲%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="nova.css?b=f1ac0682580c">
+<link rel="stylesheet" href="nova.css?b=56c17a1b4a12">
 <style>
 @font-face{font-family:"Gochi Hand";font-display:swap;src:url(fonts/gochi-hand-latin-400-normal.woff2) format("woff2")}
 @font-face{font-family:"Patrick Hand";font-display:swap;src:url(fonts/patrick-hand-latin-400-normal.woff2) format("woff2")}
@@ -71,6 +71,7 @@ main .pc.turn{border-color:var(--pc);background:color-mix(in srgb,var(--pc) 9%,#
 #bd .ln.p .hit{cursor:default}
 @media (hover:hover) and (pointer:fine){#bd.mine .ln:not(.p):hover .lv{opacity:.45;stroke:var(--me)}#bd.mine,#bd.mine .hit{cursor:var(--cur,pointer)}}
 .brd .bx{fill:none;stroke-width:4.5;stroke-linecap:round;stroke-linejoin:round;opacity:0;transform-box:fill-box;transform-origin:0 0;transform:scale(.7);transition:opacity 180ms var(--ease-out),transform 260ms var(--ease-out)}
+.brd .gold rect{fill:#ffe07a}.brd .gold path{fill:#f0a81c;stroke:#22304a;stroke-width:2;stroke-linejoin:round}#p-about{margin:8px 0 0}
 .brd .bx.own{opacity:.5;transform:none}
 .brd .bt{font:400 36px var(--big);text-anchor:middle;dominant-baseline:central;pointer-events:none;opacity:0;paint-order:stroke;stroke:#fdfefe;stroke-width:7;stroke-linejoin:round;transition:opacity 200ms var(--ease-out)}
 .brd .bt.own{opacity:1}
@@ -121,7 +122,7 @@ main .pc.turn{border-color:var(--pc);background:color-mix(in srgb,var(--pc) 9%,#
     <div id="cover">
       <h1>Boxed In<svg viewBox="0 0 330 22" aria-hidden="true"><path d="M4 10C70 3 160 5 322 7M26 18C110 11 200 12 300 15" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/></svg></h1>
       <svg id="demo" class="brd" role="img" aria-label="Two pens playing a small game"></svg>
-      <div class="big-btns" style="grid-column:1/-1;margin-top:0"><button id="ranked" class="go">Ranked match</button><button id="prac-btn">Practice with a bot</button></div>
+      <div class="big-btns" style="grid-column:1/-1;margin-top:0"><button id="ranked" class="go">Ranked match</button><button id="prac-btn">Practice or play here</button></div>
     </div>
     <div id="me-box" class="panel">
       <span id="me-ic">👤</span>
@@ -134,12 +135,15 @@ main .pc.turn{border-color:var(--pc);background:color-mix(in srgb,var(--pc) 9%,#
       <a class="locker" href="index.html#locker" title="Change your pen in the Nova Locker"><svg viewBox="0 0 60 60" aria-hidden="true"><g id="me-pen"></g></svg><span id="me-pen-n"></span></a>
     </div>
     <div id="practice" class="panel" hidden>
-      <b>Bot</b>
-      <div class="tabs" id="p-lv"><button data-v="0">Easy</button><button data-v="1">Normal</button><button data-v="2">Hard</button></div>
-      <b>Board</b>
+      <b>Play against</b>
+      <div class="tabs" id="p-lv"><button data-v="0">Easy</button><button data-v="1">Normal</button><button data-v="2">Hard</button><button data-v="3">A friend here</button></div>
+      <b>Size</b>
       <div class="tabs" id="p-sz"><button data-v="3">Small 3×3</button><button data-v="5">Normal 5×5</button><button data-v="7">Big 7×7</button></div>
+      <b>Board</b>
+      <div class="tabs" id="p-bd"><button data-v="plain">Plain</button><button data-v="gold">Gold boxes</button><button data-v="spill">Ink spill</button><button data-v="wild">Both</button></div>
+      <p id="p-about"></p>
       <div class="tabs" style="margin-top:10px"><button id="p-go" class="go">Start</button></div>
-      <small>Practice never changes your rating. Bot wins still count toward pens.</small>
+      <small class="bot">Practice never changes your rating. Bot wins still count toward pens.</small><small id="p-duo">Take turns on this screen, just for fun.</small>
     </div>
     <div class="tabs" id="tabs"><button data-t="lb" class="on">Leaderboard</button><button data-t="how">How to play</button></div>
     <div class="panel">
@@ -148,6 +152,7 @@ main .pc.turn{border-color:var(--pc);background:color-mix(in srgb,var(--pc) 9%,#
         <p><b>Take turns drawing one line</b> between two dots next to each other.</p>
         <p><b>Close the fourth side of a box</b> and it's yours. You also <b>go again</b>.</p>
         <p>When every box is taken, <b>most boxes wins</b>. Try not to draw the third side of a box: that hands it to your opponent.</p>
+        <p>In practice you can also turn on <b>gold boxes</b> (worth 3), start on an <b>ink spill</b>, or play a friend on this computer.</p>
         <p>Ranked matches use a 5×5 board and a <b>30 second</b> turn timer. If time runs out, a line is drawn for you. Wins raise your rating; your tier goes Bronze, Silver, Gold, Platinum, Diamond, Nova.</p>
       </div>
     </div>
@@ -204,9 +209,9 @@ main .pc.turn{border-color:var(--pc);background:color-mix(in srgb,var(--pc) 9%,#
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
-<script src="shared.js?b=f1ac0682580c"></script>
-<script src="nova.js?b=f1ac0682580c"></script>
-<script src="boxeval.js?b=f1ac0682580c"></script>
+<script src="shared.js?b=56c17a1b4a12"></script>
+<script src="nova.js?b=56c17a1b4a12"></script>
+<script src="boxeval.js?b=56c17a1b4a12"></script>
 <script>
 (function () {
 "use strict";
@@ -251,7 +256,7 @@ function show(id) {
   window.scrollTo(0, 0);
   // what the Crew list on the Nova page says you're doing
   if (id === "wait") N.status("q");
-  else if (id === "game" && G) N.status(G.online ? "m" : "p", G.online ? { w: String(G.names[1 - G.me] || "").slice(0, 16) } : { b: G.bot });
+  else if (id === "game" && G) N.status(G.online ? "m" : "p", G.online ? { w: String(G.names[1 - G.me] || "").slice(0, 16) } : G.duo ? { b: 3 } : { b: G.bot });
   else if (id !== "review") { N.status("h"); demoStart(); }
 }
 function homeDraw() {
@@ -297,7 +302,7 @@ async function lbDraw() {
 // ===== the rules of the game =====
 function newGame(n, opts) {
   const H = (n + 1) * n, L = 2 * H;
-  return Object.assign({ n, H, L, lines: new Int8Array(L).fill(-1), boxes: new Int8Array(n * n).fill(-1), turn: 0, sc: [0, 0], over: false, last: -1, log: [] }, opts); // log: every line in order, for the review
+  return Object.assign({ n, H, L, left: n * n, val: null, lines: new Int8Array(L).fill(-1), boxes: new Int8Array(n * n).fill(-1), turn: 0, sc: [0, 0], over: false, last: -1, log: [] }, opts); // log: every line in order, for the review
 }
 const clone = g => Object.assign({}, g, { lines: g.lines.slice(), boxes: g.boxes.slice(), sc: g.sc.slice(), log: [] });
 function linesOfBox(n, b) { const r = Math.floor(b / n), c = b % n, H = (n + 1) * n; return [r * n + c, (r + 1) * n + c, H + r * (n + 1) + c, H + r * (n + 1) + c + 1]; }
@@ -312,11 +317,18 @@ function play(g, l, p) { // null when the move isn't allowed, otherwise how many
   if (g.over || p !== g.turn || !(l >= 0 && l < g.L) || g.lines[l] >= 0) return null;
   g.lines[l] = p; g.last = l; g.log.push({ l, p });
   let made = 0;
-  for (const b of boxesOfLine(g.n, l)) if (g.boxes[b] < 0 && sides(g, b) === 4) { g.boxes[b] = p; g.sc[p]++; made++; }
+  for (const b of boxesOfLine(g.n, l)) if (g.boxes[b] < 0 && sides(g, b) === 4) { g.boxes[b] = p; g.sc[p] += g.val ? g.val[b] : 1; g.left--; made++; }
   if (!made) g.turn = 1 - p;
   g.chain = made ? (g.chain || 0) + made : 0; // boxes in a row this turn, for "go again"
-  if (g.sc[0] + g.sc[1] === g.n * g.n) g.over = true;
+  if (!g.left) g.over = true;
   return made;
+}
+// special boards, for bots and the same computer: gold boxes count 3, and an ink spill has lines on it before you start (never a third side)
+function dress(g, kind) {
+  g.kind = kind; const any = n => Math.floor(Math.random() * n);
+  if (kind === "gold" || kind === "wild") { g.val = new Int8Array(g.n * g.n).fill(1); for (let k = { 3: 2, 5: 5, 7: 9 }[g.n]; k > 0;) { const b = any(g.val.length); if (g.val[b] === 1) { g.val[b] = 3; k--; } } }
+  if (kind === "spill" || kind === "wild") for (let k = Math.round(g.L * .3), t = 0; k > 0 && t < 900; t++) { const l = any(g.L); if (g.lines[l] < 0 && boxesOfLine(g.n, l).every(b => sides(g, b) < 2)) { g.lines[l] = 2; k--; } } // 2 = nobody's line
+  return g;
 }
 // ===== the bot =====
 function greedyGain(c) { // boxes the player to move gets by taking every box they can
@@ -383,12 +395,16 @@ function makeBoard(bd, n, onLine) {
   o.pen = svgEl("g", { class: "pen" }); bd.append(o.pen);
   return o;
 }
+const STAR = "M0 -13L4 -4.500L13 -3.500L6 3L8.500 12.500L0 7.500L-8.500 12.500L-6 3L-13 -3.500L-4 -4.500Z";
+function goldMarks(bd, o, g) { // the gold boxes, colored in with a star
+  if (g.val) g.val.forEach((v, b) => { if (v < 2) return; const x = M + (b % g.n) * SZ, y = M + Math.floor(b / g.n) * SZ, e = svgEl("g", { class: "gold" }); e.append(svgEl("rect", { x: x + 6, y: y + 6, width: SZ - 12, height: SZ - 12, rx: 5 }), svgEl("path", { d: STAR, transform: `translate(${x + SZ / 2} ${y + SZ / 2})` })); bd.prepend(e); });
+}
 function drawBoard(o, g, pens, names, showPen) { // showPen(player): does a pen draw this one? (not when your own cursor already is the pen)
   const was = o.shown;
   for (let l = 0; l < g.L; l++) {
     const p = g.lines[l], e = o.lines[l], v = e.firstChild;
     e.classList.toggle("p", p >= 0); e.classList.toggle("last", l === g.last);
-    v.style.stroke = p >= 0 ? penCol(pens[p]) : "";
+    v.style.stroke = p === 2 ? "#8b94a6" : p >= 0 ? penCol(pens[p]) : "";
     if (p >= 0 && was && was.lines[l] < 0 && !N.REDUCE.matches) {
       v.animate([{ transform: l < g.H ? "scaleX(.02)" : "scaleY(.02)" }, { transform: "none" }], { duration: DRAW, easing: PEN });
       if (showPen(p)) { const [x1, y1, x2, y2] = ends(o.n, o.H, l); penArt(o.pen, penCol(pens[p])); o.pen.animate([{ transform: `translate(${x1}px,${y1}px)`, opacity: 1, easing: PEN }, { transform: `translate(${x2}px,${y2}px)`, opacity: 1, offset: .65, easing: EASE }, { transform: `translate(${x2 + 16}px,${y2 - 18}px)`, opacity: 0 }], { duration: DRAW / .65 }); }
@@ -411,19 +427,21 @@ const sound = made => N.synth(({ tone, air }) => { air(3400, 1.1, .1, .07); air(
 let shown = null; // the last drawn score
 function buildBoard() {
   N.xpMark();
-  B = makeBoard($("bd"), G.n, tryMove); shown = null;
-  const col = penCol(G.pens[G.me]), art = `<svg xmlns='http://www.w3.org/2000/svg' width='34' height='34'><g transform='translate(3 31) rotate(38) scale(.62)' stroke='#22304a' stroke-width='2'><path d='M0 0L-4 -9H4Z' fill='#22304a'/><path d='M-4 -9L-7 -19H7L4 -9Z' fill='#e8edf5'/><rect x='-7' y='-46' width='14' height='27' rx='2' fill='${col}'/></g></svg>`;
+  B = makeBoard($("bd"), G.n, tryMove); shown = null; goldMarks($("bd"), B, G); inHand(G.me);
+}
+function inHand(p) { // the pen your cursor is
+  const col = penCol(G.pens[p]), art = `<svg xmlns='http://www.w3.org/2000/svg' width='34' height='34'><g transform='translate(3 31) rotate(38) scale(.62)' stroke='#22304a' stroke-width='2'><path d='M0 0L-4 -9H4Z' fill='#22304a'/><path d='M-4 -9L-7 -19H7L4 -9Z' fill='#e8edf5'/><rect x='-7' y='-46' width='14' height='27' rx='2' fill='${col}'/></g></svg>`;
   $("bd").style.setProperty("--me", col); $("bd").style.setProperty("--cur", `url("data:image/svg+xml,${encodeURIComponent(art)}") 3 31, pointer`);
 }
 const FINE = matchMedia("(hover:hover) and (pointer:fine)");
 function render() {
   const g = G;
-  drawBoard(B, g, g.pens, g.names, p => p !== g.me || !FINE.matches);
-  $("bd").classList.toggle("mine", !g.over && g.turn === g.me);
+  drawBoard(B, g, g.pens, g.names, p => (!g.duo && p !== g.me) || !FINE.matches);
+  $("bd").classList.toggle("mine", !g.over && (g.duo || g.turn === g.me)); if (g.duo && g.hand !== g.turn) inHand(g.hand = g.turn);
   for (const i of [0, 1]) {
     const pc = $("pc" + i), col = penCol(g.pens[i]);
     pc.style.setProperty("--pc", col);
-    pc.querySelector(".nm").textContent = N.iconOf(g.icons[i]) + (g.names[i] || "?") + (i === g.me ? " (you)" : "");
+    pc.querySelector(".nm").textContent = N.iconOf(g.icons[i]) + (g.names[i] || "?") + (i === g.me && !g.duo ? " (you)" : "");
     const sc = pc.querySelector(".sc");
     sc.textContent = g.sc[i];
     if (!shown || shown.sc[i] !== g.sc[i]) tally(pc.querySelector(".tally"), g.sc[i], col);
@@ -466,14 +484,15 @@ function msgDraw() {
   if (!g || g.over) { $("msg").textContent = ""; return; }
   const secs = g.online ? ` · ${Math.max(0, Math.ceil((g.deadline - N.now()) / 1000))}s` : "";
   if (g.online && !g.oppReady) $("msg").textContent = "Waiting for your opponent to connect…";
-  else if (g.chain && g.turn === g.me) $("msg").textContent = `${g.chain > 1 ? g.chain + " boxes" : "Box"}! Go again` + secs;
-  else $("msg").textContent = (g.turn === g.me ? "Your turn" : `${g.names[g.turn]}'s turn`) + secs;
+  else if (g.chain && (g.duo || g.turn === g.me)) $("msg").textContent = `${g.chain > 1 ? g.chain + " boxes" : "Box"}! Go again` + secs;
+  else $("msg").textContent = (g.turn === g.me && !g.duo ? "Your turn" : `${g.names[g.turn]}'s turn`) + secs;
 }
 
 // ===== moves =====
 function tryMove(l) {
   const g = G;
-  if (!g || g.over || g.turn !== g.me || g.lines[l] >= 0) return;
+  if (!g || g.over || (!g.duo && g.turn !== g.me) || g.lines[l] >= 0) return;
+  if (g.duo) return localMove(l, g.turn);
   if (g.online) {
     if (!g.oppReady) return;
     N.db.ref(`bx/m/${g.mid}/mv`).push({ l, u: N.uid(), t: N.TS() }).catch(e => { console.error(e); N.toast("That move didn't send. Check your connection.", "#ef4444"); });
@@ -490,25 +509,33 @@ function localMove(l, p) {
   if (G.turn !== G.me) setTimeout(botTurn, 760 + Math.random() * 300);
 }
 function botTurn() {
-  if (!G || G.over || G.online || G.turn === G.me) return;
+  if (!G || G.over || G.online || G.duo || G.turn === G.me) return;
   localMove(botMove(G, G.bot), G.turn);
 }
 
 // ===== practice =====
-let pLv = load("bxPLv", 1), pSz = load("bxPSz", 5);
+let pLv = load("bxPLv", 1), pSz = load("bxPSz", 5), pBd = load("bxPBd", "plain");
+const BOARDS = { plain: "An empty page.", gold: "Boxes with a star are worth 3. Most points wins.", spill: "Some lines are already drawn, a little different every time.", wild: "Gold boxes and an ink spill at once." };
 function practiceDraw() {
   for (const b of $("p-lv").children) b.classList.toggle("on", +b.dataset.v === pLv);
   for (const b of $("p-sz").children) b.classList.toggle("on", +b.dataset.v === pSz);
+  for (const b of $("p-bd").children) b.classList.toggle("on", b.dataset.v === pBd);
+  $("p-about").textContent = BOARDS[pBd] || ""; for (const e of document.querySelectorAll("#practice .bot")) e.hidden = pLv === 3; $("p-duo").hidden = pLv !== 3;
 }
+for (const b of $("p-bd").children) b.onclick = () => { store("bxPBd", pBd = b.dataset.v); practiceDraw(); };
 for (const b of $("p-lv").children) b.onclick = () => { pLv = +b.dataset.v; store("bxPLv", pLv); practiceDraw(); };
 for (const b of $("p-sz").children) b.onclick = () => { pSz = +b.dataset.v; store("bxPSz", pSz); practiceDraw(); };
 $("prac-btn").onclick = () => { $("practice").hidden = !$("practice").hidden; $("prac-btn").classList.toggle("on", !$("practice").hidden); practiceDraw(); };
 function startPractice() {
+  if (pLv === 3) { // two people, one computer: whoever's turn it is draws
+    G = dress(newGame(pSz, { me: 0, duo: true, names: [N.name(), "Guest"], pens: [S.pen, S.pen === 1 ? 0 : 1], icons: [N.myIcon(), -1], online: false, turn: Math.random() < .5 ? 0 : 1 }), pBd);
+    shown = null; buildBoard(); render(); show("game"); $("resign").textContent = "Quit"; return;
+  }
   const botPen = S.pen === 1 ? 0 : 1, me = Math.random() < .5 ? 0 : 1;
   const names = [], pens = [], icons = [];
   names[me] = N.name(); pens[me] = S.pen; icons[me] = N.myIcon();
   names[1 - me] = ["Easy Bot", "Bot", "Hard Bot"][pLv]; pens[1 - me] = botPen; icons[1 - me] = 8; // 🤖
-  G = newGame(pSz, { me, names, pens, icons, online: false, bot: pLv });
+  G = dress(newGame(pSz, { me, names, pens, icons, online: false, bot: pLv }), pBd);
   shown = null; buildBoard(); render(); show("game");
   $("resign").textContent = "Quit";
   if (G.turn !== me) setTimeout(botTurn, 800);
@@ -667,7 +694,7 @@ function finish() {
       if (after !== before && win) setTimeout(() => { N.celebrate(after.toUpperCase(), "#a5b4fc"); N.toast(`New tier: ${after}`, "#a5b4fc"); }, 900);
       N.xp(win ? 80 : 30, win ? "Ranked win" : "Ranked game");
     } else if (noshow) rLine = "Your opponent didn't connect. No rating change.";
-  } else {
+  } else if (!g.duo) {
     if (win) { S.bw++; if (g.bot > 0) S.bwh++; } else S.bl++;
     const day = N.today();
     if (S.xpd !== day) { S.xpd = day; S.xpb = 0; }
@@ -678,21 +705,22 @@ function finish() {
   }
   const unlocked = PENS.filter(([, , need]) => need && winsForPens() === need).map(p => p[0]);
   if (win && unlocked.length) setTimeout(() => N.toast(`New pen unlocked: ${unlocked.join(", ")}`, "#22c55e"), 1500);
-  const mineBoxes = g.boxes.map((p, b) => (p === g.me ? b : -1)).filter(b => b >= 0);
+  const top = g.duo && g.sc[1] > g.sc[0] ? 1 : g.me, mineBoxes = g.boxes.map((p, b) => (p === top ? b : -1)).filter(b => b >= 0);
+  if (g.duo) win = true;
   if (win) { // your boxes hop one after another, then paper scraps
-    N.fest({ kind: "paper", cols: [penCol(g.pens[g.me]), "#ffe873", "#fdfefe", "#e8536b", "#a9c6ea"] }); N.beep("win"); N.celebrate("You win!", penCol(g.pens[g.me]));
+    N.fest({ kind: "paper", cols: [penCol(g.pens[top]), "#ffe873", "#fdfefe", "#e8536b", "#a9c6ea"] }); N.beep("win"); N.celebrate(g.duo ? "Game!" : "You win!", penCol(g.pens[top]));
     if (!N.REDUCE.matches && B) mineBoxes.forEach((b, i) => { for (const e of [B.boxes[b], B.texts[b]]) { e.style.transformBox = "fill-box"; e.style.transformOrigin = "center"; e.animate([{ transform: "none" }, { transform: "translateY(-12px) scale(1.18) rotate(4deg)", offset: .4 }, { transform: "none" }], { duration: 420, delay: Math.min(i * 45, 900), easing: EASE }); } });
   } else N.beep("lose");
   setTimeout(() => {
-    $("end-h").textContent = win === null ? "Match over" : win ? "You win!" : "You lost";
-    $("end-s").textContent = why === "resign" ? (win ? "Your opponent resigned." : "You resigned.") : why === "time" ? "Your opponent left the match." : noshow ? "" : `${g.sc[g.me]} – ${g.sc[1 - g.me]} boxes`;
+    $("end-h").textContent = win === null ? "Match over" : g.duo ? `${g.names[top]} wins` : win ? "You win!" : "You lost";
+    $("end-s").textContent = why === "resign" ? (win ? "Your opponent resigned." : "You resigned.") : why === "time" ? "Your opponent left the match." : noshow ? "" : `${g.sc[top]} – ${g.sc[1 - top]} ${g.val ? "points" : "boxes"}`;
     N.ratingLine($("end-r"), rLine); $("end-xp").replaceChildren(N.xpBar());
-    const pts = win && !noshow ? (g.ended ? 1 : g.sc[g.me] / (g.sc[0] + g.sc[1]) >= .8 ? 3 : g.sc[g.me] / (g.sc[0] + g.sc[1]) >= .64 ? 2 : 1) : 0; // gold star stickers
+    const pts = win && !noshow ? (g.ended ? 1 : g.sc[top] / (g.sc[0] + g.sc[1]) >= .8 ? 3 : g.sc[top] / (g.sc[0] + g.sc[1]) >= .64 ? 2 : 1) : 0; // gold star stickers
     $("stars").replaceChildren(...Array.from({ length: pts }, (_, i) => { const v = svgEl("svg", { viewBox: "0 0 60 60" }); v.append(svgEl("path", { d: "M30 4L38 21L56 23L43 36L46 55L30 46L14 55L17 36L4 23L22 21Z", fill: "#ffc933", stroke: "#fff", "stroke-width": 5, "stroke-linejoin": "round", "paint-order": "stroke" }), svgEl("path", { d: "M22 25L30 12", stroke: "#fff8", "stroke-width": 4, "stroke-linecap": "round" })); v.style.filter = "drop-shadow(0 2px 1px #0004)"; v.style.animationDelay = 420 + i * 160 + "ms"; return v; }));
-    const share = g.sc[g.me] / Math.max(1, g.sc[0] + g.sc[1]); // graded like homework
+    const share = g.sc[top] / Math.max(1, g.sc[0] + g.sc[1]); // graded like homework
     $("grade").lastElementChild.textContent = win === null || noshow ? "?" : g.ended ? (win ? "A" : "F") : win ? (share >= .8 ? "A+" : share >= .64 ? "A" : "B+") : share >= .4 ? "C+" : share >= .2 ? "C" : "D";
     $("end-again").textContent = g.online ? "Find another" : "Play again";
-    $("end-rev").hidden = g.log.length < 8;
+    $("end-rev").hidden = g.log.length < 8 || g.duo || (g.kind && g.kind !== "plain"); // the review only knows plain boards
     $("end").hidden = false;
     $("end-again").focus();
   }, win ? 1900 : 700);
@@ -769,6 +797,7 @@ N.onUser(async () => {
     } catch (e) {}
     store("bxCur", "");
   }
+  if (location.hash === "#ranked") { history.replaceState(null, "", location.pathname); findMatch(); } // from a queue notification
 });
 })();
 </script>

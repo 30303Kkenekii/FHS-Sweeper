@@ -2,12 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="nova-build" content="f1ac0682580c">
+<meta name="nova-build" content="56c17a1b4a12">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Gridpaint · Nova</title>
 <meta name="description" content="Gridpaint: picture logic puzzles on Nova. Paint a giant mural together, race the daily picture, or solve quick ones.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🎨%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="nova.css?b=f1ac0682580c">
+<link rel="stylesheet" href="nova.css?b=56c17a1b4a12">
 <style>
 @font-face{font-family:"Bagel Fat One";font-display:swap;src:url(fonts/bagel-fat-one-latin-400-normal.woff2) format("woff2")}
 @font-face{font-family:"Rubik";font-weight:600;font-display:swap;src:url(fonts/rubik-latin-600-normal.woff2) format("woff2")}
@@ -42,6 +42,7 @@
 #gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:12px}
 #gal figure{margin:0;text-align:center;font-size:13px;cursor:pointer;border-radius:12px}
 #gal canvas{width:100%;image-rendering:pixelated;border-radius:12px;background:#f3f5f8;padding:8px;margin-bottom:4px}
+#t-book p{margin:0 0 10px;line-height:1.45}#bk{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}.wrap .bk-p{display:block;margin:0;padding:8px;border-radius:14px;text-align:center;font-size:14px}.bk-p canvas{display:block;width:100%;aspect-ratio:1;margin-bottom:6px;border-radius:8px;background:#fff;image-rendering:pixelated}
 #t-how p{margin:8px 0;line-height:1.5;font-family:Tahoma,Verdana,sans-serif}
 /* playing */
 #p-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
@@ -114,9 +115,10 @@
       </div>
       <a class="locker" href="index.html#locker" title="Change your ink in the Nova Locker"><i id="me-ink"></i><span id="me-ink-n"></span></a>
     </div>
-    <div class="tabs" id="tabs"><button data-t="lb" class="on">Daily times</button><button data-t="gal">Gallery</button><button data-t="how">How to play</button></div>
+    <div class="tabs" id="tabs"><button data-t="lb" class="on">Daily times</button><button data-t="book">Sketchbook</button><button data-t="gal">Gallery</button><button data-t="how">How to play</button></div>
     <div class="panel">
       <div id="t-lb" class="rows"></div>
+      <div id="t-book" hidden><p><b id="bk-n"></b> Big pictures to paint on your own. No clock to beat, and each one pays Nova XP the first time.</p><div id="bk"></div></div>
       <div id="t-gal" hidden><small>Every finished mural. Tap one to see who painted the most, and to watch it being painted.</small><div id="gal" style="margin-top:8px"></div><p id="gal-who"></p><button id="gal-lapse" hidden></button></div>
       <div id="t-how" hidden>
         <p>Each picture is hidden in a grid. The <b>numbers</b> by each row and column tell you the runs of painted squares in that line, in order. "3 1" means a run of 3, then at least one gap, then a run of 1.</p>
@@ -151,9 +153,9 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
-<script src="shared.js?b=f1ac0682580c"></script>
-<script src="lapse.js?b=f1ac0682580c"></script>
-<script src="nova.js?b=f1ac0682580c"></script>
+<script src="shared.js?b=56c17a1b4a12"></script>
+<script src="lapse.js?b=56c17a1b4a12"></script>
+<script src="nova.js?b=56c17a1b4a12"></script>
 <script>
 (function () {
 "use strict";
@@ -280,6 +282,18 @@ const MINIS = [
   ["Lamp","#b45309","Pw/H+f7/wwDAMB4f4A"],
   ["Hat","#0f172a","Pw/D8Pw/CEPz///AAA"],
   ["Spider","#0f172a","kmSV6Pz/y0f6ea1IQA"],
+  ["Sword","#475569","AMBwOBwOFweA4GwxAA"],
+  ["Dinosaur","#4d7c0f","A4FwfByPN+/5/DYNgA"],
+  ["Cupcake","#be185d","DAeD8f7///VR/j8PwA"],
+  ["Butterfly","#7e22ce","knM+38//3Of7z+3wMA"],
+  ["Teapot","#0e7490","DAeD8v3fX+P4/D8HgA"],
+  ["Dragon","#b91c1c","gLBuPcs/58zx/DsMwA"],
+  ["Camera","#0f172a","AA4P///h8z3vM+H/8A"],
+  ["Trophy","#a16207","/+/b93teh4DAMD8PwA"],
+  ["Submarine","#b45309","DgIBwPh/9v/9/j5AEA"],
+  ["Owl","#6d4c2f","wP/4xrWMfP/9/nOMwA"],
+  ["Banana","#ca8a04","AYBgOA4Hg+Pz/PwcAA"],
+  ["Volcano","#c2410c","JIWAwEgeDMPx7n+/8A"],
 ]; // 10 x 10, for quick puzzles
 // the big murals: [name, color, size, squares]. Mural n is always the same entry, so never reorder or resize these; add new ones at the end only together with a new start time (see muralKind)
 const BIGS = [
@@ -408,12 +422,13 @@ function makePuzzle(sol, w, h, seed) {
 let S = null;
 const sKey = () => "gpS_" + N.uid();
 function sLoad() {
-  S = Object.assign({ cells: 0, solved: 0, qBest: 0, qd: "", qn: 0, d: {}, ink: 0, mp: {}, mx: {} }, load(sKey(), {}));
+  S = Object.assign({ cells: 0, solved: 0, qBest: 0, qd: "", qn: 0, d: {}, ink: 0, mp: {}, mx: {}, bk: {} }, load(sKey(), {}));
   if (!inkOk(S.ink)) S.ink = 0;
 }
 const sSave = () => store(sKey(), S);
 const inkOk = i => INKS[i] && (S ? S.cells : 0) >= INKS[i][2];
 function homeDraw() {
+  if (!$("t-book").hidden) bookDraw();
   const rk = rankOf(S.cells), nx = nextRank(S.cells);
   $("me-ic").textContent = (N.iconOf(N.myIcon()) || "👤").trim();
   $("me-name").textContent = N.name();
@@ -440,22 +455,23 @@ function thumb(id, w, on, ink) { // the little pictures on the cards: what you'v
 }
 for (const b of $("tabs").children) b.onclick = () => {
   for (const x of $("tabs").children) x.classList.toggle("on", x === b);
-  for (const k of ["lb", "gal", "how"]) $("t-" + k).hidden = b.dataset.t !== k;
+  for (const k of ["lb", "book", "gal", "how"]) $("t-" + k).hidden = b.dataset.t !== k;
   if (b.dataset.t === "lb") lbDraw();
   if (b.dataset.t === "gal") galDraw();
+  if (b.dataset.t === "book") bookDraw();
 };
 function show(id) {
   for (const s of ["home", "play"]) $(s).hidden = s !== id;
   window.scrollTo(0, 0);
   // what the Crew list on the Nova page says you're doing
-  if (id === "play" && P) N.status(P.mode === "mural" ? "mu" : P.mode === "daily" ? "d" : "qk", P.mode === "mural" ? { n: P.n } : P.mode === "daily" ? { n: dailyNo() } : {});
+  if (id === "play" && P) N.status(P.mode === "mural" ? "mu" : P.mode === "daily" ? "d" : P.mode === "book" ? "bk" : "qk", P.mode === "mural" ? { n: P.n } : P.mode === "daily" ? { n: dailyNo() } : {});
   else { N.status("h"); wallStart(); }
 }
 
 // ===== a puzzle in progress is saved after every square, so a refresh carries on where you were =====
 const runKey = m => `gpRun_${m}_${N.uid()}`;
 function run(mode) { // the saved one, if it still counts
-  const v = load(runKey(mode), null), len = mode === "daily" ? 225 : QUICK * QUICK;
+  const v = load(runKey(mode), null), len = mode === "daily" ? 225 : mode === "book" ? 625 : QUICK * QUICK;
   return v && typeof v.st === "string" && v.st.length === len && (mode !== "daily" || v.day === N.today()) ? v : null;
 }
 function runSave() {
@@ -660,7 +676,7 @@ function solved() {
   reveal();
   statDraw();
   if (P.mode === "daily") dailyDone(P.final);
-  else if (P.mode === "quick") quickDone(P.final);
+  else if (P.mode === "quick") quickDone(P.final); else if (P.mode === "book") bookDone(P.final);
 }
 function reveal() { // the finished picture: a quick wave across it (rare, so it gets a moment)
   doneSound();
@@ -735,9 +751,33 @@ async function lbDraw() {
 }
 function tabOpen(k) { for (const b of $("tabs").children) if (b.dataset.t === k) b.click(); }
 
+// ===== the sketchbook: 26 big pictures to paint on your own, 25 by 25, with no clock to beat =====
+const BOOK_XP = 150, bookN = () => Object.keys(S.bk).length;
+function startBook(i) {
+  let v = run("book"); if (i === undefined) { if (!v) return; i = v.seed; } else if (v && v.seed !== i) { if (!confirm("You have another sketch started. Start this one instead?")) return; v = null; runDrop("book"); }
+  const pic = PICS[i]; if (!pic) return;
+  openPlay(makePuzzle(picGrid(pic, MURAL, 0), MURAL, MURAL, 91000 + i), { mode: "book", ink: INKS[S.ink][1], seed: i }, `Sketch ${i + 1}`, S.bk[i] ? `You painted this one in ${fmt(S.bk[i])}.` : "25×25. Take your time, it saves as you go.");
+  P.name = pic[0]; P.col = pic[1]; at("book"); if (v) runLoad(v);
+}
+function bookDone(ms) {
+  const i = P.seed, first = !S.bk[i]; S.bk[i] = first ? ms : Math.min(S.bk[i], ms); S.solved++; sSave();
+  if (first) N.xp(BOOK_XP, `Sketch ${i + 1}: ${P.name}`);
+  $("p-sub").firstChild.textContent = `It's a ${P.name.toLowerCase()}!`; const next = PICS.findIndex((_, k) => !S.bk[k]);
+  hang(next < 0 ? "Sketchbook full!" : "Picture done!", `Sketch ${i + 1}, painted in ${fmt(ms)}. ${bookN()} of ${PICS.length} in your sketchbook`, [next < 0 ? ["Back to the sketchbook", () => { $("p-back").click(); tabOpen("book"); }] : [`Next: sketch ${next + 1}`, () => startBook(next)], ["Look at it"]]);
+}
+function bookDraw() { // finished ones in color, the rest still blank pages
+  const going = run("book"); $("bk-n").textContent = `${bookN()} of ${PICS.length} painted.`;
+  $("bk").replaceChildren(...PICS.map((p, i) => {
+    const b = el("button", "bk-p"), c = el("canvas"), done = S.bk[i], half = going && going.seed === i; c.width = c.height = MURAL; const x = c.getContext("2d"), sol = done ? picGrid(p, MURAL, 0) : null; x.fillStyle = p[1];
+    if (done || half) for (let k = 0; k < 625; k++) if (sol ? sol[k] : going.st[k] === "1") x.fillRect(k % MURAL, Math.floor(k / MURAL), 1, 1);
+    b.append(c, el("span", "", done ? p[0] : half ? "Carry on" : `Sketch ${i + 1}`)); b.onclick = () => startBook(i); return b;
+  }));
+}
+
 // ===== quick =====
 function startQuick(fresh) {
   let v = fresh === true ? null : run("quick"); if (v && !(v.seed >= 0 && v.seed < MINIS.length * 2)) v = null; // saved before quick puzzles were pictures
+  if (S.qv !== MINIS.length) { const was = (S.qv || 35) * 2; if (S.qs) S.qs = [...S.qs, ...Array.from({ length: Math.max(0, MINIS.length * 2 - was) }, (_, i) => was + i)].sort(() => Math.random() - .5); S.qv = MINIS.length; } // new pictures join the pile
   if (!v) { runDrop("quick"); if (!(S.qs || []).length) S.qs = Array.from({ length: MINIS.length * 2 }, (_, i) => i).sort(() => Math.random() - .5); } // seed = which picture, mirrored or not: every one turns up before any comes back
   const seed = v ? v.seed : S.qs.pop(), pic = MINIS[seed >> 1]; if (!v) sSave();
   openPlay(makePuzzle(picGrid(pic, QUICK, seed & 1), QUICK, QUICK, seed), { mode: "quick", ink: INKS[S.ink][1], seed }, "Quick puzzle", S.qBest ? `Your best: ${fmt(S.qBest)}` : "10×10, timed");
@@ -1016,7 +1056,7 @@ addEventListener("pagehide", () => { flush(); runSave(); });
 let first = true;
 N.onUser(() => {
   sLoad(); homeDraw(); lbDraw(); qResume(); wallStart();
-  if (first) { first = false; const w = at(); if (w === "daily" && run("daily")) startDaily(); else if (w === "quick" && run("quick")) startQuick(); else if (w === "mural" && N.db) N.db.ref("gp/mn").once("value").then(async s => { const v = Number(s.val()) || 1; await muralKind(v); muralN = v; if (!P) startMural(); }).catch(() => {}); } // you refreshed: back to where you were
+  if (first) { first = false; const w = at(); if (w === "daily" && run("daily")) startDaily(); else if (w === "quick" && run("quick")) startQuick(); else if (w === "book" && run("book")) startBook(); else if (w === "mural" && N.db) N.db.ref("gp/mn").once("value").then(async s => { const v = Number(s.val()) || 1; await muralKind(v); muralN = v; if (!P) startMural(); }).catch(() => {}); } // you refreshed: back to where you were
 });
 })();
 </script>

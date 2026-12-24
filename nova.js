@@ -116,7 +116,7 @@ window.novaKit = function (gameTitle) {
     await nvLoad(u ? u.uid : "");
     ready = true; chip();
     if (banned) toast("This account was removed by the admin.", "#ef4444");
-    if (u && db && !banned) { presenceStart(); chatStart(); }
+    if (u && db && !banned) { presenceStart(); chatStart(); bell.hidden = false; NOVA_SHARE.queue.start({ db, uid: u.uid, now, name: nameOf, beep: () => beep("grab"), quiet: () => ["q", "m", "r", "t"].includes(doing.st), playing: () => doing.st !== "h" }); }
     waiters.forEach(f => f(user));
   }
   // a second person signs in on this computer (ranked on one keyboard). It's a separate connection that only this page holds:
@@ -155,7 +155,10 @@ window.novaKit = function (gameTitle) {
   talk.title = "Chat with everyone on Nova"; talk.setAttribute("aria-label", "Chat"); talk.hidden = true;
   const fb = el("a", "nv-fb", "💡"); // feedback goes to the admin's inbox on the Nova page
   fb.href = "index.html#feedback"; fb.title = "Feedback: bugs, ideas, concerns"; fb.setAttribute("aria-label", "Send feedback");
-  bar.append(back, title, fb, talk, who);
+  const bell = el("button", "nv-talk"); bell.hidden = true; // the same switch as Queue notifications in the account box on the Nova page
+  const bellDraw = NOVA_SHARE.queue.draw = () => { const on = NOVA_SHARE.queue.on(); bell.textContent = on ? "🔔" : "🔕"; bell.title = `Queue notifications: ${on ? "on" : "off"}`; bell.setAttribute("aria-label", "Queue notifications"); bell.setAttribute("aria-pressed", String(on)); }; bellDraw();
+  bell.onclick = () => { const on = !NOVA_SHARE.queue.on(); NOVA_SHARE.queue.set(on); toast(on ? "Queue notifications on: you'll hear when someone is looking for a match" : "Queue notifications off"); };
+  bar.append(back, title, fb, bell, talk, who);
   function chip() {
     if (auth && !user) { who.textContent = "🔑 Log in"; who.href = "index.html"; who.title = "Log in on the Nova page"; return; }
     who.removeAttribute("href");

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="nova-build" content="f1ac0682580c">
+<meta name="nova-build" content="56c17a1b4a12">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <title>Sweepverse</title>
 <meta name="description" content="Nova: one account for every game, starting with Sweepverse, the giant Minesweeper board that everyone digs together.">
@@ -139,7 +139,7 @@ body[data-custom] #fill{background:var(--accent)}
 [data-theme=future] .page{background:#0f172a}
 body[data-custom] .page{background:var(--bg)}
 @media (max-width:600px){#btns button::after{font-size:9px!important}}
-#pw-open[hidden],#bug-open[hidden]{display:none}
+#pw-open[hidden],#bug-open[hidden],#qn-set[hidden]{display:none}
 #more{bottom:96px;left:50%;z-index:4;display:grid;grid-template-columns:repeat(4,minmax(74px,1fr));gap:4px;padding:6px;width:max-content;max-width:calc(100vw - 16px);box-sizing:border-box;
   visibility:hidden;opacity:0;transform:scale(.96) translateY(4px);pointer-events:none;
   transition:opacity 180ms var(--ease-out),transform 180ms var(--ease-out),visibility 0s linear 180ms}
@@ -507,6 +507,7 @@ body,.panel,.page,#join .card{transition:background-color 250ms ease,color 250ms
 #arc-scroll{overflow:auto;max-width:100%}
 #arc-cv{display:block;margin:0 auto;touch-action:manipulation;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;border:3px solid;border-color:#808080 #fff #fff #808080}
 #arc-msg{min-height:1.3em;font-weight:bold}
+#arc-pick{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:0 0 8px}#arc-pick button{margin:0;padding:8px 12px}#arc-pick small{display:block;font-weight:normal}
 #arc-flagmode{margin-bottom:4px}
 /* toasts and the live event banner: short notes that slide in from the top, above every page */
 #toasts{position:fixed;left:50%;top:50px;transform:translateX(-50%);z-index:11;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none;width:max-content;max-width:min(340px,calc(100vw - 16px))}
@@ -1174,11 +1175,12 @@ body.lq #rush-glow{animation:none!important}
   <p><button id="ov-close">Back to game</button></p>
 </div></div>
 <div id="arc-page" class="page" hidden><div class="wrap">
-  <h2>🕹️ Arcade</h2><p><small>Classic Minesweeper and Blitz, just for you. Best times go on the Arcade leaderboard, and wins pay coins and pass XP.</small></p>
-  <div id="arc-modes" class="ov-tabs" role="tablist"><button data-m="b">Beginner</button><button data-m="i">Intermediate</button><button data-m="e">Expert</button><button data-m="z">⚡ Blitz</button><button data-m="d">📅 Daily</button></div>
+  <h2>🕹️ Arcade</h2><p><small>Classic Minesweeper, Blitz and Descent, just for you. Best times go on the Arcade leaderboard, and wins pay coins and pass XP.</small></p>
+  <div id="arc-modes" class="ov-tabs" role="tablist"><button data-m="b">Beginner</button><button data-m="i">Intermediate</button><button data-m="e">Expert</button><button data-m="z">⚡ Blitz</button><button data-m="c">⛏️ Descent</button><button data-m="d">📅 Daily</button></div>
   <div id="arc-top"><b id="arc-hud-l"></b><button id="arc-face" aria-label="New game">🙂</button><b id="arc-hud-r"></b></div>
   <div id="arc-scroll"><canvas id="arc-cv"></canvas></div>
   <p id="arc-msg"></p>
+  <div id="arc-pick"></div>
   <p><button id="arc-flagmode"></button><br><small>Right click (or hold on a phone) to flag. Click a number to open around it. Keys: Q flag mode, R restart.</small></p>
   <div id="arc-board"></div>
   <p><button id="arc-close">Back to game</button></p>
@@ -1284,13 +1286,14 @@ body.lq #rush-glow{animation:none!important}
   <button id="signout" hidden>Sign out</button>
   <button id="pw-open" hidden>Change password</button>
   <button id="bug-open" hidden>💬 Feedback</button>
+  <button id="qn-set" aria-pressed="true" hidden></button>
   <button id="hub-open">✦ Nova: all games</button>
   <p><small>Squares: points equal to the number (min 1)<br>Open 25+ at once: +20 · 100+: +75<br>Correct flag: +5, x1.5 / x2 / x3 at a 5 / 10 / 25 streak<br>Every 10th flag: +25<br>Wrong flag −5 · Mine −25</small></p>
 </div></div>
 
-<script src="shared.js?b=f1ac0682580c"></script>
-<script src="skylook.js?b=f1ac0682580c"></script>
-<script src="lapse.js?b=f1ac0682580c"></script>
+<script src="shared.js?b=56c17a1b4a12"></script>
+<script src="skylook.js?b=56c17a1b4a12"></script>
+<script src="lapse.js?b=56c17a1b4a12"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
@@ -4568,7 +4571,7 @@ function allStats() { // lifetime totals across every map, dailies included
   total.abil = abE;
   total.miss = (la.miss || 0) + (S.miss || 0); total.ults = (la.ults || 0) + (S.ults || 0); total.acts = (la.acts || 0) + (S.acts || 0); total.curls = (la.curls || 0) + (S.curls || 0); total.qperf = (la.qperf || 0) + (S.qperf || 0); total.qtes = (la.qtes || 0) + (S.qtes || 0); total.duelW = (duelStats && duelStats.w) | 0; total.duelBest = (duelStats && duelStats.best) | 0; total.duelFw = (duelStats && duelStats.fw) | 0; total.duelTw = (duelStats && duelStats.tw) | 0; total.rebirths = rb ? rb.n : 0;
   total.quests = OV ? OV.quests | 0 : 0; total.login = OV ? OV.best | 0 : 0; total.plv = OV ? ovLevel().lv : 1;
-  total.arcW = OV ? OV.arcW | 0 : 0; total.ew = OV ? OV.ew | 0 : 0; total.blitz = OV && OV.arc ? OV.arc.z | 0 : 0; total.tres = OV ? OV.tres | 0 : 0; total.coinsT = OV ? OV.coinsT | 0 : 0;
+  total.arcW = OV ? OV.arcW | 0 : 0; total.ew = OV ? OV.ew | 0 : 0; total.blitz = OV && OV.arc ? OV.arc.z | 0 : 0; total.descent = OV && OV.arc ? OV.arc.c | 0 : 0; total.tres = OV ? OV.tres | 0 : 0; total.coinsT = OV ? OV.coinsT | 0 : 0;
   total.adw = OV ? OV.adw | 0 : 0; total.fin = OV ? OV.fin | 0 : 0; total.mcp = OV ? OV.mcp | 0 : 0;
   total.ht = OV ? OV.ht | 0 : 0; total.tu = OV ? OV.tu | 0 : 0; total.gg = OV ? OV.gg | 0 : 0;
   return total;
@@ -4695,6 +4698,9 @@ const ACHIEVEMENTS = [
   { title: "Arcade Legend", how: "Win 100 Arcade games", ok: p => p.arcW >= 100 },
   { title: "Tycoon", how: "Earn 50,000 coins", ok: p => p.coinsT >= 50000 },
   { title: "Blitz God", how: "Score 500 in Blitz", ok: p => p.blitz >= 500 },
+  { title: "Spelunker", how: "Clear 5 floors in Descent", ok: p => p.descent >= 5 },
+  { title: "Bedrock", how: "Clear 10 floors in Descent", ok: p => p.descent >= 10 },
+  { title: "Center of the Earth", how: "Clear 16 floors in Descent", ok: p => p.descent >= 16 },
   // OVERHAUL 3: numbered maps and the Daily Arcade
   { title: "Daily Racer", how: "Clear 3 Daily Arcade boards", ok: p => p.adw >= 3 },
   { title: "Map Closer", how: "Open the last square of a numbered map", ok: p => p.fin >= 1 },
@@ -4741,6 +4747,7 @@ const BADGES = [ // [icon, name, price]: bought in the Shop, shown next to your 
   // OVERHAUL 3 (always add new badges at the end: players' saved badges are numbers)
   ["🍩", "Donut", 120], ["🐱", "Cat", 150], ["🧊", "Ice Cube", 200], ["🎮", "Gamer", 250], ["🎃", "Pumpkin", 250], ["🌙", "Moon", 300],
   ["👾", "Invader", 350], ["🐙", "Octopus", 400], ["🌋", "Volcano", 500], ["🪐", "Planet", 900], ["🥇", "Gold Medal", 1200], ["🎩", "Top Hat", 1500],
+  ["⛏️", "Pickaxe", 200], ["🦈", "Shark", 300], ["🏀", "Baller", 300], ["⏳", "Hourglass", 350], ["🦖", "Dino", 450], ["🧨", "Firecracker", 550], ["🛸", "Saucer", 800], ["🗿", "Stone Face", 1000],
 ];
 const badgeOf = p => { const i = p ? p.badge : null; return Number.isInteger(i) && BADGES[i] ? BADGES[i][0] + " " : ""; }; // only a known badge number, never text from another player
 // houses: four sides everyone can join; the house that has opened the most on a map leads its House Cup
@@ -5762,7 +5769,7 @@ function showLogin(user = ref && firebase.auth().currentUser) {
   $("pass2").hidden = !loggedOut || !creating;
   $("signout").hidden = !user;
   $("pw-open").hidden = !user;
-  $("bug-open").hidden = !user;
+  $("bug-open").hidden = $("qn-set").hidden = !user;
   $("play").textContent = !loggedOut ? "Join Game" : creating ? "Create account" : "Log in";
 }
 function setMode(isNew) {
@@ -6048,11 +6055,11 @@ function crewWhat(t) {
   const SV = { easy: "Easy", medium: "Medium", hard: "Hard map", daily: "Daily", ability: "Ability map", duel: "a duel" }, n = Number(t.n) || 0;
   const who = w => (typeof w === "string" && w && !isBad(w) ? w : "someone");
   if (t.map === "nova") return "✦ in the lobby";
-  if (t.map === "bx") return "🔲 Boxed In" + ({ q: " · looking for a match", m: " · vs " + who(t.w), p: ` · practice vs ${["Easy", "Normal", "Hard"][t.b] || "a"} bot` }[t.st] || "");
+  if (t.map === "bx") return "🔲 Boxed In" + ({ q: " · looking for a match", m: " · vs " + who(t.w), p: t.b === 3 ? " · same-computer game" : ` · practice vs ${["Easy", "Normal", "Hard"][t.b] || "a"} bot` }[t.st] || "");
   if (t.map === "qs") return "⏳ Quicksand" + ({ q: " · looking for a match", m: " · vs " + who(t.w), b: ` · vs ${["", "Easy", "Normal", "Hard"][t.b] || "a"} bot`, l: " · same-computer game", r: " · in a room", s: " · solo" }[t.st] || "");
   if (t.map === "fa") return "⚓ Depth" + ({ r: " · in a room", c: ` · dive ${t.n | 0} with a team`, l: ` · dive ${t.n | 0}, split screen`, s: ` · dive ${t.n | 0}` }[t.st] || " · on the boat");
   if (t.map === "sk") return "🏀 Skyhook" + ({ q: " · looking for a match", m: " · vs " + who(t.w), b: ` · vs ${["", "Easy", "Normal", "Hard"][t.b] || "a"} bot`, l: " · same-computer game", r: " · in a 2v2 room", t: " · 2v2" }[t.st] || "");
-  if (t.map === "gp") return "🎨 Gridpaint" + ({ mu: ` · Mural #${n}`, d: ` · Daily #${n}`, qk: " · quick puzzle" }[t.st] || "");
+  if (t.map === "gp") return "🎨 Gridpaint" + ({ mu: ` · Mural #${n}`, d: ` · Daily #${n}`, qk: " · quick puzzle", bk: " · sketchbook" }[t.st] || "");
   return "💣 Sweepverse" + (SV[t.map] ? " · " + (t.map === "easy" || t.map === "medium" || t.map === "daily" ? mapLabel(t.map) || SV[t.map] : SV[t.map]) : "");
 }
 $("list-btn").onclick = async () => { $("people-page").hidden = false; showPeople(); await loadOthers(); showPeople(); };
@@ -6339,15 +6346,15 @@ const custom = document.createElement("div");
 custom.id = "custom";
 custom.innerHTML = '<div id="prog"></div><h3>Flag</h3>';
 const heading = text => Object.assign(document.createElement("h3"), { textContent: text });
-custom.append($("colors"), $("flags"), $("reflag-box"), heading("Theme (✨ = moving effects)"), $("theme"), $("themes"), heading("Click effect"), fxBox, heading("Title"), $("achievements"), heading("Account"), $("pw-open"), $("bug-open"));
+custom.append($("colors"), $("flags"), $("reflag-box"), heading("Theme (✨ = moving effects)"), $("theme"), $("themes"), heading("Click effect"), fxBox, heading("Title"), $("achievements"), heading("Account"), $("qn-set"), $("pw-open"), $("bug-open"));
 $("play").before(custom);
 $("maps").hidden = true;
 // the unlock rules are written as text, so read the number and the stat out of them
-const STAT_WORD = { earned: "points earned", flags: "flags", tiles: "tiles opened", booms: "mines hit", tpm: "tiles per minute", daily: "dailies", abil: "ability-map points", miss: "missions done", ults: "ultimates fired", curls: "Curling Bombs thrown", qperf: "Perfect QTEs", qtes: "QTEs played", duelW: "duels won", duelBest: "best duel win streak", acts: "abilities used", rebirths: "rebirths", quests: "daily quests done", login: "days in a row (best)", plv: "Overhaul Pass level", arcW: "Arcade wins", ew: "Expert wins", blitz: "best Blitz score", tres: "treasures found", coinsT: "coins earned", adw: "Daily Arcade wins", mcp: "numbered maps paid", ht: "squares for your house", tu: "tools used", gg: "Gold Community Goals" };
+const STAT_WORD = { earned: "points earned", flags: "flags", tiles: "tiles opened", booms: "mines hit", tpm: "tiles per minute", daily: "dailies", abil: "ability-map points", miss: "missions done", ults: "ultimates fired", curls: "Curling Bombs thrown", qperf: "Perfect QTEs", qtes: "QTEs played", duelW: "duels won", duelBest: "best duel win streak", acts: "abilities used", rebirths: "rebirths", quests: "daily quests done", login: "days in a row (best)", plv: "Overhaul Pass level", arcW: "Arcade wins", ew: "Expert wins", blitz: "best Blitz score", descent: "Descent floors", tres: "treasures found", coinsT: "coins earned", adw: "Daily Arcade wins", mcp: "numbered maps paid", ht: "squares for your house", tu: "tools used", gg: "Gold Community Goals" };
 function needOf(how) {
   if (/Free|Be #1/.test(how)) return null;
   const num = Number(((how.match(/[\d,]+/) || ["1"])[0]).replace(/,/g, "")) || 1;
-  const st = /for your house/i.test(how) ? "ht" : /community goal/i.test(how) ? "gg" : /tools/i.test(how) ? "tu" : /daily arcade/i.test(how) ? "adw" : /finished numbered/i.test(how) ? "mcp" : /expert game/i.test(how) ? "ew" : /arcade game/i.test(how) ? "arcW" : /in blitz/i.test(how) ? "blitz" : /treasure/i.test(how) ? "tres" : /coins/i.test(how) ? "coinsT" : /quest/i.test(how) ? "quests" : /days in a row/i.test(how) ? "login" : /pass level/i.test(how) ? "plv" : /perfect qte/i.test(how) ? "qperf" : /duels? in a row/i.test(how) ? "duelBest" : /\bduels?\b/i.test(how) ? "duelW" : /curling bomb/i.test(how) ? "curls" : /rebirth/i.test(how) ? "rebirths" : /mission/i.test(how) ? "miss" : /ultimate/i.test(how) ? "ults" : /active abilit/i.test(how) ? "acts" : /ability/i.test(how) ? "abil" : /mine/i.test(how) ? "booms"
+  const st = /for your house/i.test(how) ? "ht" : /community goal/i.test(how) ? "gg" : /tools/i.test(how) ? "tu" : /daily arcade/i.test(how) ? "adw" : /finished numbered/i.test(how) ? "mcp" : /expert game/i.test(how) ? "ew" : /arcade game/i.test(how) ? "arcW" : /in blitz/i.test(how) ? "blitz" : /in descent/i.test(how) ? "descent" : /treasure/i.test(how) ? "tres" : /coins/i.test(how) ? "coinsT" : /quest/i.test(how) ? "quests" : /days in a row/i.test(how) ? "login" : /pass level/i.test(how) ? "plv" : /perfect qte/i.test(how) ? "qperf" : /duels? in a row/i.test(how) ? "duelBest" : /\bduels?\b/i.test(how) ? "duelW" : /curling bomb/i.test(how) ? "curls" : /rebirth/i.test(how) ? "rebirths" : /mission/i.test(how) ? "miss" : /ultimate/i.test(how) ? "ults" : /active abilit/i.test(how) ? "acts" : /ability/i.test(how) ? "abil" : /mine/i.test(how) ? "booms"
     : /tile/i.test(how) ? "tiles" : /TPM/i.test(how) ? "tpm" : /flag/i.test(how) ? "flags" : /daily|dailies/i.test(how) ? "daily" : /earn/i.test(how) ? "earned" : null;
   return st ? [st, num] : null;
 }
@@ -6402,6 +6409,8 @@ cardMode();
 // after switching maps, jump straight back in if you're already logged in
 let auto = false;
 try { auto = sessionStorage.getItem("msAuto") === "1"; sessionStorage.removeItem("msAuto"); } catch (e) {}
+var duelWant = MAP === "duel" && !DUEL_LIVE && (location.hash.match(/^#find(2?)$/) || [])[0] || ""; // from a queue notification: straight into the duel queue
+if (duelWant) { auto = true; history.replaceState(null, "", location.pathname + location.search); }
 // ===== Nova: the hub and the account across every game (Nova Levels, icons, themes) =====
 // var, not const: withTitle and themeOk can run before this part of the page does
 var NOVA_ICONS = [[1, "🙂"], [2, "😎"], [3, "🐱"], [5, "🦊"], [6, "🐸"], [7, "🐼"], [9, "👻"], [10, "👾"], [13, "🤖"], [15, "🐙"], [16, "🐉"],
@@ -6513,7 +6522,8 @@ function hubAcct() {
   lk.onclick = () => lockerOpen();
   const row = abEl("div", "hub-row"), fb = abEl("button", "", "💬 Feedback");
   fb.onclick = () => openBug();
-  row.append(fb);
+  const qn = abEl("button", "", qnLabel()); qn.setAttribute("aria-pressed", String(NOVA_SHARE.queue.on())); qn.title = QN_ABOUT; qn.onclick = qnFlip;
+  row.append(fb, qn);
   if (isAdmin()) { // the admin's inbox: bugs, ideas and concerns from players
     const n = Object.keys(bugList).length, inbox = abEl("button", n ? "fresh" : "", `📬 Inbox (${n})`);
     inbox.style.position = "relative";
@@ -6854,7 +6864,17 @@ document.addEventListener("pointerdown", e => { if ($("more").classList.contains
 addEventListener("keydown", e => { if (e.key === "Escape" && $("more").classList.contains("open")) moreSet(false); });
 $("nova-btn").onclick = hubShow;
 new MutationObserver(() => $("more-btn").classList.toggle("fresh", !!$("more").querySelector(".fresh"))).observe($("more"), { subtree: true, attributes: true, attributeFilter: ["class"] });
+// queue notifications (NOVA_SHARE.queue in shared.js): someone is waiting for an opponent in any game
+var QN_ABOUT = "Tells you when someone is looking for a match in any Nova game, with a button to join them";
+function qnLabel() { return NOVA_SHARE.queue.on() ? "🔔 Queue notifications: on" : "🔕 Queue notifications: off"; }
+function qnDraw() { $("qn-set").textContent = qnLabel(); $("qn-set").title = QN_ABOUT; $("qn-set").setAttribute("aria-pressed", String(NOVA_SHARE.queue.on())); if (!$("hub").hidden) hubAcct(); }
+function qnFlip() { const on = !NOVA_SHARE.queue.on(); NOVA_SHARE.queue.set(on); toast(on ? "🔔 You'll hear when someone is looking for a match" : "🔕 Queue notifications are off", "#c4b5fd"); }
+function qnStart(uid) { // not while you're searching, in a lobby or in a duel yourself
+  NOVA_SHARE.queue.start({ db: firebase.database(), uid, now: () => Date.now() + timeOffset, name: nameOf, beep: () => sound("found"), quiet: () => DUEL_LIVE || dq.on || !!dlob.host, playing: () => !!(arc && arc.t0 && !arc.over && !$("arc-page").hidden) });
+}
+NOVA_SHARE.queue.draw = qnDraw; $("qn-set").onclick = qnFlip; qnDraw();
 if (ref) firebase.auth().onAuthStateChanged(u => {
+  if (u) setTimeout(() => qnStart(u.uid)); else NOVA_SHARE.queue.stop();
   if (u) { flagLoad(u.uid); if (!me.name) me.name = u.email.split("@")[0]; novaLoad(u.uid); startPresence(); }
   else { NV = null; novaUid = ""; hubAcct(); }
   $("list-btn").hidden = !isAdmin(); // players and admin tools: only the admin needs them inside Sweepverse
@@ -7009,6 +7029,7 @@ const OV_QUESTS = [ // [kind, text, the three sizes a quest can be]
   ["treasure", "Find {n} treasures on the main maps", [1, 2, 3]],
   ["adaily", "Clear today's Daily Arcade board (practice runs count)", [1, 1, 1]],
   ["house", "Open {n} squares for your house (pick one in Quests → House)", [200, 400, 800]],
+  ["descent", "Clear floor {n} in Arcade Descent", [2, 3, 5]],
 ];
 const OV_QXP = 100, OV_ALLXP = 150, OV_QCOIN = 25, OV_ALLCOIN = 50, OV_LVCOIN = 50; // what quests, all three, and a pass level pay
 var OV = null; // your quest state, null until you join
@@ -7355,11 +7376,12 @@ const ARC_MODES = { // [label, columns, rows, mines, coins, XP]
   i: ["Intermediate", 16, 16, 40, 40, 80],
   e: ["Expert", 30, 16, 99, 100, 200],
   z: ["⚡ Blitz", 16, 16, 52, 0, 0],
+  c: ["⛏️ Descent", 9, 9, 10, 0, 0], // floor after floor on three hearts, with a pick after every floor (dscNew)
   d: ["📅 Daily", 16, 16, 40, 60, 120], // the same board for everyone today, one scored try
 };
 const arcDay = () => ovKey(new Date(evClock()));
-const ARC_REAL = { b: 500, i: 5000, e: 20000, d: 5000, z: 1500 }; // fastest real times (ms; world records are about 0.5 s, 7 s and 26 s) and the most a Blitz can score
-const arcReal = (m, v) => m === "z" ? v <= ARC_REAL.z : v >= ARC_REAL[m];
+const ARC_REAL = { b: 500, i: 5000, e: 20000, d: 5000, z: 1500, c: 200 }; // fastest real times (ms; world records are about 0.5 s, 7 s and 26 s) and the most a Blitz can score
+const arcReal = (m, v) => m === "z" || m === "c" ? v <= ARC_REAL[m] : v >= ARC_REAL[m];
 const arcBest = m => !OV ? 0 : m === "d" ? (OV.arc.dk === arcDay() ? OV.arc.d | 0 : 0) : OV.arc[m];
 const ARC_BLITZ_MS = 90000, ARC_COIN_CAP = 300, ARC_XP_CAP = 500; // Arcade rewards stop for the day at these
 const acv = $("arc-cv"), ag = acv.getContext("2d");
@@ -7368,20 +7390,60 @@ function arcNew(mode = arcMode) {
   arcMode = mode;
   const [, w, h, m] = ARC_MODES[mode];
   arc = { w, h, m, mine: new Uint8Array(w * h), st: new Uint8Array(w * h), cnt: new Int8Array(w * h), laid: false, open: 0, flags: 0, t0: 0, ms: 0, over: false, won: false, score: 0, pen: 0, boards: 0, boom: -1 };
-  clearInterval(arcIv);
+  clearInterval(arcIv); $("arc-pick").replaceChildren();
+  if (mode === "c") { arc.run = { floor: 0, hp: 3, peek: 1, less: 0, wide: 0, luck: 0 }; dscFloor(); }
   if (mode === "d") { // a fixed board: the middle square is always empty and opened for you; the clock starts on your first click
     arc.dk = arcDay(); arc.counts = !!OV && OV.arc.dt !== arc.dk;
     arcLay(((h >> 1) * w) + (w >> 1), ovRnd(strHash("arcd|" + arc.dk))); arcOpen(((h >> 1) * w) + (w >> 1));
   }
   arcSize(); arcDraw(); arcHud(); arcModesUi();
+  if (mode === "c") return arcMsg("⛏️ DESCENT: you have 3 hearts. Clear a floor to go down to the next one, which has more mines. After every floor you pick something to help.");
   arcMsg(mode === "z" ? "⚡ BLITZ: open as many squares as you can in 90 seconds. A mine costs you 5 seconds. Clear the board for +25 and a fresh one."
     : mode === "d" ? (arc.counts ? `📅 DAILY ARCADE #${dailyNo(arc.dk)}: the same board for everyone. You get ONE scored try, and the clock starts on your first click.` : OV ? "📅 You've had today's scored try. This run is practice and doesn't count. New board tomorrow!" : "📅 Join the game to post a Daily time.")
     : "Click any square to start. The first click is always safe.");
 }
 function arcAround(i, f) { const { w, h } = arc, x = i % w, y = (i / w) | 0; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { if (!dx && !dy) continue; const a = x + dx, b = y + dy; if (a >= 0 && b >= 0 && a < w && b < h) f(b * w + a); } }
+// Descent: how big a floor is and how full of mines. It gets bigger until floor 9 and fuller forever (up to 26%)
+const DSC_SIZE = [[9, 9], [10, 10], [12, 10], [12, 12], [14, 12], [14, 14], [16, 14], [16, 16], [18, 16]];
+const DSC_PICKS = [
+  ["❤️ One more heart", r => { r.hp++; }], ["🔍 2 peeks", r => { r.peek += 2; }, "opens a safe square for you"],
+  ["🧹 Fewer mines", r => { r.less = Math.min(.3, r.less + .1); }, "10% fewer, for good", r => r.less < .29], ["🌤️ Softer landing", r => { r.wide++; }, "a bigger safe start, for good", r => r.wide < 2],
+  ["🍀 Second chance", r => { r.luck = Math.min(.45, r.luck + .15); }, "15% chance a mine costs nothing", r => r.luck < .44] ];
+function dscFloor() { // the next floor down
+  const r = arc.run, k = ++r.floor, [w, h] = DSC_SIZE[Math.min(k, DSC_SIZE.length) - 1], full = Math.min(.26, .115 + k * .0125) * (1 - r.less);
+  Object.assign(arc, { w, h, m: Math.max(6, Math.round(w * h * full)), mine: new Uint8Array(w * h), st: new Uint8Array(w * h), cnt: new Int8Array(w * h), laid: false, open: 0, flags: 0, boom: -1, wait: false });
+  $("arc-pick").replaceChildren(dscPeekBtn());
+}
+function dscPeekBtn() { const b = abEl("button", "", ""); b.id = "dsc-peek"; b.onclick = dscPeek; return b; }
+function dscPeek() { // opens a random safe square next to what's open already
+  const r = arc.run; if (arc.over || arc.wait || !arc.laid || !(r.peek > 0)) return;
+  const near = [], any = []; for (let i = 0; i < arc.w * arc.h; i++) { if (arc.st[i] === 1 || arc.mine[i]) continue; let n = 0; arcAround(i, j => { if (arc.st[j] === 1) n++; }); (n ? near : any).push(i); }
+  const list = near.length ? near : any; if (!list.length) return; const i = list[Math.floor(Math.random() * list.length)];
+  r.peek--; if (arc.st[i] === 2) { arc.st[i] = 0; arc.flags--; } arcOpen(i); sound("dig"); if (arc.open === arc.w * arc.h - arc.m) arcCleared(); arcDraw(); arcHud();
+}
+function dscHit() { // a mine: it's marked for you and costs a heart
+  const r = arc.run; for (let i = 0; i < arc.st.length; i++) if (arc.st[i] === 3) { arc.st[i] = 2; arc.flags++; } arc.boom = -1; sound("wrong");
+  if (Math.random() < r.luck) return arcMsg("🍀 Second chance! That mine didn't go off.");
+  if (--r.hp > 0) return arcMsg(`💥 Mine! ${r.hp} heart${r.hp > 1 ? "s" : ""} left. It's flagged for you.`);
+  arc.over = true; sound("mine"); for (let i = 0; i < arc.w * arc.h; i++) if (arc.mine[i] && arc.st[i] === 0) arc.st[i] = 4;
+  const n = r.floor - 1; let line = `💀 That was your last heart. You cleared ${n} floor${n === 1 ? "" : "s"}.`;
+  if (OV && n) {
+    if (n > (OV.arc.c | 0)) { OV.arc.c = n; line += " 🏆 NEW BEST!"; megaCelebrate(`${n} FLOOR${n === 1 ? "" : "S"} DEEP`, "#fb923c", 1); sound("tier"); }
+    if (n >= 3) { OV.arcW++; ovBump("arcade", 1); }
+    arcReward(n * 12, n * 25, `⛏️ Descent, ${n} floor${n === 1 ? "" : "s"}`); ovLater();
+  }
+  $("arc-pick").replaceChildren(); arcMsg(line); arcBoardUi();
+}
+function dscCleared() { // pick one of three, then down
+  const r = arc.run; arc.wait = true; sound("tier"); ovBump("descent", r.floor, 1); ovLater();
+  if (!REDUCE.matches) { const b = acv.getBoundingClientRect(); fxFirework(b.left + b.width / 2, b.top + b.height / 2, 24); }
+  arcMsg(`✅ Floor ${r.floor} cleared! Pick one, then you go down.`);
+  const list = DSC_PICKS.filter(p => !p[3] || p[3](r)); shuffle(list);
+  $("arc-pick").replaceChildren(...list.slice(0, 3).map(([t, f, sub]) => { const b = abEl("button", "", t); if (sub) b.append(abEl("small", "", sub)); b.onclick = () => { if (!arc.run || !arc.wait) return; f(r); dscFloor(); arcSize(); arcDraw(); arcHud(); arcMsg(`⛏️ Floor ${r.floor}: ${arc.w} × ${arc.h} with ${arc.m} mines.`); }; return b; }));
+}
 function arcLay(first, rnd) { // the mines go down after your first click, never on or next to it (rnd: a seeded board)
-  const { w, h } = arc, fx = first % w, fy = (first / w) | 0, spots = [];
-  for (let i = 0; i < w * h; i++) if (Math.abs(i % w - fx) > 1 || Math.abs(((i / w) | 0) - fy) > 1) spots.push(i);
+  const { w, h } = arc, fx = first % w, fy = (first / w) | 0, spots = [], safe = 1 + (arc.run ? arc.run.wide : 0);
+  for (let i = 0; i < w * h; i++) if (Math.abs(i % w - fx) > safe || Math.abs(((i / w) | 0) - fy) > safe) spots.push(i);
   if (rnd) for (let i = spots.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [spots[i], spots[j]] = [spots[j], spots[i]]; }
   else shuffle(spots);
   arc.mine.fill(0);
@@ -7405,7 +7467,7 @@ function arcOpen(i) { // opens a square (and the empty area around it); false if
 const arcNow = () => performance.now();
 const arcLeft = () => ARC_BLITZ_MS - (arcNow() - arc.t0) - arc.pen;
 function arcClick(i, flag) {
-  if (!arc || arc.over || i < 0) return;
+  if (!arc || arc.over || arc.wait || i < 0) return;
   if (flag) {
     if (arc.st[i] === 0) { arc.st[i] = 2; arc.flags++; sound("flag"); }
     else if (arc.st[i] === 2) { arc.st[i] = 0; arc.flags--; }
@@ -7431,12 +7493,14 @@ function arcClick(i, flag) {
 function arcShake() { if (!REDUCE.matches) acv.animate([{ transform: "translateX(0)" }, { transform: "translateX(-6px)" }, { transform: "translateX(5px)" }, { transform: "translateX(-3px)" }, { transform: "translateX(0)" }], { duration: 240, easing: EASE }); }
 function arcBoom() {
   arcShake();
+  if (arcMode === "c") return dscHit();
   if (arcMode === "z") { arc.pen += 5000; sound("wrong"); arcMsg("💥 Mine! −5 seconds. Keep going!"); return; }
   arc.over = true; arc.ms = Math.round(arcNow() - arc.t0); clearInterval(arcIv); sound("mine");
   for (let i = 0; i < arc.w * arc.h; i++) if (arc.mine[i] && arc.st[i] === 0) arc.st[i] = 4; // show the mines you missed
   arcMsg(arcMode === "d" && arc.counts ? "💥 Boom! That was today's scored try. Practice runs are still open, and there's a new board tomorrow." : "💥 Boom! Press 🙂 or pick a size to try again.");
 }
 function arcCleared() {
+  if (arcMode === "c") return dscCleared();
   if (arcMode === "z") { // Blitz: a bonus and a fresh board, the clock keeps running
     arc.score += 25; arc.boards++;
     const keep = { score: arc.score, t0: arc.t0, pen: arc.pen, boards: arc.boards };
@@ -7501,11 +7565,15 @@ function arcMsg(t) { $("arc-msg").textContent = t; }
 function arcHud() {
   if (!arc) return;
   const best = arcBest(arcMode), run = !arc.t0 ? 0 : arc.over ? arc.ms : arcNow() - arc.t0;
-  $("arc-face").textContent = arc.over ? (arc.won || arcMode === "z" ? "😎" : "😵") : "🙂";
+  $("arc-face").textContent = arc.over ? (arc.won || arcMode === "z" || (arcMode === "c" && arc.run.floor > 3) ? "😎" : "😵") : "🙂";
   if (arcMode === "z") {
     const left = arc.t0 ? Math.max(0, arcLeft()) : ARC_BLITZ_MS;
     $("arc-hud-l").textContent = `⏱ ${(left / 1000).toFixed(1)}s`;
     $("arc-hud-r").textContent = `⭐ ${arc.score}` + (best ? ` · best ${best}` : "");
+  } else if (arcMode === "c") {
+    const r = arc.run, p = $("dsc-peek"); $("arc-hud-l").textContent = `${"❤️".repeat(Math.min(6, r.hp)) || "💀"} · 💣 ${arc.m - arc.flags}`;
+    $("arc-hud-r").textContent = `⛏️ Floor ${r.floor}` + (best ? ` · best ${best}` : "");
+    if (p) { p.textContent = `🔍 Peek (${r.peek})`; p.disabled = !r.peek || !arc.laid; }
   } else {
     $("arc-hud-l").textContent = `💣 ${arc.m - arc.flags}`;
     $("arc-hud-r").textContent = `⏱ ${(run / 1000).toFixed(1)}s` + (best ? ` · best ${(best / 1000).toFixed(1)}s` : "");
@@ -7590,12 +7658,12 @@ async function arcBoardUi() { // best times and Blitz scores of everyone, from t
   const src = { ...(arcData || (MAP === "hard" ? players : others.board2) || {}) };
   if (OV) src[myId] = { ...(src[myId] || {}), name: me.name, ov: OV };
   const day = arcDay(), rows = Object.entries(src).map(([id, p]) => [id, p, !(p && p.ov && p.ov.arc) ? 0 : arcLb !== "d" ? p.ov.arc[arcLb] : p.ov.arc.dk === day ? p.ov.arc.d : 0]).filter(r => r[2] > 0 && arcReal(arcLb, r[2]));
-  rows.sort((a, b) => arcLb === "z" ? b[2] - a[2] : a[2] - b[2]);
+  rows.sort((a, b) => arcLb === "z" || arcLb === "c" ? b[2] - a[2] : a[2] - b[2]);
   const tabs = abEl("div", "ov-tabs");
   for (const m of Object.keys(ARC_MODES)) { const b = abEl("button", m === arcLb ? "on" : "", ARC_MODES[m][0]); b.onclick = () => { arcLb = m; arcBoardUi(); }; tabs.append(b); }
   const list = rows.slice(0, 10).map(([id, p, v], i) => {
     const r = abEl("div", "ov-rw" + (id === myId ? " me" : "")); r.dataset.id = id; r.tabIndex = 0;
-    r.append(abEl("span", "", `${i + 1}. ${withTitle({ name: p.name || p.ov.n || "player", badge: p.ov.badge, title: p.title }, id)}`), abEl("b", "", arcLb === "z" ? String(v) : (v / 1000).toFixed(1) + "s"));
+    r.append(abEl("span", "", `${i + 1}. ${withTitle({ name: p.name || p.ov.n || "player", badge: p.ov.badge, title: p.title }, id)}`), abEl("b", "", arcLb === "z" ? String(v) : arcLb === "c" ? `${v} floor${v === 1 ? "" : "s"}` : (v / 1000).toFixed(1) + "s"));
     return r;
   });
   $("arc-board").replaceChildren(abEl("h3", "", "🏆 Arcade leaderboard"), tabs, ...(list.length ? list : [abEl("p", "", "No scores yet. Be the first!")]));
@@ -7835,7 +7903,7 @@ function profDraw(id, a) {
   grid(MC_ON ? mapLabel(MAP).toUpperCase() : "THIS MAP", [cell((here.score | 0).toLocaleString(), "score"), cell((here.tiles | 0).toLocaleString(), "tiles"), cell((here.flags | 0).toLocaleString(), "flags")]);
   if (ov) {
     grid("OVERHAUL", [cell(ovLevel(ov.xp | 0).lv, "pass level"), cell(ov.best | 0, "best day streak"), cell(ov.quests | 0, "quests done"), cell(ov.tres | 0, "treasures"), cell((ov.coinsT | 0).toLocaleString(), "coins earned"), cell(ov.mcp | 0, "maps finished")]);
-    grid("ARCADE", [cell(ov.arcW | 0, "wins"), cell(secs(arc.b), "Beginner"), cell(secs(arc.i), "Intermediate"), cell(secs(arc.e), "Expert"), cell(arc.z | 0, "Blitz best"), cell(arc.dk === arcDay() ? secs(arc.d) : "–", "today's Daily")]);
+    grid("ARCADE", [cell(ov.arcW | 0, "wins"), cell(secs(arc.b), "Beginner"), cell(secs(arc.i), "Intermediate"), cell(secs(arc.e), "Expert"), cell(arc.z | 0, "Blitz best"), cell(arc.c | 0, "Descent floors"), cell(arc.dk === arcDay() ? secs(arc.d) : "–", "today's Daily")]);
   }
   if (a && a.duel) grid("DUELS", [cell(a.duel.w | 0, "wins"), cell(a.duel.best | 0, "best streak"), cell(a.duel.echoes | 0, "embers")]);
   if (!ov && ref && !a) out.push(abEl("p", "pf-sec", "Loading…"));
@@ -7863,11 +7931,13 @@ addEventListener("keydown", e => { if (e.key === "Escape" && !$("prof").hidden) 
 // ===== news =====
 // To post an update: add an entry at the TOP of NEWS for each game that changed, and change NEWS_VERSION to today's date.
 // g: which game it's about (nova, sv, bx, gp, sk, qs or fa; left out = Sweepverse). A day with several games gets a tab for each one.
-const NEWS_VERSION = "2026-12-24-l";
+const NEWS_VERSION = "2026-12-24-m";
 // Every update gets a real name (never "New moves" or "Fixes"): one per day, shown on its tab. Add a line here with each new date.
 const DAY_NAMES = { "Dec 24, 2026": "Sand and Swarm", "Dec 22, 2026": "Nova Rising" };
 const NEWS = [
   { tab: "Sand and Swarm", g: "fa", date: "Dec 24, 2026", title: "New game: Depth", items: [
+    "TWO NEW WEAPONS: the Sentry Buoy stays where you drop it and shoots whatever comes close, and the Vortex Jar opens a whirlpool that drags the swarm together. Both evolve, with two new tools.",
+    "Two new divers, Marlow and Siren Rey, each with a big move, and four new deals.",
     "Fathom is now called DEPTH, and it's been rebuilt. The storm is at the BOTTOM of the sea: start in a sunny reef and sink through kelp, squalls, thunder, a monsoon and black water, down to the Eye. Every dive is 250 meters further down.",
     "DOWN TO 2,500 METERS: 12 places now. Below Black Water wait the Glow Garden, the Drowned City, the Minefield, the Boiling Trench and the Crush, and the Eye is at the very bottom. You can look at every depth before you get there.",
     "MUCH HARDER: bigger, faster swarms that hit harder, four elites a dive, tougher bosses, and every dive is a real step up. Salvage grows faster to match, and Suggested power now means an even fight.",
@@ -7877,14 +7947,15 @@ const NEWS = [
     "Every diver has a BIG MOVE (E) that charges while you fight.",
     "New lettering: DEPTH is cut out of cracked rock and takes on the colors of the depth you are at, from the bright reef to the red Eye, and the headings are heavy stencil letters.",
     "The sea is much darker: a night sky over black water, and less light the further down you go.",
-    "All 10 divers are redrawn: proper swimmers with their own faces, helmets and hair, who kick their fins and lean the way they swim.",
+    "The divers are redrawn: proper swimmers with their own faces, helmets and hair, who kick their fins and lean the way they swim.",
     "Weapons work together now: soak enemies and shock them, cover them in oil and set them on fire, crack their shells for your harpoon.",
     "Make a DEAL when you reach a new place, or play it safe. Crack SUNKEN SAFES for a free upgrade.",
-    "10 weapons and 10 tools. Bring a weapon to level 6 with the right tool and it EVOLVES.",
-    "Salvage, crates and cores come home and buy gear, dock upgrades and 10 divers. Everything you earned in Fathom is still yours.",
+    "12 weapons and 12 tools. Bring a weapon to level 6 with the right tool and it EVOLVES.",
+    "Salvage, crates and cores come home and buy gear, dock upgrades and 12 divers. Everything you earned in Fathom is still yours.",
     "Dive with up to 4 people online, or in SPLIT SCREEN on one computer. Player 2 can be a guest, or log in and keep their own progress.",
   ] },
   { tab: "Sand and Swarm", g: "qs", date: "Dec 24, 2026", title: "New game: Quicksand", items: [
+    "NEW SOLO MODE, BURIED: gold relics lie under ash. Every clear blows the ash around it away. Free all the relics and you drop to a deeper layer. It has its own leaderboard.",
     "Solid blocks fall, land, and fall apart into sand that spreads out until it's nearly flat. Connect one color from wall to wall and all of it disappears.",
     "Blocks with a stud in the middle are SOLID: they never turn to sand, and they sink when the sand under them goes away.",
     "In Endless and Sandstorm a new color joins in every 5 levels.",
@@ -7892,9 +7963,11 @@ const NEWS = [
     "Against someone: first to 20,000 grains. Your clears dump ash into the other well, and overflowing costs you 3,000.",
     "Ranked 1v1 from Bronze to Nova, bots in three levels, private rooms with a code, and two players on one keyboard, ranked if Player 2 logs in.",
     "The canyon takes the colors of your Nova theme.",
-    "8 sand sets to unlock in the Locker. One is made to be easy to read if you're color-blind.",
+    "10 sand sets to unlock in the Locker. One is made to be easy to read if you're color-blind.",
   ] },
   { tab: "Sand and Swarm", g: "sk", date: "Dec 24, 2026", title: "Skyhook, rebuilt", items: [
+    "THE SKYHOOK CUP: six teams in a row, each with its own modifiers and each better than the last. You can lose once. Win it for the trophy.",
+    "Six new modifiers: Feather ball, Typhoon, Octopus arms, Lead boots, Bobbleheads and Wild rims.",
     "MAKE YOUR OWN PLAYERS: skin, hair, beard, glasses, hats, jersey, shorts, sleeves, socks, shoes and number, for both of them. Everyone you play sees them.",
     "The dotted SHOOTING LINE is back. It turns yellow when the shot will go in.",
     "A block puts the ball in YOUR hands. You can't travel: with the ball you only jump on the spot, so pass it on or shoot.",
@@ -7903,13 +7976,15 @@ const NEWS = [
     "Floppy players rock back and forth all the time. Press to jump the way they lean, hold to raise the arm, let go to shoot.",
     "Scoring takes timing now. Jump at a shot with your arm up to BLOCK it, press next to the ball to STEAL, tap quickly for a PUMP FAKE, and lean back for a FADEAWAY.",
     "Every basket is 1 point and first to 5 wins, except with the RAINBOW BALL: then it's 2.",
-    "23 modifiers, and up to four can stack. Pick your own for bots, same-computer games and private rooms.",
+    "29 modifiers, and up to four can stack. Pick your own for bots, same-computer games and private rooms.",
     "SIX NEW COURTS: Neon Alley in the rain, a subway platform, a desert canyon, a pirate ship at sea, a volcano and a cherry blossom temple. That makes 11.",
     "A bigger court, real players instead of robots, and a proper celebration when you win.",
     "Playing on the same computer is easier to set up: two cards show who's playing and their keys, and Player 2 can log in right there to make it ranked.",
   ] },
   { tab: "Sand and Swarm", g: "gp", date: "Dec 24, 2026", title: "Bigger, better murals", items: [
-    "Murals are real pictures now, up to 40 squares wide, and the name stays secret until the last square. 50 big ones to uncover and 35 new quick puzzles.",
+    "THE SKETCHBOOK: 26 big pictures to paint on your own, with no clock to beat. They save as you go.",
+    "12 new quick puzzles, from a cupcake to a volcano.",
+    "Murals are real pictures now, up to 40 squares wide, and the name stays secret until the last square. 50 big ones to uncover and lots of new quick puzzles.",
     "Gridpaint has its own look: a painted wall, paint that flows together and splashes, and finished pictures get framed.",
     "Your squares can't get lost anymore if you refresh, and daily and quick puzzles save as you go.",
     "Squares that are known to be right are locked.",
@@ -7917,6 +7992,7 @@ const NEWS = [
     "On phones, big murals get bigger squares and a Move button.",
   ] },
   { tab: "Sand and Swarm", g: "sv", date: "Dec 24, 2026", title: "Watch the map being dug", items: [
+    "DESCENT, a new Arcade mode: three hearts, and every floor you clear leads to a bigger one with more mines. Pick something to help after each floor. New quest, three titles and eight badges.",
     "Your flag stays the way you set it: the choice is saved to your account now, so it's the same on every map, after every refresh and on every computer.",
     "TIMELAPSE (in the ☰ More menu): play back a map from the first square with real tiles, flag colors and a live graph of who dug the most. Zoom and drag to look around.",
     "NEW FLAG, OLD FLAGS TOO: under the flag picker (Account or Locker) you can now change every flag you've placed on a map to the one you just picked. Only if you want to.",
@@ -7924,11 +8000,15 @@ const NEWS = [
     "Duels, dailies, Arcade boards and finished maps all get proper confetti.",
   ] },
   { tab: "Sand and Swarm", g: "bx", date: "Dec 24, 2026", title: "Boxed In, on paper", items: [
+    "NEW BOARDS for practice: gold boxes worth 3 points, an ink spill with lines already on the page, or both.",
+    "PLAY A FRIEND on the same computer, taking turns with one mouse.",
     "SEE WHERE IT WAS WON AND LOST: after a game, step through every line with your chance of winning, your blunders, the better line, and an accuracy score for both players.",
     "Played in a notebook: hand-drawn lines, signed boxes, tally marks, and you can watch your opponent's pen, which now takes its time.",
     "Every match gets graded, with up to three gold stars.",
   ] },
   { tab: "Sand and Swarm", g: "nova", date: "Dec 24, 2026", title: "Nova's own look", items: [
+    "QUEUE NOTIFICATIONS: when someone is looking for a match, you see it in whatever game you're in, with a button to join them. Turn it on or off in your account box, or with the bell at the top of a game.",
+    "New unlocks in the Locker: pens, inks, sands, jerseys and balls.",
     "The Sweepverse card digs up its whole minefield, over and over, and pointing at it sets off the mines. Bigger game cards, and their animations aren't cut off at the edges anymore. The tab icon is the Nova star.",
     "All six games fit on one screen now, and the Quicksand and Depth cards are little live scenes.",
     "Night sky, sharp corners and a gold star. Every game's card looks like its game and is always moving a little.",
@@ -8469,8 +8549,9 @@ function duelLobbyShow() {
     const d = document.createElement("div"), v = duelStats[k] | 0; d.className = v >= n ? "got" : "";
     d.textContent = `${v >= n ? "✓" : "🔒"} ${n} ${nm}: ${t} (${Math.min(v, n)}/${n})`; return d;
   }), Object.assign(document.createElement("div"), { textContent: "Every win also pays rebirth embers (more for a streak)." }));
-  lobTab(dMode);
+  lobTab(duelWant === "#find2" ? "2v2" : dMode);
   if (!ref) dSay("Duels need the online database.");
+  if (duelWant && !dq.on) { const k = duelWant === "#find2" ? "t" : ""; duelWant = ""; duelFind(k); }
 }
 function duelStop() {
   clearInterval(dq.beat);

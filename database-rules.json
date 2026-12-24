@@ -133,6 +133,16 @@
         ".write": "(auth != null && !root.child('banned').child(auth.uid).exists() && auth.uid === $id) || (auth != null && auth.token.email === 'realfish@sweeper.example')"
       }
     },
+    "prefs": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid && !root.child('banned').child(auth.uid).exists()",
+        ".validate": "newData.hasChildren(['q','t'])",
+        "q": { ".validate": "newData.isBoolean()" },
+        "t": { ".validate": "newData.isNumber() && newData.val() <= now + 60000" },
+        "$other": { ".validate": false }
+      }
+    },
     "names": {
       ".read": true,
       "$id": {
@@ -1156,7 +1166,7 @@
           ".indexOn": [
             "s"
           ],
-          ".validate": "$mode.matches(/^(endless|rush|storm)$/)",
+          ".validate": "$mode.matches(/^(endless|rush|storm|dig)$/)",
           "$uid": {
             ".write": "auth != null && !root.child('banned').child(auth.uid).exists() && auth.uid === $uid && newData.exists()",
             ".validate": "newData.hasChildren(['n','s','t']) && (!data.exists() || newData.child('s').val() >= data.child('s').val())",
