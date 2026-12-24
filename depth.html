@@ -2,19 +2,19 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="nova-build" content="ca5b140c9d82">
+<meta name="nova-build" content="6ec523c5275b">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Depth · Nova</title>
 <meta name="description" content="Depth: a storm under the sea. Sink into it, fight off the swarm, come back stronger. On Nova.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E⚓%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="nova.css?b=ca5b140c9d82">
+<link rel="stylesheet" href="nova.css?b=6ec523c5275b">
 <style>
 @font-face{font-family:"Dela Gothic One";font-display:swap;src:url(fonts/dela-gothic-one-latin-400-normal.woff2) format("woff2")}
 @font-face{font-family:"Saira Semi Condensed";font-weight:500;font-display:swap;src:url(fonts/saira-semi-condensed-latin-500-normal.woff2) format("woff2")}
 @font-face{font-family:"Saira Semi Condensed";font-weight:700;font-display:swap;src:url(fonts/saira-semi-condensed-latin-700-normal.woff2) format("woff2")}
 /* the page takes its colors from the depth of the chosen dive (--w1, --w2, set in draw()) */
-html{background:#04121a}
-body{--w1:#1a6b75;--w2:#083243;--bg:#06202b;--panel:#04141dc4;--text:#f3f8f5;--edge:#ffffff2e;--shade:#030c12;--accent:#ff8a4c;--hull:#ff8a4c;--glow:#8ff0e2;--red:#ff5a4a;--dim:#b9cdd0;--p1:#ff8a4c;--p2:#8ff0e2;--tile:#ffffff14;--disp:"Dela Gothic One","Arial Black",sans-serif;--body:"Saira Semi Condensed","Segoe UI",sans-serif;
+html{background:#02090e}
+body{--w1:#0d3f48;--w2:#031620;--bg:#03121a;--panel:#020b11cf;--text:#f3f8f5;--edge:#ffffff2e;--shade:#030c12;--accent:#ff8a4c;--hull:#ff8a4c;--glow:#8ff0e2;--red:#ff5a4a;--dim:#b9cdd0;--p1:#ff8a4c;--p2:#8ff0e2;--tile:#ffffff14;--disp:"Dela Gothic One","Arial Black",sans-serif;--body:"Saira Semi Condensed","Segoe UI",sans-serif;
   font:500 17px/1.4 var(--body);color:var(--text);min-height:100vh;background:linear-gradient(var(--w1),var(--w2) 90vh) fixed}
 .nv-top{background:#04141d;color:var(--text);border:0}.nv-top .t{font:400 21px var(--disp);letter-spacing:.06em}.nv-top button{background:none;border:0;color:var(--text)}
 .nv-big b{font-family:var(--disp);font-weight:400}
@@ -127,10 +127,10 @@ kbd{display:inline-block;min-width:26px;padding:2px 8px;text-align:center;font:7
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
-<script src="shared.js?b=ca5b140c9d82"></script>
-<script src="nova.js?b=ca5b140c9d82"></script>
-<script src="party.js?b=ca5b140c9d82"></script>
-<script src="depth.js?b=ca5b140c9d82"></script>
+<script src="shared.js?b=6ec523c5275b"></script>
+<script src="nova.js?b=6ec523c5275b"></script>
+<script src="party.js?b=6ec523c5275b"></script>
+<script src="depth.js?b=6ec523c5275b"></script>
 <script>
 (function () {
 "use strict";
@@ -347,13 +347,13 @@ const hash = (x, y) => { let h = Math.imul(x, 374761393) + Math.imul(y, 66826526
 
 // ===== the places. a = water above, b = water below, far = shapes deep under you, mid = what grows there, hi = its light side, sun = how much daylight is left, air = what drifts by =====
 const LOOK = [
-  { a: "#2bb3bd", b: "#0a6a90", far: "#0b7391", mid: "#d9654f", hi: "#ffb27c", c3: "#e8c15a", sun: 1, air: "#e9fff6" },
-  { a: "#2a9279", b: "#0a4a55", far: "#0a4f54", mid: "#2f7d3f", hi: "#8fcf5a", c3: "#c9a23f", sun: .65, air: "#e6ffd0" },
-  { a: "#4b7f8c", b: "#1a3c4b", far: "#1b4250", mid: "#6b5a48", hi: "#b59a74", c3: "#9fb8bb", sun: .3, air: "#dcecf2" },
-  { a: "#4a4c92", b: "#191c45", far: "#23275a", mid: "#5a63c4", hi: "#aab8ff", c3: "#e6e2ff", sun: .16, air: "#cfd4ff" },
-  { a: "#55745a", b: "#182b25", far: "#20372e", mid: "#6e4c33", hi: "#b98a55", c3: "#c9d8a8", sun: .12, air: "#dfeccf" },
-  { a: "#123c50", b: "#04101a", far: "#071a26", mid: "#3a2a33", hi: "#8b4a3a", c3: "#ff7a3d", sun: 0, air: "#6fe8d8" },
-  { a: "#6a2f55", b: "#190b22", far: "#2a1231", mid: "#8d7f8f", hi: "#e6d6dc", c3: "#ff5c7a", sun: 0, air: "#ffc2d0" },
+  { a: "#13606b", b: "#03202f", far: "#06303f", mid: "#d9654f", hi: "#ffb27c", c3: "#e8c15a", sun: .5, air: "#e9fff6" },
+  { a: "#114a3e", b: "#031a1e", far: "#052a2b", mid: "#2f7d3f", hi: "#8fcf5a", c3: "#c9a23f", sun: .42, air: "#e6ffd0" },
+  { a: "#23434d", b: "#08161e", far: "#0c222b", mid: "#6b5a48", hi: "#b59a74", c3: "#9fb8bb", sun: .22, air: "#dcecf2" },
+  { a: "#26285a", b: "#090a20", far: "#10122f", mid: "#5a63c4", hi: "#aab8ff", c3: "#e6e2ff", sun: .14, air: "#cfd4ff" },
+  { a: "#2a3d30", b: "#08110e", far: "#0f1d18", mid: "#6e4c33", hi: "#b98a55", c3: "#c9d8a8", sun: .12, air: "#dfeccf" },
+  { a: "#0a2431", b: "#02080e", far: "#04111a", mid: "#3a2a33", hi: "#8b4a3a", c3: "#ff7a3d", sun: 0, air: "#6fe8d8" },
+  { a: "#421a35", b: "#0d0512", far: "#1a0a20", mid: "#8d7f8f", hi: "#e6d6dc", c3: "#ff5c7a", sun: 0, air: "#ffc2d0" },
 ];
 const mixc = (p, q, k) => "#" + [1, 3, 5].map(i => Math.round(parseInt(p.slice(i, i + 2), 16) * (1 - k) + parseInt(q.slice(i, i + 2), 16) * k).toString(16).padStart(2, "0")).join("");
 function rock(c, x, y, r, sd, lo, hi) { // a boulder with a lit top
@@ -467,7 +467,7 @@ let hero = null;
 const HP = 300, tint = d => { const n = floor(d), u = d - n, k = min(2, floor(u * 3)), v = u * 3 - k; if (d < 0) return [LOOK[0].a, LOOK[0].a]; const z = m => { const t = FA.tripOf(clamp(floor(m / 3) + 1, 1, FA.LAST)); return LOOK[t[((m % 3) + 3) % 3]]; }, A = z(n * 3 + k), B = z(n * 3 + k + 1); return [mixc(A.a, B.a, v), mixc(A.b, B.b, v)]; };
 const zoneAt = d => FA.tripOf(clamp(floor(d) + 1, 1, FA.LAST))[clamp(floor((d - floor(d)) * 3), 0, 2)];
 function heroDraw(h, T) {
-  const cv = $("scene"), d = min(2, devicePixelRatio || 1), w = Math.round(cv.clientWidth * d), H = Math.round(cv.clientHeight * d); if (!w) return; if (cv.width !== w || cv.height !== H) { cv.width = w; cv.height = H; } const c = cv.getContext("2d"), z = H / 460, W = w / z, calm = CALM(), D = h.d, Y = q => 185 + (q - D) * HP, small = W < 620, mid = W * (small ? .56 : .6), sun = clamp(1 - D * .5, 0, 1); c.setTransform(z, 0, 0, z, 0, 0);
+  const cv = $("scene"), d = min(2, devicePixelRatio || 1), w = Math.round(cv.clientWidth * d), H = Math.round(cv.clientHeight * d); if (!w) return; if (cv.width !== w || cv.height !== H) { cv.width = w; cv.height = H; } const c = cv.getContext("2d"), z = H / 460, W = w / z, calm = CALM(), D = h.d, Y = q => 185 + (q - D) * HP, small = W < 620, mid = W * (small ? .56 : .6), sun = clamp(.45 - D * .25, 0, 1); c.setTransform(z, 0, 0, z, 0, 0);
   const g = c.createLinearGradient(0, 0, 0, 460); for (let i = 0; i <= 6; i++) { const [a, b] = tint(D + (i / 6 * 460 - 185) / HP); g.addColorStop(i / 6, mixc(a, b, .3 + i / 6 * .55)); } c.fillStyle = g; c.fillRect(0, 0, W, 460);
   const top = Y(0) - 70, wave = x => top + (calm ? 0 : sin(x * .021 + T * .03) * 4 + sin(x * .043 - T * .022) * 2.5);
   // what waits at the end of this dive
@@ -482,7 +482,7 @@ function heroDraw(h, T) {
   const zn = zoneAt(max(0, D + .1)), rough = [0, .3, .8, .7, 1, 0, .5][zn]; if (rough && !calm && !LQ()) { c.strokeStyle = LOOK[zn].air; c.lineCap = "round"; for (let i = 0; i < 46 * rough; i++) { const v = 3 + hash(i, 1) * 6, l = 26 + hash(i, 2) * 60, px = (hash(i, 3) * (W + 200) + T * v) % (W + 200) - 100, py = 60 + hash(i, 4) * 390; c.globalAlpha = .1 + hash(i, 5) * .2; c.lineWidth = 1 + hash(i, 6) * 2; c.beginPath(); c.moveTo(px, py); c.quadraticCurveTo(px + l * .5, py + sin(i) * 9, px + l, py + 5); c.stroke(); } c.globalAlpha = 1; }
   if (h.bolt > 0 && zn > 1 && zn < 5) { c.fillStyle = `rgba(214,222,255,${h.bolt * .22})`; c.fillRect(0, 0, W, 460); c.strokeStyle = `rgba(255,248,190,${h.bolt})`; c.lineWidth = 3; c.lineJoin = "round"; c.beginPath(); let px = h.bx * W, py = 0; c.moveTo(px, py); for (let i = 0; i < 11; i++) { px += (hash(i, h.bn) - .5) * 60; py += 34; c.lineTo(px, py); } c.stroke(); }
   // the sky, for as long as you can still see it
-  if (top > -30) { const s = c.createLinearGradient(0, top - 130, 0, top); s.addColorStop(0, "#e8604c"); s.addColorStop(.6, "#ff9d62"); s.addColorStop(1, "#ffd592"); c.fillStyle = s; c.beginPath(); c.moveTo(0, -10); for (let x = 0; x <= W + 10; x += 10) c.lineTo(x, wave(x)); c.lineTo(W + 10, -10); c.fill(); c.strokeStyle = "#ffffff"; c.lineWidth = 3.5; c.beginPath(); for (let x = 0; x <= W + 10; x += 10) c.lineTo(x, wave(x)); c.stroke();
+  if (top > -30) { const s = c.createLinearGradient(0, top - 130, 0, top); s.addColorStop(0, "#0f1624"); s.addColorStop(.6, "#38283c"); s.addColorStop(1, "#a4513f"); c.fillStyle = s; c.beginPath(); c.moveTo(0, -10); for (let x = 0; x <= W + 10; x += 10) c.lineTo(x, wave(x)); c.lineTo(W + 10, -10); c.fill(); c.strokeStyle = "#ffffff"; c.lineWidth = 3.5; c.beginPath(); for (let x = 0; x <= W + 10; x += 10) c.lineTo(x, wave(x)); c.stroke();
     c.save(); c.translate(mid, wave(mid) + 2); if (!calm) c.rotate(sin(T * .024) * .025); c.fillStyle = "#e8533f"; c.beginPath(); c.moveTo(-58, -14); c.lineTo(62, -19); c.quadraticCurveTo(50, 12, 34, 15); c.lineTo(-44, 15); c.fill(); c.fillStyle = "#fff6e6"; c.fillRect(-40, -40, 34, 26); c.fillStyle = "#24505c"; c.fillRect(-34, -34, 9, 9); c.fillRect(-20, -34, 9, 9); c.strokeStyle = "#24303a"; c.lineWidth = 4; c.beginPath(); c.moveTo(-4, -16); c.lineTo(16, -52); c.lineTo(30, -44); c.stroke(); c.restore(); }
   // the bell, its lamp and you
   const sway = calm ? 0 : sin(T * .017) * 7, yy = 176 + (calm ? 0 : sin(T * .023) * 4); c.strokeStyle = "#0b1a22"; c.lineWidth = 3; c.beginPath(); c.moveTo(mid + (top > -30 ? 28 : 0), max(-10, top - 44)); c.quadraticCurveTo(mid + sway * 2, yy * .5, mid + sway, yy - 44); c.stroke(); c.save(); c.translate(mid + sway, yy); c.rotate(sway * -.006); const lamp = c.createLinearGradient(0, 30, 0, 260); lamp.addColorStop(0, `rgba(255,240,180,${.16 + min(.4, D * .12)})`); lamp.addColorStop(1, "rgba(255,240,180,0)"); c.fillStyle = lamp; c.beginPath(); c.moveTo(-14, 34); c.lineTo(14, 34); c.lineTo(120, 270); c.lineTo(-120, 270); c.fill();
