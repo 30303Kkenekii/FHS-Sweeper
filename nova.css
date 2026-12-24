@@ -69,3 +69,15 @@ button.go{background:var(--accent);color:#fff}
   #nv-fx{display:none}
 }
 @keyframes nv-fade{from{opacity:0}}
+
+/* two people on one computer: one card each */
+.cp{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 8px}
+.cp-card{display:flex;flex-direction:column;align-items:flex-start;gap:7px;min-width:0;padding:12px;border-radius:5px;background:color-mix(in srgb,var(--text) 7%,transparent);box-shadow:inset 0 5px 0 var(--p1,#3b82f6)}
+.cp-card+.cp-card{box-shadow:inset 0 5px 0 var(--p2,#ef4444)}
+.cp-card>b{font-size:20px;line-height:1.1;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.cp-keys{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.cp-keys small{flex-basis:100%}
+.cp-keys kbd{min-width:34px;padding:4px 9px;font-size:18px}
+.cp-sub{font-size:14px;opacity:.85}
+.cp-in{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%}.cp-in input,.cp-in>small{grid-column:1/-1}
+.cp-note{margin:8px 0!important;line-height:1.4}
+@media (max-width:520px){.cp{grid-template-columns:1fr}}

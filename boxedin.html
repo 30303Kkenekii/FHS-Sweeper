@@ -2,12 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="nova-build" content="8c35c46989c3">
+<meta name="nova-build" content="ca1c0184b9fb">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Boxed In · Nova</title>
 <meta name="description" content="Boxed In: quick 1v1 dots-and-boxes duels on Nova.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🔲%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="nova.css?b=8c35c46989c3">
+<link rel="stylesheet" href="nova.css?b=ca1c0184b9fb">
 <style>
 @font-face{font-family:"Gochi Hand";font-display:swap;src:url(fonts/gochi-hand-latin-400-normal.woff2) format("woff2")}
 @font-face{font-family:"Patrick Hand";font-display:swap;src:url(fonts/patrick-hand-latin-400-normal.woff2) format("woff2")}
@@ -174,8 +174,8 @@ main .pc.turn{border-color:var(--pc);background:color-mix(in srgb,var(--pc) 9%,#
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
-<script src="shared.js?b=8c35c46989c3"></script>
-<script src="nova.js?b=8c35c46989c3"></script>
+<script src="shared.js?b=ca1c0184b9fb"></script>
+<script src="nova.js?b=ca1c0184b9fb"></script>
 <script>
 (function () {
 "use strict";
@@ -257,7 +257,7 @@ async function lbDraw() {
     if (!list.length) { box.replaceChildren(el("small", "", "No ranked games yet. Be the first!")); return; }
     box.replaceChildren(...list.map(([id, p], i) => {
       const r = el("div", "row" + (id === N.uid() ? " me" : ""));
-      r.append(el("span", "", `${i + 1}.`), el("b", "", N.iconOf(p.ic) + p.n), el("span", "muted", tierOf(p.r)[1].split(" ")[0]), el("span", "", `${Math.round(p.r)}`), el("small", "", `${p.w | 0}–${p.l | 0}`));
+      r.append(el("span", "", `${i + 1}.`), el("b", "", N.iconOf(p.ic) + N.nameOf(id, p.n)), el("span", "muted", tierOf(p.r)[1].split(" ")[0]), el("span", "", `${Math.round(p.r)}`), el("small", "", `${p.w | 0}–${p.l | 0}`));
       return r;
     }));
   } catch (e) { box.replaceChildren(el("small", "", "Couldn't load the leaderboard.")); }

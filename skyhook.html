@@ -2,12 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="nova-build" content="8c35c46989c3">
+<meta name="nova-build" content="ca1c0184b9fb">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Skyhook · Nova</title>
 <meta name="description" content="Skyhook: one-button, two-a-side basketball on Nova.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🏀%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="nova.css?b=8c35c46989c3">
+<link rel="stylesheet" href="nova.css?b=ca1c0184b9fb">
 <style>
 @font-face{font-family:"Barlow Condensed";font-style:italic;font-weight:800;font-display:swap;src:url(fonts/barlow-condensed-latin-800-italic.woff2) format("woff2")}
 @font-face{font-family:"Barlow Condensed";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/barlow-condensed-latin-700-normal.woff2) format("woff2")}
@@ -44,6 +44,7 @@
 .setup summary{cursor:pointer;margin:12px 0 0;width:max-content;max-width:100%}
 .setup .tabs+.tabs{margin-top:6px}
 .setup p{margin:8px 0;line-height:1.45}
+.setup .last{margin-top:16px}#s-mods{margin-top:14px}
 .setup .go{font:italic 800 24px var(--disp);padding:12px}
 .fld{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}
 input{font:16px Tahoma,Verdana,sans-serif;padding:10px;min-width:0;width:100%;color:#111;background:#fff;border:0;border-radius:5px;box-shadow:inset 0 0 0 2px #0004}
@@ -119,44 +120,38 @@ kbd{display:inline-block;min-width:26px;padding:1px 7px;text-align:center;font:7
     <div id="modes">
       <button data-m="ranked" class="go">Ranked<small>1v1 online</small></button>
       <button data-m="bots">Bots<small>3 levels</small></button>
-      <button data-m="local">Same computer<small>2 to 4 people</small></button>
+      <button data-m="local">Same computer<small>2 to 4 people, one keyboard</small></button>
       <button data-m="online">2v2 online<small>Friends or anyone</small></button>
     </div>
     <div class="panel setup" id="s-bots" hidden>
-      <h3>Bot</h3>
+      <h3>How good is the bot?</h3>
       <div class="tabs" id="b-lv"><button data-v="1">Easy</button><button data-v="2">Normal</button><button data-v="3">Hard</button></div>
-      <h3>Team</h3>
-      <div class="tabs" id="b-fm"><button data-v="1">1v1, you move both players</button><button data-v="2">2v2, one player and a bot teammate</button></div>
-      <div class="tabs" style="margin-top:12px"><button class="go" id="b-go">Tip off</button></div>
+      <h3>Your team</h3>
+      <div class="tabs" id="b-fm"><button data-v="1">You move both players</button><button data-v="2">You and a bot teammate</button></div>
+      <div class="tabs last"><button class="go" id="b-go">Start the game</button></div>
     </div>
     <div class="panel setup" id="s-local" hidden>
-      <div class="tabs" id="l-fm"><button data-v="c">1v1</button><button data-v="r">1v1 ranked</button><button data-v="2">2v2</button></div>
-      <div id="l-c">
-        <p><kbd>W</kbd> you &nbsp; <kbd>↑</kbd> Player 2. On a touch screen, each side taps their own half. Just for fun: no rating.</p>
-      </div>
-      <div id="l-r" hidden>
-        <p>Player 2 signs in here with <b>their own Nova account</b> to prove it's them. The game then counts for both ratings. You stay logged in, their login isn't saved, and it ends when they sign out or this page closes.</p>
-        <div id="p2-in"><div class="fld"><input id="p2-n" maxlength="16" placeholder="Player 2 username" aria-label="Player 2 username" autocomplete="off" autocapitalize="off" spellcheck="false"><input id="p2-p" type="password" placeholder="Their password" aria-label="Player 2 password" autocomplete="new-password"></div>
-          <button id="p2-go">Sign in Player 2</button></div>
-        <div id="p2-ok" class="p2" hidden><b id="p2-who"></b><button id="p2-out">Sign out</button></div>
-        <p class="err" id="p2-err" aria-live="polite"></p>
-      </div>
+      <h3>How many people?</h3>
+      <div class="tabs" id="l-fm"><button data-v="c">2 people, 1v1</button><button data-v="2">Up to 4 people, 2v2</button></div>
+      <h3>Who's playing?</h3>
+      <div id="l-c"></div>
       <div id="l-2" hidden>
-        <p>One player each. Empty spots are played by bots.</p>
+        <p>Everyone gets one key. Tap Person or Bot to change a seat.</p>
         <div class="seats" id="l-seats"></div>
       </div>
-      <div class="tabs"><button class="go" id="l-go">Tip off</button></div>
+      <div class="tabs last"><button class="go" id="l-go">Start the game</button></div>
     </div>
     <div class="panel setup" id="s-online" hidden>
-      <p>Each person moves one player. Bots fill any empty spot. 2v2 doesn't change your rating.</p>
-      <div class="tabs"><button class="go" id="o-quick">Play with anyone</button><button id="o-make">Make a private room</button></div>
-      <h3>Got a code?</h3>
+      <p>Two against two, one player each. Bots fill empty spots, and it doesn't change your rating.</p>
+      <h3>Join a friend</h3>
       <div class="fld"><input id="o-code" maxlength="4" placeholder="ABCD" aria-label="Room code" autocomplete="off" style="text-transform:uppercase;letter-spacing:4px"><button id="o-join">Join room</button></div>
       <p class="err" id="o-err" aria-live="polite"></p>
+      <h3>Or start one</h3>
+      <div class="tabs last"><button class="go" id="o-quick">Play with anyone</button><button id="o-make">Private room, invite friends</button></div>
     </div>
-    <div class="panel setup" id="s-mods" hidden>
+    <div id="s-mods" hidden>
       <h3>Modifiers</h3>
-      <div class="tabs" id="md"><button data-v="0">On</button><button data-v="2">Chaos, two to four at a time</button><button data-v="1">Off</button></div>
+      <div class="tabs" id="md"><button data-v="0">On</button><button data-v="2">Chaos</button><button data-v="1">Off</button></div>
       <details id="pool-box"><summary>Choose which ones can turn up</summary><div id="pool"></div><small>For bots and games on this computer. Turn all of them off to use every modifier.</small></details>
       <p id="md-note" hidden><small></small></p>
     </div>
@@ -217,9 +212,9 @@ kbd{display:inline-block;min-width:26px;padding:1px 7px;text-align:center;font:7
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
-<script src="shared.js?b=8c35c46989c3"></script>
-<script src="nova.js?b=8c35c46989c3"></script>
-<script src="skyhook.js?b=8c35c46989c3"></script>
+<script src="shared.js?b=ca1c0184b9fb"></script>
+<script src="nova.js?b=ca1c0184b9fb"></script>
+<script src="skyhook.js?b=ca1c0184b9fb"></script>
 <script>
 (function () {
 "use strict";
@@ -281,14 +276,15 @@ function homeDraw() {
 const MODS = Object.assign({ m: 0, pool: [] }, load("skMods", {})); MODS.pool = (Array.isArray(MODS.pool) ? MODS.pool : []).filter(i => i > 0 && SKY.CARDS[i]);
 const modSetup = () => ({ mods: MODS.m, pool: MODS.pool });
 function modsDraw() {
-  const ranked = openMode === "local" && lFm === "r";
+  const ranked = openMode === "local" && lFm === "c" && couch.ranked, at = openMode && $("s-" + openMode).querySelector(".last");
+  if (at) at.before($("s-mods")); // the start button always comes last
   $("s-mods").hidden = !openMode; $("md").hidden = ranked; $("pool-box").hidden = ranked || MODS.m === 1 || openMode === "online"; $("md-note").hidden = !(ranked || openMode === "online");
   $("md-note").firstChild.textContent = ranked ? "Ranked games always play with every modifier." : "This is for your private room. Games with anyone always have modifiers on.";
   for (const b of $("md").children) b.classList.toggle("on", +b.dataset.v === MODS.m);
   $("pool").replaceChildren(...SKY.CARDS.map((c, i) => { if (!i) return null; const b = el("button", MODS.pool.includes(i) ? "on" : "", c.n); b.title = c.d; b.setAttribute("aria-pressed", MODS.pool.includes(i)); b.onclick = () => { MODS.pool = MODS.pool.includes(i) ? MODS.pool.filter(x => x !== i) : [...MODS.pool, i]; store("skMods", MODS); b.classList.toggle("on", MODS.pool.includes(i)); b.setAttribute("aria-pressed", MODS.pool.includes(i)); }; return b; }).filter(Boolean));
 }
 for (const b of $("md").children) b.onclick = () => { MODS.m = +b.dataset.v; store("skMods", MODS); modsDraw(); };
-let openMode = "", lFm = "c";
+let openMode = "", lFm = load("skLFm", "c") === "2" ? "2" : "c";
 for (const b of $("modes").children) b.onclick = () => {
   if (b.dataset.m === "ranked") return findMatch();
   openMode = openMode === b.dataset.m ? "" : b.dataset.m;
@@ -316,7 +312,7 @@ async function lbDraw() {
     if (!list.length) return box.replaceChildren(el("small", "", "No ranked games yet. The top spot is open."));
     box.replaceChildren(...list.map(([id, p], i) => {
       const r = el("div", "row" + (id === N.uid() ? " me" : ""));
-      r.append(el("span", "", `${i + 1}.`), el("b", "", N.iconOf(p.i) + safe(p.n)), el("span", "muted", tierOf(p.r)[1].split(" ")[0]), el("span", "", `${Math.round(p.r)}`), el("small", "", `${p.w | 0}–${p.l | 0}`));
+      r.append(el("span", "", `${i + 1}.`), el("b", "", N.iconOf(p.i) + N.nameOf(id, p.n)), el("span", "muted", tierOf(p.r)[1].split(" ")[0]), el("span", "", `${Math.round(p.r)}`), el("small", "", `${p.w | 0}–${p.l | 0}`));
       return r;
     }));
   } catch (e) { box.replaceChildren(el("small", "", "Couldn't load the leaderboard.")); }
@@ -735,12 +731,13 @@ $("b-go").onclick = startBots;
 
 // ===== same computer =====
 let P2 = null, lSeats = load("skLS", [1, 1, 1, 1]);
-pick("l-fm", () => lFm, v => { lFm = v; localDraw(); modsDraw(); });
+const couch = N.couch($("l-c"), { keys: [["W"], ["↑"]], touch: ["or tap the left half", "or tap the right half"], guest: "Log in to play ranked", pick: true,
+  onIn: async p => { const v = (await p.db.ref("sk/pl/" + p.uid).get()).val() || {}; Object.assign(p, { r: Number(v.r) || 1000, w: v.w | 0, l: v.l | 0, kit: kitI(int(v.k, 1)), i: int(v.i, -1) }); return `${tierOf(p.r)[1]} ${Math.round(p.r)}`; },
+  note: c => c.ranked ? `Ranked: this game counts for both of your ratings. Game ${Math.min(PAIR_DAY, (S.pairs[N.today() + ":" + c.p2.uid] | 0) + 1)} of ${PAIR_DAY} you two can play here today.` : "Just for fun: nobody's rating changes.",
+  change: c => { P2 = c.p2; if (openMode) modsDraw(); } });
+pick("l-fm", () => lFm, v => { lFm = v; store("skLFm", v); localDraw(); modsDraw(); });
 function localDraw() {
-  for (const k of ["c", "r", "2"]) $("l-" + k).hidden = lFm !== k;
-  $("p2-in").hidden = !!P2; $("p2-ok").hidden = !P2;
-  if (P2) $("p2-who").textContent = `✓ ${safe(P2.name)} · ${tierOf(P2.r)[1]} ${Math.round(P2.r)}`;
-  $("l-go").disabled = lFm === "r" && !P2;
+  $("l-c").hidden = lFm !== "c"; $("l-2").hidden = lFm !== "2"; couch.draw();
   $("l-seats").replaceChildren(...[0, 1].map(t => {
     const d = el("div", "side"); d.style.setProperty("--c", HUES[t]);
     for (const i of [t * 2, t * 2 + 1]) {
@@ -753,20 +750,6 @@ function localDraw() {
     return d;
   }));
 }
-$("p2-go").onclick = async () => {
-  const b = $("p2-go"), err = $("p2-err"), pw = $("p2-p").value;
-  err.textContent = ""; if (!N.online()) { err.textContent = "You need to be logged in first (on the Nova page)."; return; }
-  b.disabled = true; b.textContent = "Signing in…";
-  try {
-    const p = await N.player2($("p2-n").value.trim(), pw), v = (await p.db.ref("sk/pl/" + p.uid).get()).val() || {};
-    P2 = Object.assign(p, { r: Number(v.r) || 1000, w: v.w | 0, l: v.l | 0, kit: kitI(int(v.k, 1)), i: int(v.i, -1) });
-    $("p2-n").value = "";
-  } catch (e) { err.textContent = e.message; }
-  $("p2-p").value = ""; b.disabled = false; b.textContent = "Sign in Player 2"; localDraw();
-};
-for (const i of ["p2-n", "p2-p"]) $(i).onkeydown = e => { if (e.key === "Enter") $("p2-go").click(); };
-$("p2-out").onclick = () => { if (P2) P2.out(); P2 = null; localDraw(); };
-addEventListener("pagehide", () => { if (P2) P2.out(); });
 const pairKey = () => N.today() + ":" + P2.uid;
 function startLocal() {
   again = startLocal;
@@ -776,13 +759,12 @@ function startLocal() {
     return begin({ kind: "local", seats: lSeats.map((h, i) => (h ? { ...(i ? { n: "Player " + (i + 1), i: -1 } : mySeat()), kit: kits[i] } : botSeat(2, kits[i]))), who, caps: lSeats.map((h, i) => (h ? KEYS4[i][1] : "")), zone: x => humans[Math.max(0, Math.min(humans.length - 1, Math.floor(x * humans.length)))], ...modSetup() });
   }
   const o = { who: { KeyW: 0, Space: 0, ArrowUp: 1, Enter: 1 }, caps: ["W", "↑"], zone: x => (x < .5 ? 0 : 1) };
-  if (lFm === "r") {
-    if (!P2) return;
-    if ((S.pairs[pairKey()] | 0) >= PAIR_DAY) { $("p2-err").textContent = `You two already played ${PAIR_DAY} ranked games here today. Play 1v1 for fun, or come back tomorrow.`; show("home"); return; }
+  if (couch.ranked) {
+    if ((S.pairs[pairKey()] | 0) >= PAIR_DAY) { couch.err(`You two already played ${PAIR_DAY} ranked games here today. Play 1v1 for fun, or come back tomorrow.`); show("home"); return; }
     NOVA_SHARE.hold(true);
     return begin({ kind: "lrank", p2: P2, seats: [mySeat(), { n: P2.name, i: P2.i, kit: P2.kit }], ...o });
   }
-  begin({ kind: "local", seats: [mySeat(), { n: "Player 2", i: -1, kit: S.kit === 1 ? 0 : 1 }], ...o, ...modSetup() });
+  begin({ kind: "local", seats: [mySeat(), P2 ? { n: P2.name, i: P2.i, kit: P2.kit } : { n: "Guest", i: -1, kit: S.kit === 1 ? 0 : 1 }], ...o, ...modSetup() });
 }
 $("l-go").onclick = startLocal;
 
@@ -995,7 +977,7 @@ function roomDraw() {
     const d = el("div", "side"); d.style.setProperty("--c", HUES[t]);
     for (const i of [t * 2, t * 2 + 1]) {
       const p = v.s[i], r = el("div", "seat");
-      r.append(el("b", "", p ? N.iconOf(p.i) + safe(p.n) + (p.u === me ? " (you)" : p.u === v.h ? " (host)" : "") : "Bot"));
+      r.append(el("b", "", p ? N.iconOf(p.i) + N.nameOf(p.u, p.n) + (p.u === me ? " (you)" : p.u === v.h ? " (host)" : "") : "Bot"));
       if (!p) { const b = el("button", "", "Sit here"); b.onclick = () => seatMove(mine, i); r.append(b); }
       d.append(r);
     }
