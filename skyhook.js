@@ -44,6 +44,12 @@ const CARDS = [
   { n: "High rims", d: "Put some air under it.", k: "rim", rim: -52 },
   { n: "Bowling ball", d: "Heavy. Very heavy.", k: "ball", bg: 1.55, b: .38 },
   { n: "Rainbow ball", d: "Every basket is worth 2.", k: "x2", x2: 1 },
+  { n: "Feather ball", d: "It takes its time coming down.", k: "ball", bg: .55, b: .5, br: 16 },
+  { n: "Typhoon", d: "Hold on to your shorts.", k: "air", wind: .11, sc: 8 },
+  { n: "Octopus arms", d: "Nothing is out of reach.", k: "arm", arm: 100 },
+  { n: "Lead boots", d: "Everybody feels heavy.", k: "legs", hop: .84, rk: .75 },
+  { n: "Bobbleheads", d: "Huge heads on tiny people.", k: "body", hd: 2.1, sz: .8 },
+  { n: "Wild rims", d: "They won't hold still.", k: "rim", mv: 84 },
 ];
 const SCENES = 11; // 0 rooftop, 1 beach, 2 gym, 3 snow, 4 moon base, 5 neon alley, 6 subway, 7 canyon, 8 pirate ship, 9 volcano, 10 temple (sc above: a modifier's own court)
 
@@ -411,7 +417,7 @@ class Match {
 }
 // ranked online: turns the raw presses into the same list on every screen. A press counts at the frame it was made, but never more
 // than LATE frames before the server got it, so nobody can rewrite the past.
-const LATE = 60, VER = 11; // VER goes up whenever the rules of the game change: two people on different versions can't play each other
+const LATE = 60, VER = 12; // VER goes up whenever the rules of the game change: two people on different versions can't play each other
 function clean(list, t0) { // list: [{f, d, t}] in the order they were sent
   const out = []; let last = -1, was = 0;
   for (const m of list) {

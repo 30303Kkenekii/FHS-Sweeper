@@ -128,19 +128,19 @@ window.NOVA_SHARE = { party,
   isBad: (text, extra) => isBad(text, extra || []),
   // Boxed In pens: [name, color, wins needed] (ranked wins + Normal/Hard bot wins)
   PENS: [["Blue", "#2563eb", 0], ["Red", "#dc2626", 0], ["Green", "#16a34a", 3], ["Purple", "#9333ea", 8], ["Orange", "#ea580c", 15],
-    ["Pink", "#db2777", 25], ["Teal", "#0d9488", 40], ["Gold", "#ca8a04", 60], ["Ink", "#1f2937", 100]],
+    ["Pink", "#db2777", 25], ["Teal", "#0d9488", 40], ["Gold", "#ca8a04", 60], ["Ink", "#1f2937", 100], ["Coral", "#ff5a4d", 140], ["Lagoon", "#0891b2", 190], ["Lime", "#65a30d", 250]],
   // Gridpaint inks: [name, color, squares painted needed]
-  INKS: [["Ink", "#1f2937", 0], ["Navy", "#1e3a8a", 100], ["Forest", "#166534", 500], ["Berry", "#9d174d", 1500], ["Gold", "#a16207", 4000], ["Rainbow", "rainbow", 10000]],
+  INKS: [["Ink", "#1f2937", 0], ["Navy", "#1e3a8a", 100], ["Forest", "#166534", 500], ["Berry", "#9d174d", 1500], ["Gold", "#a16207", 4000], ["Rainbow", "rainbow", 10000], ["Copper", "#b4532a", 14000], ["Ultramarine", "#2f3fe0", 20000], ["Magenta", "#c0168f", 30000]],
   // Skyhook jerseys: [name, color, trim, wins needed] and balls: [name, color, lines, wins needed] (any win except Easy bots and unranked same-computer games)
   KITS: [["Cobalt", "#3b82f6", "#dbeafe", 0], ["Ember", "#ef4444", "#fee2e2", 0], ["Moss", "#22c55e", "#dcfce7", 3], ["Grape", "#a855f7", "#f3e8ff", 8], ["Tangerine", "#f97316", "#ffedd5", 15],
-    ["Bubblegum", "#ec4899", "#fce7f3", 25], ["Glacier", "#22d3ee", "#ecfeff", 40], ["Gilded", "#eab308", "#422006", 60], ["Blackout", "#334155", "#f43f5e", 90], ["Starlight", "#f1f5f9", "#6366f1", 130]],
-  BALLS: [["Classic", "#f08a3c", "#3b1d0a", 0], ["Lime", "#a3e635", "#1a2e05", 5], ["Comet", "#7dd3fc", "#0c4a6e", 12], ["Berry", "#f472b6", "#500724", 22], ["Eight", "#1e293b", "#f8fafc", 35], ["Sun", "#fde047", "#b45309", 55], ["Void", "#7c3aed", "#e9d5ff", 85]],
+    ["Bubblegum", "#ec4899", "#fce7f3", 25], ["Glacier", "#22d3ee", "#ecfeff", 40], ["Gilded", "#eab308", "#422006", 60], ["Blackout", "#334155", "#f43f5e", 90], ["Starlight", "#f1f5f9", "#6366f1", 130], ["Sunset", "#fb7185", "#fde68a", 170], ["Toxic", "#84cc16", "#1a2e05", 220], ["Royal", "#4338ca", "#fbbf24", 300]],
+  BALLS: [["Classic", "#f08a3c", "#3b1d0a", 0], ["Lime", "#a3e635", "#1a2e05", 5], ["Comet", "#7dd3fc", "#0c4a6e", 12], ["Berry", "#f472b6", "#500724", 22], ["Eight", "#1e293b", "#f8fafc", 35], ["Sun", "#fde047", "#b45309", 55], ["Void", "#7c3aed", "#e9d5ff", 85], ["Melon", "#4ade80", "#dc2626", 120], ["Frost", "#e0f2fe", "#0284c7", 160], ["Lava", "#dc2626", "#fde047", 220]],
   // Depth bubble trails: [name, colors, dive rank needed]
   TRAILS: [["Air", ["#d8fbff"], 0], ["Brass", ["#ffc629", "#ffe9a8"], 3], ["Coral", ["#ff7a6b", "#ffc2b8"], 6], ["Kelp", ["#7ee081", "#2f9e5b"], 10], ["Voltage", ["#f4ff5c", "#8dfcff"], 15], ["Ghost", ["#ffffff", "#8fa8b8"], 21], ["Biolume", ["#4ffbe0", "#7b62ff"], 28], ["Royal", ["#ffcf5c", "#c86bff", "#ff5c9d"], 38], ["Abyss", ["#0affef", "#ff2fd0", "#fff34d"], 50]],
   // Quicksand sand: [name, six colors (a game uses the first 3 to 6), grains cleared needed]. Neighbors in a set must stay easy to tell apart
   SANDS: [["Canyon", ["#d9472b", "#1f9e97", "#f2b32c", "#4a58c4", "#e86fa0", "#6fa534"], 0], ["Clear sight", ["#d55e00", "#56b4e9", "#f0e442", "#0b4f8a", "#cc79a7", "#00a676"], 0], ["Candy", ["#ff5d8f", "#4fd3d9", "#ffe066", "#8b4fe0", "#ff9f45", "#57cc7a"], 20000],
     ["Reef", ["#ff6b5e", "#16c5c0", "#fff0b8", "#2a5fd0", "#f59e2b", "#8a4fd6"], 60000], ["Harvest", ["#b5391f", "#e9a23b", "#5b7f2b", "#f3e2bd", "#7a3f68", "#2f7f86"], 150000], ["Neon", ["#ff2e63", "#08e0b8", "#f9f871", "#7a3cff", "#ff8c1a", "#2fa8ff"], 350000],
-    ["Jewel", ["#c1123c", "#0d8f6b", "#f6c445", "#2742b8", "#8d3bb5", "#e7e9f5"], 700000], ["Moonrock", ["#e8e4da", "#e0653a", "#4d7ea8", "#f4c95d", "#9a5fb0", "#5fa777"], 1500000]]
+    ["Jewel", ["#c1123c", "#0d8f6b", "#f6c445", "#2742b8", "#8d3bb5", "#e7e9f5"], 700000], ["Moonrock", ["#e8e4da", "#e0653a", "#4d7ea8", "#f4c95d", "#9a5fb0", "#5fa777"], 1500000], ["Tide pool", ["#0077b6", "#ffd166", "#ef476f", "#06d6a0", "#6a4c93", "#f78c3b"], 2500000], ["Festival", ["#e63946", "#ffb703", "#219ebc", "#8ac926", "#ff70a6", "#5a189a"], 4000000]]
 };
 })();
 
@@ -149,4 +149,50 @@ window.NOVA_SHARE = { party,
   const INK = ["#8ff5e0", "#7fdc5a", "#9fc8de", "#8f95ff", "#d6c86a", "#2fb5c4", "#ff7ad9", "#e6c05c", "#ff8a4a", "#ff5a26", "#7f8cf5", "#ff3b5c"].map(c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)));
   const at = q => { const u = Math.max(0, Math.min(INK.length - 1.001, q)), i = Math.floor(u); return `rgb(${INK[i].map((v, j) => Math.round(v + (INK[i + 1][j] - v) * (u - i))).join()})`; };
   NOVA_SHARE.depthInk = (svg, ...places) => { if (svg) svg.querySelectorAll("stop").forEach((s, i) => { const c = at(places[i]); if (s.dlInk !== c) { s.dlInk = c; s.setAttribute("stop-color", c); } }); };
+})();
+
+// Queue notifications: "Sam is looking for a Skyhook match", on every page, with a button that takes you straight there.
+// o = { db, uid, now() server time, quiet() true while you're searching or in a match, playing() true in the middle of a game (then it opens in a new tab), name(uid, saved name), beep() }
+// The switch is saved on this device (msQN) and in prefs/<uid>, so it follows the account. It starts on.
+(() => {
+  const LIVE = 40000, SHOW = 14000, EVERY = 30000, AGAIN = 300000, LATER = 1800000; // ms: how old an entry can be, how long a card stays, the pause between two cards, and before the same person shows up again (after "Not now")
+  const get = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }, put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+  const WAITS = [["bx", "Boxed In", "boxedin.html"], ["sk", "Skyhook", "skyhook.html"], ["qs", "Quicksand", "quicksand.html"]];
+  const ROOMS = [["sk", "is looking for players for Skyhook 2v2", "skyhook.html"], ["qs", "wants to play Quicksand", "quicksand.html"], ["fa", "is looking for divers in Depth", "depth.html"]];
+  const css = `.qn{position:fixed;z-index:9990;right:12px;top:64px;width:min(320px,calc(100vw - 24px));box-sizing:border-box;padding:12px 14px 13px;border:2px solid #e8b84a;border-radius:2px;background:#12162a;color:#f3f1ea;font:500 15px/1.35 system-ui,sans-serif;box-shadow:0 8px 26px #0008;transition:transform 220ms cubic-bezier(.23,1,.32,1),opacity 220ms cubic-bezier(.23,1,.32,1)}
+.qn.off{transform:translateX(24px);opacity:0;pointer-events:none}.qn b{overflow-wrap:anywhere}.qn div{display:flex;gap:8px;margin-top:10px}
+.qn button{flex:1;margin:0;min-height:36px;padding:6px 10px;border:1px solid #59608a;border-radius:2px;background:#232a4a;color:#f3f1ea;font:700 14px system-ui,sans-serif;box-shadow:none;cursor:pointer}.qn .y{border-color:#e8b84a;background:#e8b84a;color:#1a1405}
+.qn button:focus-visible{outline:3px solid #fff;outline-offset:1px}@media (prefers-reduced-motion:reduce){.qn{transition:opacity 220ms}.qn.off{transform:none}}
+@media (min-width:760px){.qn{top:auto;bottom:16px;right:auto;left:16px}.qn.off{transform:translateX(-24px)}}@media (min-width:760px) and (prefers-reduced-motion:reduce){.qn.off{transform:none}}`; // bottom left: every game keeps its score at the top
+  const isOn = () => get("msQN", {}).on !== false;
+  let cur = null;
+  function watch(o) {
+    const seen = new Map(), refs = [], list = (src, items) => { for (const [k, e] of seen) if (e.src === src && !items.some(x => x.k === k)) seen.delete(k); for (const x of items) seen.set(x.k, { ...x, src, at: (seen.get(x.k) || x).at || Date.now() }); tick(); };
+    const listen = (path, f) => { const r = o.db.ref(path), cb = r.on("value", s => { try { list(path, f(s.val()) || []); } catch (e) { console.error(e); } }, () => {}); refs.push([r, cb]); };
+    const ok = v => v && typeof v === "object" && typeof v.u === "string" && v.u !== o.uid;
+    for (const [g, n, page] of WAITS) listen(g + "/wait", v => (ok(v) ? [{ k: g + v.u, u: v.u, n: v.n, t: v.t, say: `is looking for a ${n} match`, go: page + "#ranked" }] : []));
+    for (const [g, say, page] of ROOMS) listen(g + "/open", v => (ok(v) && /^[A-Z]{4}$/.test(v.c) ? [{ k: g + "o" + v.u, u: v.u, t: v.t, say, go: `${page}?room=${v.c}` }] : []));
+    listen("duel/q", v => Object.entries(v || {}).filter(([u, e]) => u !== o.uid && e).map(([u, e]) => ({ k: "d" + u, u, n: e.n, t: e.h, say: e.k === "t" ? "is looking for players for a 2v2 duel in Sweepverse" : "is looking for a duel in Sweepverse", go: "index.html?map=duel#" + (e.k === "t" ? "find2" : "find") })));
+    let card = null, gone = 0, last = 0; const quiet = () => { const now = Date.now(), q = get("msQSeen", {}); for (const k in q) if (!(q[k] > now)) delete q[k]; return q; };
+    const mute = (k, ms) => { const q = quiet(); q[k] = Date.now() + ms; put("msQSeen", q); };
+    function close() { if (!card) return; const c = card.el; clearTimeout(gone); card = null; last = Date.now(); c.classList.add("off"); setTimeout(() => c.remove(), 240); }
+    function show(e) {
+      const el = (t, c, x) => { const n = document.createElement(t); if (c) n.className = c; if (x) n.textContent = x; return n; }, box = el("div", "qn off"), p = el("span"), row = el("div"), yes = el("button", "y", "Play"), no = el("button", "", "Not now"); box.setAttribute("role", "status");
+      p.append(el("b", "", String(o.name(e.u, e.n || "Someone") || "Someone").slice(0, 16)), " " + e.say); row.append(yes, no); box.append(p, row); document.body.append(box); card = { k: e.k, el: box }; mute(e.k, AGAIN);
+      no.onclick = () => { mute(e.k, LATER); close(); };
+      yes.onclick = () => { close(); if (o.playing()) return void window.open(e.go, "_blank"); const u = new URL(e.go, location.href), same = u.pathname + u.search === location.pathname + location.search; location.href = u.href; if (same) location.reload(); };
+      requestAnimationFrame(() => requestAnimationFrame(() => box.classList.remove("off"))); gone = setTimeout(close, SHOW); o.beep();
+    }
+    function tick() {
+      const now = o.now(), live = e => e && now - Number(e.t) < LIVE; if (card && (!isOn() || o.quiet() || !live(seen.get(card.k)))) close(); // they found somebody or stopped looking
+      if (card || !isOn() || document.hidden || o.quiet() || Date.now() - last < EVERY) return; const q = quiet();
+      for (const e of seen.values()) if (live(e) && !q[e.k] && Date.now() - e.at > 1200) return show(e); // a moment first: most searches with someone waiting end at once
+    }
+    const beat = setInterval(tick, 1000);
+    o.db.ref("prefs/" + o.uid).once("value").then(s => { const v = s.val(), mine = get("msQN", {}); if (v && typeof v.q === "boolean" && !(mine.u === o.uid && mine.t > v.t)) { put("msQN", { on: v.q, t: v.t, u: o.uid }); NOVA_SHARE.queue.draw(); } }).catch(() => {});
+    return { o, tick, stop() { clearInterval(beat); close(); for (const [r, cb] of refs) r.off("value", cb); } };
+  }
+  const Q = NOVA_SHARE.queue = { on: isOn, draw() {}, // draw: what a page does when the switch changes
+    start(o) { Q.stop(); if (!document.getElementById("qn-css")) { const s = document.createElement("style"); s.id = "qn-css"; s.textContent = css; document.head.append(s); } cur = watch(o); }, stop() { if (cur) cur.stop(); cur = null; },
+    set(on) { const o = cur && cur.o, t = o ? Math.round(o.now()) : Date.now(); put("msQN", { on, t, u: o ? o.uid : "" }); if (o) o.db.ref("prefs/" + o.uid).set({ q: on, t }).catch(() => {}); if (cur) cur.tick(); Q.draw(); } };
 })();

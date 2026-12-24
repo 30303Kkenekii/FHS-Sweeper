@@ -2,12 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="nova-build" content="f1ac0682580c">
+<meta name="nova-build" content="56c17a1b4a12">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Skyhook · Nova</title>
 <meta name="description" content="Skyhook: one-button, two-a-side basketball on Nova.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🏀%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="nova.css?b=f1ac0682580c">
+<link rel="stylesheet" href="nova.css?b=56c17a1b4a12">
 <style>
 @font-face{font-family:"Barlow Condensed";font-style:italic;font-weight:800;font-display:swap;src:url(fonts/barlow-condensed-latin-800-italic.woff2) format("woff2")}
 @font-face{font-family:"Barlow Condensed";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/barlow-condensed-latin-700-normal.woff2) format("woff2")}
@@ -36,7 +36,7 @@
 .locker i{width:22px;height:22px;display:block;border-radius:5px;box-shadow:0 0 0 2px var(--ink)}
 .locker i+i{border-radius:50%}
 #team-box{margin-bottom:12px}#team-top{display:flex;gap:16px;align-items:center}#team-top canvas{width:206px;height:136px;flex:none}#team-top h3{margin:0;font:700 24px/1.1 var(--disp)}#team-top p{margin:4px 0 10px;line-height:1.4}#team-ed{margin-top:14px}@media (max-width:640px){#team-top{gap:10px}#team-top canvas{width:142px;height:94px}}
-#modes{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}
+#modes{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:12px 0}
 #modes button{display:flex;flex-direction:column;justify-content:flex-start;padding:14px 14px 12px;font:italic 800 clamp(23px,3vw,28px)/1 var(--disp);text-align:left}
 #modes small{display:block;font:700 15px/1.2 var(--disp);margin-top:5px;opacity:.85}
 .setup{margin-bottom:10px}
@@ -45,6 +45,7 @@
 .setup summary{cursor:pointer;margin:12px 0 0;width:max-content;max-width:100%}
 .setup .tabs+.tabs{margin-top:6px}
 .setup p{margin:8px 0;line-height:1.45}
+#cup{list-style:none;margin:0;padding:0}#cup li{display:grid;grid-template-columns:30px 12px 1fr auto;gap:10px;align-items:center;padding:8px 10px;border-bottom:1px solid #ffffff24;font:700 18px/1.15 var(--disp)}#cup i{width:12px;height:28px}#cup small{display:block;font:700 15px/1.2 var(--disp);opacity:.8}#cup .on{outline:3px solid #ffe14d;outline-offset:-3px}#cup .out{opacity:.55}
 .setup .last{margin-top:16px}#s-mods{margin-top:14px}
 .setup .go{font:italic 800 24px var(--disp);padding:12px}
 .fld{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}
@@ -99,7 +100,7 @@ kbd{display:inline-block;min-width:26px;padding:1px 7px;text-align:center;font:7
 #end #end-s{font:700 26px var(--disp)}
 #end .tabs{margin-top:16px}
 #end button{border:0;border-radius:5px;font:700 19px var(--disp);padding:12px;background:#ffffff24;color:#fff}#end button.go{background:var(--hot)}
-@media (max-width:640px){#modes{grid-template-columns:1fr 1fr}.pl .sc{font-size:32px;min-width:40px}.pl .nm{font-size:15px}#clock{min-width:70px;font-size:21px}.wrap{padding:8px}}
+@media (max-width:640px){#modes{grid-template-columns:1fr 1fr}#modes button:first-child{grid-column:1/-1}.pl .sc{font-size:32px;min-width:40px}.pl .nm{font-size:15px}#clock{min-width:70px;font-size:21px}.wrap{padding:8px}}
 @media (prefers-reduced-motion:reduce){.screen,#end .panel{animation-name:nv-fade-in}#wait .spin{animation:none}}
 @keyframes nv-fade-in{from{opacity:0}}
 </style>
@@ -121,6 +122,7 @@ kbd{display:inline-block;min-width:26px;padding:1px 7px;text-align:center;font:7
     <div id="modes">
       <button data-m="ranked" class="go">Ranked<small>1v1 online</small></button>
       <button data-m="bots">Bots<small>3 levels</small></button>
+      <button data-m="cup">Skyhook Cup<small>Six teams, one trophy</small></button>
       <button data-m="local">Same computer<small>2 to 4 people, one keyboard</small></button>
       <button data-m="online">2v2 online<small>Friends or anyone</small></button>
     </div>
@@ -130,6 +132,11 @@ kbd{display:inline-block;min-width:26px;padding:1px 7px;text-align:center;font:7
       <h3>Your team</h3>
       <div class="tabs" id="b-fm"><button data-v="1">You move both players</button><button data-v="2">You and a bot teammate</button></div>
       <div class="tabs last"><button class="go" id="b-go">Start the game</button></div>
+    </div>
+    <div class="panel setup" id="s-cup" hidden>
+      <p>Beat six teams in a row. Each one always plays with its own modifier, and they get better. You can lose once. Lose again and you start over.</p>
+      <ol id="cup"></ol>
+      <div class="tabs last"><button class="go" id="c-go"></button></div>
     </div>
     <div class="panel setup" id="s-local" hidden>
       <h3>How many people?</h3>
@@ -217,10 +224,10 @@ kbd{display:inline-block;min-width:26px;padding:1px 7px;text-align:center;font:7
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
-<script src="shared.js?b=f1ac0682580c"></script>
-<script src="nova.js?b=f1ac0682580c"></script>
-<script src="skylook.js?b=f1ac0682580c"></script>
-<script src="skyhook.js?b=f1ac0682580c"></script>
+<script src="shared.js?b=56c17a1b4a12"></script>
+<script src="nova.js?b=56c17a1b4a12"></script>
+<script src="skylook.js?b=56c17a1b4a12"></script>
+<script src="skyhook.js?b=56c17a1b4a12"></script>
 <script>
 (function () {
 "use strict";
@@ -233,7 +240,7 @@ const LEVELS = ["", "Easy", "Normal", "Hard"], int = (v, d) => (Number.isInteger
 
 // ===== your stats (rating also saved online) =====
 let S = null;
-const fresh = () => ({ r: 1000, w: 0, l: 0, bw: 0, bwn: 0, bl: 0, tw: 0, tl: 0, kit: 0, ball: 0, look: "", xpd: "", xpb: 0, done: [], pairs: {} });
+const fresh = () => ({ r: 1000, w: 0, l: 0, bw: 0, bwn: 0, bl: 0, tw: 0, tl: 0, kit: 0, ball: 0, look: "", xpd: "", xpb: 0, done: [], pairs: {}, cup: { r: 0, l: 1 }, cw: 0 });
 const sKey = () => "skS_" + N.uid(), sSave = () => store(sKey(), S), wins = () => S.w + S.bwn + S.tw;
 const kitI = i => (KITS[i] ? i : 0), ballI = i => (BALLS[i] ? i : 0);
 async function sLoad() {
@@ -270,7 +277,7 @@ function show(id) {
   window.scrollTo(0, 0);
   if (id === "wait") N.status("q");
   else if (id === "room") N.status("r");
-  else if (id === "game" && G) N.status(G.kind === "ranked" ? "m" : G.kind === "bots" ? "b" : G.kind === "team" ? "t" : "l", G.kind === "ranked" ? { w: clip(G.seats[1 - G.me].n) } : G.kind === "bots" ? { b: G.lv } : {});
+  else if (id === "game" && G) N.status(G.kind === "ranked" ? "m" : G.kind === "bots" || G.kind === "cup" ? "b" : G.kind === "team" ? "t" : "l", G.kind === "ranked" ? { w: clip(G.seats[1 - G.me].n) } : G.kind === "bots" || G.kind === "cup" ? { b: G.lv } : {});
   else N.status("h");
   if (id === "home") demoStart();
 }
@@ -280,7 +287,7 @@ function homeDraw() {
   $("me-ic").textContent = (N.iconOf(N.myIcon()) || "👤").trim();
   $("me-name").textContent = N.name(); $("me-tier").textContent = t[1]; $("me-r").textContent = Math.round(S.r) + " rating";
   $("me-fill").style.transform = `scaleX(${nx ? Math.max(0, Math.min(1, (S.r - lo) / (nx[0] - lo))) : 1})`;
-  $("me-sub").textContent = `Ranked ${S.w} W – ${S.l} L · 2v2 ${S.tw} W – ${S.tl} L · Bots ${S.bw} W – ${S.bl} L`;
+  $("me-sub").textContent = `Ranked ${S.w} W – ${S.l} L · 2v2 ${S.tw} W – ${S.tl} L · Bots ${S.bw} W – ${S.bl} L` + (S.cw ? ` · 🏆 ${S.cw}` : "");
   $("me-kit").style.background = KITS[kitI(S.kit)][1]; $("me-ball").style.background = BALLS[ballI(S.ball)][1]; teamDraw();
   for (const m of ["ranked", "online"]) { const b = $("modes").querySelector(`[data-m=${m}]`); b.disabled = !N.online(); b.title = N.online() ? "" : "Log in on the Nova page first"; }
   localDraw();
@@ -301,7 +308,7 @@ const modSetup = () => ({ mods: MODS.m, pool: MODS.pool });
 function modsDraw() {
   const ranked = openMode === "local" && lFm === "c" && couch.ranked, at = openMode && $("s-" + openMode).querySelector(".last");
   if (at) at.before($("s-mods")); // the start button always comes last
-  $("s-mods").hidden = !openMode; $("md").hidden = ranked; $("pool-box").hidden = ranked || MODS.m === 1 || openMode === "online"; $("md-note").hidden = !(ranked || openMode === "online");
+  $("s-mods").hidden = !openMode || openMode === "cup"; if (openMode === "cup") return cupDraw(); $("md").hidden = ranked; $("pool-box").hidden = ranked || MODS.m === 1 || openMode === "online"; $("md-note").hidden = !(ranked || openMode === "online");
   $("md-note").firstChild.textContent = ranked ? "Ranked games always play with every modifier." : "This is for your private room. Games with anyone always have modifiers on.";
   for (const b of $("md").children) b.classList.toggle("on", +b.dataset.v === MODS.m);
   $("pool").replaceChildren(...SKY.CARDS.map((c, i) => { if (!i) return null; const b = el("button", MODS.pool.includes(i) ? "on" : "", c.n); b.title = c.d; b.setAttribute("aria-pressed", MODS.pool.includes(i)); b.onclick = () => { MODS.pool = MODS.pool.includes(i) ? MODS.pool.filter(x => x !== i) : [...MODS.pool, i]; store("skMods", MODS); b.classList.toggle("on", MODS.pool.includes(i)); b.setAttribute("aria-pressed", MODS.pool.includes(i)); }; return b; }).filter(Boolean));
@@ -312,7 +319,7 @@ for (const b of $("modes").children) b.onclick = () => {
   if (b.dataset.m === "ranked") return findMatch();
   openMode = openMode === b.dataset.m ? "" : b.dataset.m;
   for (const x of $("modes").children) x.classList.toggle("on", x.dataset.m === openMode);
-  for (const m of ["bots", "local", "online"]) $("s-" + m).hidden = m !== openMode;
+  for (const m of ["bots", "cup", "local", "online"]) $("s-" + m).hidden = m !== openMode;
   modsDraw();
 };
 for (const b of $("tabs").children) b.onclick = () => {
@@ -782,6 +789,28 @@ function startBots() {
 }
 $("b-go").onclick = startBots;
 
+// ===== the Skyhook Cup: six teams in a row, saved between visits (S.cup = { r: round, l: spare lives }, S.cw = trophies) =====
+const CUP = [ // team, bot level, jersey, their two players (a skylook text), modifiers by name, Nova XP
+  ["The Benchwarmers", 1, 8, "115114b004b1213451301101000244", [], 20], ["Dune Buggies", 1, 4, "395035563000507630033463140571", ["Beach ball"], 25], ["Subzero", 2, 6, "0863248224831001ab024122413832", ["Fresh ice"], 35], ["Night Shift", 2, 3, "770037251223299850233251223266", ["Lights out"], 45], ["The Bobbles", 3, 5, "9e9010080152a884c9016580152a08", ["Bobbleheads", "Moon court"], 60], ["The Monuments", 3, 7, "540301573321201760346573321250", ["Giants", "Typhoon"], 115],
+];
+const cupMods = i => CUP[i][4].map(n => SKY.CARDS.findIndex(c => c.n === n)).filter(c => c > 0);
+function cupDraw() {
+  const C = S.cup;
+  $("cup").replaceChildren(...CUP.map(([n, lv, kit, , mods], i) => { const li = el("li", i < C.r ? "out" : i === C.r ? "on" : ""), c = el("i"), t = el("div", "", n); c.style.background = KITS[kit][1]; t.append(el("small", "", mods.length ? mods.join(" + ") : "House rules")); li.append(el("span", "", i + 1), c, t, el("small", "", i < C.r ? "Beaten" : LEVELS[lv])); return li; }));
+  $("c-go").textContent = (C.r ? `Play round ${C.r + 1}` : "Start the cup") + (C.r && !C.l ? " (last chance)" : "");
+}
+function startCup() {
+  again = startCup; const i = S.cup.r, [n, lv, kit] = CUP[i], pool = cupMods(i);
+  begin({ kind: "cup", lv, round: i, seats: [mySeat(), { n, i: -1, kit, bot: lv, a: CUP[i][3] }], ...solo(0), mods: pool.length ? 2 : 1, pool });
+}
+function cupEnd(won) { // what happens to the run. Returns the line for the result card
+  const C = S.cup, i = C.r, last = i === CUP.length - 1; let line;
+  if (won) { S.bw++; if (CUP[i][1] > 1) S.bwn++; dayXp(CUP[i][5], last ? "Skyhook Cup won" : "Cup round won"); if (last) { S.cw++; S.cup = { r: 0, l: 1 }; line = `You won the Skyhook Cup! ${S.cw === 1 ? "Your first trophy" : `Trophy number ${S.cw}`}`; } else { C.r++; line = `Next: ${CUP[i + 1][0]}`; } }
+  else { S.bl++; dayXp(10, "Good game"); if (C.l > 0) { C.l--; line = "One more chance: play this round again"; } else { S.cup = { r: 0, l: 1 }; line = `Out in round ${i + 1}. The cup starts over`; } }
+  return line;
+}
+$("c-go").onclick = startCup;
+
 // ===== same computer =====
 let P2 = null, lSeats = load("skLS", [1, 1, 1, 1]);
 const couch = N.couch($("l-c"), { keys: [["W"], ["↑"]], touch: ["or tap the left half", "or tap the right half"], guest: "Log in to play ranked", pick: true,
@@ -945,6 +974,7 @@ function finish(end) { // end: how it stopped early, or null when the game ran i
       line += ` (game ${S.pairs[key]} of ${PAIR_DAY} today)`;
     }
   } else if (g.kind === "bots") { if (won) { S.bw++; if (g.lv > 1) S.bwn++; } else S.bl++; if (!dayXp(won ? [0, 15, 30, 50][g.lv] : 10, won ? "Bot beaten" : "Good game")) line = "Today's Nova XP from bots and 2v2 is used up."; }
+  else if (g.kind === "cup") line = draw ? "A draw. Play this round again" : cupEnd(won);
   else if (g.kind === "team") { const real = g.uids.filter(Boolean).length > 1; if (real) { if (won) S.tw++; else if (!draw) S.tl++; } dayXp(won ? (real ? 60 : 30) : 20, won ? "2v2 win" : "2v2 game"); }
   sSave();
   const got = [...KITS.map(k => [k[0] + " jersey", k[3]]), ...BALLS.map(b => [b[0] + " ball", b[3]])].filter(([, n]) => n > w0 && n <= wins()).map(x => x[0]);
@@ -1090,6 +1120,7 @@ N.onUser(async () => {
     }
     store("skCur", "");
   } catch (e) {}
+  if (location.hash === "#ranked") { history.replaceState(null, "", location.pathname); return findMatch(); } // from a queue notification
   const code = new URLSearchParams(location.search).get("room");
   if (code) { history.replaceState(null, "", location.pathname); if (!(await roomJoin(code))) { $("modes").querySelector("[data-m=online]").click(); } }
 });
