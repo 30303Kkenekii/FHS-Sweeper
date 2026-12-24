@@ -65,8 +65,9 @@ window.novaRace = function (N, o) {
       lastPost = Date.now(); const s = o.state(); return at.child("b/" + i).set({ g: s.g || "0", p: Math.max(0, Math.min(100, Math.floor(s.p))), t: N.TS() }).catch(() => {});
     };
     m.send = n => at.child("a/" + i).push({ n, t: N.TS() }).catch(() => {});
-    m.won = async () => { if (m.told || m.done) return; m.told = true; await m.post(true); at.child("end").set({ w: i, why: "goal", t: N.TS() }).catch(() => { setTimeout(() => { m.told = false; if (R.m === m && !m.done) m.won(); }, 1500); }); };
-    m.quit = () => { if (m.done) return; if (m.kind === "ranked") return at.child("end").set({ w: 1 - i, why: "resign", t: N.TS() }).catch(() => {}); m.done = true; off(); };
+    const finish = v => at.child("end").transaction(old => (old ? undefined : v), null, false); // nobody sees a result, not even your own screen, until the server has taken it: two people can finish at the same moment
+    m.won = async () => { if (m.told || m.done) return; m.told = true; await m.post(true); finish({ w: i, why: "goal", t: N.TS() }).catch(() => { setTimeout(() => { m.told = false; if (R.m === m && !m.done) m.won(); }, 1500); }); };
+    m.quit = () => { if (m.done) return; if (m.kind === "ranked") return finish({ w: 1 - i, why: "resign", t: N.TS() }).catch(() => {}); m.done = true; off(); };
     m.gone = j => (m.hb[j] ? N.now() - m.hb[j] > 16000 : N.now() - m.t > 20000);
     o.begin(m); here();
     for (const s of m.others) {
@@ -77,7 +78,7 @@ window.novaRace = function (N, o) {
     m.on("end", "value", q => { const e = q.val(); if (e && !m.done) end(m, e); });
     let n = 0; beat = setInterval(() => {
       if (R.m !== m || m.done) return; if (++n % 4 === 0) here();
-      if (m.kind === "ranked" && m.gone(1 - i)) at.child("end").set({ w: i, why: m.hb[1 - i] ? "left" : "noshow", t: N.TS() }).catch(() => {});
+      if (m.kind === "ranked" && m.gone(1 - i)) finish({ w: i, why: m.hb[1 - i] ? "left" : "noshow", t: N.TS() }).catch(() => {});
     }, 1000);
   };
   function end(m, e) {

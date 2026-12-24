@@ -2,12 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="nova-build" content="f161611b1468">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Cloud Nine · Nova</title>
 <meta name="description" content="Cloud Nine: sudoku in the sky, on Nova. Daily puzzles, fog, and races.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🪁%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="nova.css">
-<link rel="stylesheet" href="play.css">
+<link rel="stylesheet" href="nova.css?b=f161611b1468">
+<link rel="stylesheet" href="play.css?b=f161611b1468">
 <style>
 @font-face{font-family:"DynaPuff";font-display:swap;src:url(fonts/dynapuff-latin-600-normal.woff2) format("woff2")}
 @font-face{font-family:"Lexend";font-weight:100 900;font-display:swap;src:url(fonts/lexend-latin-wght-normal.woff2) format("woff2")}
@@ -48,7 +49,7 @@ html{background:#8fc7f2}body{background:none;color:var(--text)}
 .c.fog{background:#cfdcef}
 #side{grid-column:3;display:grid;gap:10px}
 #pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#pad button{font:600 32px/1 var(--body);background:var(--panel);color:var(--mine);min-height:64px;padding:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}#pad button small{font:500 12px/1 var(--body);color:var(--text);opacity:.8}#pad button.full{opacity:.35}#pad button.on{background:#ffcf3d;color:#2b1d00}
-#tools{display:grid;grid-template-columns:1fr 1fr;gap:8px}#tools button{background:var(--panel);font-size:14px;padding:8px}#t-auto{grid-column:1/-1}#tools button.on{background:var(--ink);color:#fff}
+#tools{display:flex;flex-wrap:wrap;gap:8px}#tools button{flex:1 1 calc(50% - 8px);background:var(--panel);font-size:14px;padding:8px}#tools button.on{background:var(--ink);color:#fff}
 #tip{background:var(--panel);border-radius:14px;padding:12px 14px;font-size:15px}#tip b{display:block;margin-bottom:3px}#tip button{margin-top:8px;width:100%}
 #foes{display:grid;gap:8px}.foe{background:var(--panel);border-radius:14px;padding:10px 12px;display:grid;grid-template-columns:62px 1fr;gap:4px 10px;align-items:center}.foe .mini{grid-row:1/3;display:grid;gap:1px;grid-template-columns:repeat(6,1fr);width:62px;height:62px}.foe .mini i{background:#dbe6f6;border-radius:2px}.foe .mini i.y{background:var(--col)}.foe b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.foe .nv-bar i{background:var(--col)}
 #count{position:absolute;inset:0;display:grid;place-items:center;z-index:4;font:400 150px/1 var(--head);color:#fff;-webkit-text-stroke:16px var(--ink);paint-order:stroke fill;pointer-events:none}
@@ -101,12 +102,12 @@ html{background:#8fc7f2}body{background:none;color:var(--text)}
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
-<script src="shared.js"></script>
-<script src="nova.js"></script>
-<script src="party.js"></script>
-<script src="race.js"></script>
-<script src="kites.js"></script>
-<script src="cloudnine.js"></script>
+<script src="shared.js?b=f161611b1468"></script>
+<script src="nova.js?b=f161611b1468"></script>
+<script src="party.js?b=f161611b1468"></script>
+<script src="race.js?b=f161611b1468"></script>
+<script src="kites.js?b=f161611b1468"></script>
+<script src="cloudnine.js?b=f161611b1468"></script>
 <script>
 (function () {
 "use strict";

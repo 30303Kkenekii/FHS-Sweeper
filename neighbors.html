@@ -2,12 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="nova-build" content="f161611b1468">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Bad Neighbors · Nova</title>
 <meta name="description" content="Bad Neighbors, on Nova: build a house on legs, room by room, and send it out to fight the house next door.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🏚️%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="nova.css">
-<link rel="stylesheet" href="play.css">
+<link rel="stylesheet" href="nova.css?b=f161611b1468">
+<link rel="stylesheet" href="play.css?b=f161611b1468">
 <style>
 @font-face{font-family:"Bowlby One";font-display:swap;src:url(fonts/bowlby-one-latin-400-normal.woff2) format("woff2")}
 @font-face{font-family:"Familjen Grotesk";font-weight:400 700;font-display:swap;src:url(fonts/familjen-grotesk-latin-wght-normal.woff2) format("woff2")}
@@ -51,6 +52,7 @@ body.play{overflow:hidden}body.play .wrap{max-width:none;padding:0;height:calc(1
 #folk{display:flex;gap:8px;flex-wrap:wrap}#folk span{border:2.5px solid var(--ink);border-radius:4px;padding:4px 9px;background:#fff;font-weight:700;font-size:15px}#folk span.out{opacity:.45;text-decoration:line-through}#folk span.rdy{background:#a5f0cf}
 .how li{margin:5px 0}.how ul{padding-left:20px;margin:0 0 12px}
 @media (max-width:960px){#home{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:480px){.nv-top .t{font-size:14px!important}}
 @media (max-width:760px){#dock{flex-direction:column;gap:9px;padding:9px 9px 11px}#shop{gap:7px;width:100%;flex:none;min-height:0;grid-template-columns:repeat(var(--n,4),minmax(0,1fr))}.card{min-height:0}.card b{font-size:12px;padding:5px 5px 6px}.card small{display:none}.pin{right:2px;top:2px;padding:3px 5px;font-size:11px}#acts{flex-direction:row;width:100%}#acts button{padding:9px}#info{right:8px;top:8px;width:auto;left:8px;padding:10px 12px;font-size:15.5px}#info h3{font-size:17px}#top{gap:6px 10px;padding:7px 9px}#top b{font-size:17px}#wins i{width:9px;height:14px;border-width:2px}#hearts svg{width:20px;height:19px}.modes{gap:12px}.modes button{grid-template-columns:1fr;font-size:18px}.modes canvas{grid-row:auto;width:100%;height:auto;aspect-ratio:120/84}.modes .wide{grid-template-columns:auto 1fr;font-size:24px}.modes .wide canvas{grid-row:1/3;width:112px;height:78px}#res h2{font-size:28px}}
 @media (prefers-reduced-motion:reduce){button{transition:none}#res{animation-name:fade}.sheet>.panel{animation-name:fade}}
 </style>
@@ -86,12 +88,12 @@ body.play{overflow:hidden}body.play .wrap{max-width:none;padding:0;height:calc(1
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
-<script src="shared.js"></script>
-<script src="nova.js"></script>
-<script src="party.js"></script>
-<script src="race.js"></script>
-<script src="neighbors.js"></script>
-<script src="neighborart.js"></script>
+<script src="shared.js?b=f161611b1468"></script>
+<script src="nova.js?b=f161611b1468"></script>
+<script src="party.js?b=f161611b1468"></script>
+<script src="race.js?b=f161611b1468"></script>
+<script src="neighbors.js?b=f161611b1468"></script>
+<script src="neighborart.js?b=f161611b1468"></script>
 <script>
 (function () {
 "use strict";
@@ -136,7 +138,7 @@ function dialog(e, fill) { const b = e.firstElementChild; b.replaceChildren(); f
 $("sheet").addEventListener("pointerdown", e => { if (e.target === $("sheet")) $("sheet").hidden = true; });
 const bye = (t = "Close") => { const b = el("button", "go", t); b.onclick = () => { $("sheet").hidden = true; }; return b; };
 function catalog() { dialog($("sheet"), b => { const h = el("h2", "", "All rooms"), g = el("div", "all"); h.id = "sh-h"; b.append(h); let day = 0; for (const k of BN.KEYS) { const q = ROOMS[k]; if (q.d !== day) { day = q.d; const t = el("h3", "", day === 1 ? "From day 1" : "From day " + day); t.style.cssText = "grid-column:1/-1;margin:6px 0 0"; g.append(t); } const d = el("div"), v = document.createElement("canvas"); v.width = 240; v.height = 168; const c = v.getContext("2d"); c.scale(2, 2); A.room(c, k, 1.3); d.append(v, el("b", "", q.n), el("small", "", numbers(BN.room(k)) + ". " + q.s(1))); g.append(d); } b.append(g, bye()); }); }
-function visit(name, h, legs, tn, sub) { dialog($("sheet"), b => { const t = el("h2", "", name), v = document.createElement("canvas"), box = el("div"); t.id = "sh-h"; box.id = "look"; box.append(v); b.append(t, el("p", "", sub), box, bye()); const w = v.clientWidth, H = v.clientHeight; v.width = w * 2; v.height = H * 2; const c = v.getContext("2d"); c.scale(2, 2); c.drawImage(scene(w, H, false, H - 44), 0, 0, w, H); const top = Math.max(...h.map(x => x.length)), s = Math.min(w / 460, (H - 40) / (top * CH + 160)); c.translate(w / 2, H - 22); c.scale(s, s); A.house(c, h, { legs, tint: tn, t: 1 }); }); }
+function visit(name, h, legs, tn, sub) { dialog($("sheet"), b => { const t = el("h2", "", name), v = document.createElement("canvas"), box = el("div"); t.id = "sh-h"; box.id = "look"; box.append(v); b.append(t, el("p", "", sub), box, bye()); requestAnimationFrame(() => { const w = v.clientWidth,  H = v.clientHeight; v.width = w * 2; v.height = H * 2; const c = v.getContext("2d"); c.scale(2, 2); c.drawImage(scene(w, H, false, H - 44), 0, 0, w, H); const top = Math.max(...h.map(x => x.length)), s = Math.min(w / 460, (H - 40) / (top * CH + 160)); c.translate(w / 2, H - 22); c.scale(s, s); A.house(c, h, { legs, tint: tn, t: 1 }); }); }); }
 let lbNow = "day"; function lbDraw(v = lbNow) {
   if (v === "all") return catalog(); lbNow = v; $("lbs").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.v === v)); const box = $("lb");
   if (v === "day") return R.table(box, "d/" + N.today(), { by: "s", show: x => `${Math.floor(x.s / 10)} wins`, empty: "Nobody has finished today's street yet.", click: (u, x) => { const h = BN.read(x.h, 99); if (h) visit(N.nameOf(u, x.n), h, x.l | 0, tint(u), `${Math.floor(x.s / 10)} wins on today's street`); } });

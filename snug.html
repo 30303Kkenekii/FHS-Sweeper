@@ -2,12 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="nova-build" content="f161611b1468">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Snug · Nova</title>
 <meta name="description" content="Snug: jigsaw puzzles that come alive when you finish them, on Nova. Alone, together, or racing.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🧩%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="nova.css">
-<link rel="stylesheet" href="play.css">
+<link rel="stylesheet" href="nova.css?b=f161611b1468">
+<link rel="stylesheet" href="play.css?b=f161611b1468">
 <style>
 @font-face{font-family:"Shrikhand";font-display:swap;src:url(fonts/shrikhand-latin-400-normal.woff2) format("woff2")}
 @font-face{font-family:"Karla";font-weight:200 800;font-display:swap;src:url(fonts/karla-latin-wght-normal.woff2) format("woff2")}
@@ -62,7 +63,7 @@ body.play .wrap{max-width:none;padding:10px;height:calc(100dvh - var(--barh,54px
 </style>
 </head>
 <body>
-<div id="rays" aria-hidden="true"><svg viewBox="0 0 900 640"><g fill="none" stroke-width="44"><path stroke="#cf3a22" d="M-1400 60H470C690 60 770 210 770 350V660"/><path stroke="#f08aa4" d="M-1400 104H470C650 104 726 230 726 350V660"/><path stroke="#fff4da" d="M-1400 148H470C610 148 682 250 682 350V660"/><path stroke="#1d7c78" d="M-1400 192H470C575 192 638 270 638 350V660"/></g></svg></div>
+<div id="rays" aria-hidden="true"><svg viewBox="0 0 900 640"><g fill="none" stroke-width="44"><path stroke="#cf3a22" d="M-1400 60H470C690 60 770 210 770 350V3000"/><path stroke="#f08aa4" d="M-1400 104H470C650 104 726 230 726 350V3000"/><path stroke="#fff4da" d="M-1400 148H470C610 148 682 250 682 350V3000"/><path stroke="#1d7c78" d="M-1400 192H470C575 192 638 270 638 350V3000"/></g></svg></div>
 <main class="wrap">
   <section id="home" class="screen">
     <div id="top"><h1>Snug</h1><button id="daily"><canvas width="440" height="294"></canvas><b id="d-title"></b><span id="d-sub"></span><i id="d-go"></i></button></div>
@@ -94,13 +95,13 @@ body.play .wrap{max-width:none;padding:10px;height:calc(100dvh - var(--barh,54px
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
-<script src="shared.js"></script>
-<script src="nova.js"></script>
-<script src="party.js"></script>
-<script src="race.js"></script>
-<script src="snug.js"></script>
-<script src="snugart.js"></script>
-<script src="kites.js"></script>
+<script src="shared.js?b=f161611b1468"></script>
+<script src="nova.js?b=f161611b1468"></script>
+<script src="party.js?b=f161611b1468"></script>
+<script src="race.js?b=f161611b1468"></script>
+<script src="snug.js?b=f161611b1468"></script>
+<script src="snugart.js?b=f161611b1468"></script>
+<script src="kites.js?b=f161611b1468"></script>
 <script>
 (function () {
 "use strict";
@@ -281,7 +282,7 @@ $("g-quit").onclick = () => { const g = G; if (!g) return; if (g.m && !g.over) {
 function leaveGame() { NOVA_SHARE.hold(false); if (G && G.m) { R.stop(); R.party.leave(); } show("home"); }
 
 // ===== done: the picture wakes up =====
-function give(n) { const s = S(), was = s.n; s.n = Math.round(was + n); R.save(); if (N.online()) N.db.ref("sn/b/pieces/" + N.uid()).set({ n: clip(N.name()), s: s.n, i: N.myIcon() ?? -1, t: N.TS() }).catch(e => console.error(e)); const a = NEED.map((v, i) => (v > was && v <= s.n ? `the box “${PICS[i].name}”` : "")).filter(Boolean), b = MATS.filter(m => m[2] > was && m[2] <= s.n).map(m => `the ${m[0]} mat`); return a.length || b.length ? `You opened ${[...a, ...b].join(" and ")}.` : ""; }
+function give(n) { const s = S(), was = s.n; s.n = Math.round(was + n); R.save(); if (s.n > 0 && N.online()) N.db.ref("sn/b/pieces/" + N.uid()).set({ n: clip(N.name()), s: s.n, i: N.myIcon() ?? -1, t: N.TS() }).catch(e => console.error(e)); const a = NEED.map((v, i) => (v > was && v <= s.n ? `the box “${PICS[i].name}”` : "")).filter(Boolean), b = MATS.filter(m => m[2] > was && m[2] <= s.n).map(m => `the ${m[0]} mat`); return a.length || b.length ? `You opened ${[...a, ...b].join(" and ")}.` : ""; }
 function finished(mine) {
   const g = G; if (g.over) return; if (g.kind && !g.co) { if (g.m) return g.m.won(); return raceEnd(true); }
   g.over = true; NOVA_SHARE.hold(false); const s = S(), T = g.T, z = T.size, key = g.pic + "-" + z; let head = "Done", sub = "", line = "", news = "", got = T.n; const ms = Math.round(g.co ? performance.now() - g.t0 : g.mode === "day" ? Date.now() - g.began + g.hints * 15000 : g.el);
