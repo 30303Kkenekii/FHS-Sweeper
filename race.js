@@ -8,6 +8,8 @@ window.novaRace = function (N, o) {
   const TIERS = [[0, "Bronze"], [1100, "Silver"], [1250, "Gold"], [1400, "Platinum"], [1550, "Diamond"], [1700, "Nova"]];
   const tierOf = r => TIERS.filter(t => r >= t[0]).pop(), nextTier = r => TIERS.find(t => t[0] > r), XP_DAY = 300;
   const R = { S: null, tierOf, nextTier, m: null };
+  // the Toybox: the three games are one on the Nova page, so their front pages have tabs to switch
+  const toys = el("nav", "toys"), home = document.getElementById("home"); toys.setAttribute("aria-label", "Toybox"); toys.append(el("b", "", "Toybox"), ...[["sn", "Snug", "snug"], ["c9", "Cloud Nine", "cloudnine"], ["bn", "Bad Neighbors", "neighbors"]].map(([k, name, page]) => { const a = el("a", "", name); a.href = page + ".html"; if (k === o.key) a.setAttribute("aria-current", "page"); return a; })); home.before(toys); localStorage.setItem("tbLast", o.key);
 
   // ===== your stats =====
   const key = () => o.key + "S_" + N.uid(), fresh = () => ({ r: 1000, w: 0, l: 0, xpd: "", xpb: 0, done: [], ...JSON.parse(JSON.stringify(o.stats)) });
