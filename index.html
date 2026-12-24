@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="nova-build" content="e4bdcf1f0556">
+<meta name="nova-build" content="5e82653c5db7">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <title>Sweepverse</title>
 <meta name="description" content="Nova: one account for every game, starting with Sweepverse, the giant Minesweeper board that everyone digs together.">
@@ -1143,8 +1143,8 @@ body.lq #rush-glow{animation:none!important}
   <p><small>Squares: points equal to the number (min 1)<br>Open 25+ at once: +20 · 100+: +75<br>Correct flag: +5, x1.5 / x2 / x3 at a 5 / 10 / 25 streak<br>Every 10th flag: +25<br>Wrong flag −5 · Mine −25</small></p>
 </div></div>
 
-<script src="shared.js?b=e4bdcf1f0556"></script>
-<script src="lapse.js?b=e4bdcf1f0556"></script>
+<script src="shared.js?b=5e82653c5db7"></script>
+<script src="lapse.js?b=5e82653c5db7"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
@@ -7494,8 +7494,23 @@ addEventListener("keydown", e => { if (e.key === "Escape" && !$("prof").hidden) 
 // ===== news =====
 // To post an update: add an entry at the TOP of NEWS for each game that changed, and change NEWS_VERSION to today's date.
 // g: which game it's about (nova, sv, bx, gp or sk; left out = Sweepverse). A day with several games gets a tab for each one.
-const NEWS_VERSION = "2026-12-24";
+const NEWS_VERSION = "2026-12-24-b";
 const NEWS = [
+  { tab: "New moves", g: "sk", date: "Dec 24, 2026", title: "Steals, fakes and step-backs", items: [
+    "STEAL: press when you're right next to whoever has the ball. The reach is bigger and it works from the body too, not just the hand.",
+    "PUMP FAKE: tap the button quickly instead of holding it. You keep the ball, and nobody can steal it during the fake. Bots fall for it, and the better ones do it to you.",
+    "STEP-BACK: keep holding until you land and you keep the ball. Yellow arrows show up behind you: jump again right away to go backwards and shoot over whoever is guarding you.",
+  ] },
+  { tab: "New moves", g: "gp", date: "Dec 24, 2026", title: "Fresh paint", items: [
+    "Gridpaint has its own look now. The front page is a real wall with the live mural on it, paint flows together and splashes, and every square in a stroke goes up a note.",
+    "Fixed: refreshing right after painting could lose your squares. They're now kept on your device until the server has them, and the mural tells you when everything is saved.",
+    "Daily and quick puzzles save as you go. Refresh or leave, and you carry on where you were (the clock keeps running).",
+    "Squares that are known to be right are locked, so you can't rub them out by accident.",
+  ] },
+  { tab: "New moves", g: "bx", date: "Dec 24, 2026", title: "Boxed In, on paper", items: [
+    "Boxed In is now played in a notebook: hand-drawn lines, boxes scribbled in and signed, tally marks for the score, and you can watch your opponent's pen draw each move.",
+    "Every match gets graded at the end.",
+  ] },
   { tab: "Skyhook 2", g: "sk", date: "Dec 24, 2026", title: "Skyhook, rebuilt", items: [
     "Shooting is much easier. Hold to jump and raise your arm, then let go near the top. Dots show where the ball will go, and they turn yellow when the shot is on.",
     "New look: real players instead of robots, five courts (rooftop, beach, gym, snow and moon base), a new scoreboard and new sounds.",

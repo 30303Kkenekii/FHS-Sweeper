@@ -194,6 +194,21 @@ window.novaKit = function (gameTitle) {
     } catch (e) {}
   }
 
+  // for games that make their own sounds: synth(({ tone, air }) => { ... }). tone = a pitch that slides, air = a puff of filtered noise
+  let hiss = null;
+  function synth(play) {
+    if (load("msMuted", false)) return;
+    try {
+      ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+      const t = ctx.currentTime;
+      if (!hiss) { hiss = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate); const d = hiss.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+      play({
+        tone(f0, f1, len, vol, type = "sine", at = 0) { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = type; o.frequency.setValueAtTime(f0, t + at); o.frequency.exponentialRampToValueAtTime(f1, t + at + len); g.gain.setValueAtTime(vol, t + at); g.gain.exponentialRampToValueAtTime(.0008, t + at + len); o.connect(g).connect(ctx.destination); o.start(t + at); o.stop(t + at + len); },
+        air(f, q, len, vol, at = 0) { const n = ctx.createBufferSource(), b = ctx.createBiquadFilter(), g = ctx.createGain(); n.buffer = hiss; b.type = "bandpass"; b.frequency.value = f; b.Q.value = q; g.gain.setValueAtTime(.0008, t + at); g.gain.exponentialRampToValueAtTime(vol, t + at + len * .25); g.gain.exponentialRampToValueAtTime(.0008, t + at + len); n.connect(b).connect(g).connect(ctx.destination); n.start(t + at, Math.random() * .5); n.stop(t + at + len); },
+      });
+    } catch (e) {}
+  }
+
   // ===== presence: the Online list on the Nova page shows what you're doing =====
   // presence/<uid>/tabs/<one per open page> = { map: "bx" | "gp" | "sk", st: what you're doing, since }. Sweepverse writes the same shape.
   let tab = null, doing = { st: "h" };
@@ -277,6 +292,6 @@ window.novaKit = function (gameTitle) {
     status, player2,
     db, auth, TS, now, today, load, store, el, $, REDUCE, dark,
     user: () => user, uid: () => (user ? user.uid : ""), name: () => name, online: () => !!(db && user && !banned),
-    onUser, xp, level, iconOf, myIcon, toast, celebrate, beep,
+    onUser, xp, level, iconOf, myIcon, toast, celebrate, beep, synth,
   };
 };
