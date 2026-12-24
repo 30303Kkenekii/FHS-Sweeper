@@ -2,12 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="nova-build" content="a4d9edd09ab8">
+<meta name="nova-build" content="b834e8372087">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Quicksand · Nova</title>
 <meta name="description" content="Quicksand: falling blocks that crumble into sand, on Nova.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E⏳%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="nova.css?b=a4d9edd09ab8">
+<link rel="stylesheet" href="nova.css?b=b834e8372087">
 <style>
 @font-face{font-family:"Caprasimo";font-display:swap;src:url(fonts/caprasimo-latin-400-normal.woff2) format("woff2")}
 @font-face{font-family:"Figtree";font-weight:300 900;font-display:swap;src:url(fonts/figtree-latin-wght-normal.woff2) format("woff2")}
@@ -125,7 +125,7 @@ kbd{display:inline-block;min-width:26px;padding:2px 8px;text-align:center;font:7
     <div class="panel">
       <div id="t-lb"><div class="tabs lbs" id="lbs"><button data-v="pl">Ranked</button><button data-v="endless">Endless</button><button data-v="rush">Two minutes</button><button data-v="storm">Sandstorm</button></div><div id="lb" class="rows"></div></div>
       <div id="t-how" hidden>
-        <p><b>Blocks fall as one solid piece and turn to sand when they land.</b> The sand runs down every slope until it's flat enough to rest. When sand of one color touches both the left and the right wall, all of it that's connected disappears. Diagonals count.</p>
+        <p><b>Blocks fall as one solid piece and turn to sand when they land.</b> The sand spreads out until it's nearly flat. <b>Blocks with a stud in the middle are solid:</b> they never turn to sand, but they sink when the sand under them goes away, and they count as their color. When sand of one color touches both the left and the right wall, all of it that's connected disappears. Diagonals count.</p>
         <p>Fresh sand slides a little and then holds. Drop a block next to its own color and it joins up. Drop everything in the middle and you get a tower.</p>
         <p><b>Chains:</b> clear again with your very next block and it's worth more. Two colors in the same moment is a bonus too.</p>
         <h3>Matches</h3>
@@ -151,10 +151,10 @@ kbd{display:inline-block;min-width:26px;padding:2px 8px;text-align:center;font:7
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
-<script src="shared.js?b=a4d9edd09ab8"></script>
-<script src="nova.js?b=a4d9edd09ab8"></script>
-<script src="party.js?b=a4d9edd09ab8"></script>
-<script src="quicksand.js?b=a4d9edd09ab8"></script>
+<script src="shared.js?b=b834e8372087"></script>
+<script src="nova.js?b=b834e8372087"></script>
+<script src="party.js?b=b834e8372087"></script>
+<script src="quicksand.js?b=b834e8372087"></script>
 <script>
 (function () {
 "use strict";
@@ -201,12 +201,14 @@ const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
 const pixels = new Map(); // one table per sand set: color + shade * 8 -> a ready pixel
 function table(i) {
   if (pixels.has(i)) return pixels.get(i);
-  const t = new Uint32Array(32), cols = [...SANDS[i][1], "#8d8580"];
+  const t = new Uint32Array(64), cols = [...SANDS[i][1], "#8d8580"];
   cols.forEach((h, c) => [.76, .9, 1, 1.16].forEach((f, s) => { const [r, g, b] = hex(h).map(v => Math.min(255, Math.round(v * f))); t[c + 1 + s * 8] = 255 << 24 | b << 16 | g << 8 | r; }));
+  cols.forEach((h, c) => [.55, 1, .86, 1.32].forEach((f, s) => { const [r, g, b] = hex(h).map(v => Math.min(255, Math.round(v * f + (s === 3 ? 26 : 0)))); t[c + 33 + s * 8] = 255 << 24 | b << 16 | g << 8 | r; })); // solid blocks: crisp edges
   pixels.set(i, t); return t;
 }
-const bricks = new Map(); // one block of a piece as an 8 x 8 picture, grain for grain what crumble() leaves in the well
-function brick(sand, c, bx, by) { const key = [sand, c, bx, by].join(); let o = bricks.get(key); if (!o) { o = document.createElement("canvas"); o.width = o.height = B; const x = o.getContext("2d"), im = x.createImageData(B, B), px = new Uint32Array(im.data.buffer), T = table(sand); for (let i = 0; i < B * B; i++) px[i] = T[c | QS.shadeOf(i % B, i / B | 0, bx, by) << 3]; x.putImageData(im, 0, 0); bricks.set(key, o); } return o; }
+const bricks = new Map(); // one block of a piece while it falls: always one clean, solid block. The kind that never turns to sand (h) has a stud in the middle
+function brick(sand, c, h, px) { const key = [sand, c, h, px].join(); let o = bricks.get(key); if (o) return o; if (bricks.size > 120) bricks.clear(); o = document.createElement("canvas"); o.width = o.height = px; const x = o.getContext("2d"), col = [...SANDS[sand][1], "#8d8580"][c - 1], e = Math.max(1, Math.round(px / 8)), tone = f => `rgb(${hex(col).map(v => Math.min(255, Math.round(v * f))).join()})`;
+  x.fillStyle = col; x.fillRect(0, 0, px, px); x.fillStyle = tone(1.35); x.fillRect(0, 0, px, e); x.fillRect(0, 0, e, px); x.fillStyle = tone(.6); x.fillRect(0, px - e, px, e); x.fillRect(px - e, 0, e, px); if (h) { x.fillStyle = tone(.72); x.fillRect(e * 2, e * 2, px - e * 4, px - e * 4); x.fillStyle = tone(1.25); x.fillRect(e * 3, e * 3, px - e * 6, px - e * 6); } else { x.fillStyle = tone(1.1); x.fillRect(e * 2, e * 2, px - e * 4, px - e * 4); } bricks.set(key, o); return o; }
 const colOf = (sand, c) => (c === ASH ? "#8d8580" : SANDS[sand][1][c - 1]);
 
 // ===== screens =====
@@ -322,7 +324,7 @@ class Side {
     play.append(this.well); this.node.append(play);
   }
   size(s) { const z = Math.max(2, Math.round(s * Math.min(2, devicePixelRatio || 1))); this.k = z; if (this.cv.width !== W * z) { this.cv.width = W * z; this.cv.height = H * z; } this.cv.style.width = W * s + "px"; this.cv.style.height = H * s + "px"; }
-  mini(c, list, at) { const key = list.map(p => (p ? p.s * 10 + p.c : -1)).join(); if (c.key === key) return; c.key = key; c.clearRect(0, 0, 200, 300); list.forEach((p, i) => { if (!p) return; const q = SHAPES[p.s].t[0], x0 = Math.min(...q.map(a => a[0])), x1 = Math.max(...q.map(a => a[0])) + 1, y0 = Math.min(...q.map(a => a[1])), y1 = Math.max(...q.map(a => a[1])) + 1, z = i ? 17 : 22; for (const [x, y] of q) this.block(c, 56 + (x - (x0 + x1) / 2) * z, at[i] + (y - (y0 + y1) / 2) * z, z, p.c); }); }
+  mini(c, list, at) { const key = list.map(p => (p ? p.s * 10 + p.c + (p.h ? 100 : 0) : -1)).join(); if (c.key === key) return; c.key = key; c.clearRect(0, 0, 200, 300); list.forEach((p, i) => { if (!p) return; const q = SHAPES[p.s].t[0], x0 = Math.min(...q.map(a => a[0])), x1 = Math.max(...q.map(a => a[0])) + 1, y0 = Math.min(...q.map(a => a[1])), y1 = Math.max(...q.map(a => a[1])) + 1, z = i ? 17 : 22; for (const [x, y] of q) c.drawImage(brick(this.sand, p.c, p.h, z * 2), Math.round((56 + (x - (x0 + x1) / 2) * z) * 2) / 2, Math.round((at[i] + (y - (y0 + y1) / 2) * z) * 2) / 2, z, z); }); }
   block(c, x, y, z, col) { c.fillStyle = colOf(this.sand, col); c.fillRect(x, y, z, z); const b = Math.max(1, z / 8); c.fillStyle = "#ffffff4d"; c.fillRect(x, y, z, b); c.fillRect(x, y, b, z); c.fillStyle = "#0000003d"; c.fillRect(x, y + z - b, z, b); c.fillRect(x + z - b, y, b, z); }
   events() {
     const me = !this.bot, G = this.game;
@@ -330,7 +332,7 @@ class Side {
       if (e.k === "clear") {
         if (!CALM()) { const n = LQ() ? 24 : 70; for (let i = 0; i < n; i++) { const q = e.cells[Math.floor(Math.random() * e.cells.length)]; this.bits.push({ x: q % W, y: Math.floor(q / W), vx: (Math.random() - .5) * 1.6, vy: -Math.random() * 1.5 - .2, t: 30 + Math.random() * 30, wait: q % W / W * QS.FLASH * .7, c: e.c }); } this.shake = Math.min(7, 2 + e.chain); }
         const mid = e.cells[e.cells.length >> 1]; this.pops.push({ x: W / 2, y: Math.max(26, Math.min(H - 24, Math.floor(mid / W) - 6)), t: 70, a: "+" + fmt(this.goal ? Math.round(e.n * (1 + (e.chain - 1) * .2)) : e.pts), b: e.chain > 1 ? `Chain ×${e.chain}` : "" }); snd.clear(e.chain);
-      } else if (e.k === "land" || e.k === "slam") { if (me) snd.land(); if (e.k === "slam" && !CALM()) this.shake = Math.max(this.shake, 1.6); }
+      } else if (e.k === "color") { if (me) N.toast("A new color joins in"); } else if (e.k === "land" || e.k === "slam") { if (me) snd.land(); if (e.k === "slam" && !CALM()) this.shake = Math.max(this.shake, 1.6); }
       else if (e.k === "turn" || e.k === "move" || e.k === "hold") { if (me) snd[e.k](); }
       else if (e.k === "ash" || e.k === "storm") { snd[e.k](); if (!CALM()) this.shake = Math.max(this.shake, 3); }
       else if (e.k === "spill") { snd.spill(); this.pops.push({ x: W / 2, y: H * .45, t: 120, a: "Overflow!", b: `−${fmt(QS.SPILL)} grains` }); this.shake = CALM() ? 0 : 9; }
@@ -346,7 +348,7 @@ class Side {
   }
   draw() {
     const G = this.game, c = this.c, k = this.k, g = G ? G.g : this.view, px = this.px, T = table(this.sand); if (!k) return;
-    for (let i = 0; i < W * H; i++) { const v = g[i]; px[i] = v ? T[v & 31] : 0; }
+    for (let i = 0; i < W * H; i++) { const v = g[i]; px[i] = v ? T[v & 63] : 0; }
     if (G && G.flash) { const p = 1 - G.flash.n / QS.FLASH, f = p * 1.5 * W; for (const i of G.flash.cells) { const x = i % W; if (CALM()) px[i] = p > .5 ? 0x66ffffff : 0xffffffff; else if (x < f - W * .5) px[i] = 0; else if (x < f) px[i] = 0xffe0f6ff; } } // a white wave runs along the bridge and leaves nothing behind
     this.oc.putImageData(this.im, 0, 0);
     c.setTransform(1, 0, 0, 1, 0, 0); c.imageSmoothingEnabled = false; c.fillStyle = PAL.pit; c.fillRect(0, 0, this.cv.width, this.cv.height);
@@ -356,7 +358,7 @@ class Side {
     if (G && G.p && !G.over) {
       const p = G.p, q = SHAPES[p.s].t[p.r], gy = G.ghost(); c.strokeStyle = colOf(this.sand, p.c); c.lineWidth = Math.max(1, k * .7); c.globalAlpha = .75;
       if (gy > p.y + 4) for (const [x, y] of q) { const X = (p.x + x * B) * k, Y = (gy + y * B) * k, z = B * k, has = (a, b) => q.some(o => o[0] === x + a && o[1] === y + b); c.beginPath(); if (!has(0, -1)) { c.moveTo(X, Y); c.lineTo(X + z, Y); } if (!has(0, 1)) { c.moveTo(X, Y + z); c.lineTo(X + z, Y + z); } if (!has(-1, 0)) { c.moveTo(X, Y); c.lineTo(X, Y + z); } if (!has(1, 0)) { c.moveTo(X + z, Y); c.lineTo(X + z, Y + z); } c.stroke(); }
-      c.globalAlpha = 1; for (const [x, y] of q) c.drawImage(brick(this.sand, p.c, x, y), (p.x + x * B) * k, Math.round((p.y + p.f + y * B) * k), B * k, B * k); // made of the very grains it will turn into
+      c.globalAlpha = 1; for (const [x, y] of q) c.drawImage(brick(this.sand, p.c, p.h, Math.max(8, Math.round(B * k))), (p.x + x * B) * k, Math.round((p.y + p.f + y * B) * k), B * k, B * k);
     }
     const pend = G ? G.pend + Math.max(0, G.pour) : 0; if (pend > 0) { const h = Math.min(1, pend / 1800) * H; c.fillStyle = Math.floor(performance.now() / 160) % 2 && !CALM() ? "#f3ead9" : "#b0a69e"; c.fillRect(0, (H - h) * k, 2.2 * k, h * k); }
     for (let i = this.bits.length - 1; i >= 0; i--) { const b = this.bits[i]; if (b.wait-- > 0) continue; if (--b.t <= 0) { this.bits.splice(i, 1); continue; } b.x += b.vx; b.y += b.vy; b.vy += .06; c.globalAlpha = Math.min(1, b.t / 18); c.fillStyle = colOf(this.sand, b.c); c.fillRect(b.x * k, b.y * k, 1.5 * k, 1.5 * k); }
