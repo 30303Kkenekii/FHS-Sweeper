@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="nova-build" content="8c35c46989c3">
+<meta name="nova-build" content="ca1c0184b9fb">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <title>Sweepverse</title>
 <meta name="description" content="Nova: one account for every game, starting with Sweepverse, the giant Minesweeper board that everyone digs together.">
@@ -130,7 +130,10 @@ body[data-custom] #fill{background:var(--accent)}
 .page[hidden]{display:none}
 .page .wrap{max-width:520px;margin:0 auto;text-align:center}
 #people{text-align:left}
-#people .row{flex-wrap:wrap;padding:7px 4px;border-bottom:1px solid #8886}
+#people .row{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:6px 4px;border-bottom:1px solid #8886}
+#people .row>b{overflow-wrap:anywhere;font-size:15px}#people .row>span{font-size:13px;opacity:.85}#people .row>button{margin:0;padding:3px 9px;font-size:12px}
+.pp-acts{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:5px;padding:4px 0 6px}.pp-acts button{margin:0}
+.pp-find{display:flex;gap:6px;margin-bottom:8px}.pp-find input{flex:1;min-width:0;margin:0}.pp-find button{margin:0}
 [data-theme=dark] .page{background:#222}
 [data-theme=future] .page{background:#0f172a}
 body[data-custom] .page{background:var(--bg)}
@@ -1167,6 +1170,7 @@ body.lq #rush-glow{animation:none!important}
 </div></div>
 <div id="people-page" class="page" hidden><div class="wrap">
   <h2>👑 Players and admin</h2><p id="people-count"></p>
+  <div class="pp-find"><input id="people-q" type="search" placeholder="Find a player" aria-label="Find a player" autocomplete="off"><button id="people-on" aria-pressed="false">Online only</button></div>
   <div id="people"></div>
   <p><button id="words-btn" hidden>Edit blocked words</button> <button id="wipe-btn" hidden>Wipe ability map</button> <button id="next-btn" hidden>Complete map now</button> <button id="bugs-btn" hidden>🐞 Bug reports</button> <button id="cc-btn" hidden>🕵️ Cheat check</button> <button id="people-close">Back to game</button></p>
 </div></div>
@@ -1259,8 +1263,8 @@ body.lq #rush-glow{animation:none!important}
   <p><small>Squares: points equal to the number (min 1)<br>Open 25+ at once: +20 · 100+: +75<br>Correct flag: +5, x1.5 / x2 / x3 at a 5 / 10 / 25 streak<br>Every 10th flag: +25<br>Wrong flag −5 · Mine −25</small></p>
 </div></div>
 
-<script src="shared.js?b=8c35c46989c3"></script>
-<script src="lapse.js?b=8c35c46989c3"></script>
+<script src="shared.js?b=ca1c0184b9fb"></script>
+<script src="lapse.js?b=ca1c0184b9fb"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
@@ -4798,7 +4802,7 @@ async function tlOpen(board) {
     NOVA_SHARE.lapse({ title: "Timelapse: " + label, w: size, h: size, back: "#4a5270", grid: "#262b3a", cells: order, time: k => when[order[k]],
       color: i => val[i] === 2 ? "#a3202f" : val[i] === 3 ? FLAG_COLORS[colorOf(flagId[i])] : own[i] ? dugC[own[i]] : "#d5d8e2",
       who: i => own[i], flag: i => val[i] === 3, people: who.map((_, w) => w ? { color: tint[w] } : null),
-      name: async w => { let n = here && players[who[w]] && players[who[w]].name; if (!n) n = (await db.ref(`${path}/players/${who[w]}/name`).get()).val(); return n ? String(n).slice(0, 16) : "player"; },
+      name: async w => { let n = here && players[who[w]] && players[who[w]].name; if (!n) n = (await db.ref(`${path}/players/${who[w]}/name`).get()).val(); return nameOf(who[w], n ? String(n).slice(0, 16) : "player"); }, // the name they have now, not the one saved with this map
       glyph: i => val[i] === 3 ? 100 + flagId[i] : val[i] === 2 ? 99 : here ? count(i % size, Math.floor(i / size)) : 0, // numbers only for the board you're on: older ones had other mines
       sprite: (c, k, s) => { if (k >= 100) { cover(c, s); drawFlag(c, 0, 0, s, k - 100); } else if (k === 99) { c.fillStyle = "#111"; c.beginPath(); c.arc(s / 2, s / 2, s * .27, 0, 7); c.fill(); } else { c.fillStyle = NUMC[k]; c.font = `bold ${s * .72}px "Courier New",monospace`; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(k, s / 2, s / 2 + 1); } }, cover,
       legend: [["#a3202f", "Mines hit"]],
@@ -4884,7 +4888,7 @@ function remoteCast(id, c, f) { // a small ring, a few sparks and a name tag whe
   const [sx, sy] = cellScreen(f.x !== undefined ? Number(f.x) : c.x, f.x !== undefined ? Number(f.y) : c.y);
   if (!(sx > -80 && sx < innerWidth + 80 && sy > -80 && sy < innerHeight + 80)) return;
   const l = Math.max(1, Math.min(5, f.l | 0 || 1)), col = U ? U.col : SKIN_COL[l - 1], icon = U ? U.icons[Math.max(0, Math.min(2, l - 1))] : A.icons[l - 1];
-  const p = players[id] || {}, el = abEl("div", "rfx", `${icon} ${p.name || "player"}: ${def.name}`);
+  const p = players[id] || {}, el = abEl("div", "rfx", `${icon} ${nameOf(id, p.name || "player")}: ${def.name}`);
   el.style.setProperty("--c", col); el.style.left = sx + "px"; el.style.top = sy + "px";
   document.body.append(el); rfxN++;
   el.animate(REDUCE.matches ? [{ opacity: 0 }, { opacity: 1, offset: .15 }, { opacity: 0 }]
@@ -5884,16 +5888,29 @@ function showPeople() {
   const rows = [...all].filter(([id]) => !banned[id]).map(([id, p]) => ({ ...p, id })).sort((a, b) =>
     !!b.tab - !!a.tab || (b.last || 0) - (a.last || 0) || a.name.localeCompare(b.name));
   $("people-count").textContent = `${rows.filter(r => r.tab).length} online · ${rows.length} players`;
-  $("people").replaceChildren(...rows.map(p => {
+  const q = $("people-q").value.trim().toLowerCase(), only = $("people-on").classList.contains("on");
+  const list = rows.filter(p => (!only || p.tab) && (!q || p.name.toLowerCase().includes(q) || (names[p.id] || "").toLowerCase().includes(q)));
+  $("people").replaceChildren(...list.map(p => {
     const row = document.createElement("div"), name = document.createElement("b"), status = document.createElement("span");
     row.className = "row";
     name.textContent = (p.tab ? "🟢 " : "⚪ ") + nameOf(p.id, p.name);
+    if (names[p.id] && names[p.id] !== p.name) name.title = "Signed up as " + p.name;
     status.textContent = p.tab ? `${crewWhat(p.tab)} · ${ago(now - p.tab.since)}` : p.last ? `off for ${ago(now - p.last)}` : "offline";
     row.append(name, status);
-    if (isAdmin() && p.id !== myId) row.append(...adminButtons(p));
+    if (isAdmin() && p.id !== myId) {
+      const open = peopleOpen === p.id, more = document.createElement("button");
+      more.textContent = open ? "Close" : "Manage"; more.setAttribute("aria-expanded", open); more.setAttribute("aria-label", `${open ? "Close" : "Manage"} ${p.name}`);
+      more.onclick = () => { peopleOpen = open ? "" : p.id; showPeople(); };
+      row.append(more);
+      if (open) { const acts = document.createElement("div"); acts.className = "pp-acts"; acts.append(...adminButtons(p)); row.append(acts); }
+    }
     return row;
   }));
+  if (!list.length) $("people").textContent = "Nobody matches.";
 }
+var peopleOpen = ""; // whose buttons are open
+$("people-q").oninput = showPeople;
+$("people-on").onclick = () => { const on = $("people-on").classList.toggle("on"); $("people-on").setAttribute("aria-pressed", on); showPeople(); };
 setInterval(showPeople, 5000);
 // what someone is doing, from their presence tab (Sweepverse writes the map; Boxed In and Gridpaint write a short code, see nova.js)
 function crewWhat(t) {
@@ -7645,84 +7662,40 @@ addEventListener("keydown", e => { if (e.key === "Escape" && !$("prof").hidden) 
 // ===== news =====
 // To post an update: add an entry at the TOP of NEWS for each game that changed, and change NEWS_VERSION to today's date.
 // g: which game it's about (nova, sv, bx, gp or sk; left out = Sweepverse). A day with several games gets a tab for each one.
-const NEWS_VERSION = "2026-12-24-h";
+const NEWS_VERSION = "2026-12-24-i";
 // Every update gets a real name (never "New moves" or "Fixes"): one per day, shown on its tab. Add a line here with each new date.
 const DAY_NAMES = { "Dec 24, 2026": "Full Court", "Dec 22, 2026": "Nova Rising" };
 const NEWS = [
-  { tab: "Full Court", g: "sk", date: "Dec 24, 2026", title: "Bigger court, swinging players", items: [
-    "WOBBLIER: players are floppy now. They tip over in the air, land flat on their faces, bump each other over and rock back up.",
-    "Everything is slower and floatier, so you can see what's coming.",
-    "Scoring takes timing. The aiming dots are gone, and leaning bends your shot.",
-    "BLOCKS: jump at a shot with your arm up and swat it away. Steals are easier too, and the ball bounces off heads.",
-    "The court is a third wider and everyone on it is smaller, so there's room to actually play.",
-    "NEW CONTROLS: your players swing back and forth all the time. Press to jump the way they're leaning, hold to raise the arm, let go to shoot. Time your press and you decide where they go.",
-    "Jump while leaning back for a fadeaway. Tap to hop and keep the ball. Catch it in the air with your arm up and you can shoot right away.",
-    "Every basket is 1 point, from anywhere, and first to 5 wins. No more clock deciding it.",
-    "RAINBOW BALL: a new modifier. While it's out, every basket is worth 2.",
-    "Modifiers stack now. Two at once, sometimes three, and if you're lucky all four slots fill up. Chaos mode always gives you at least two.",
-    "Glue gloves (nobody can steal) replaces Money ball.",
-    "The last basket gets a close-up, then the winners celebrate on the court.",
-    "On phones the camera follows the ball.",
+  { tab: "Full Court", g: "sk", date: "Dec 24, 2026", title: "Skyhook, rebuilt", items: [
+    "Floppy players rock back and forth all the time. Press to jump the way they lean, hold to raise the arm, let go to shoot.",
+    "Scoring takes timing now. Jump at a shot with your arm up to BLOCK it, press next to the ball to STEAL, tap quickly for a PUMP FAKE, and lean back for a FADEAWAY.",
+    "Every basket is 1 point and first to 5 wins, except with the RAINBOW BALL: then it's 2.",
+    "23 modifiers, and up to four can stack. Pick your own for bots, same-computer games and private rooms.",
+    "A bigger court, five places to play, real players instead of robots, and a proper celebration when you win.",
+    "Playing on the same computer is easier to set up: two cards show who's playing and their keys, and Player 2 can log in right there to make it ranked.",
   ] },
-  { tab: "Full Court", g: "gp", date: "Dec 24, 2026", title: "Pictures of actual things", items: [
-    "Mural timelapses show the squares and a live graph of who painted the most so far.",
-    "BIGGER MURALS: the next ones are up to 40 squares wide, more than twice the wall. A mural that's already being painted stays as it is until it's finished.",
-    "50 big pictures to uncover, 24 of them brand new.",
-    "On phones the big ones get bigger squares and a Move button (two fingers work too), and the numbers stay on screen while you move around.",
-    "New murals are real pictures now: a whale, a T-Rex, an octopus, a castle and 22 more. The name stays secret until the last square.",
-    "35 new quick puzzles, and you see all of them (and their mirror images) before one repeats.",
-    "Finish any picture and it gets framed and hung on the wall.",
-    "If the current mural was already half painted it keeps its old shape until it's done. Otherwise it's a picture right away.",
+  { tab: "Full Court", g: "gp", date: "Dec 24, 2026", title: "Bigger, better murals", items: [
+    "Murals are real pictures now, up to 40 squares wide, and the name stays secret until the last square. 50 big ones to uncover and 35 new quick puzzles.",
+    "Gridpaint has its own look: a painted wall, paint that flows together and splashes, and finished pictures get framed.",
+    "Your squares can't get lost anymore if you refresh, and daily and quick puzzles save as you go.",
+    "Squares that are known to be right are locked.",
+    "TIMELAPSE: watch any mural being painted, with a live graph of who painted the most.",
+    "On phones, big murals get bigger squares and a Move button.",
   ] },
-  { tab: "Full Court", g: "bx", date: "Dec 24, 2026", title: "Gold stars", items: [
-    "Win and your boxes jump one by one, paper scraps fly, and your graded sheet gets up to three gold stars.",
+  { tab: "Full Court", g: "sv", date: "Dec 24, 2026", title: "Watch the map being dug", items: [
+    "TIMELAPSE (in the ☰ More menu): play back a map from the first square with real tiles, flag colors and a live graph of who dug the most. Zoom and drag to look around.",
+    "Zoomed all the way out, the map is clean, and the camera no longer jumps when you zoom while dragging.",
+    "Duels, dailies, Arcade boards and finished maps all get proper confetti.",
   ] },
-  { tab: "Full Court", g: "sv", date: "Dec 24, 2026", title: "Better timelapses, steadier camera", items: [
-    "TIMELAPSE: you see real tiles now, flags show up in their own colors, and a live graph next to the map shows who dug the most so far. Watch people pass each other as it plays.",
-    "Zoom into a timelapse with the wheel, two fingers or the + button, and drag to move around. Close up you see the numbers and everyone's actual flags.",
-    "Zoomed all the way out, the map is clean instead of covered in wavy lines.",
-    "Fixed the camera jumping when you zoom while dragging. The spot you grabbed stays under your mouse.",
-    "Duel wins come with a medal, and duels, dailies, Arcade boards and finished maps all get proper confetti.",
+  { tab: "Full Court", g: "bx", date: "Dec 24, 2026", title: "Boxed In, on paper", items: [
+    "Played in a notebook: hand-drawn lines, signed boxes, tally marks, and you can watch your opponent's pen.",
+    "Every match gets graded, with up to three gold stars.",
   ] },
-  { tab: "Full Court", g: "nova", date: "Dec 24, 2026", title: "The front page plays along", items: [
-    "Nova has its own look: night sky, sharp corners and a gold star. The Locker and Feedback pages match. Themes still recolor all of it, and Sweepverse keeps its old-computer windows.",
-    "Every game's card looks like its game and is always moving a little. Point at one and it keeps playing until you leave.",
-    "The star spins, and shrinks a little when you point at it.",
-    "Fixed the hard line across the page on Aurora, Lagoon and Jade.",
-  ] },
-  { tab: "New moves", g: "sk", date: "Dec 24, 2026", title: "Steals, fakes and fadeaways", items: [
-    "STEAL: press when you're right next to whoever has the ball. The reach is bigger and it works from the body too, not just the hand.",
-    "PUMP FAKE: tap the button quickly instead of holding it. You keep the ball, and nobody can steal it during the fake. Bots fall for it, and the better ones do it to you.",
-    "FADEAWAY: jump while your player leans away from the hoop and shoot over whoever is guarding you.",
-  ] },
-  { tab: "New moves", g: "gp", date: "Dec 24, 2026", title: "Fresh paint", items: [
-    "Gridpaint has its own look now. The front page is a real wall with the live mural on it, paint flows together and splashes, and every square in a stroke goes up a note.",
-    "Fixed: refreshing right after painting could lose your squares. They're now kept on your device until the server has them, and the mural tells you when everything is saved.",
-    "Daily and quick puzzles save as you go. Refresh or leave, and you carry on where you were (the clock keeps running).",
-    "Squares that are known to be right are locked, so you can't rub them out by accident.",
-  ] },
-  { tab: "New moves", g: "bx", date: "Dec 24, 2026", title: "Boxed In, on paper", items: [
-    "Boxed In is now played in a notebook: hand-drawn lines, boxes scribbled in and signed, tally marks for the score, and you can watch your opponent's pen draw each move.",
-    "Every match gets graded at the end.",
-  ] },
-  { tab: "Skyhook 2", g: "sk", date: "Dec 24, 2026", title: "Skyhook, rebuilt", items: [
-    "Shooting is much easier. Hold to jump and raise your arm, then let go near the top. Dots show where the ball will go, and they turn yellow when the shot is on.",
-    "New look: real players instead of robots, five courts (rooftop, beach, gym, snow and moon base), a new scoreboard and new sounds.",
-    "13 new modifiers, 22 in total: big heads, giants, double hop, trampoline floor, money ball, hot potato, magnet rims, lights out and more. Later in a match, two can hit at once.",
-    "Choose your modifiers for bots, same-computer games and private rooms: on, off, or chaos. For bots and same-computer games you can also pick exactly which ones turn up.",
-    "Fixed: when someone left a 2v2 game, the other screens could disagree about what happened next.",
-  ] },
-  { tab: "Timelapses", g: "sv", date: "Dec 24, 2026", title: "Watch the map being dug", items: [
-    "⏩ TIMELAPSE (in the ☰ More menu): play back the easy, medium, hard or daily map from the first square, colored by who dug what. You can also watch earlier easy, medium and daily maps.",
-    "Digs are recorded from today. Squares opened before that are gray, and their order is a guess.",
-  ] },
-  { tab: "Timelapses", g: "gp", date: "Dec 24, 2026", title: "Watch a mural being painted", items: [
-    "⏩ Timelapse button on the mural, and on every finished mural in the Gallery. Painting times are recorded from today.",
-    "Fixed: if two people painted the same square at the same moment, one of them could lose their last few squares.",
-  ] },
-  { tab: "Timelapses", g: "nova", date: "Dec 24, 2026", title: "News by game, and boxes you can see", items: [
-    "News now has a tab for each game that changed.",
-    "Fixed: with some themes (Aurora, Jade Dragon and others), boxes were missing their right and bottom sides, and your own row on a leaderboard was hard to read.",
+  { tab: "Full Court", g: "nova", date: "Dec 24, 2026", title: "Nova's own look", items: [
+    "Night sky, sharp corners and a gold star. Every game's card looks like its game and is always moving a little.",
+    "News is shorter: one box per game for each day.",
+    "Fixed missing box borders and a hard line across the page on some themes.",
+    "Everyone's current name shows everywhere now, timelapses included.",
   ] },
   { tab: "Skyhook", g: "sk", date: "Dec 22, 2026", title: "New game: Skyhook", items: [
     "🏀 One-button basketball. Press to hop the way they lean, hold to swing, let go to throw. First to 5.",
@@ -7914,14 +7887,17 @@ function renderNews() {
     b.onclick = () => { newsGame = g; renderNews(); }; by.append(b);
   }
   let i = 0;
-  const entries = games.filter(([g]) => !newsGame || g === newsGame).flatMap(([g, label]) => day.filter(n => newsG(n) === g).map(n => {
+  const entries = games.filter(([g]) => !newsGame || g === newsGame).map(([g, label]) => { // one box per game: everything that changed in it that day
+    const list = day.filter(n => newsG(n) === g), items = list.flatMap(n => n.items), few = items.length > 9 ? 7 : items.length;
     const d = document.createElement("div"), h = document.createElement("h3"), ul = document.createElement("ul"), small = document.createElement("small"), tag = document.createElement("span");
     d.className = "entry"; d.style.setProperty("--i", Math.min(i++, 3));
     tag.className = "ngame"; tag.textContent = label;
-    h.textContent = n.title + " "; small.textContent = n.date; h.append(small);
-    for (const text of n.items) { const li = document.createElement("li"); li.textContent = text; ul.append(li); }
-    d.append(tag, h, ul); return d;
-  }));
+    h.textContent = list[0].title + " "; small.textContent = list[0].date; h.append(small);
+    items.forEach((text, k) => { const li = document.createElement("li"); li.textContent = text; li.hidden = k >= few; ul.append(li); });
+    d.append(tag, h, ul);
+    if (few < items.length) { const b = document.createElement("button"); b.textContent = `Show ${items.length - few} more`; b.onclick = () => { for (const li of ul.children) li.hidden = false; b.remove(); }; d.append(b); }
+    return d;
+  });
   newsBox.replaceChildren(tabs, by, ...entries);
 }
 // the news lives on the Nova page (its News tab); the ✦ All games button gets a red dot until you've read it
@@ -8149,7 +8125,7 @@ async function fireMapCycle() {
 function mapOver(v) { // somebody opened the last square of a numbered map
   if (cycleLock) return;
   cycleLock = true; setAim(null);
-  overScreen(`🏆 ${mapLabel(MAP).toUpperCase()} COMPLETE!`, `${v.bn ? v.bn + " opened the last square. " : ""}You get coins and XP for how much of it you opened. Your lifetime stats stay.`,
+  overScreen(`🏆 ${mapLabel(MAP).toUpperCase()} COMPLETE!`, `${v.bn ? nameOf(v.by, v.bn) + " opened the last square. " : ""}You get coins and XP for how much of it you opened. Your lifetime stats stay.`,
     `Next: ${MAP === "easy" ? "Easy" : "Medium"} #${v.n}, a brand new board`, "NEW BOARD");
 }
 async function mcPay() { // a numbered map you played was completed since: pay coins and XP by your share of it
@@ -8180,7 +8156,7 @@ function cycleOver(v) { // somebody opened the last square: celebrate, then load
   cycleLock = true; setAim(null);
   try { localStorage.setItem("msCycle", JSON.stringify(v)); } catch (e) {}
   const size = abSizeFor(v.n);
-  overScreen("🏆 MAP COMPLETE!", `${v.bn ? v.bn + " opened the last square. " : ""}Everyone resets: abilities, embers and rebirths. You are paid Glory by how much of the map you opened, and Glory never resets.`,
+  overScreen("🏆 MAP COMPLETE!", `${v.bn ? nameOf(v.by, v.bn) + " opened the last square. " : ""}Everyone resets: abilities, embers and rebirths. You are paid Glory by how much of the map you opened, and Glory never resets.`,
     `Next: map ${v.n}, ${size} × ${size}`, "EVERYTHING RESETS");
 }
 async function rbCycleCheck() { // a map you played was completed since you last played: wipe, then pay by your share
@@ -8473,7 +8449,7 @@ async function duelEnter() {
   clearInterval(DU.timer); DU.timer = setInterval(duelTick, 200); duelTick();
 }
 const dScore = id => (players[id] && players[id].score) | 0;
-const dName = id => (players[id] && players[id].name) || (DU.names && DU.names[id]) || "Player";
+const dName = id => nameOf(id, (players[id] && players[id].name) || (DU.names && DU.names[id]) || "Player");
 const dTeam = id => DU.uids.indexOf(id) < 2 ? 0 : 1;
 const dTeamScore = t => DU.uids.filter(u => dTeam(u) === t).reduce((s, u) => s + dScore(u), 0);
 let dCountShown = -1, dListSig = "";

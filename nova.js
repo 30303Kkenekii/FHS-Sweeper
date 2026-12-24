@@ -1,4 +1,4 @@
-// Shared code for the Nova game pages (boxedin.html, gridpaint.html, skyhook.html): Firebase, the logged-in account,
+// Shared code for the Nova game pages (boxedin, gridpaint, skyhook, quicksand, fathom): Firebase, the logged-in account,
 // Nova Levels, the theme picked in Sweepverse, the top bar, toasts, sounds, the Nova-wide chat and
 // "what you're doing" for the Online list on the Nova page (presence). Needs shared.js loaded first.
 // Sweepverse (index.html) keeps its own copy of the Nova parts (NOVA_ICONS, novaNeed): change both together.
@@ -55,6 +55,9 @@ window.novaKit = function (gameTitle) {
 
   // ===== the account =====
   let user = null, name = "", banned = false, ready = false, NV = null, nvTimer = 0, nvPushT = 0;
+  // names/<uid> = the name an account shows now (renamed by the admin, or picked by the player). It always wins over a name saved earlier with a score.
+  let names = {}, badWords = [];
+  const nameOf = (uid, saved) => { const n = String((uid && names[uid]) || saved || "player").slice(0, 16); return NOVA_SHARE.isBad(n, badWords) ? "Player" : n; };
   const waiters = [];
   const need = l => 400 + 50 * Math.min(l - 1, 40);
   const info = xp => { let l = 1; xp = Math.max(0, xp || 0); while (xp >= need(l)) { xp -= need(l); l++; } return { lv: l, into: xp, need: need(l) }; };
@@ -106,6 +109,9 @@ window.novaKit = function (gameTitle) {
     if (u && db) {
       try { banned = !!(await db.ref("banned/" + u.uid).get()).val(); } catch (e) {}
       try { const n = (await db.ref("board2/players/" + u.uid + "/name").get()).val(); if (typeof n === "string" && n) name = n; } catch (e) {}
+      try { names = (await db.ref("names").get()).val() || {}; } catch (e) {}
+      if (typeof names[u.uid] === "string" && names[u.uid]) name = names[u.uid];
+      db.ref("names").on("value", s => { names = s.val() || {}; }, () => {});
     }
     await nvLoad(u ? u.uid : "");
     ready = true; chip();
@@ -132,6 +138,7 @@ window.novaKit = function (gameTitle) {
     try {
       if ((await d.ref("banned/" + u.uid).get()).val()) { await out(); throw new Error("That account can't play."); }
       const n = (await d.ref("board2/players/" + u.uid + "/name").get()).val(); if (typeof n === "string" && n) nm = n;
+      nm = nameOf(u.uid, nm);
     } catch (e) { if (/can't play/.test(e.message)) throw e; }
     const give = async n => { // their Nova XP goes to their own account
       const r = d.ref("acct/" + u.uid), v = (await r.get()).val() || { xp: 0, ic: 0 };
@@ -249,7 +256,7 @@ window.novaKit = function (gameTitle) {
       } catch (e) { console.error(e); }
     });
   }
-  const GAME = /boxed/i.test(gameTitle) ? "bx" : /skyhook/i.test(gameTitle) ? "sk" : "gp";
+  const GAME = { "Boxed In": "bx", Skyhook: "sk", Gridpaint: "gp", Quicksand: "qs", Fathom: "fa" }[gameTitle] || "gp";
   function status(st, extra = {}) { // st: a short code the Nova page turns into words (see crewWhat in index.html)
     const next = { st, ...extra };
     if (JSON.stringify(next) === JSON.stringify(doing)) return;
@@ -278,13 +285,13 @@ window.novaKit = function (gameTitle) {
   addEventListener("keydown", e => { if (e.key === "Escape" && chatBox.classList.contains("open")) chatOpen(false); });
   function chatStart() {
     talk.hidden = false;
-    db.ref("words").on("value", s => { words = Object.values(s.val() || {}).map(String); }, () => {});
+    db.ref("words").on("value", s => { words = badWords = Object.values(s.val() || {}).map(String); }, () => {});
     db.ref("mutes").on("value", s => { mutes = s.val() || {}; }, () => {});
     const room = db.ref("chat/global").limitToLast(50);
     room.on("child_added", snap => {
       const m = snap.val();
       if (!m || hidden().has(m.u)) return;
-      const bad = NOVA_SHARE.isBad, row = el("div"), who = el("b", "", (bad(m.n, words) ? "Player" : String(m.n)) + ": ");
+      const bad = NOVA_SHARE.isBad, row = el("div"), who = el("b", "", nameOf(m.u, m.n) + ": ");
       row.dataset.key = snap.key;
       row.append(who, bad(m.m, words) ? "(message removed)" : String(m.m));
       chatList.append(row);
@@ -310,10 +317,47 @@ window.novaKit = function (gameTitle) {
   chatSend.onclick = chatPost;
   chatIn.onkeydown = e => { if (e.key === "Enter") chatPost(); };
 
+  // ===== two people on one computer: the "who's playing" cards (Skyhook, Quicksand, Fathom) =====
+  // couch(box, { keys: [["W"], ["↑"]], touch, guest, on, onIn: async p => text under their name, note: p => line below, pick: signed in they can still play for fun, change })
+  // returns { p2: the signed-in person or null, ranked: true when this game counts, draw, err }
+  function couch(box, o) {
+    const C = { p2: null, fun: false, get ranked() { return !!C.p2 && !C.fun; }, draw, err: t => { err.textContent = t; } };
+    let open = false, sub = "";
+    const cards = el("div", "cp"), note = el("p", "cp-note"), err = el("p", "err"), modes = el("div", "tabs cp-pick");
+    err.setAttribute("aria-live", "polite"); box.replaceChildren(cards, modes, err, note);
+    const keysOf = i => { const k = el("div", "cp-keys"); for (const x of o.keys[i]) k.append(el("kbd", "", x)); if (matchMedia("(pointer:coarse)").matches && o.touch) k.append(el("small", "", o.touch[i])); return k; };
+    async function signIn(n, p, b) {
+      C.err(""); if (!db || !user || banned) return C.err("You need to be logged in first (on the Nova page).");
+      b.disabled = true; b.textContent = "Logging in…";
+      try { const p2 = await player2(n.value.trim(), p.value); sub = (await o.onIn(p2)) || ""; C.p2 = p2; C.fun = false; open = false; } catch (e) { C.err(e.message); }
+      p.value = ""; b.disabled = false; b.textContent = "Log in"; if (C.p2) draw();
+    }
+    function draw() {
+      const me = el("div", "cp-card"), two = el("div", "cp-card"), P = C.p2;
+      me.append(el("small", "", "Player 1"), el("b", "", name || "You"), keysOf(0), el("span", "cp-sub", "This is you"));
+      two.append(el("small", "", "Player 2"), el("b", "", P ? P.name : "Guest"), keysOf(1));
+      if (P) { const b = el("button", "", "Log out"); b.id = "p2-out"; b.onclick = () => { P.out(); C.p2 = null; draw(); }; two.append(el("span", "cp-sub", "✓ " + sub), b); }
+      else if (!open) { const b = el("button", "", o.guest); b.id = "p2-open"; b.disabled = !user; b.title = user ? "" : "Log in yourself first, on the Nova page"; b.onclick = () => { open = true; draw(); two.isConnected || box.querySelector("#p2-n").focus(); }; two.append(b); }
+      else {
+        const f = el("div", "cp-in"), n = el("input"), p = el("input"), go = el("button", "go", "Log in"), x = el("button", "", "Cancel");
+        n.id = "p2-n"; p.id = "p2-p"; go.id = "p2-go"; n.maxLength = 16; n.placeholder = "Their username"; p.placeholder = "Their password"; p.type = "password"; n.autocomplete = "off"; p.autocomplete = "new-password"; n.spellcheck = false; n.setAttribute("autocapitalize", "off");
+        n.setAttribute("aria-label", "Player 2 username"); p.setAttribute("aria-label", "Player 2 password");
+        go.onclick = () => signIn(n, p, go); x.onclick = () => { open = false; C.err(""); draw(); }; n.onkeydown = p.onkeydown = e => { if (e.key === "Enter") go.click(); };
+        f.append(n, p, go, x, el("small", "", "You stay logged in too. Their password isn't saved, and they're logged out when this page closes.")); two.append(f);
+      }
+      cards.replaceChildren(me, two);
+      modes.hidden = !P || !o.pick;
+      if (P && o.pick) modes.replaceChildren(...[[false, "Ranked"], [true, "Just for fun"]].map(([v, t]) => { const b = el("button", C.fun === v ? "on" : "", t); b.onclick = () => { C.fun = v; draw(); }; return b; }));
+      note.textContent = o.note(C); if (o.change) o.change(C);
+    }
+    addEventListener("pagehide", () => { if (C.p2) C.p2.out(); });
+    draw(); return C;
+  }
+
   if (document.body) mount(); else addEventListener("DOMContentLoaded", mount); // after everything it puts on the page exists
 
   return {
-    status, player2,
+    status, player2, nameOf, couch,
     db, auth, TS, now, today, load, store, el, $, REDUCE, dark,
     user: () => user, uid: () => (user ? user.uid : ""), name: () => name, online: () => !!(db && user && !banned),
     onUser, xp, level, iconOf, myIcon, toast, celebrate, fest: f => { fest = f; }, xpMark, xpBar, roll, ratingLine, beep, synth,

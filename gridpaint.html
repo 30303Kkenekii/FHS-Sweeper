@@ -2,12 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="nova-build" content="8c35c46989c3">
+<meta name="nova-build" content="ca1c0184b9fb">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Gridpaint · Nova</title>
 <meta name="description" content="Gridpaint: picture logic puzzles on Nova. Paint a giant mural together, race the daily picture, or solve quick ones.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🎨%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="nova.css?b=8c35c46989c3">
+<link rel="stylesheet" href="nova.css?b=ca1c0184b9fb">
 <style>
 @font-face{font-family:"Bagel Fat One";font-display:swap;src:url(fonts/bagel-fat-one-latin-400-normal.woff2) format("woff2")}
 @font-face{font-family:"Rubik";font-weight:600;font-display:swap;src:url(fonts/rubik-latin-600-normal.woff2) format("woff2")}
@@ -151,9 +151,9 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
-<script src="shared.js?b=8c35c46989c3"></script>
-<script src="lapse.js?b=8c35c46989c3"></script>
-<script src="nova.js?b=8c35c46989c3"></script>
+<script src="shared.js?b=ca1c0184b9fb"></script>
+<script src="lapse.js?b=ca1c0184b9fb"></script>
+<script src="nova.js?b=ca1c0184b9fb"></script>
 <script>
 (function () {
 "use strict";
@@ -728,7 +728,7 @@ async function lbDraw() {
     if (!list.length) { box.replaceChildren(head, el("p", "", "Nobody has finished today's picture yet.")); return; }
     box.replaceChildren(head, ...list.map(([id, p], i) => {
       const r = el("div", "row" + (id === N.uid() ? " me" : ""));
-      r.append(el("span", "", `${i + 1}.`), el("b", "", N.iconOf(p.ic) + p.n), el("span", "", fmt(p.ms)));
+      r.append(el("span", "", `${i + 1}.`), el("b", "", N.iconOf(p.ic) + N.nameOf(id, p.n)), el("span", "", fmt(p.ms)));
       return r;
     }));
   } catch (e) { box.replaceChildren(el("small", "", "Couldn't load the times.")); }
@@ -882,7 +882,7 @@ function muralFinished(d) {
   reveal();
   const mine = S.mp[P.n] || 0;
   if (mine >= 10 && !S.mx[P.n]) { S.mx[P.n] = 1; sSave(); N.xp(100, "Mural finished together"); }
-  $("p-sub").firstChild.textContent = `Finished together! The last square was painted by ${typeof d.bn === "string" ? d.bn : "someone"}.`;
+  $("p-sub").firstChild.textContent = `Finished together! The last square was painted by ${typeof d.bn === "string" ? N.nameOf(d.by, d.bn) : "someone"}.`;
   $("p-next").hidden = false; $("p-next").textContent = "Next mural"; $("p-next").onclick = () => { if (muralN === P.n) muralN = P.n + 1; startMural(); };
   P.name = nameOf(P.n); P.col = tintOf(P.n);
   hang(`Mural #${P.n} done!`, `Painted by everyone, together. ${mine ? `You did ${mine} square${mine === 1 ? "" : "s"}.` : ""}`, [["Next mural", $("p-next").onclick], ["Look at it"]]);
@@ -904,7 +904,7 @@ async function muralLapse(n) { // plays a mural back in the order it was painted
     const tally = ids.map(() => 0); for (const i of order) tally[own[i]]++;
     const people = ids.map(u => u ? {} : null); ids.map((_, k) => k).slice(1).sort((a, b) => tally[b] - tally[a]).forEach((k, i) => { people[k].color = NOVA_SHARE.hue(i); });
     NOVA_SHARE.lapse({ title: `Mural #${n}`, w: M, h: M, back: "#f4f1e8", grid: "#c9c2b0", start, cells: order, color: () => tint, time: k => T[order[k]],
-      who: i => own[i], people, verb: "painted", name: async k => ids[k] === N.uid() ? N.name() : (await N.db.ref(`board2/players/${ids[k]}/name`).get()).val() || "player",
+      who: i => own[i], people, verb: "painted", name: async k => ids[k] === N.uid() ? N.name() : N.nameOf(ids[k], (await N.db.ref(`board2/players/${ids[k]}/name`).get()).val()),
       note: timed.length === order.length ? "" : "Painting times have only been recorded since Dec 24, 2026. The order of older squares is a guess." });
   } catch (e) { console.error(e); N.toast("Couldn't load the timelapse.", "#ef4444"); }
   b.forEach(x => { x.disabled = false; });
