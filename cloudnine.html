@@ -2,13 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="nova-build" content="7b3f89bf9d13">
+<meta name="nova-build" content="0c264fa53b85">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Cloud Nine · Nova</title>
-<meta name="description" content="Cloud Nine: sudoku in the sky, on Nova. Daily puzzles, fog, and races.">
+<meta name="description" content="Cloud Nine: sudoku in the sky, on Nova. Daily puzzles, one board for up to four people, fog, and races.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🪁%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="nova.css?b=7b3f89bf9d13">
-<link rel="stylesheet" href="play.css?b=7b3f89bf9d13">
+<link rel="stylesheet" href="nova.css?b=0c264fa53b85">
+<link rel="stylesheet" href="play.css?b=0c264fa53b85">
 <style>
 @font-face{font-family:"DynaPuff";font-display:swap;src:url(fonts/dynapuff-latin-600-normal.woff2) format("woff2")}
 @font-face{font-family:"Lexend";font-weight:100 900;font-display:swap;src:url(fonts/lexend-latin-wght-normal.woff2) format("woff2")}
@@ -56,10 +56,19 @@ html{background:#8fc7f2}body{background:none;color:var(--text)}
 #stage.veil #board{visibility:hidden}#paused{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:12px;background:var(--panel);border-radius:26px;z-index:4;text-align:center}
 #hot{position:absolute;right:0;top:-14px;font:400 26px/1 var(--head);color:#fff;-webkit-text-stroke:7px var(--ink);paint-order:stroke fill;pointer-events:none;z-index:3}
 #rush{height:10px;border-radius:99px;background:#1d2b5c33;overflow:hidden;position:absolute;left:0;right:0;bottom:-20px}#rush i{display:block;height:100%;background:#ff5d4a;transform-origin:left}
+/* shared boards: every person has a color, for their numbers, their frame on the board and their kite's name */
+#board{position:relative}.c[data-o="0"],.mate[data-o="0"],.cur[data-o="0"],#tug i[data-o="0"]{--mine:#c7321f}.c[data-o="1"],.mate[data-o="1"],.cur[data-o="1"],#tug i[data-o="1"]{--mine:#1f62c9}.c[data-o="2"],.mate[data-o="2"],.cur[data-o="2"],#tug i[data-o="2"]{--mine:#0a7566}.c[data-o="3"],.mate[data-o="3"],.cur[data-o="3"],#tug i[data-o="3"]{--mine:#8f3a7e}
+.fight .c[data-o]:not([data-o=""]):not(.sel){background:color-mix(in srgb,var(--mine) 30%,#fff)}.fight .c.same[data-o]:not([data-o=""]):not(.sel){box-shadow:inset 0 0 0 3px #ffcf3d}
+.cur{position:absolute;left:0;top:0;z-index:3;border:3px solid var(--mine);border-radius:9px;box-sizing:border-box;pointer-events:none;transition:transform 160ms var(--ease-out),opacity 160ms ease}.cur b{position:absolute;left:-3px;bottom:calc(100% - 1px);background:var(--mine);color:#fff;font:600 11px/1 var(--body);padding:3px 5px;border-radius:5px 5px 5px 0;white-space:nowrap;max-width:110px;overflow:hidden;text-overflow:ellipsis}.cur.low b{bottom:auto;top:calc(100% - 1px);border-radius:0 5px 5px 5px}.cur.no{opacity:0}
+.ping{position:absolute;left:0;top:0;z-index:3;pointer-events:none;border:4px solid var(--col);border-radius:12px;box-sizing:border-box}.say{position:absolute;z-index:4;font-size:42px;line-height:1;pointer-events:none}
+.crew{background:var(--panel);border-radius:14px;padding:7px 12px;box-shadow:0 4px 0 #1d2b5c24}.mate{display:grid;grid-template-columns:14px 1fr auto;gap:9px;align-items:center;padding:5px 0;font-variant-numeric:tabular-nums}.mate i{width:14px;height:14px;border-radius:4px;background:var(--mine)}.mate b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mate span{font-weight:600}.mate.off{opacity:.5}
+.emo{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.emo button{background:var(--panel);font-size:20px;padding:4px;min-height:40px}#foes .code{background:#ffcf3d;color:#2b1d00;width:100%}
+#tug{position:absolute;left:0;right:0;bottom:-20px;height:12px;border-radius:99px;overflow:hidden;display:flex;gap:2px;background:#1d2b5c33}#tug i{background:var(--mine);flex:0 1 0;min-width:0}
+.modes>button.co{background:#1f62c9;color:#fff}.lv{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}.lv button{padding:10px 8px}.setup h3{margin-top:14px}
 .how li{margin:5px 0}.how ul{padding-left:20px;margin:0 0 12px}
-@media (max-width:860px){#stage:has(#rush:not([hidden])){margin-bottom:14px}#home{grid-template-columns:1fr}#game{grid-template-columns:1fr;gap:12px;justify-items:center}#info,#stage,#side{grid-column:1}#info{width:100%}#stage{--sz:min(calc(100vw - 30px),calc(100vh - 330px),620px)}#side{width:min(100%,620px)}#pad{grid-template-columns:repeat(var(--n),1fr);gap:4px}#pad button{min-height:54px;font-size:25px;border-radius:9px}#tools{grid-template-columns:repeat(5,1fr);gap:5px}#t-auto{grid-column:auto}#tools button{font-size:13px;padding:6px 4px}.foe{grid-template-columns:44px 1fr}.foe .mini{width:44px;height:44px}#foes.many{grid-template-columns:1fr 1fr}}
-@media (max-width:460px){.modes>button{font-size:20px;min-height:92px}.modes>button{min-height:122px}.modes>button:not(.wide) .pc{transform:scale(.8);transform-origin:100% 0}.modes>button.wide{font-size:26px}.modes>button.wide .pc{width:116px}#info b{font-size:17px}}
-@media (prefers-reduced-motion:reduce){.pf2{transition:opacity 200ms}.pf2.off{transform:none}.bx .pf{transition:none}}
+@media (max-width:860px){#stage:has(#rush:not([hidden])){margin-bottom:14px}#home{grid-template-columns:1fr}#game{grid-template-columns:1fr;gap:12px;justify-items:center}#info,#stage,#side{grid-column:1}#info{width:100%}#stage{--sz:min(calc(100vw - 30px),calc(100vh - 330px),620px)}#side{width:min(100%,620px)}#pad{grid-template-columns:repeat(var(--n),1fr);gap:4px}#pad button{min-height:54px;font-size:25px;border-radius:9px}#tools{gap:5px}#tools button{flex:1 1 60px;font-size:13px;padding:6px 4px}#stage:has(#tug:not([hidden])){margin-bottom:14px}#side{gap:7px}.crew{display:flex;flex-wrap:wrap;gap:0 14px;padding:4px 12px}.mate{padding:3px 0;font-size:14px}.emo{gap:5px}.emo button{min-height:36px}#foes .code{min-height:38px;padding:7px}.foe{grid-template-columns:44px 1fr}.foe .mini{width:44px;height:44px}#foes.many{grid-template-columns:1fr 1fr}}
+@media (max-width:460px){.modes>button{font-size:20px;min-height:92px}.modes>button{min-height:122px}.modes>button:not(.wide) .pc{transform:scale(.8);transform-origin:100% 0}.modes>button.wide{font-size:26px}.modes>button.wide .pc{width:116px}#info b{font-size:17px}#info{padding-left:12px;gap:7px}#info button{padding:8px 9px}.cur b{display:none}}
+@media (prefers-reduced-motion:reduce){.pf2{transition:opacity 200ms}.pf2.off{transform:none}.bx .pf,.cur{transition:none}}
 </style>
 </head>
 <body>
@@ -70,10 +79,16 @@ html{background:#8fc7f2}body{background:none;color:var(--text)}
     <div id="left">
       <div class="modes" id="modes">
         <button class="wide" data-m="daily"><canvas class="pc" data-k="sun"></canvas><span id="d-title">Today's sudoku</span><small id="d-sub"></small></button>
+        <button class="co" data-m="co"><canvas class="pc" data-k="co"></canvas>Together<small>Up to 4 people on one board</small></button>
+        <button data-m="fight"><canvas class="pc" data-k="fight"></canvas>Kite Fight<small>One board, most squares wins</small></button>
         <button data-m="classic"><canvas class="pc" data-k="nine"></canvas>Classic<small>Easy to Expert</small></button>
         <button data-m="fog"><canvas class="pc" data-k="fog"></canvas>Fog<small>Clouds cover the numbers</small></button>
         <button data-m="rush"><canvas class="pc" data-k="wind"></canvas>Tailwind<small>Small boards against the clock</small></button>
         <button data-m="race"><canvas class="pc" data-k="race"></canvas>Race<small>Two small boards, first one done wins</small></button>
+        <div class="panel setup" id="s-co" hidden><p>Everyone fills in the same sudoku. You start right away and people drop in whenever they like.</p><div class="lv" id="p-co"></div>
+          <div class="tabs"><button class="go" id="co-open">Start, anyone can join</button><button id="co-mine">Start, friends only</button></div><h3>Join a friend</h3><div class="fld"><input maxlength="4" placeholder="ABCD" aria-label="Room code" autocomplete="off" style="text-transform:uppercase;letter-spacing:4px"><button>Join</button></div><p class="err" aria-live="polite"></p></div>
+        <div class="panel setup" id="s-fight" hidden><p>Whoever writes a number first gets the square: 1 point. Finish a row, column or box for 3 more, and clouds roll over everyone else. A wrong number stops you for 3 seconds.</p><div class="lv" id="p-fight"></div>
+          <div class="tabs"><button data-b="1">Easy bot</button><button data-b="2">Normal bot</button><button data-b="3">Hard bot</button></div><h3>With friends (2 to 4)</h3><div class="tabs" style="margin-bottom:8px"><button class="go" id="fi-open">Room for anyone</button><button id="fi-mine">Friends only</button></div><div class="fld"><input maxlength="4" placeholder="ABCD" aria-label="Room code" autocomplete="off" style="text-transform:uppercase;letter-spacing:4px"><button>Join</button></div><p class="err" aria-live="polite"></p></div>
         <div class="panel setup" id="s-classic" hidden><div class="pick" id="p-classic"></div><label style="display:flex;gap:8px;align-items:center;margin-top:12px"><input type="checkbox" id="o-check" style="width:20px;height:20px"> Tell me right away when a number is wrong</label></div>
         <div class="panel setup" id="s-fog" hidden><p>You only see the numbers under a clear sky. Every right number blows the clouds away around it. You never have to guess.</p><div class="pick" id="p-fog"></div></div>
         <div class="panel setup" id="s-race" hidden>
@@ -92,9 +107,9 @@ html{background:#8fc7f2}body{background:none;color:var(--text)}
   <section id="wait" class="screen panel" hidden><h2>Finding someone to race</h2><p id="wait-t">0:00</p><button id="wait-cancel">Cancel</button></section>
   <section id="room" class="screen panel" hidden></section>
   <section id="game" class="screen" hidden>
-    <div id="info"><b id="g-title"></b><span id="g-miss"></span><span id="g-time"></span><button id="g-pause">Pause</button><button id="g-quit">Leave</button></div>
-    <div id="stage"><div id="board"></div><div id="hot" hidden></div><div id="rush" hidden><i></i></div><div id="count" hidden></div><div id="paused" hidden><h2>Paused</h2><button class="go" id="g-go">Keep going</button></div></div>
-    <div id="side"><div id="foes" hidden></div><div id="pad"></div><div id="tools"><button id="t-note" aria-pressed="false">Notes</button><button id="t-undo">Undo</button><button id="t-wipe">Erase</button><button id="t-hint">Hint</button><button id="t-auto">Fill notes</button></div><div id="tip" hidden></div></div>
+    <div id="info"><b id="g-title"></b><span id="g-miss"></span><span id="g-time"></span><button id="g-inv" hidden>Invite</button><button id="g-pause">Pause</button><button id="g-quit">Leave</button></div>
+    <div id="stage"><div id="board"></div><div id="hot" hidden></div><div id="rush" hidden><i></i></div><div id="tug" aria-hidden="true" hidden></div><div id="count" hidden></div><div id="paused" hidden><h2>Paused</h2><button class="go" id="g-go">Keep going</button></div></div>
+    <div id="side"><div id="foes" hidden></div><div id="pad"></div><div id="tools"><button id="t-note" aria-pressed="false">Notes</button><button id="t-undo">Undo</button><button id="t-wipe">Erase</button><button id="t-hint">Hint</button><button id="t-auto">Fill notes</button><button id="t-look" hidden>Look here</button></div><div id="tip" hidden></div></div>
   </section>
 </main>
 <div id="end" hidden><div class="panel" role="dialog" aria-labelledby="end-h" tabindex="-1" style="outline:0"><h2 id="end-h"></h2><p id="end-s"></p><p id="end-r"></p><p id="end-a"></p><div id="end-xp"></div><div class="tabs"><button id="end-again" class="go"></button><button id="end-home">Home</button></div></div></div>
@@ -102,12 +117,12 @@ html{background:#8fc7f2}body{background:none;color:var(--text)}
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
-<script src="shared.js?b=7b3f89bf9d13"></script>
-<script src="nova.js?b=7b3f89bf9d13"></script>
-<script src="party.js?b=7b3f89bf9d13"></script>
-<script src="race.js?b=7b3f89bf9d13"></script>
-<script src="kites.js?b=7b3f89bf9d13"></script>
-<script src="cloudnine.js?b=7b3f89bf9d13"></script>
+<script src="shared.js?b=0c264fa53b85"></script>
+<script src="nova.js?b=0c264fa53b85"></script>
+<script src="party.js?b=0c264fa53b85"></script>
+<script src="race.js?b=0c264fa53b85"></script>
+<script src="kites.js?b=0c264fa53b85"></script>
+<script src="cloudnine.js?b=0c264fa53b85"></script>
 <script>
 (function () {
 "use strict";
@@ -115,11 +130,15 @@ const N = novaKit("Cloud Nine"), { $, el, load, store } = N, KITES = NOVA_SHARE.
 for (const k of ["bg", "panel", "text", "edge", "shade", "accent", "hid", "open"]) document.documentElement.style.removeProperty("--" + k); // the sky is the look here, whatever your Nova theme is
 const LQ = () => load("msLQ", false), CALM = () => N.REDUCE.matches, LV = ["", "Easy", "Normal", "Hard"], LEVELS = ["", "Easy", "Medium", "Hard", "Expert"], COLS = ["#ff5d4a", "#2f7de0", "#12a08a", "#b0569e"];
 N.fest({ cols: ["#ff5d4a", "#ffcf3d", "#ffffff", "#2f7de0", "#8fd3ff"], kind: "strip" });
-let G = null, screen = "home", ERR = "o-err";
-const R = novaRace(N, { key: "c9", ver: C9.VER, max: 4, go: "Start the race", stats: { alt: 0, kite: 0, best: {}, n: {}, days: {}, check: true, rush: 0, bw: 0, fw: 0 },
-  seat: () => ({ k: R.S.kite | 0 }), begin: raceBegin, state: raceState, foe: raceFoe, hit: gust, over: raceOver, home: () => show(R.party.room ? "room" : "home"),
-  room: (r, why) => { if (!r) { if (why) N.toast(why); return show("home"); } if (screen !== "game" && $("end").hidden) { show("room"); R.party.draw($("room")); } },
-  wait: s => { if (s < 0) return show("home"); if (screen !== "wait") show("wait"); $("wait-t").textContent = R.clock(s * 1000); }, err: t => { if (screen !== "home") show("home"); setup("race"); $(ERR).textContent = t; } });
+let G = null, screen = "home", pend = null, carry = null; // pend: start the board as soon as the room is there (a seed, or true). carry: a solo puzzle that becomes a shared one
+const R = novaRace(N, { key: "c9", ver: C9.VER, max: 4, go: "Start", alone: set => set > 0 && set < 7, settings: roomSet, busy: () => screen === "game", stats: { alt: 0, kite: 0, best: {}, n: {}, days: {}, check: true, rush: 0, bw: 0, fw: 0, co: 0 },
+  seat: () => ({ k: R.S.kite | 0 }), begin: raceBegin, state: raceState, foe: raceFoe, hit: (n, from, t) => (n > 89 ? coSay(n - 90, from, t) : G && G.co && !G.fight ? coPing(n - 1, from, t) : gust(n, from, t)), joined: coJoined, over: raceOver, home: () => show(R.party.room ? "room" : "home"),
+  room: (r, why) => { if (!r) { if (why) N.toast(screen === "game" && G && !G.done ? "The host left. You can keep going." : why); if (screen === "game" && G && !G.done) return void (G.co && coBox()); return show("home"); }
+    if (pend !== null && R.party.host()) { const x = pend; pend = null; r.late = true; return R.party.start(x); }
+    if (!r.late) { r.late = true; if (r.v.go && (!R.m || R.m.done)) R.enter(r.v.go, r.v.s[r.seat]); }
+    sessionStorage.setItem("c9Room", r.code); if (screen === "game" && G && G.co && !G.done && !$("g-code-" + r.code)) coBox(); // they are already playing: sit down with them
+    if (screen !== "game" && $("end").hidden) { show("room"); R.party.draw($("room")); } },
+  wait: s => { if (s < 0) return show("home"); if (screen !== "wait") show("wait"); $("wait-t").textContent = R.clock(s * 1000); }, err: t => { pend = carry = null; if (screen === "game" && G && !G.done) return N.toast(t, "#ff5d4a"); if (screen !== "home") show("home"); if (!$("s-" + open) || !$("s-" + open).querySelector(".err")) setup("race"); $("s-" + open).querySelector(".err").textContent = t; } });
 const S = () => R.S;
 
 // ===== the sky =====
@@ -175,14 +194,16 @@ function icons() { // little pictures on the mode buttons
     if (e.dataset.k === "nine") for (let i = 0; i < 9; i++) { c.fillStyle = [0, 4, 5, 7].includes(i) ? "#2f7de0" : a; c.beginPath(); c.roundRect(w - 60 + i % 3 * 20, 2 + Math.floor(i / 3) * 20, 17, 17, 5); c.fill(); }
     if (e.dataset.k === "fog") { for (let i = 0; i < 9; i++) { c.fillStyle = "#2f7de0"; c.beginPath(); c.roundRect(w - 60 + i % 3 * 20, 2 + Math.floor(i / 3) * 20, 17, 17, 5); c.fill(); } cloud(c, w - 44, 46, 25, 3, "#dbeafb", b); cloud(c, w - 18, 26, 19, 1, "#dbeafb", b); }
     if (e.dataset.k === "wind") { c.lineWidth = 5; [["#ff5d4a", 14, 40], ["#ffcf3d", 30, 58], ["#2f7de0", 46, 46]].forEach(([col, y, l]) => { c.strokeStyle = col; c.beginPath(); c.moveTo(w - 66, y); c.lineTo(w - 66 + l - 8, y); c.arc(w - 66 + l - 8, y - 7, 7, Math.PI / 2, -2.4, true); c.stroke(); }); }
+    if (e.dataset.k === "co") for (let i = 0; i < 9; i++) { c.fillStyle = ["#ffcf3d", "#fff", "#ff8f7d", "#fff", "#ffcf3d", "#8fe3cf", "#8fe3cf", "#ff8f7d", "#fff"][i]; c.beginPath(); c.roundRect(w - 60 + i % 3 * 20, 2 + Math.floor(i / 3) * 20, 17, 17, 5); c.fill(); }
+    if (e.dataset.k === "fight") { c.strokeStyle = "#1d2b5c66"; c.lineWidth = 1.5; c.beginPath(); c.moveTo(w - 58, 16); c.lineTo(w - 6, 62); c.moveTo(w - 12, 18); c.lineTo(w - 62, 62); c.stroke(); kite(c, w - 58, 18, 14, -.35, 4, 1); kite(c, w - 13, 18, 14, .35, 5, 1); }
     if (e.dataset.k === "race") { kite(c, w - 46, 32, 14, -.1, 0, 1); kite(c, w - 16, 20, 14, .2, 1, 1); } });
 }
-let open = ""; function setup(m) { open = m; for (const k of ["classic", "fog", "race"]) $("s-" + k).hidden = k !== m; $("modes").querySelectorAll("[data-m]").forEach(b => b.classList.toggle("sel", b.dataset.m === m)); }
+let open = ""; function setup(m) { open = m; document.querySelectorAll(".setup .err").forEach(e => { e.textContent = ""; }); for (const k of ["co", "fight", "classic", "fog", "race"]) $("s-" + k).hidden = k !== m; $("modes").querySelectorAll("[data-m]").forEach(b => b.classList.toggle("sel", b.dataset.m === m)); }
 $("modes").querySelectorAll("[data-m]").forEach(b => { b.onclick = () => { const m = b.dataset.m; if (m === "daily") return startDaily(); if (m === "rush") return startRush(); setup(open === m ? "" : m); }; });
 $("o-check").onchange = e => { S().check = e.target.checked; R.save(); };
 let lbNow = "day"; function lbDraw(v = lbNow) {
   lbNow = v; $("lbs").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.v === v)); const box = $("lb"), show = { day: () => R.table(box, "d/" + N.today(), { by: "ms", low: true, show: x => R.clock(x.ms), empty: "Nobody has finished today's sudoku yet." }), pl: () => R.table(box, "pl", { by: "r", show: x => `${R.tierOf(x.r)[1]} ${Math.round(x.r)}` }), rush: () => R.table(box, "b/rush", { by: "s", show: x => fmt(x.s) }), alt: () => R.table(box, "b/alt", { by: "s", show: x => fmt(x.s) + " m" }) }[v]; if (show) return show();
-  box.innerHTML = `<div class="how"><p style="margin-top:10px">Every row, every column and every cloud holds each number once.</p><ul><li><b>Daily:</b> the same puzzle for everyone. It gets harder through the week, and Sunday is foggy. A wrong number costs 20 seconds.</li><li><b>Fog:</b> clouds hide most of the board. Right numbers clear the sky around them.</li><li><b>Tailwind:</b> small boards, one after the other. Right numbers win you time, fast ones build a streak.</li><li><b>Race:</b> two 6×6 boards. A finished row, column or box sends clouds to the others. A wrong number stops you for 2 seconds.</li></ul><p>Everything you solve lifts your kite, and new kites wait higher up. Pick one in the Locker.</p><p><kbd>1</kbd>–<kbd>9</kbd> write · <kbd>N</kbd> notes, or hold <kbd>Shift</kbd> · <kbd>⌫</kbd> erase · <kbd>Z</kbd> undo · <kbd>H</kbd> hint</p></div>`;
+  box.innerHTML = `<div class="how"><p style="margin-top:10px">Every row, every column and every cloud holds each number once.</p><ul><li><b>Daily:</b> the same puzzle for everyone. It gets harder through the week, and Sunday is foggy. A wrong number costs 20 seconds.</li><li><b>Fog:</b> clouds hide most of the board. Right numbers clear the sky around them.</li><li><b>Tailwind:</b> small boards, one after the other. Right numbers win you time, fast ones build a streak.</li><li><b>Together:</b> up to 4 people on one board. Everyone sees the same numbers and notes, in everyone's own color. Friends can join while you play. Press Invite in a puzzle of your own to get help with it.</li><li><b>Kite Fight:</b> one board, everyone for themselves. First right number gets the square.</li><li><b>Race:</b> two 6×6 boards. A finished row, column or box sends clouds to the others. A wrong number stops you for 2 seconds.</li></ul><p>Everything you solve lifts your kite, and new kites wait higher up. Pick one in the Locker.</p><p><kbd>1</kbd>–<kbd>9</kbd> write · <kbd>N</kbd> notes, or hold <kbd>Shift</kbd> · <kbd>⌫</kbd> erase · <kbd>Z</kbd> undo · <kbd>H</kbd> hint · <kbd>L</kbd> look here (Together)</p></div>`;
 }
 $("lbs").querySelectorAll("button").forEach(b => { b.onclick = () => lbDraw(b.dataset.v); });
 function show(s) {
@@ -200,6 +221,7 @@ function build() {
   const q = scallop(Z.bw, Z.bh); B.replaceChildren(...Z.units.slice(2 * n).map(u => {
     const b = el("div", "bx"), s = svg("svg", { viewBox: `0 0 ${q.W} ${q.H}`, preserveAspectRatio: "none" }); s.append(svg("path", { d: q.d, class: "sh", transform: "translate(0 10)" }), svg("path", { d: q.d, class: "pf" })); b.append(s); b.style.gridTemplateColumns = `repeat(${Z.bw},1fr)`; b.style.gridTemplateRows = `repeat(${Z.bh},1fr)`;
     for (const i of u) { const c = el("button", "c"); c.onclick = () => pick(i); c.oncontextmenu = e => e.preventDefault(); cells[i] = c; b.append(c); if (g.open && !g.open[i]) c.append((c.cloud = puffy())); } boxes.push(b); return b; }));
+  if (g.co) coCurs();
   $("pad").replaceChildren(...(pads = Array.from({ length: n }, (_, d) => { const b = el("button", "", d + 1); b.append(el("small")); b.onclick = () => type(d + 1); return b; }))); draw();
 }
 const seen = i => !G.open || G.open[i] || G.v[i], fixed = i => G.puz[i] && seen(i) && (!G.open || G.open[i]), wrongAt = i => G.v[i] && G.v[i] !== G.sol[i];
@@ -210,11 +232,12 @@ function draw() {
     const c = cells[i], v = seen(i) ? g.v[i] : 0, bad = v && !fixed(i) && ((g.check && wrongAt(i)) || clash.has(i)), nt = !v && g.nt[i] ? g.nt[i] : 0;
     const cls = "c" + (fixed(i) ? " given" : "") + (g.open && !g.open[i] ? " fog" : "") + (i === at ? " sel" : bad ? " bad" : g.tip && g.tip.at === i ? " tip" : g.tip && g.tip.why.includes(i) ? " why" : v && v === look ? " same" : peers.has(i) ? " peer" : ""); if (c.className !== cls) c.className = cls;
     const sig = v + "|" + nt + "|" + (nt && look); if (c.sig !== sig) { c.sig = sig; const keep = c.cloud && c.cloud.isConnected ? c.cloud : null; c.textContent = v || ""; if (nt) { const b = el("span", "nt"); for (let k = 1; k <= g.n; k++) b.append(el("i", k === look && nt & (1 << k) ? "hi" : "", nt & (1 << k) ? k : "")); b.querySelectorAll("i").forEach(e => { e.style.fontStyle = "normal"; }); c.append(b); } if (keep) c.append(keep); }
+    if (g.co) { const o = g.who[i] >= 0 && !fixed(i) ? String(g.who[i]) : ""; if (c.dataset.o !== o) c.dataset.o = o; }
     c.setAttribute("aria-label", `Row ${Math.floor(i / g.n) + 1} column ${i % g.n + 1}: ${v || (g.open && !g.open[i] ? "cloud" : "empty")}`);
   }
   boxes.forEach((b, k) => b.classList.toggle("done", Z.units[2 * g.n + k].every(i => g.v[i] === g.sol[i] && seen(i))));
   pads.forEach((b, k) => { const left = g.n - g.v.filter((v, i) => v === k + 1 && seen(i)).length; b.lastChild.textContent = left > 0 ? left + " left" : "done"; b.classList.toggle("full", left <= 0); b.classList.toggle("on", look === k + 1); });
-  $("t-note").classList.toggle("on", !!g.pen); $("t-note").setAttribute("aria-pressed", !!g.pen); $("g-miss").textContent = g.miss && g.check ? `${g.miss} wrong` : "";
+  $("t-note").classList.toggle("on", !!g.pen); $("t-note").setAttribute("aria-pressed", !!g.pen); $("g-miss").textContent = g.miss && g.check ? `${g.miss} wrong` : ""; if (g.co && g.m && g.sent !== g.at) { g.sent = g.at; g.m.post(); }
 }
 function pick(i) { const g = G; if (!g || g.done || g.stop) return; g.at = i; if (g.v[i] && seen(i)) g.dig = 0; draw(); }
 const pop = (i, late = 0, big = 1.18) => { if (!CALM()) cells[i].animate([{ transform: "none" }, { transform: `scale(${big})`, offset: .35 }, { transform: "none" }], { duration: 260, delay: late, easing: "cubic-bezier(.23,1,.32,1)" }); };
@@ -224,6 +247,7 @@ function hold2(ms) { G.stop = performance.now() + ms; $("stage").style.opacity =
 function type(d, note = G && G.pen) {
   const g = G; if (!g || g.done || g.stop || g.paused || performance.now() < g.t0) return; const i = g.at; g.tip = null; tip();
   if (i < 0 || (g.v[i] && seen(i))) { if (i < 0 || fixed(i) || (g.v[i] === g.sol[i] && (g.check || g.fast)) || note) { g.dig = g.dig === d ? 0 : d; if (i >= 0) g.at = -1; return draw(); } }
+  if (g.co) return coType(i, d, note);
   if (note) { g.undo.push([i, g.v[i], g.nt.slice()]); g.nt[i] ^= 1 << d; draw(); return keep(); }
   if (g.v[i] === d && seen(i)) return wipe();
   const right = g.sol[i] === d, now = Date.now();
@@ -240,33 +264,33 @@ function type(d, note = G && G.pen) {
 const dist = (a, b) => Math.abs(a % G.n - b % G.n) + Math.abs(Math.floor(a / G.n) - Math.floor(b / G.n));
 const shake = i => { if (!CALM()) cells[i].animate([{ transform: "translateX(-5px)" }, { transform: "translateX(5px)" }, { transform: "translateX(-3px)" }, { transform: "none" }], { duration: 220 }); };
 function uncover(i) { const g = G; let n = 0; for (const j of C9.near(g.n, i)) if (!g.open[j]) { g.open[j] = 1; if (g.puz[j]) g.v[j] = g.puz[j]; n++; const s = cells[j].cloud; if (s) { cells[j].cloud = null; s.classList.add("off"); setTimeout(() => s.remove(), 260); } } if (n) snd.clear(); }
-function wipe() { const g = G; if (!g || g.done || g.fast) return; const i = g.at; if (i < 0 || fixed(i) || (g.open && g.v[i]) || !(g.v[i] || g.nt[i])) return; if (g.check && g.v[i] && g.v[i] === g.sol[i]) return; g.undo.push([i, g.v[i], g.nt.slice()]); g.v[i] = 0; g.nt[i] = 0; draw(); keep(); }
-function undo() { const g = G; if (!g || g.done || g.fast) return; const u = g.undo.pop(); if (!u) return; const [i, v, nt] = u; if (!(g.open && g.v[i])) g.v[i] = v; g.nt = nt; g.at = i; draw(); keep(); }
-function autoNotes() { const g = G; if (!g || g.done) return; g.undo.push([g.at < 0 ? 0 : g.at, g.at < 0 ? g.v[0] : g.v[g.at], g.nt.slice()]); const m = C9.marks(C9.SHAPE[g.n], g.v.map((v, i) => (seen(i) ? v : 0))); g.nt = g.v.map((v, i) => (v && seen(i) ? 0 : m[i])); draw(); keep(); }
+function wipe() { const g = G; if (!g || g.done || g.fast) return; const i = g.at; if (g.co) { if (i >= 0 && !g.v[i] && g.nt[i]) { if (g.fight) { g.nt[i] = 0; draw(); } else coSend(i, 100); } return; } if (i < 0 || fixed(i) || (g.open && g.v[i]) || !(g.v[i] || g.nt[i])) return; if (g.check && g.v[i] && g.v[i] === g.sol[i]) return; g.undo.push([i, g.v[i], g.nt.slice()]); g.v[i] = 0; g.nt[i] = 0; draw(); keep(); }
+function undo() { const g = G; if (!g || g.done || g.fast || g.co) return; const u = g.undo.pop(); if (!u) return; const [i, v, nt] = u; if (!(g.open && g.v[i])) g.v[i] = v; g.nt = nt; g.at = i; draw(); keep(); }
+function autoNotes() { const g = G; if (!g || g.done) return; if (g.co && !g.fight) return coSend(0, 1000); g.undo.push([g.at < 0 ? 0 : g.at, g.at < 0 ? g.v[0] : g.v[g.at], g.nt.slice()]); const m = C9.marks(C9.SHAPE[g.n], g.v.map((v, i) => (seen(i) ? v : 0))); g.nt = g.v.map((v, i) => (v && seen(i) ? 0 : m[i])); draw(); keep(); }
 function help() { // a hint says where to look first; press again to have it written
-  const g = G; if (!g || g.done || g.fast) return; if (g.mode === "daily") return N.toast("No hints in the daily. You can do it.");
+  const g = G; if (!g || g.done || g.fast || g.fight) return; if (g.mode === "daily") return N.toast("No hints in the daily. You can do it.");
   if (g.tip && g.tip.at >= 0) { const t = g.tip; g.at = t.at; g.tip = null; tip(); g.pen = 0; return type(t.d); }
   const bad = g.v.findIndex((v, i) => v && !fixed(i) && wrongAt(i)); if (bad >= 0) { g.at = bad; draw(); return N.toast("This number is wrong. Fix it first.", "#ff5d4a"); }
   const h = C9.hint(g.n, g.v.map((v, i) => (seen(i) ? v : 0))); if (!h) return; g.hints++; g.at = -1; g.tip = { at: h.at, d: h.d, why: (h.first || h).why, say: (h.first || h).say + (h.first ? ` Follow that and the green cell can only be ${h.d}.` : ""), name: h.name }; tip(); draw();
 }
 function tip() { const t = G && G.tip, b = $("tip"); b.hidden = !t; if (!t) return; const go = el("button", "go", `Write the ${t.d}`); go.onclick = help; b.replaceChildren(el("b", "", t.name), el("span", "", t.say), go); }
-function climb() { const g = G, s = progress(); A.want = g.night ? .1 + s * .9 : A.want; A.upTo = s * 1.7; if (g.mine) g.mine.ty = .78 - s * .58; }
+function climb() { const g = G, s = progress(); if (g.co) return coClimb(s); A.want = g.night ? .1 + s * .9 : A.want; A.upTo = s * 1.7; if (g.mine) g.mine.ty = .78 - s * .58; }
 function progress() { const g = G; if (g.mode === "rush") return Math.min(1, g.score / 3000); let got = 0, all = 0; if (g.boards) { g.boards.forEach((b, k) => { const n = b.puz.filter(v => !v).length; all += n; if (k < g.bi) got += n; }); } else all = g.puz.filter((v, i) => !v).length; got += g.puz.reduce((s, v, i) => s + (!v && g.v[i] === g.sol[i] ? 1 : 0), 0); return got / all; }
 $("t-note").onclick = () => { if (G) { G.pen = !G.pen; draw(); } }; $("t-undo").onclick = undo; $("t-wipe").onclick = wipe; $("t-hint").onclick = help; $("t-auto").onclick = autoNotes;
 addEventListener("keydown", e => {
   const g = G; if (!g || g.done || screen !== "game" || e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return; const k = e.key, d = /^(Digit|Numpad)([1-9])$/.exec(e.code);
   if (d && +d[2] <= g.n) { e.preventDefault(); return type(+d[2], g.pen !== e.shiftKey); } const mv = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1], a: [-1, 0], d: [1, 0], w: [0, -1], s: [0, 1] }[k];
   if (mv) { e.preventDefault(); const i = g.at < 0 ? 0 : g.at, x = (i % g.n + mv[0] + g.n) % g.n, y = (Math.floor(i / g.n) + mv[1] + g.n) % g.n; if (document.activeElement && document.activeElement.classList.contains("c")) document.activeElement.blur(); return pick(y * g.n + x); }
-  if (k === "Backspace" || k === "Delete" || k === "0") { e.preventDefault(); wipe(); } else if (k === "n" || k === "N") $("t-note").click(); else if (k === "z" || k === "Z") undo(); else if (k === "h" || k === "H") help(); else if ((k === "p" || k === "P" || k === "Escape") && !$("g-pause").hidden) $("g-pause").click();
+  if (k === "Backspace" || k === "Delete" || k === "0") { e.preventDefault(); wipe(); } else if (k === "n" || k === "N") $("t-note").click(); else if (k === "z" || k === "Z") undo(); else if (k === "h" || k === "H") help(); else if ((k === "l" || k === "L") && !$("t-look").hidden) $("t-look").click(); else if ((k === "p" || k === "P" || k === "Escape") && !$("g-pause").hidden) $("g-pause").click();
 });
 
 // ===== starting and keeping games =====
 const runKey = g => `c9Run_${g.mode}${g.mode === "daily" ? "" : g.level}_${N.uid()}`;
-function keep() { const g = G; if (!g || g.done || g.fast) { if (g && g.m) store("c9Race", { id: g.m.id, bi: g.bi, v: g.v, miss: g.miss }); return; } store(runKey(g), { seed: g.seed, day: g.day, v: g.v, nt: g.nt, open: g.open, el: g.el, miss: g.miss, hints: g.hints, p: g.pen20, at: g.began }); }
+function keep() { const g = G; if (g && g.co) return; if (!g || g.done || g.fast) { if (g && g.m) store("c9Race", { id: g.m.id, bi: g.bi, v: g.v, miss: g.miss }); return; } store(runKey(g), { seed: g.seed, day: g.day, v: g.v, nt: g.nt, open: g.open, el: g.el, miss: g.miss, hints: g.hints, p: g.pen20, at: g.began }); }
 function begin(o, kites) {
   N.xpMark(); G = { n: 9, v: o.puz.slice(), nt: Array(o.puz.length).fill(0), at: -1, dig: 0, pen: 0, undo: [], miss: 0, hints: 0, el: 0, pen20: 0, hot: 0, hotAt: 0, t0: 0, check: true, night: true, began: Date.now(), done: false, ...o }; const g = G;
   if (g.open) g.v = g.v.map((v, i) => (g.open[i] ? v : 0));
-  show("game"); $("end").hidden = true; $("count").hidden = true; $("paused").hidden = true; $("stage").classList.remove("veil"); $("stage").style.opacity = ""; $("g-title").textContent = g.title; $("rush").hidden = g.mode !== "rush"; $("foes").hidden = !g.kind; for (const k of ["undo", "wipe", "hint"]) $("t-" + k).hidden = !!g.fast; $("t-hint").hidden = !!g.fast || g.mode === "daily"; $("g-pause").hidden = !!g.fast || g.mode === "daily"; heat(); tip();
+  show("game"); $("end").hidden = true; $("count").hidden = true; $("paused").hidden = true; $("stage").classList.remove("veil"); $("stage").style.opacity = ""; $("g-title").textContent = g.title; $("rush").hidden = g.mode !== "rush"; $("foes").hidden = !g.kind; for (const k of ["undo", "wipe", "hint"]) $("t-" + k).hidden = !!g.fast; $("t-hint").hidden = !!g.fast || g.mode === "daily"; $("g-pause").hidden = !!g.fast || g.mode === "daily" || !!g.co; $("g-inv").hidden = g.mode !== "classic" && g.mode !== "fog"; $("t-look").hidden = $("tug").hidden = true; $("game").classList.toggle("fight", !!g.fight); heat(); tip();
   g.mine = flyer(kiteOk(S().kite | 0), { tx: innerWidth < 1000 ? .9 : .09, bx: .02, s: innerWidth < 1000 ? 22 : 44, ty: .78 }); A.kites = [g.mine, ...(kites || [])]; A.want = .1; A.upTo = 0; A.land = 1; build(); climb();
 }
 const seedOf = t => { let h = 2166136261; for (const c of t) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 1; }, luck = () => Math.floor(Math.random() * 2147483647);
@@ -301,15 +325,15 @@ function card(g, head, sub, line, up, more, wait) {
 }
 $("end-again").onclick = () => { const g = G; $("end").hidden = true; G = null; if (g && g.m && g.m.kind === "friends") { R.m = null; if (R.party.room) { show("room"); return R.party.draw($("room")); } return show("home"); } again(); };
 $("end-home").onclick = () => { $("end").hidden = true; G = null; R.stop(); R.party.leave(); show("home"); lbDraw(); };
-$("g-quit").onclick = () => { const g = G; if (!g) return; if (g.done) return $("end").hidden ? null : $("end-home").click(); if (g.m) { if (confirm(g.m.kind === "ranked" ? "Give up this race? It counts as a loss." : "Leave this race?")) { g.m.quit(); if (g.m.kind === "friends") { R.party.leave(); G = null; show("home"); } } return; } if (g.mode === "rush" && g.score) return rushOver(); keep(); NOVA_SHARE.hold(false); G = null; show("home"); };
+$("g-quit").onclick = () => { const g = G; if (!g) return; if (g.done) return $("end").hidden ? null : $("end-home").click(); if (g.co && g.m) { if (!confirm(g.m.others.length ? "Leave this board? The others can keep going." : "Leave this board?")) return; coRun(false); g.m.quit(); R.party.leave(); NOVA_SHARE.hold(false); G = null; return show("home"); } if (g.m) { if (confirm(g.m.kind === "ranked" ? "Give up this race? It counts as a loss." : "Leave this race?")) { g.m.quit(); if (g.m.kind === "friends") { R.party.leave(); G = null; show("home"); } } return; } if (g.mode === "rush" && g.score) return rushOver(); keep(); NOVA_SHARE.hold(false); G = null; show("home"); };
 $("g-pause").onclick = () => { const g = G; if (!g || g.done) return; g.paused = !g.paused; $("paused").hidden = !g.paused; $("stage").classList.toggle("veil", g.paused); if (g.paused) $("g-go").focus(); }; $("g-go").onclick = () => $("g-pause").click();
 document.addEventListener("visibilitychange", () => { if (document.hidden && G && !G.done && !$("g-pause").hidden && !G.paused) $("g-pause").click(); });
 let was = 0; function tick() { // runs with the sky, for the clocks
   const now = performance.now(), dt = Math.min(1000, now - was); was = now; const g = G; if (!g || g.done || screen !== "game") return;
-  if (g.kind) { const w = g.t0 - now; $("count").hidden = w <= 0; $("stage").classList.toggle("veil", w > 0); if (w > 0) $("count").textContent = Math.min(3, Math.ceil(w / 1000)); $("g-time").textContent = R.clock(Math.max(0, -w)); if (g.bot && w <= 0) botGo(-w); return; }
+  if (g.kind) { const w = g.t0 - now; $("count").hidden = w <= 0; $("stage").classList.toggle("veil", w > 0); if (w > 0) $("count").textContent = Math.min(3, Math.ceil(w / 1000)); $("g-time").textContent = R.clock(Math.max(0, -w)); if (g.bot && w <= 0) (g.co ? coBot : botGo)(-w); if (g.co && Math.floor(now / 1000) !== g.sec) { g.sec = Math.floor(now / 1000); coCrew(); } return; }
   if (g.paused) return; if (g.mode === "rush") return rushTick(dt); g.el += dt; $("g-time").textContent = R.clock(g.mode === "daily" ? Date.now() - g.began + g.pen20 * 1000 : g.el); if (Math.floor(g.el / 5000) !== g.kept) { g.kept = Math.floor(g.el / 5000); if (g.mode !== "daily") keep(); }
 }
-function heat() { const g = G, h = $("hot"); h.hidden = !(g && g.hot > 2); if (!h.hidden) { h.textContent = `${g.hot} in a row`; if (!CALM()) h.animate([{ transform: "scale(1.2) rotate(-3deg)" }, { transform: "none" }], { duration: 200, easing: "cubic-bezier(.23,1,.32,1)" }); } }
+function heat() { const g = G, h = $("hot"); h.hidden = !(g && g.hot > 2); if (!h.hidden) { h.textContent = g.co ? `Relay ×${g.hot}` : `${g.hot} in a row`; if (!CALM()) h.animate([{ transform: "scale(1.2) rotate(-3deg)" }, { transform: "none" }], { duration: 200, easing: "cubic-bezier(.23,1,.32,1)" }); } }
 
 // ===== Tailwind: small boards against the clock =====
 const rushBoard = (seed, k) => (k < 3 ? C9.make(seed + k * 31, 1, 4) : C9.make(seed + k * 31, Math.min(4, 1 + Math.floor((k - 3) / 2)), 6));
@@ -326,7 +350,7 @@ function rushOver() {
 }
 
 // ===== races =====
-function raceState() { const g = G; if (!g || !g.boards) return { g: "0", p: 0 }; return { g: g.bi + g.v.map((v, i) => (v ? 1 : 0)).join(""), p: progress() * 100 }; }
+function raceState() { const g = G; if (g && g.co) return { g: g.at < 0 ? "-" : String(g.at), p: progress() * 100 }; if (!g || !g.boards) return { g: "0", p: 0 }; return { g: g.bi + g.v.map((v, i) => (v ? 1 : 0)).join(""), p: progress() * 100 }; }
 function foeBox(f) { const b = el("div", "foe"), m = el("div", "mini"), n = el("b", "", f.name), bar = el("div", "nv-bar"), i = el("i"); b.style.setProperty("--col", f.col); for (let k = 0; k < 36; k++) m.append(el("i")); bar.append(i); b.append(m, n, bar); f.el = b; f.bar = i; f.mini = m; i.style.transform = "scaleX(0)"; return b; }
 function raceGo(o, foes) {
   const boards = C9.race(o.seed); begin({ ...boards[0], boards, bi: 0, mode: "race", fast: true, level: 0, title: `Board 1 of ${boards.length}`, ...o }, foes.map((f, k) => (f.fly = flyer(f.k, { tx: innerWidth < 1000 ? .1 + k * .2 : .91 - k * .05, bx: .98, s: innerWidth < 1000 ? 20 : 42 - foes.length * 4, ty: .78, name: innerWidth < 1000 ? "" : f.name }))));
@@ -340,17 +364,134 @@ function raceEnd(won, line, sub) {
   const g = G; if (!g || g.done) return; g.done = true; NOVA_SHARE.hold(false); const s = S(), t = R.clock(Math.max(0, performance.now() - g.t0)); if (g.kind === "bot") { if (won) s.bw++; R.xp(won ? [0, 15, 30, 50][g.bot] : 10, won ? "Bot beaten" : "Good race"); } if (g.kind === "friends") { if (won) s.fw++; R.xp(won ? 40 : 20, "Race with friends"); }
   const up = lift(won ? 100 : 30); if (won) { wave(); N.beep("win"); N.celebrate("YOU WIN!", "#ffcf3d"); } else N.beep("lose"); card(g, won ? "You win" : "You lost", sub || (won ? `Both boards in ${t}` : `You had ${Math.round(progress() * 100)}% done`), line, up, g.kind === "ranked" ? "Find another" : g.kind === "friends" ? "Back to the room" : "Race again", won ? 1900 : 700);
 }
+async function backIn(m) { // after a reload: back into the room this match came from, if it's still there
+  const code = sessionStorage.getItem("c9Room"); if (m.kind !== "friends" || R.party.room || !code) return; try { if ((await N.db.ref(`c9/r/${code}/go`).get()).val() === m.id && !R.party.room && R.m === m) R.party.join(code); } catch (e) {}
+}
 function raceBegin(m) {
+  backIn(m);
+  if (CO[m.o]) return coBegin(m);
   const old = load("c9Race", null); again = m.kind === "ranked" ? () => { R.m = null; R.party.find(); } : null; N.status("m", { w: m.others[0] ? m.others[0].name : "" });
   raceGo({ kind: m.kind, m, seed: m.seed, t0: performance.now() + m.t0 - N.now() }, m.others.map(s => ({ name: s.name, k: s.k, col: COLS[s.i], i: s.i })));
   if (old && old.id === m.id) { const g = G, b = g.boards[old.bi] || g.boards[0]; g.bi = old.bi | 0; Object.assign(g, { puz: b.puz, sol: b.sol, v: b.puz.map((v, i) => v || (old.v[i] === b.sol[i] ? old.v[i] : 0)), miss: old.miss | 0 }); $("g-title").textContent = `Board ${g.bi + 1} of ${g.boards.length}`; build(); climb(); if (progress() >= 1) raceDone(); else full(); }
 }
-function raceFoe(i, v) { const f = G && G.foes && G.foes.find(q => q.i === i); if (f) foeAt(f, Math.max(0, Math.min(100, Number(v.p) || 0)), v.g); }
-function raceOver(m, w, why, line) { const won = w === m.i, who = m.seats[w]; raceEnd(won, line, why === "resign" ? (won ? "They gave up." : "You gave up.") : why === "left" ? (won ? "They left the race." : "You lost the connection.") : why === "noshow" ? "They never showed up." : won ? "" : `${who ? who.name : "Someone"} finished first. You had ${Math.round(progress() * 100)}% done.`); }
+function raceFoe(i, v) { if (G && G.co) return coCur(i, /^\d+$/.test(v.g) ? Math.min(80, +v.g) : -1); const f = G && G.foes && G.foes.find(q => q.i === i); if (f) foeAt(f, Math.max(0, Math.min(100, Number(v.p) || 0)), v.g); }
+function raceOver(m, w, why, line) { if (G && G.co) return coOver(); const won = w === m.i, who = m.seats[w]; raceEnd(won, line, why === "resign" ? (won ? "They gave up." : "You gave up.") : why === "left" ? (won ? "They left the race." : "You lost the connection.") : why === "noshow" ? "They never showed up." : won ? "" : `${who ? who.name : "Someone"} finished first. You had ${Math.round(progress() * 100)}% done.`); }
 function gust(n, from, t) { // someone finished a line: clouds roll over your board for a few seconds
-  const g = G; if (!g || g.done || !g.boards || (t && N.now() - t > 6000)) return; const free = cells.filter(c => !c.cloud).sort(() => Math.random() - .5).slice(0, Math.max(1, Math.min(3, n)) * 5); snd.gust();
+  const g = G; if (!g || g.done || !(g.boards || g.fight) || (t && N.now() - t > 6000)) return; const free = cells.filter(c => !c.cloud).sort(() => Math.random() - .5).slice(0, Math.max(1, Math.min(3, n)) * 5); snd.gust();
   free.forEach((c, k) => setTimeout(() => { if (!c.isConnected || c.cloud) return; const s = puffy(); s.classList.add("off"); c.append((c.cloud = s)); requestAnimationFrame(() => requestAnimationFrame(() => s.classList.remove("off"))); setTimeout(() => { s.classList.add("off"); if (c.cloud === s) c.cloud = null; setTimeout(() => s.remove(), 260); }, 5000); }, k * 45));
 }
+
+// ===== shared boards: Together (up to 4 people on one sudoku) and Kite Fight (one board, whoever is first gets the square) =====
+// The setting o of a room: 0 race, 1 to 6 together, 11 to 13 kite fight. Everything that happens is a list of events, c9/m/<id>/ev/<push> = { s seat, i square, d, t }:
+// d 1-9 a number (right or wrong), 100 + notes (bit 0 = the 1), 1000 fill in all notes. Every screen plays the same list in the same order, so every screen ends up with the same board
+const CO = { 1: ["Easy", 1], 2: ["Medium", 2], 3: ["Hard", 3], 4: ["Expert", 4], 5: ["Light fog", 1, 1], 6: ["Thick fog", 2, 1], 11: ["Easy", 1], 12: ["Medium", 2], 13: ["Hard", 3] }, EMO = ["👍", "😮", "🤔", "🎉"], POINT = 3;
+function roomSet(v, set) {
+  const box = el("div"), row = (list, on, f) => { const r = el("div", "tabs"); r.style.justifyContent = "center"; r.style.marginBottom = "8px"; for (const [k, t] of list) { const b = el("button", on(k) ? "on" : "", t); b.disabled = !set; b.onclick = () => f(k); r.append(b); } return r; }, kind = v > 10 ? 11 : v ? 1 : 0;
+  box.append(row([[0, "Race"], [1, "Together"], [11, "Kite Fight"]], k => k === kind, k => set(k))); if (kind) box.append(row(Object.keys(CO).map(Number).filter(k => k > 10 === kind > 10).map(k => [k, CO[k][0]]), k => k === v, k => set(k))); return box;
+}
+function coGo(o, foes) {
+  const [name, lv, fog] = CO[o.set], p = fog ? C9.fog(o.seed, lv) : C9.make(o.seed, lv), fight = o.set > 10, small = innerWidth < 1000;
+  begin({ ...p, mode: "co", co: true, fight, level: lv, title: (fight ? "Kite Fight, " : "Together, ") + name.toLowerCase(), who: Array(81).fill(-1), got: [0, 0, 0, 0], bad: [0, 0, 0, 0], pts: [0, 0, 0, 0], evs: {}, cur: {}, relay: 0, foes: [], ...o });
+  const g = G; g.open0 = p.open ? p.open.slice() : null; g.crew = [{ i: g.me, name: N.name(), k: S().kite | 0 }]; $("t-undo").hidden = true; $("t-hint").hidden = fight; $("t-look").hidden = fight || !g.m; $("tug").hidden = !fight; foes.forEach(coSit); coBox(); coClimb(0); NOVA_SHARE.hold(true); return g;
+}
+function coSit(s) { const g = G, k = g.crew.length - 1, small = innerWidth < 1000; g.crew.push({ ...s, fly: flyer(kiteOk2(s.k), { tx: small ? .12 + k * .2 : .91 - k * .06, bx: .98, s: small ? 20 : 38, ty: .78, name: small ? "" : s.name }) }); A.kites = [g.mine, ...g.crew.map(c => c.fly).filter(Boolean)]; }
+const kiteOk2 = k => (KITES[k] ? k : 0), byKey = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
+function coBegin(m) {
+  again = null; m.pace = 220; N.status("t", { w: m.others[0] ? m.others[0].name : "" }); const g = coGo({ kind: m.kind, m, me: m.i, seed: m.seed, set: m.o, t0: performance.now() + (m.o > 10 ? m.t0 : m.t) - N.now() }, m.others.map(s => ({ i: s.i, name: s.name, k: s.k })));
+  m.on("ev", "child_added", q => coAdd(g, q.key, q.val())); m.on("ev", "child_removed", q => { delete g.evs[q.key]; if (g.ready) coReplay(); }); // the server said no
+  m.at.child("ev").once("value").then(() => {
+    if (G !== g) return; const c = carry; carry = null;
+    if (c && c.seed === g.seed && c.set === g.set) { const add = {}, put = (i, d) => { add[m.at.child("ev").push().key] = { s: g.me, i, d, t: N.TS() }; }; g.sol.forEach((d, i) => { if (!g.puz[i] ? c.v[i] === d : g.open0 && !g.open0[i] && C9.near(9, i).every(j => c.open[j])) put(i, d); }); c.nt.forEach((n, i) => { if (n && !c.v[i]) put(i, 100 + (n >> 1)); }); if (Object.keys(add).length) m.at.child("ev").update(add).catch(e => console.error(e)); }
+    g.ready = true; coReplay();
+  }).catch(e => { console.error(e); N.toast("Couldn't load the board.", "#ff5d4a"); });
+}
+function coAdd(g, key, e) {
+  if (G !== g || g.done || !e || !(e.i >= 0 && e.i < 81) || !(e.s >= 0 && e.s < 4)) return; g.evs[key] = e; if (!g.ready) return; if (g.end && key < g.end) return coReplay(); // it belongs earlier in the list
+  g.end = key; coShow(coApply(g, e));
+}
+function coReplay() {
+  const g = G, keys = Object.keys(g.evs).sort(byKey); g.open = g.open0 ? g.open0.slice() : null; g.v = g.puz.map((v, i) => (!g.open || g.open[i] ? v : 0)); if (!g.fight) g.nt = Array(81).fill(0); g.who.fill(-1); for (const k of ["got", "bad", "pts"]) g[k] = [0, 0, 0, 0]; g.hot = g.relay = 0; g.prev = null;
+  for (const k of keys) coApply(g, g.evs[k]); g.end = keys[keys.length - 1] || ""; build(); heat(); coClimb(progress()); coCrew(); coFull();
+}
+function coApply(g, e) { // one event, no drawing. Says what happened
+  const Z = C9.SHAPE[9], { s, i, d } = e, r = { s, i, d, lines: [], clear: [] };
+  if (d >= 1000) { if (!g.fight) { const m = C9.marks(Z, g.v.map((v, k) => (seen(k) ? v : 0))); g.nt = g.v.map((v, k) => (v && seen(k) ? 0 : m[k])); } return r; }
+  const clear = () => { if (g.open) for (const j of C9.near(9, i)) if (!g.open[j]) { g.open[j] = 1; if (g.puz[j]) g.v[j] = g.puz[j]; r.clear.push(j); } };
+  if (g.v[i] && seen(i)) { r.late = true; if (g.puz[i] === d) clear(); return r; } if (d >= 100) { if (!g.fight) g.nt[i] = (d - 100) << 1; return r; }
+  if (g.sol[i] !== d) { g.bad[s]++; g.miss = g.bad.reduce((a, b) => a + b); r.wrong = true; return r; }
+  g.v[i] = d; g.nt[i] = 0; g.who[i] = s; if (!g.puz[i]) { g.got[s]++; g.pts[s]++; } for (const j of Z.peers[i]) g.nt[j] &= ~(1 << d);
+  clear();
+  r.lines = Z.of[i].filter(u => Z.units[u].every(j => g.v[j] === g.sol[j] && seen(j))); g.pts[s] += r.lines.length * POINT;
+  if (!g.fight) { const p = g.prev; g.hot = p && p.s !== s && e.t - p.t < 12000 ? Math.max(1, g.hot) + 1 : 1; g.relay = Math.max(g.relay, g.hot); g.prev = { s, t: e.t }; } return r;
+}
+function coShow(r) {
+  const g = G, mine = r.s === g.me, Z = C9.SHAPE[9], { i } = r;
+  if (r.wrong) { shake(i); if (mine) { snd.bad(); if (g.fight) { N.toast("Wrong number. Headwind for 3 seconds.", "#ff5d4a"); hold2(3000); } } draw(); return coCrew(); }
+  for (const j of r.clear) { const s = cells[j].cloud; if (s) { cells[j].cloud = null; s.classList.add("off"); setTimeout(() => s.remove(), 260); } } if (r.clear.length) snd.clear();
+  if (r.late || r.d >= 100) return draw(); // someone was faster, or only notes changed
+  if (g.tip && g.tip.at === i) { g.tip = null; tip(); } if (mine) snd.put(r.d); pop(i);
+  for (const u of r.lines) Z.units[u].slice().sort((a, b) => dist(a, i) - dist(b, i)).forEach((j, k) => j !== i && pop(j, 40 + k * 28, 1.12)); if (r.lines.length) snd.row(r.lines.length);
+  if (g.fight && r.lines.length) { if (mine) { if (g.m) g.m.send(r.lines.length); else g.next += 1500 * r.lines.length; N.toast(`+${r.lines.length * POINT} points, and clouds for the others`, "#ffcf3d"); } else if (g.bot) gust(r.lines.length, 1); }
+  heat(); coClimb(progress()); draw(); coCrew(); coFull();
+}
+function coType(i, d, note) { const g = G; if (note) { const n = g.nt[i] ^ (1 << d); if (!g.fight) return coSend(i, 100 + (n >> 1)); g.nt[i] = n; return draw(); } coSend(i, d); }
+function coSend(i, d) { const g = G; if (!g.ready) return; const e = { s: g.me, i, d, t: N.now() }; if (g.m) g.m.at.child("ev").push({ ...e, t: N.TS() }).catch(() => {}); else coAdd(g, String(g.k = (g.k || 1e6) + 1), e); }
+function coFull() { const g = G; if (g.done || g.v.some((v, i) => v !== g.sol[i] || !seen(i))) return; clearTimeout(g.fin); g.fin = setTimeout(() => { if (G === g && !g.v.some((v, i) => v !== g.sol[i])) coOver(); }, 700); } // a moment for a number that was typed at the same time to land in its place
+
+// who's here: names, squares, frames on the board, kites
+function coBox() {
+  const g = G, box = $("foes"), kids = [(g.list = el("div", "crew"))]; box.classList.remove("many"); if (g.m && !g.fight) { const r = R.party.room, b = el("button", "code", r ? `Invite: ${r.code}` : "Invite a friend"); b.id = r ? "g-code-" + r.code : "g-code"; b.title = r ? "Copies a link to this board" : ""; b.onclick = () => (R.party.room ? R.party.link() : R.party.make(false, g.set, g.m.id)); kids.push(b); }
+  if (g.m) { const e = el("div", "emo"); EMO.forEach((t, k) => { const b = el("button", "", t); b.setAttribute("aria-label", ["Nice", "Wow", "Hmm", "Party"][k]); b.onclick = () => coCall(90 + k); e.append(b); }); kids.push(e); } box.replaceChildren(...kids); coCrew();
+}
+function coCrew() {
+  const g = G; if (!g || !g.list) return; g.list.replaceChildren(...g.crew.map(c => { const away = g.m && c.i !== g.me && g.m.gone(c.i), r = el("div", "mate" + (away ? " off" : "")); r.dataset.o = c.i; r.append(el("i"), el("b", "", c.i === g.me ? "You" : c.name), el("span", "", g.fight ? g.pts[c.i] : g.got[c.i])); if (away) { r.title = "Not here right now"; coCur(c.i, -1); } return r; }));
+  if (g.fight) $("tug").replaceChildren(...g.crew.map(c => { const i = el("i"); i.dataset.o = c.i; i.style.flexGrow = g.pts[c.i] || .001; return i; }));
+}
+function coClimb(s) { const g = G, all = Math.max(1, g.pts.reduce((a, b) => a + b)); A.want = .1 + s * .9; A.upTo = s * 1.7; for (const c of g.crew || []) { const f = c.fly || g.mine; f.ty = .78 - .58 * (g.fight ? s * Math.min(1, g.pts[c.i] / all * g.crew.length * .7) : s); } }
+function coJoined(m, s) { const g = G; if (!g || !g.co || g.done) return; coSit(s); coBox(); coClimb(progress()); N.beep("score"); N.toast(`${s.name} is here to help`, COLS[s.i]); N.status("t", { w: s.name }); }
+const spot = i => { const c = cells[i], b = c.parentElement; return [b.offsetLeft + c.offsetLeft, b.offsetTop + c.offsetTop, c.offsetWidth, c.offsetHeight]; };
+function coCur(s, i) {
+  const g = G; let e = g.curs && g.curs[s]; g.cur[s] = i; if (!e || !e.isConnected) { const c = g.crew.find(c => c.i === s); if (!c) return; e = el("div", "cur no"); e.dataset.o = s; e.append(el("b", "", c.name)); (g.curs = g.curs || {})[s] = e; $("board").append(e); }
+  e.classList.toggle("no", i < 0); if (i < 0) return; const [x, y, w, h] = spot(i); e.classList.toggle("low", i < 9); e.style.width = w + 6 + "px"; e.style.height = h + 6 + "px"; e.style.transform = `translate(${x - 3}px,${y - 3}px)`;
+}
+function coCurs() { const g = G; g.curs = null; for (const s in g.cur) coCur(+s, g.cur[s]); }
+let called = 0; function coCall(n) { const g = G; if (!g || !g.m || g.done || Date.now() - called < 600) return; called = Date.now(); g.m.send(n); if (n > 89) coSay(n - 90, g.me); else coPing(n - 1, g.me); }
+function coPing(i, from, t) { // "look here"
+  const g = G; if (!g || !g.co || g.done || !cells[i] || (t && N.now() - t > 6000)) return; const [x, y, w, h] = spot(i), e = el("div", "ping"); e.style.setProperty("--col", COLS[from]); e.style.width = w + "px"; e.style.height = h + "px"; $("board").append(e); if (from !== g.me) N.beep("score");
+  const at = `translate(${x}px,${y}px)`, a = e.animate(CALM() ? [{ transform: at, opacity: 1 }, { transform: at, opacity: 1, offset: .8 }, { transform: at, opacity: 0 }] : [{ transform: at + " scale(1)", opacity: 1 }, { transform: at + " scale(1.9)", opacity: 0 }], { duration: CALM() ? 2400 : 800, iterations: CALM() ? 1 : 3, easing: "cubic-bezier(.23,1,.32,1)" }); a.onfinish = () => e.remove();
+}
+function coSay(k, from, t) {
+  const g = G; if (!g || !g.co || !EMO[k] || (t && N.now() - t > 6000)) return; const i = from === g.me ? g.at : g.cur[from], [x, y, w] = i >= 0 ? spot(i) : [$("board").offsetWidth * (.2 + from * .2), $("board").offsetHeight - 50, 40], e = el("div", "say", EMO[k]); $("board").append(e);
+  const at = `translate(${x + w / 2 - 21}px,`, a = e.animate(CALM() ? [{ transform: at + `${y - 20}px)`, opacity: 1 }, { transform: at + `${y - 20}px)`, opacity: 1, offset: .8 }, { transform: at + `${y - 20}px)`, opacity: 0 }] : [{ transform: at + `${y}px) scale(.8)`, opacity: 0 }, { transform: at + `${y - 26}px) scale(1.1)`, opacity: 1, offset: .15 }, { transform: at + `${y - 48}px)`, opacity: 1, offset: .75 }, { transform: at + `${y - 70}px)`, opacity: 0 }], { duration: 1900, easing: "cubic-bezier(.23,1,.32,1)" }); a.onfinish = () => e.remove();
+}
+addEventListener("resize", () => { if (G && G.co && screen === "game") coCurs2(); }); const coCurs2 = () => { for (const s in G.cur) coCur(+s, G.cur[s]); };
+
+// a puzzle of your own that became a shared one: what everyone did stays in your saved game
+function coRun(over) {
+  const g = G; if (!g || !g.co || g.fight) return; const key = `c9Run_${g.set > 4 ? "fog" + (g.set - 4) : "classic" + g.set}_${N.uid()}`, old = load(key, null); if (!old || old.seed !== g.seed) return; if (over) return localStorage.removeItem(key);
+  if (g.ready) store(key, { ...old, v: g.v, nt: g.nt, open: g.open || undefined, el: Math.max(old.el || 0, performance.now() - g.t0) });
+}
+function coBot(ms) { // it goes for squares where only one number fits, like a person would
+  const g = G; if (g.next === undefined) g.next = 3500; if (ms < g.next) return; const Z = C9.SHAPE[9], m = C9.marks(Z, g.v), free = [...Array(81).keys()].filter(i => !g.v[i]); if (!free.length) return; const easy = free.filter(i => C9.bits(m[i]) === 1), pool = easy.length ? easy : free, i = pool[Math.floor(Math.random() * pool.length)];
+  g.next = ms + [0, 8200, 5200, 3300][g.bot] * (.55 + Math.random() * .9); coCur(1, i); coAdd(g, String(g.k = (g.k || 1e6) + 1), { s: 1, i, d: g.sol[i], t: N.now() });
+}
+function startFight(lv) { again = () => startFight(lv); const set = 10 + load("c9Fight", 1); N.status("b", { b: lv }); const g = coGo({ kind: "bot", bot: lv, me: 0, seed: luck(), set, t0: performance.now() + 3200 }, [{ i: 1, name: LV[lv] + " bot", k: lv + 1 }]); g.ready = true; draw(); }
+function coOver() {
+  const g = G; if (!g || g.done) return; g.done = true; clearTimeout(g.fin); for (const s in g.cur) coCur(+s, -1); if (g.m) g.m.close(); NOVA_SHARE.hold(false); const s = S(), me = g.me, more = g.m ? (R.party.room ? "Back to the room" : "") : "Fight again", say = c => (c.i === me ? "You" : c.name);
+  if (g.fight) {
+    const best = Math.max(...g.crew.map(c => g.pts[c.i])), top = g.crew.filter(c => g.pts[c.i] === best), tie = top.length > 1 && g.pts[me] === best, won = !tie && g.pts[me] === best; if (g.bot) { if (won) s.bw++; R.xp(won ? [0, 15, 30, 50][g.bot] : 10, won ? "Bot beaten" : "Good fight"); } else { if (won) s.fw++; R.xp(won ? 40 : 20, "Kite Fight"); }
+    const up = lift(won ? 120 : 50); if (won) { wave(); N.beep("win"); N.celebrate("YOU WIN!", "#ffcf3d"); } else N.beep("lose"); return card(g, tie ? "It's a tie" : won ? "You win" : "You lost", g.crew.slice().sort((a, b) => g.pts[b.i] - g.pts[a.i]).map(c => `${say(c)} ${g.pts[c.i]}`).join(", "), "", up, more, won ? 1900 : 700);
+  }
+  coRun(true); const all = Math.max(1, g.got.reduce((a, b) => a + b)), part = Math.min(1, g.got[me] / all * g.crew.length * 1.5), team = g.crew.filter(c => g.got[c.i]).length; s.co = (s.co | 0) + 1; R.xp([0, 20, 35, 55, 80, 40, 65][g.set] * part, "Sudoku together"); const up = lift([0, 50, 90, 160, 260, 110, 200][g.set] * (.3 + .7 * part) + (team > 1 ? g.relay * 4 : 0));
+  wave(); g.crew.forEach((c, k) => { if (c.fly) { c.fly.tx = .5 + (k % 2 ? .12 : -.12) * Math.ceil(k / 2); c.fly.ty = .26; } }); N.beep("win"); setTimeout(() => N.celebrate("SOLVED!", "#ffcf3d"), 500);
+  card(g, team > 1 ? "Solved together" : "Solved", `${R.clock(performance.now() - g.t0)}. ${g.crew.slice().sort((a, b) => g.got[b.i] - g.got[a.i]).map(c => `${say(c)} ${g.got[c.i]}`).join(", ")}`, team > 1 && g.relay > 2 ? `Longest relay: ${g.relay} in turns` : "", up, more, 2500);
+}
+const levels = (box, key, from, to, f) => { const now = load(key, 1), base = from - 1; box.replaceChildren(...Object.keys(CO).map(Number).filter(k => k >= from && k <= to).map(k => { const b = el("button", k - base === now ? "on" : "", CO[k][0]); b.setAttribute("aria-pressed", k - base === now); b.onclick = () => { store(key, k - base); levels(box, key, from, to); }; return b; })); };
+levels($("p-co"), "c9Co", 1, 6); levels($("p-fight"), "c9Fight", 11, 13); const online = () => N.online() || (R.party.make(false), false); // says "log in first" by itself
+for (const [id, open] of [["co-open", true], ["co-mine", false]]) $(id).onclick = () => { if (!online()) return; pend = true; R.party.make(open, load("c9Co", 1)); }; for (const [id, open] of [["fi-open", true], ["fi-mine", false]]) $(id).onclick = () => { if (online()) R.party.make(open, 10 + load("c9Fight", 1)); };
+for (const id of ["s-co", "s-fight"]) { const [box, b] = $(id).querySelector(".fld").children, go = () => { $(id).querySelector(".err").textContent = ""; R.party.join(box.value); }; b.onclick = go; box.onkeydown = e => { if (e.key === "Enter") go(); }; }
+$("s-fight").querySelectorAll("[data-b]").forEach(b => { b.onclick = () => startFight(+b.dataset.b); }); $("t-look").onclick = () => { if (G && G.at >= 0) coCall(G.at + 1); else N.toast("Pick a square first."); };
+$("g-inv").onclick = () => { const g = G; if (!g || g.done) return; if (!N.online()) return N.toast("Log in on the Nova page to invite friends."); keep(); const set = g.mode === "fog" ? 4 + g.level : g.level; carry = { seed: g.seed, set, v: g.v.slice(), nt: g.nt.slice(), open: g.open }; pend = g.seed; R.party.make(false, set); };
 $("s-race").querySelectorAll("[data-b]").forEach(b => { b.onclick = () => startBot(+b.dataset.b); }); $("r-ranked").onclick = () => { $("o-err").textContent = ""; R.party.find(); }; $("wait-cancel").onclick = () => R.party.cancel();
 $("o-make").onclick = () => { $("o-err").textContent = ""; R.party.make(true); }; $("o-join").onclick = () => { $("o-err").textContent = ""; R.party.join($("o-code").value); }; $("o-code").onkeydown = e => { if (e.key === "Enter") $("o-join").click(); };
 

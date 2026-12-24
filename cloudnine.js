@@ -2,7 +2,7 @@
 // with logic, foggy boards, and the race bot. No drawing, no network. The same seed gives the same puzzle on every screen: raise VER when that changes.
 window.C9 = (function () {
 "use strict";
-const VER = 1;
+const VER = 2;
 const rng = s => { let a = (s ^ 0x5bd1e995) >>> 0; return () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
 const shuffle = (a, r) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const bits = m => { let n = 0; while (m) { m &= m - 1; n++; } return n; }, low = m => 31 - Math.clz32(m & -m), list = m => { const a = []; while (m) { a.push(low(m)); m &= m - 1; } return a; };
