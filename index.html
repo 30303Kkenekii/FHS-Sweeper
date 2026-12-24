@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="nova-build" content="da8f81294667">
+<meta name="nova-build" content="8c35c46989c3">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <title>Sweepverse</title>
 <meta name="description" content="Nova: one account for every game, starting with Sweepverse, the giant Minesweeper board that everyone digs together.">
@@ -1259,8 +1259,8 @@ body.lq #rush-glow{animation:none!important}
   <p><small>Squares: points equal to the number (min 1)<br>Open 25+ at once: +20 · 100+: +75<br>Correct flag: +5, x1.5 / x2 / x3 at a 5 / 10 / 25 streak<br>Every 10th flag: +25<br>Wrong flag −5 · Mine −25</small></p>
 </div></div>
 
-<script src="shared.js?b=da8f81294667"></script>
-<script src="lapse.js?b=da8f81294667"></script>
+<script src="shared.js?b=8c35c46989c3"></script>
+<script src="lapse.js?b=8c35c46989c3"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
@@ -7645,11 +7645,15 @@ addEventListener("keydown", e => { if (e.key === "Escape" && !$("prof").hidden) 
 // ===== news =====
 // To post an update: add an entry at the TOP of NEWS for each game that changed, and change NEWS_VERSION to today's date.
 // g: which game it's about (nova, sv, bx, gp or sk; left out = Sweepverse). A day with several games gets a tab for each one.
-const NEWS_VERSION = "2026-12-24-g";
+const NEWS_VERSION = "2026-12-24-h";
 // Every update gets a real name (never "New moves" or "Fixes"): one per day, shown on its tab. Add a line here with each new date.
 const DAY_NAMES = { "Dec 24, 2026": "Full Court", "Dec 22, 2026": "Nova Rising" };
 const NEWS = [
   { tab: "Full Court", g: "sk", date: "Dec 24, 2026", title: "Bigger court, swinging players", items: [
+    "WOBBLIER: players are floppy now. They tip over in the air, land flat on their faces, bump each other over and rock back up.",
+    "Everything is slower and floatier, so you can see what's coming.",
+    "Scoring takes timing. The aiming dots are gone, and leaning bends your shot.",
+    "BLOCKS: jump at a shot with your arm up and swat it away. Steals are easier too, and the ball bounces off heads.",
     "The court is a third wider and everyone on it is smaller, so there's room to actually play.",
     "NEW CONTROLS: your players swing back and forth all the time. Press to jump the way they're leaning, hold to raise the arm, let go to shoot. Time your press and you decide where they go.",
     "Jump while leaning back for a fadeaway. Tap to hop and keep the ball. Catch it in the air with your arm up and you can shoot right away.",

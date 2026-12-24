@@ -4,7 +4,7 @@
 // Math.sin and friends give slightly different answers in different browsers, so use sn() and cs() below instead.
 (function (root) {
 "use strict";
-const W = 1280, H = 720, FLOOR = 637, RIM = 352, BOARD = 60, R0 = 73, R1 = 147, MAN = .86; // the left hoop; the right one is mirrored. MAN: how big everyone is
+const W = 1280, H = 720, FLOOR = 637, RIM = 352, BOARD = 60, R0 = 73, R1 = 147, MAN = .94; // the left hoop; the right one is mirrored. MAN: how big everyone is
 const WIN = 5, CAP = 36000, ARM = 50; // first to 5, every basket is 1 point (2 with the rainbow ball). CAP: a match nobody finishes in 10:00 goes to whoever is ahead
 const TAU = 6.283185307179586;
 function sn(x) { // sine from plain arithmetic
@@ -50,15 +50,16 @@ const SCENES = 5; // 0 rooftop, 1 beach, 2 gym, 3 snow, 4 moon base (sc above: a
 // The whole game state is one array of numbers, so saving and rewinding it is a plain copy.
 const F = 0, PH = 1, T = 2, S0 = 3, S1 = 4, CARD = 5, RNG = 6, PLAY = 7, LAST = 8, WINNER = 9, PTS = 10, HOW = 11, // PH: 0 tip-off, 1 play, 2 point scored, 3 over
   BX = 12, BY = 13, BVX = 14, BVY = 15, HOLD = 16, HELD = 17, THR = 18, THRT = 19, THRX = 20, WIND = 21,
-  N_HOP = 22, N_BNC = 23, N_CATCH = 24, N_THROW = 25, N_RIM = 26, N_STEAL = 27, LOOSE = 28, CARD2 = 29, SCENE = 30, CLEAN = 31, N_FAKE = 32, FADE = 33, DRB = 34, CARD3 = 35, CARD4 = 36, C = 37, CN = 5, P = C + 4 * CN, PN = 18; // CLEAN: the shot hasn't touched the rim, FADE: the shooter jumped away from the hoop, DRB: how far below the hand the ball is while dribbling
+  N_HOP = 22, N_BNC = 23, N_CATCH = 24, N_THROW = 25, N_RIM = 26, N_STEAL = 27, LOOSE = 28, CARD2 = 29, SCENE = 30, CLEAN = 31, N_FAKE = 32, FADE = 33, DRB = 34, CARD3 = 35, CARD4 = 36, N_BLOCK = 37, C = 38, CN = 5, P = C + 4 * CN, PN = 18; // CLEAN: the shot hasn't touched the rim, FADE: the shooter jumped away from the hoop, DRB: how far below the hand the ball is while dribbling
 // per controller (4): button, frames held, bot wait, bot noise, bot hold time
 const cB = 0, cT = 1, cW = 2, cN = 3, cH = 4;
 // per player (4): foot x y, speed, lean, spare, stride, arm 0..1, facing -1..1, on the ground, wants to hop, armed to throw, squash, air time, used the second hop,
 // one spare, one spare, time left that a quick tap protects the ball
-const X = 0, Y = 1, VX = 2, VY = 3, A = 4, RK = 6, AR = 7, D = 8, G = 9, J = 10, TH = 11, SQ = 12, AIR = 13, DJ = 14, FK = 17; // RK: where in the swing they are
-const TAP = 9, FAKE = 20, SAFE = 70; // frames: a press shorter than this keeps the ball (a hop, or a pump fake), how long that protects it, how long a new owner can't be robbed
-const SWING = .55, SWAY = .075; // everybody swings back and forth like this (radians, speed). A jump goes the way you lean at that moment
-const LEAP = 5.8, DRIVE = 4.9; // how fast a jump from a full lean carries you, without and with the ball
+const X = 0, Y = 1, VX = 2, VY = 3, A = 4, AV = 5, AR = 7, D = 8, G = 9, J = 10, TH = 11, SQ = 12, AIR = 13, DJ = 14, FK = 17; // AV: how fast they're tipping over
+const TAP = 9, FAKE = 16, SAFE = 30; // frames: a press shorter than this keeps the ball (a hop, or a pump fake), how long that protects it, how long a new owner can't be robbed
+// Bodies are wobbly toys with heavy feet: on the ground they rock back and forth forever, in the air they keep turning, and a bad landing lays them flat until they rock back up.
+const ROCK = .0032, PUMP = .012, SWING = .56, JUMP = 10.6, FALL = .34, MID = 50; // how hard the feet pull them upright, what keeps them rocking, how far they rock (radians), jump speed, gravity, where they turn around in the air
+const LEAP = 4.6, DRIVE = 3.9; // how fast a jump from a full lean carries you, without and with the ball
 const SIZE = P + 4 * PN;
 
 function rnd(s) { // mulberry32, kept in the state
@@ -73,7 +74,7 @@ const team = i => i >> 1;
 const rimY = s => { const c = card(s); return RIM + (c.rim || 0) + (c.mv ? c.mv * sn(s[F] * .022) : 0); };
 const rimSpan = (s, side) => { const w = card(s).wide || 0; return side ? [W - R1 - w, W - R0] : [R0, R1 + w]; }; // side 0 = left hoop
 const ballR = s => card(s).br || 17;
-const ballG = s => .42 * (card(s).g || 1) * (card(s).bg || 1);
+const ballG = s => .29 * (card(s).g || 1) * (card(s).bg || 1);
 
 // setup.mods: 0 modifiers on, 1 off, 2 chaos (two to four, every point). setup.pool: only these modifiers can turn up
 const RB = CARDS.findIndex(c => c.x2); // the rainbow ball turns up twice as often as the others
@@ -91,11 +92,11 @@ function tipoff(s, setup, first) {
   s[SCENE] = own === undefined ? sc : own; s[CLEAN] = 0; s[FADE] = 0;
   s[WIND] = card(s).wind ? (rnd(s) < .5 ? -1 : 1) * card(s).wind : 0;
   s[DRB] = 0; s[BX] = W / 2; s[BY] = 250; s[BVX] = (rnd(s) - .5) * 1.6; s[BVY] = -5; s[HOLD] = -1; s[HELD] = 0; s[THR] = -1; s[THRT] = 0; s[LOOSE] = 0;
-  const spots = [430, 230, W - 430, W - 230], flip = rnd(s) < .5 ? 1 : 0, r0 = rnd(s) * TAU, r1 = rnd(s) * TAU;
+  const spots = [430, 230, W - 430, W - 230], flip = rnd(s) < .5 ? 1 : 0, r0 = rnd(s) * TAU, r1 = rnd(s) * TAU, w = Math.sqrt(ROCK);
   for (let i = 0; i < 4; i++) {
     const p = P + i * PN, t = team(i);
-    s[p + X] = spots[i ^ flip]; s[p + Y] = FLOOR; s[p + VX] = s[p + VY] = s[p + A] = 0;
-    s[p + RK] = (i & 1 ? r1 : r0) * (t ? -1 : 1) + (t ? TAU / 2 : 0); // both sides start as mirror images: a fair tip-off
+    s[p + X] = spots[i ^ flip]; s[p + Y] = FLOOR; s[p + VX] = s[p + VY] = 0;
+    const at = i & 1 ? r1 : r0, m = t ? -1 : 1; s[p + A] = SWING * sn(at) * m; s[p + AV] = SWING * w * cs(at) * m; // both sides start as mirror images: a fair tip-off
     s[p + AR] = 0; s[p + D] = t ? -1 : 1; s[p + G] = 1; s[p + J] = 0; s[p + TH] = 0; s[p + SQ] = 0; s[p + AIR] = 0; s[p + DJ] = 0; s[p + FK] = 0;
   }
 }
@@ -114,16 +115,15 @@ function parts(s, i, o) {
   return o;
 }
 const Q = [{}, {}, {}, {}], TV = [0, 0, 0];
-// The throw you'd get by letting go right now. The game works out the arc that drops into the hoop, then your timing bends it: TV[2] is how far off
-// it is, as a share of the distance (0 = straight in). Arm up near the top of a hop is right on; too early falls short, late on the way down flies long.
+// The throw you'd get by letting go right now. The game knows the arc that would drop into the hoop, then your body bends it: TV[2] is how far off it is, as a
+// share of the distance (0 = straight in). You want the arm all the way up near the top of the jump. Leaning in throws it long, leaning away throws it short.
 function throwV(s, i, q) {
   const p = P + i * PN, c = card(s), g = ballG(s), sp = rimSpan(s, team(i) ? 0 : 1), dx = (sp[0] + sp[1]) / 2 - q.gx, dist = Math.abs(dx), ar = s[p + AR];
-  let off = ar < .7 ? (ar / .7 - 1) * .55 : 0;
-  if (s[p + G]) { if (off > -.12) off = -.12; } else if (s[p + VY] > 6) off += (s[p + VY] - 6) * .035; // a set shot is a little short: fine up close, not from far away
-  if (!s[p + G] && dist > 620) off += s[p + VY] / 13 * Math.min(.25, (dist - 620) * .001); // from downtown you have to be right at the top
+  let off = ar < .78 ? (ar / .78 - 1) * .6 : 0;
+  off += s[p + A] * (dx > 0 ? 1 : -1) * .15 + (s[p + G] ? -.16 : s[p + VY] * .03); // a set shot is short: fine right under the hoop, not from anywhere else
   let ry = rimY(s), t = 0, vy = 0;
   for (let k = 0; k < (c.mv ? 3 : 1); k++) { // a moving hoop: aim at where it will be
-    const peak = Math.min(q.gy, ry) - 44 - dist * .13;
+    const peak = Math.min(q.gy, ry) - 26 - dist * .08;
     vy = -Math.sqrt(2 * g * (q.gy - peak)); t = (-vy + Math.sqrt(2 * g * (ry - peak))) / g;
     if (c.mv) ry = RIM + (c.rim || 0) + c.mv * sn((s[F] + t) * .022);
   }
@@ -154,9 +154,9 @@ function goTo(s, i) { // where a bot would like this player to be
   const x = Math.max(40, Math.min(W - 40, s[BX] + s[BVX] * 25));
   return first(x) ? x : (x + hoopX(1 - t)) / 2 + dir * 60;
 }
-const lean = (s, i) => Math.max(-1, Math.min(1, sn(s[P + i * PN + A]) * 1.25 / sn(SWING))); // -1..1
+const lean = (s, i) => Math.max(-1, Math.min(1, sn(s[P + i * PN + A]) * 1.2 / sn(SWING))); // -1..1
 const leap = (s, i) => lean(s, i) * (s[HOLD] === i ? DRIVE : LEAP) * (card(s).rk || 1); // sideways speed of a jump right now
-const reach = (s, i) => { const c = card(s); return leap(s, i) * 2 * 13.9 * (c.hop || 1) / (.56 * (c.g || 1)); }; // how far away it lands
+const reach = (s, i) => { const c = card(s); return leap(s, i) * 2 * JUMP * (c.hop || 1) / (FALL * (c.g || 1)); }; // how far away it lands
 
 // ===== the bot: it presses the same one button you do =====
 const BOT = [null, { re: 62, no: 190, ok: 45, fk: .04, st: .02 }, { re: 30, no: 95, ok: 26, fk: .16, st: .05 }, { re: 10, no: 30, ok: 14, fk: .3, st: .12 }]; // 1 easy, 2 normal, 3 hard: reaction, aim error, how close is good enough, how often it pump fakes, how eagerly it goes for a steal
@@ -168,7 +168,7 @@ function bot(s, k, ctl, lv) {
     if (!down) {
       if (s[c + cW] > 0 || !s[p + G]) return 0;
       const f = lean(s, h) * dir; // wait for the right moment in the swing: forward when the hoop is far, up or back when it's close
-      if (dist > 170 ? f < .4 : f > .15) return 0;
+      if (s[p + A] > .85 || s[p + A] < -.85 || (dist > 170 ? f < .4 : f > .15)) return 0;
       if (dist > 560 || (dist > 215 && rnd(s) < .6)) { s[c + cH] = 2; return 1; } // too far to shoot: carry it closer, now and then pull up on the way
       let guarded = 0; for (let i = 0; i < 4; i++) if (team(i) !== team(h)) { const d = (s[P + i * PN + X] - s[p + X]) * dir; if (d > -20 && d < 150) guarded = 1; }
       s[c + cN] = (rnd(s) - .5) * 2 * L.no; s[c + cH] = guarded && rnd(s) < L.fk ? 1 : 0; // 1: this press is only a fake
@@ -198,8 +198,8 @@ function bot(s, k, ctl, lv) {
   if (best < 0) return 0;
   if (h >= 0) { // they have it: jump at a shot (or at a fake), or reach in
     const o = P + h * PN;
-    if (bd < 130 && ((s[o + AR] > .3 && rnd(s) < .1) || (s[HELD] > SAFE && rnd(s) < L.st * .16))) { s[c + cH] = 12; return 1; }
-    return bd < 130 ? 0 : move();
+    if (bd < 190 && ((s[o + AR] > .25 && rnd(s) < .05 + .05 * lv) || (s[HELD] > SAFE && rnd(s) < L.st * .16))) { s[c + cH] = 12; return 1; }
+    return bd < 110 ? 0 : move();
   }
   const up = FLOOR - s[BY]; // a loose ball overhead: go up for it
   if (bd < 75 && up > 120 && up < 330 && s[BVY] > -3 && rnd(s) < .2 * lv) { s[c + cH] = 12 + Math.floor(rnd(s) * 14); return 1; }
@@ -229,35 +229,41 @@ function step(s, setup, inp) {
     if (s[PLAY] >= CAP) { s[WINNER] = s[S0] > s[S1] ? 0 : s[S1] > s[S0] ? 1 : 2; s[PH] = 3; return s; }
   }
   // players
-  const HOP = 13.9 * (c.hop || 1), pg = .56 * (c.g || 1), Z = (c.sz || 1) * MAN;
+  const HOP = JUMP * (c.hop || 1), pg = FALL * (c.g || 1), Z = (c.sz || 1) * MAN;
   for (let i = 0; i < 4; i++) {
     const p = P + i * PN, k = ctl[i], b = s[C + k * CN + cB], e = edge[k];
     const mine = s[HOLD] === i, dir = team(i) ? -1 : 1;
     if (e > 0) { if (mine) s[p + TH] = 1; s[p + J] = 9; } else if (s[p + J] > 0) s[p + J]--;
     if (s[p + FK] > 0) s[p + FK]--;
     if (s[p + FK] > FAKE * .55) s[p + AR] = Math.min(.8, s[p + AR] + 1 / 10); // the fake: arm up, and down again
-    else s[p + AR] = b && !(mine && s[p + G] && !s[p + TH]) ? Math.min(1, s[p + AR] + 1 / 24) : Math.max(0, s[p + AR] - 1 / 11);
+    else s[p + AR] = b && !(mine && s[p + G] && !s[p + TH]) ? Math.min(1, s[p + AR] + 1 / 22) : Math.max(0, s[p + AR] - 1 / 16);
     const face = mine ? dir : s[BX] > s[p + X] ? 1 : -1;
     s[p + D] += (face - s[p + D]) * .18;
     s[p + SQ] *= .84;
     if (s[p + G]) {
       s[p + VX] -= s[p + VX] * (c.ice ? .028 : .22); // landed: come to a stop
-      s[p + RK] += SWAY;
-      s[p + A] += (SWING * sn(s[p + RK]) - s[p + A]) * .24; // swinging, always
+      const a = s[p + A] / (SWING / 2); // rocking: pushed along while small, slowed down when it's a lot
+      s[p + AV] += -ROCK * s[p + A] + PUMP * Math.max(-5, 1 - a * a) * s[p + AV]; s[p + A] += s[p + AV];
+      if (s[p + A] > 1.5) { s[p + A] = 1.5; s[p + AV] *= -.2; } else if (s[p + A] < -1.5) { s[p + A] = -1.5; s[p + AV] *= -.2; } // flat on the floor
       if (s[p + J] > 0 && live) {
-        s[p + VX] = leap(s, i) + (c.ice ? s[p + VX] * .4 : 0); s[p + VY] = -HOP;
+        s[p + VX] = leap(s, i) + (c.ice ? s[p + VX] * .4 : 0); s[p + VY] = -HOP * Math.max(.55, Math.min(1, cs(s[p + A]) * 1.15)); s[p + AV] = s[p + AV] * .6 + sn(s[p + A]) * .012; // lying down you only get a small hop
         s[p + G] = 0; s[p + J] = 0; s[p + AIR] = 0; if (mine) s[FADE] = s[p + VX] * dir < -1.5 ? 1 : 0; s[p + DJ] = 0; s[N_HOP]++;
       }
     } else {
       s[p + AIR]++;
       if (c.dj && s[p + J] > 0 && live && !s[p + DJ] && s[p + AIR] > 10) { s[p + DJ] = 1; s[p + J] = 0; s[p + VY] = -HOP * .82; s[p + VX] += (s[p + A] > 0 ? 1 : -1) * 1.5; s[N_HOP]++; }
       s[p + VY] += pg; s[p + VX] += s[WIND] * .7;
-      s[p + A] *= .985; // keeps leaning the way it jumped
+      const m = MID * Z, x0 = sn(s[p + A]) * m, y0 = cs(s[p + A]) * m; // turning around the belly, not the feet
+      s[p + AV] *= .992; s[p + A] = Math.max(-2.3, Math.min(2.3, s[p + A] + s[p + AV]));
+      s[p + X] += x0 - sn(s[p + A]) * m; s[p + Y] += cs(s[p + A]) * m - y0;
     }
     s[p + X] += s[p + VX]; s[p + Y] += s[p + VY];
+    const low = s[p + Y] - cs(s[p + A]) * 100 * Z + 14 * Z - FLOOR; // the head comes down first: it stays above the floor and the feet swing down after it
+    if (!s[p + G] && low > 0) { s[p + Y] -= low; if (s[p + VY] > 0) s[p + VY] *= -.2; s[p + VX] *= .9; s[p + AV] += (s[p + A] > 0 ? -1 : 1) * .008; }
     if (s[p + Y] >= FLOOR && !s[p + G]) { s[p + Y] = FLOOR; s[p + SQ] = Math.min(1, s[p + VY] / 13);
-      if (c.tr && s[p + VY] > 5) { s[p + VY] *= -.66; s[p + AIR] = 0; s[p + DJ] = 0; } else { s[p + VY] = 0; s[p + G] = 1; if (mine && s[p + TH] && !(s[p + J] > 0)) s[p + TH] = 0; } } // came down still holding it: no throw, you keep the ball
+      if (c.tr && s[p + VY] > 5) { s[p + VY] *= -.66; s[p + AIR] = 0; s[p + DJ] = 0; } else { s[p + VY] = 0; s[p + G] = 1; s[p + AV] = s[p + AV] * .7 + s[p + VX] * .003; if (mine && s[p + TH] && !(s[p + J] > 0)) s[p + TH] = 0; } } // came down still holding it: no throw, you keep the ball
     if (s[p + X] < 34) { s[p + X] = 34; s[p + VX] = Math.abs(s[p + VX]) * .5; } else if (s[p + X] > W - 34) { s[p + X] = W - 34; s[p + VX] = -Math.abs(s[p + VX]) * .5; }
+    parts(s, i, Q[i]); if (Q[i].hx < 16) s[p + X] += 16 - Q[i].hx; else if (Q[i].hx > W - 16) s[p + X] -= Q[i].hx - W + 16;
     parts(s, i, Q[i]);
   }
   // players shove each other apart
@@ -267,7 +273,7 @@ function step(s, setup, inp) {
       const n = d > .01 ? dx / d : i & 1 ? 1 : -1, push = (44 * Z - d) * .5 * (n < 0 ? -1 : 1), a = P + i * PN, b = P + j * PN;
       s[a + X] -= push; s[b + X] += push;
       const rv = s[a + VX] - s[b + VX];
-      if (rv * n > 0) { s[a + VX] -= rv * .55; s[b + VX] += rv * .55; }
+      if (rv * n > 0) { s[a + VX] -= rv * .55; s[b + VX] += rv * .55; s[a + AV] -= rv * .006; s[b + AV] += rv * .006; } // a good bump tips you over
     }
   }
   for (let i = 0; i < 4; i++) parts(s, i, Q[i]);
@@ -285,9 +291,9 @@ function step(s, setup, inp) {
         s[HOLD] = -1; s[BVX] = 0; s[BVY] = 9; s[BX] = (sp[0] + sp[1]) / 2; s[THR] = i; s[THRT] = 40; s[N_THROW]++; point(s, team(i), 2);
       } else {
         const fk = P + i * PN + FK;
-        for (let j = 0; j < 4 && s[HOLD] === i && s[HELD] > SAFE && !c.safe && !(s[fk] > 0); j++) if (team(j) !== team(i) && s[C + ctl[j] * CN + cB] && s[C + ctl[j] * CN + cT] < 18) { // a fresh press with the ball in reach takes it (a pump fake pulls the ball away)
+        for (let j = 0; j < 4 && s[HOLD] === i && s[HELD] > SAFE && !c.safe && !(s[fk] > 0); j++) if (team(j) !== team(i) && s[C + ctl[j] * CN + cB] && s[C + ctl[j] * CN + cT] < 26) { // a fresh press with the ball in reach takes it (a pump fake pulls the ball away)
           const near = (x, y, r) => (x - s[BX]) * (x - s[BX]) + (y - s[BY]) * (y - s[BY]) < (br + r) * (br + r);
-          if (near(Q[j].gx, Q[j].gy, 20 * Z) || near(Q[j].tx, Q[j].ty, 20 * Z)) { grab(s, j, 0); s[N_STEAL]++; }
+          if (near(Q[j].gx, Q[j].gy, 25 * Z) || near(Q[j].tx, Q[j].ty, 22 * Z)) { grab(s, j, 0); s[N_STEAL]++; }
         }
         const h = s[HOLD], k = ctl[h];
         if (h === i && edge[k] < 0 && s[P + h * PN + TH] && held[k] < TAP) { s[P + h * PN + TH] = 0; s[P + h * PN + FK] = FAKE; s[N_FAKE]++; } // a quick tap: you keep the ball
@@ -326,16 +332,23 @@ function step(s, setup, inp) {
     if (s[PH] === 2) { s[BVX] *= .9; }
     s[LOOSE]++;
     if (live && s[PH] === 1) { // whoever touches it has it
-      let who = -1, near = 1e9;
+      let who = -1, near = 1e9, slap = 0; const th = s[THR], sp = Math.sqrt(s[BVX] * s[BVX] + s[BVY] * s[BVY]);
       for (let i = 0; i < 4; i++) {
-        if (i === s[THR] && s[THRT] > 0) continue;
-        const q = Q[i];
-        for (const [x, y, r] of [[q.gx, q.gy, 17 * Z], [q.tx, q.ty, 22 * Z], [q.hx, q.hy, 16 * Z * (c.hd || 1)]]) {
+        if (i === th && s[THRT] > 0) continue;
+        const q = Q[i], shot = th >= 0 && team(th) !== team(i) && s[CLEAN] && sp > 3.5, up = shot && s[P + i * PN + AR] > .35 ? 10 : 0; // a raised arm is a wall for somebody else's shot
+        for (const [x, y, r] of [[q.gx, q.gy, (18 + up) * Z], [(q.gx + q.sx) / 2, (q.gy + q.sy) / 2, (8 + up) * Z], [q.tx, q.ty, 22 * Z]]) {
           const dx = s[BX] - x, dy = s[BY] - y, d = Math.sqrt(dx * dx + dy * dy) - r - br;
-          if (d < 0 && (d < near || (d === near && (s[F] & 1)))) { near = d; who = i; }
+          if (d < 0 && (d < near || (d === near && (s[F] & 1)))) { near = d; who = i; slap = shot ? 1 : 0; }
         }
       }
-      if (who >= 0) grab(s, who, s[C + ctl[who] * CN + cB]);
+      if (who >= 0 && slap) { // blocked: the ball flies off, nobody has it
+        const p = P + who * PN, d = team(who) ? -1 : 1; s[BVX] = d * 4.5 + s[p + VX] * .6; s[BVY] = -3.5 + Math.min(0, s[p + VY]) * .3; s[THR] = who; s[THRT] = 16; s[CLEAN] = 0; s[LOOSE] = 0; s[N_BLOCK]++;
+      } else if (who >= 0) grab(s, who, s[C + ctl[who] * CN + cB]);
+      else for (let i = 0; i < 4; i++) { // off somebody's head
+        const q = Q[i], dx = s[BX] - q.hx, dy = s[BY] - q.hy, d = Math.sqrt(dx * dx + dy * dy), m = 17 * Z * (c.hd || 1) + br; if (d >= m || d < .01 || (i === th && s[THRT] > 0)) continue;
+        const nx = dx / d, ny = dy / d, v = (s[BVX] - s[P + i * PN + VX]) * nx + (s[BVY] - s[P + i * PN + VY]) * ny;
+        s[BX] = q.hx + nx * m; s[BY] = q.hy + ny * m; if (v < 0) { s[BVX] -= 1.7 * v * nx; s[BVY] -= 1.7 * v * ny; s[CLEAN] = 0; s[P + i * PN + AV] -= nx * .012; if (v < -1.5) s[N_BNC]++; }
+      }
     }
   }
   return s;
@@ -373,7 +386,7 @@ class Match {
 }
 // ranked online: turns the raw presses into the same list on every screen. A press counts at the frame it was made, but never more
 // than LATE frames before the server got it, so nobody can rewrite the past.
-const LATE = 60, VER = 7; // VER goes up whenever the rules of the game change: two people on different versions can't play each other
+const LATE = 60, VER = 8; // VER goes up whenever the rules of the game change: two people on different versions can't play each other
 function clean(list, t0) { // list: [{f, d, t}] in the order they were sent
   const out = []; let last = -1, was = 0;
   for (const m of list) {
@@ -384,5 +397,5 @@ function clean(list, t0) { // list: [{f, d, t}] in the order they were sent
   return out;
 }
 root.SKY = { VER, TAP, goTo, lean, reach, MAN, BOARD, SCENES, aim, names, W, H, FLOOR, WIN, CARDS, SIZE, LATE, create, step, parts, card, rimY, rimSpan, ballR, team, sn, cs, Match, clean,
-  K: { F, PH, T, S0, S1, CARD, PLAY, LAST, WINNER, PTS, HOW, BX, BY, BVX, BVY, HOLD, HELD, THR, WIND, N_HOP, N_BNC, N_CATCH, N_THROW, N_RIM, N_STEAL, CARD2, CARD3, CARD4, SCENE, CLEAN, N_FAKE, FADE, DRB, C, CN, P, PN, X, Y, VX, VY, A, AR, D, G, AIR, SQ, TH, RK, FK, cB, cT } };
+  K: { F, PH, T, S0, S1, CARD, PLAY, LAST, WINNER, PTS, HOW, BX, BY, BVX, BVY, HOLD, HELD, THR, WIND, N_HOP, N_BNC, N_CATCH, N_THROW, N_RIM, N_STEAL, N_BLOCK, CARD2, CARD3, CARD4, SCENE, CLEAN, N_FAKE, FADE, DRB, C, CN, P, PN, X, Y, VX, VY, A, AR, D, G, AIR, SQ, TH, AV, FK, cB, cT } };
 })(typeof window === "undefined" ? module.exports : window);
