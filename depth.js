@@ -28,9 +28,10 @@ const PMAX = 5, WMAX = 6;
 // ===== enemies: health, speed, damage, size, experience =====
 const FOES = {
   minnow: [8, 1.5, 6, 11, 1], crab: [24, .85, 10, 16, 2], jelly: [15, 1, 8, 15, 1], eel: [20, 1.75, 9, 13, 2], puffer: [42, .8, 11, 19, 3], urchin: [34, .3, 9, 17, 3], angler: [70, 1, 15, 22, 5], turtle: [140, .6, 14, 27, 8], ray: [55, 1.35, 12, 22, 4], squid: [46, 1.15, 11, 18, 4],
+  shark: [92, 1.5, 17, 22, 6], nautilus: [88, .75, 12, 20, 6], gulper: [125, .95, 18, 25, 8],
 };
-// The places, from the surface down. A dive sinks through three of them. haz = what the water does there:
-// stream (lanes that carry you), strike (marked spots that get hit), wave (a wall of water with gaps), whirl (pulls everything in)
+// The places. LINE is their order from the surface down (new ones go at the end of ZONES, so numbers never change). A dive sinks through three of them. haz = what the water does there:
+// stream (lanes that carry you), strike (marked spots that get hit), wave (a wall of water with gaps), whirl (pulls everything in), mine (old sea mines: come close and they go off)
 const ZONES = [
   { n: "Sunlit Reef", foes: ["minnow", "crab", "jelly", "puffer", "ray"], haz: [] },
   { n: "Kelp Drop", foes: ["minnow", "eel", "jelly", "urchin", "turtle"], haz: ["stream"] },
@@ -39,15 +40,21 @@ const ZONES = [
   { n: "The Monsoon", foes: ["minnow", "ray", "puffer", "turtle", "squid"], haz: ["wave", "stream"] },
   { n: "Black Water", foes: ["angler", "jelly", "urchin", "squid", "turtle"], haz: ["strike"], dark: true },
   { n: "The Eye", foes: ["ray", "angler", "eel", "squid", "turtle"], haz: ["whirl", "strike"], dark: true },
+  { n: "Glow Garden", foes: ["jelly", "urchin", "nautilus", "eel", "angler"], haz: ["stream", "strike"], dark: true },
+  { n: "The Drowned City", foes: ["crab", "eel", "shark", "turtle", "nautilus"], haz: ["wave"], dark: true },
+  { n: "The Minefield", foes: ["minnow", "shark", "puffer", "squid", "gulper"], haz: ["mine", "stream"], dark: true },
+  { n: "Boiling Trench", foes: ["urchin", "nautilus", "shark", "angler", "gulper"], haz: ["strike", "mine"], dark: true },
+  { n: "The Crush", foes: ["shark", "squid", "gulper", "nautilus", "turtle"], haz: ["wave", "mine", "whirl"], dark: true },
 ];
-const BOSSES = [["King Crab", "crab", ["charge", "ring", "call"]], ["Old Moray", "eel", ["charge", "charge", "spiral"]], ["The Wrecker", "squid", ["ring", "call", "spiral"]], ["Stormwing", "ray", ["charge", "spiral", "ring"]], ["Vent Tortoise", "turtle", ["ring", "quake", "charge"]], ["Lantern Mother", "angler", ["spiral", "call", "charge", "ring"]], ["The Old Storm", "jelly", ["quake", "spiral", "call", "ring", "charge"]]];
-// which three places a dive goes through. The first five go steadily deeper, after that they come in every mix
-const TRIPS = [[0, 1, 2], [1, 2, 3], [2, 3, 4], [3, 4, 5], [4, 5, 6]], MIX = [[2, 5, 6], [3, 4, 5], [4, 3, 6], [5, 2, 6], [3, 5, 4], [2, 3, 6], [4, 6, 5]];
-const LAST = 60, tripOf = d => d <= 5 ? TRIPS[d - 1] : MIX[(d - 6) % 7], zoneOf = d => ZONES[tripOf(d)[0]], bossOf = d => BOSSES[(d - 1) % 7], LEG = 200, meters = d => d * LEG; // every dive is 200 m
-const ELITES = [110, 230], BOSS = 350, STAGE = [0, 116, 236]; // seconds
+const LINE = [0, 1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 6];
+const BOSSES = [["King Crab", "crab", ["charge", "ring", "call"]], ["Old Moray", "eel", ["charge", "charge", "spiral"]], ["The Wrecker", "squid", ["ring", "call", "spiral"]], ["Stormwing", "ray", ["charge", "spiral", "ring"]], ["Vent Tortoise", "turtle", ["ring", "quake", "charge"]], ["Lantern Mother", "angler", ["spiral", "call", "charge", "ring"]], ["Grandfather Shell", "nautilus", ["spiral", "ring", "quake"]], ["The Pale Widow", "shark", ["charge", "call", "charge", "ring"]], ["Swallow-All", "gulper", ["quake", "charge", "spiral", "call"]], ["The Old Storm", "jelly", ["quake", "spiral", "call", "ring", "charge"]]];
+// which three places a dive goes through: the first ten sink steadily down LINE to the Eye at 2,500 m. Past that is "below the map": the deep places in every mix, harder and harder
+const DEEP = 10, MIX = [[8, 10, 6], [7, 9, 11], [5, 11, 6], [10, 8, 9], [9, 7, 6], [11, 5, 10], [8, 9, 6]];
+const LAST = 60, tripOf = d => d <= DEEP ? LINE.slice(d - 1, d + 2) : MIX[(d - DEEP - 1) % 7], zoneOf = d => ZONES[tripOf(d)[0]], bossOf = d => BOSSES[(d - 1) % BOSSES.length], LEG = 250, meters = d => d * LEG; // every dive is 250 m
+const ELITES = [85, 170, 255, 320], BOSS = 350, STAGE = [0, 116, 236]; // seconds
 // A wall of water crosses the screen. It has gaps, always in the same places for everyone in a dive.
 const WAVE = { first: 14, every: 44, warn: 4.5 * TICK, v: 9.5, deep: 105, start: 1000, lane: 800, gap: 230 };
-const STREAM = { lane: 860, wide: 250, v: 1.55 }, STRIKE = { every: 2.7, warn: 66, r: 84 }, WHIRL = { first: 10, every: 27, last: 13, r: 430 };
+const STREAM = { lane: 860, wide: 250, v: 1.55 }, STRIKE = { every: 2.7, warn: 66, r: 84 }, WHIRL = { first: 10, every: 27, last: 13, r: 430 }, MINE = { every: 3.4, near: 88, fuse: 48, r: 112, life: 26 * TICK };
 const SITE = { at: [38, 150, 275], r: 118, need: 6.5 * TICK, life: 48 * TICK };
 // bargains between two places: something good, something bad. s = your stats, m = what changes for everyone
 const PACTS = {
@@ -61,7 +68,9 @@ const MOVES = [ // every diver's own big move (E), in the order of DIVERS
   ["Broadside", "24 harpoons in every direction"], ["Glass Shell", "Nothing can hurt you for 4 seconds"], ["Foghorn", "Stuns and throws back everything near you"], ["Carpet", "16 depth charges at once"], ["Overload", "All weapons fire three times as fast for 5 seconds"], ["Shipwreck", "8 anchors swing around you"], ["Feeding Time", "Pulls in every pearl and heals a quarter of your health"], ["Blackout", "Freezes the swarm for 4 seconds"], ["Salvo", "12 torpedoes for the toughest enemies"], ["Sunrise", "Burns away a third of everyone's health"],
 ];
 const DASH = { t: 11, v: 9.5, inv: 20, cd: 150 };
-const foeHp = d => Math.pow(1.17, min(d, 20) - 1) * Math.pow(1.105, max(0, d - 20)), foeDmg = d => Math.pow(1.085, min(d, 20) - 1) * Math.pow(1.04, max(0, d - 20)), pay = d => Math.pow(1.15, d - 1);
+// how hard it is. HARD is for every dive, the rest is how fast it climbs: steeply down to 2,500 m, then slower
+const HARD = { hp: 1.4, dmg: 1.6, n: 1.3, boss: 1.6 }, climb = (d, a, b, c) => Math.pow(a, min(d, DEEP) - 1) * Math.pow(b, clamp(d - DEEP, 0, 10)) * Math.pow(c, max(0, d - 20));
+const foeHp = d => climb(d, 1.36, 1.105, 1.105), foeDmg = d => climb(d, 1.15, 1.04, 1.04), foeV = d => 1 + min(d - 1, 12) * .018, pay = d => climb(d, 1.34, 1.15, 1.15);
 
 const BASE = { hp: 100, hpp: 0, dmg: 0, area: 0, cdr: 0, spd: 0, armor: 0, regen: 0, crit: .05, critd: 0, cnt: 0, mag: 0, xp: 0, sal: 0, luck: 0, dur: 0, rev: 0, rr: 1, boss: 0, slots: 5 };
 const needXp = l => floor(1 + l * 4 + l * l * .66);
@@ -71,7 +80,7 @@ class Run {
   // players: [{ name, diver, start weapon, stats, local, look }]; seats keep their number for the whole dive
   constructor(o) {
     Object.assign(this, { dive: 1, online: false, seed: floor(Math.random() * 2147483647) }, o);
-    this.R = rng(this.seed); this.t = 0; this.foes = []; this.shots = []; this.bullets = []; this.gems = []; this.pools = []; this.fx = []; this.ev = []; this.grid = new Map(); this.over = ""; this.kills = 0; this.boss = null; this.dealt = 0; this.far = {}; this.spawnAcc = 0; this.elite = 0; this.salvage = 0; this.crates = 0; this.wave = null; this.waves = 0; this.trip = tripOf(this.dive); this.stage = 0; this.stageT = -999; this.zone = ZONES[this.trip[0]]; this.water(); this.mod = { hp: 1, n: 1, sp: 1, hurt: 1, sal: 1, haz: 1, box: 0 }; this.strikes = []; this.strikeN = 0; this.whirl = null; this.site = null; this.sites = 0; this.downAll = 0;
+    this.R = rng(this.seed); this.t = 0; this.foes = []; this.shots = []; this.bullets = []; this.gems = []; this.pools = []; this.fx = []; this.ev = []; this.grid = new Map(); this.over = ""; this.kills = 0; this.boss = null; this.dealt = 0; this.far = {}; this.spawnAcc = 0; this.elite = 0; this.salvage = 0; this.crates = 0; this.wave = null; this.waves = 0; this.trip = tripOf(this.dive); this.stage = 0; this.stageT = -999; this.zone = ZONES[this.trip[0]]; this.water(); this.mod = { hp: 1, n: 1, sp: 1, hurt: 1, sal: 1, haz: 1, box: 0 }; this.strikes = []; this.strikeN = 0; this.mines = []; this.whirl = null; this.site = null; this.sites = 0; this.downAll = 0;
     this.players = o.players.map((p, i) => this.addPlayer(p, i));
   }
   addPlayer(o, i) {
@@ -115,7 +124,7 @@ class Run {
   inStream(x, y) { const f = this.flow, m = (((-x * f.uy + y * f.ux + f.off) % STREAM.lane) + STREAM.lane) % STREAM.lane; return m < STREAM.wide; }
   mid() { const live = this.players.filter(p => !p.gone), n = live.length || 1; return [live.reduce((q, p) => q + p.x, 0) / n, live.reduce((q, p) => q + p.y, 0) / n]; }
   sink() { // on to the next place
-    const s = this.t / TICK; if (this.stage < 2 && s >= STAGE[this.stage + 1]) { this.stage++; this.stageT = this.t; this.waves = 0; this.wave = null; this.whirl = null; this.strikes.length = 0; this.last = this.zone; this.zone = ZONES[this.trip[this.stage]]; this.water(); this.ev.push({ k: "place", n: this.zone.n }); for (const p of this.players) if (p.local && !p.gone && !p.down) p.pacts++; }
+    const s = this.t / TICK; if (this.stage < 2 && s >= STAGE[this.stage + 1]) { this.stage++; this.stageT = this.t; this.waves = 0; this.wave = null; this.whirl = null; this.strikes.length = 0; this.mines.length = 0; this.last = this.zone; this.zone = ZONES[this.trip[this.stage]]; this.water(); this.ev.push({ k: "place", n: this.zone.n }); for (const p of this.players) if (p.local && !p.gone && !p.down) p.pacts++; }
   }
   weather() {
     const s = this.t / TICK - STAGE[this.stage], h = this.mod.haz;
@@ -125,6 +134,10 @@ class Run {
     for (let i = this.strikes.length - 1; i >= 0; i--) { const q = this.strikes[i]; if (++q.t < STRIKE.warn) continue; if (q.t === STRIKE.warn) { this.ev.push({ k: "strike", x: q.x, y: q.y, r: q.r }); const me = this.players.find(p => p.local);
         this.near(q.x, q.y, q.r, e => { e.hit = 6; if (e.boss) return; e.hp -= e.mhp * (e.elite ? .08 : .7); if (e.hp <= 0) this.kill(e, me); }); for (const p of this.players) if (p.local && !p.down && !p.gone && p.inv <= 0 && (p.x - q.x) ** 2 + (p.y - q.y) ** 2 < (q.r + 6) ** 2) this.bite(p, p.mhp * .17 + p.s.armor); }
       if (q.t > STRIKE.warn + 14) this.strikes.splice(i, 1); }
+    if (this.has("mine") && s > 4 && this.mines.length < 14 && this.t % floor(MINE.every * TICK / h) === 0) { const p = this.alive().find(p => p.local); if (p) { const a = Math.atan2(p.dy, p.dx) + (Math.random() - .5) * (p.dx || p.dy ? 2.6 : TAU), d = 330 + Math.random() * 190; this.mines.push({ x: p.x + cos(a) * d, y: p.y + sin(a) * d * .85, t: 0, age: 0, r: MINE.r }); } }
+    for (let i = this.mines.length - 1; i >= 0; i--) { const q = this.mines[i]; q.age++; q.y += sin(q.age * .03 + q.x) * .12; if (!q.t) { if (q.age > 30 && this.players.some(p => p.local && !p.down && !p.gone && (p.x - q.x) ** 2 + (p.y - q.y) ** 2 < MINE.near ** 2)) { q.t = 1; this.ev.push({ k: "tick" }); } else if (q.age > MINE.life) this.mines.splice(i, 1); continue; } // it hurts the swarm even more
+      if (++q.t < MINE.fuse) continue; this.mines.splice(i, 1); this.fx.push({ k: "boom", x: q.x, y: q.y, r: q.r, t: 20, n: 20, evo: true }); this.ev.push({ k: "strike", x: q.x, y: q.y, r: q.r }); const me = this.players.find(p => p.local); this.near(q.x, q.y, q.r, e => { e.hit = 6; if (e.boss) return; e.hp -= e.mhp * (e.elite ? .12 : .85); if (e.hp <= 0) this.kill(e, me); });
+      for (const o of this.mines) if (!o.t && (o.x - q.x) ** 2 + (o.y - q.y) ** 2 < (q.r + 40) ** 2) o.t = MINE.fuse - 14; for (const p of this.players) if (p.local && !p.down && !p.gone && p.inv <= 0 && (p.x - q.x) ** 2 + (p.y - q.y) ** 2 < (q.r + 6) ** 2) this.bite(p, p.mhp * .24 + p.s.armor); }
     if (this.has("whirl")) { const n = floor((s - WHIRL.first) / (WHIRL.every / h)); if (!this.whirl && n >= 0 && this.whirlN !== n) { this.whirlN = n; const R = rng(this.seed + n * 7919 + 31), a = R() * TAU, [x, y] = this.mid(); this.whirl = { x: x + cos(a) * 330, y: y + sin(a) * 260, t: 0 }; this.ev.push({ k: "whirl" }); }
       const w = this.whirl; if (w) { if (++w.t > WHIRL.last * TICK) this.whirl = null; else { const pw = min(1, w.t / 90), pull = (o, k) => { const dx = w.x - o.x, dy = w.y - o.y, l = sqrt(dx * dx + dy * dy) || 1; if (l > WHIRL.r) return l; const v = k * pw * (1.25 - l / WHIRL.r); o.x += (dx / l + dy / l * .75) * v; o.y += (dy / l - dx / l * .75) * v; return l; };
         for (const e of this.foes) if (!e.boss) { if (pull(e, 2.6) < 46 && this.t % 12 === 0) { e.hp -= e.mhp * .2; e.hit = 6; if (e.hp <= 0) this.kill(e, this.players.find(p => p.local)); } } for (const g of this.gems) pull(g, 1.6); for (const p of this.players) if (p.local && !p.down && !p.gone && pull(p, 1.7) < 46 && p.inv <= 0 && pw === 1) this.bite(p, p.mhp * .12 + p.s.armor); } } }
@@ -165,19 +178,19 @@ class Run {
   closest(x, y, r, skip) { let best = null, bd = r * r; const seek = e => { if (skip && skip(e)) return; const d = (e.x - x) ** 2 + (e.y - y) ** 2; if (d < bd) { bd = d; best = e; } }; for (const q of [min(r, 180), r]) { this.near(x, y, q, seek); if (best) break; } return best; }
   spot(far = 0) { const list = this.alive(), p = list[floor(Math.random() * list.length)] || this.players[0], a = Math.random() * TAU, r = 500 + far + Math.random() * 80; let vx = p.dx * 90, vy = p.dy * 90; return [p.x + cos(a) * r + vx, p.y + sin(a) * r * .82 + vy]; }
   add(kind, x, y, o = {}) {
-    const f = FOES[kind], m = this.t / 3600, n = (1 + (this.players.filter(p => !p.gone).length - 1) * .22) * this.mod.hp, big = o.size || 1, hp = f[0] * (1 + m * .38 + m * m * .045) * .92 * foeHp(this.dive) * n * (o.hp || 1);
-    const e = { id: uid++, kind, x, y, hp, mhp: hp, sp: f[1] * this.mod.sp * (o.sp || 1) * (.9 + Math.random() * .2), dmg: f[2] * (1 + m * .07) * foeDmg(this.dive) * (o.dmg || 1), r: f[3] * big, big, xp: f[4] * (o.xp || 1), im: {}, kx: 0, ky: 0, slow: 0, hit: 0, t: floor(Math.random() * 200), face: 1, mode: 0, ...o.set }; this.foes.push(e); return e;
+    const f = FOES[kind], m = this.t / 3600, n = (1 + (this.players.filter(p => !p.gone).length - 1) * .22) * this.mod.hp, big = o.size || 1, hp = f[0] * (1 + m * .38 + m * m * .045) * .92 * HARD.hp * foeHp(this.dive) * n * (o.hp || 1);
+    const e = { id: uid++, kind, x, y, hp, mhp: hp, sp: f[1] * foeV(this.dive) * this.mod.sp * (o.sp || 1) * (.9 + Math.random() * .2), dmg: f[2] * (1 + m * .07) * HARD.dmg * foeDmg(this.dive) * (o.dmg || 1), r: f[3] * big, big, xp: f[4] * (o.xp || 1), im: {}, kx: 0, ky: 0, slow: 0, hit: 0, t: floor(Math.random() * 200), face: 1, mode: 0, ...o.set }; this.foes.push(e); return e;
   }
   director() {
-    const s = this.t / TICK, n = this.players.filter(p => !p.gone).length, mult = (1 + (n - 1) * .55) * this.mod.n, cap = min(230, (24 + s * .48) * mult), z = this.zone.foes, open = min(z.length, 1 + this.stage + floor((s - STAGE[this.stage]) / 42));
+    const s = this.t / TICK, n = this.players.filter(p => !p.gone).length, mult = (1 + (n - 1) * .55) * this.mod.n * HARD.n, cap = min(230, (24 + s * .48) * mult), z = this.zone.foes, open = min(z.length, 1 + this.stage + floor((s - STAGE[this.stage]) / 42));
     if (!this.boss || s < BOSS + 1) this.spawnAcc += (1.9 + s * .0195) * mult / TICK * (this.boss ? .35 : 1); else this.spawnAcc += .9 * mult / TICK;
     while (this.spawnAcc >= 1) { this.spawnAcc--; if (this.foes.length >= cap) continue; const i = min(open - 1, floor(Math.pow(Math.random(), 1.35) * open)); this.add(z[i], ...this.spot()); }
     if (this.t % (42 * TICK) === 0 && !this.boss) { // a school closes in from every side
       const list = this.alive(), p = list[floor(Math.random() * list.length)], k = min(60, 16 + floor(s / 9)); if (p) { for (let i = 0; i < k; i++) this.add(z[0], p.x + cos(i / k * TAU) * 560, p.y + sin(i / k * TAU) * 470, { xp: .6 }); this.ev.push({ k: "school" }); } }
-    if (this.elite < ELITES.length && s >= ELITES[this.elite]) { const e = this.add(z[min(z.length - 1, 1 + this.elite * 2)], ...this.spot(), { size: 1.9, hp: 15 + this.elite * 5, dmg: 1.4, sp: .9, xp: 8, set: { elite: true } }); this.elite++; this.ev.push({ k: "elite", kind: e.kind }); }
+    if (this.elite < ELITES.length && s >= ELITES[this.elite]) { const e = this.add(z[min(z.length - 1, 1 + this.elite)], ...this.spot(), { size: 1.9, hp: 15 + this.elite * 5, dmg: 1.4, sp: .9, xp: 8, set: { elite: true } }); this.elite++; this.ev.push({ k: "elite", kind: e.kind }); }
     if (!this.boss && s >= BOSS) {
       const [name, kind, moves] = bossOf(this.dive), p = this.alive()[0] || this.players[0]; this.boss = this.add(kind, p.x + 420, p.y - 120, { size: 3.1, hp: 1, dmg: 1.5, sp: 1.05, xp: 30, set: { boss: true, moves, mv: -1, mt: 150 } });
-      const b = this.boss; b.hp = b.mhp = 5200 * this.mod.hp * foeHp(this.dive) * (1 + (n - 1) * .75); b.r = 58; b.sp = 1.15; this.ev.push({ k: "boss", n: name }); }
+      const b = this.boss; b.hp = b.mhp = 5200 * HARD.boss * this.mod.hp * foeHp(this.dive) * (1 + (n - 1) * .75); b.r = 58; b.sp = 1.15 * foeV(this.dive); this.ev.push({ k: "boss", n: name }); }
   }
   hurt(e, dmg, p, id, kx = 0, ky = 0) {
     if (e.hp <= 0) return; const on = COMBO_ON[id]; if (on && (e.im[on[0]] || 0) > this.t) { dmg *= on[1]; if (on[0] === "oiled" && !(e.fire > 0)) { e.fire = 150; e.fd = dmg * .12; e.fp = p; } if (Math.random() < .3) this.fx.push({ k: "c", x: e.x, y: e.y, t: 16, n: 16, m: on[0] }); } const mk = COMBO[id]; if (mk) e.im[mk[0]] = this.t + mk[1]; const s = p.s, crit = Math.random() < s.crit; let d = dmg * (1 + s.dmg) * (crit ? 1.8 + s.critd : 1) * (e.boss || e.elite ? 1 + s.boss : 1);
@@ -208,6 +221,9 @@ class Run {
       else if (e.kind === "urchin") { if (D < 430 && e.t % 170 === 0) this.shoot(e, atan2(uy, ux), 2.3); if (D < 250) vx = vy = 0; }
       else if (e.kind === "squid") { if (D < 240) { vx *= -.4; vy *= -.4; } if (D < 420 && e.t % 210 === 0) for (const a of [-.22, 0, .22]) this.shoot(e, atan2(uy, ux) + a, 2, .6); }
       else if (e.kind === "angler") { const c = e.t % 220; if (c > 170 && c < 190) { vx = vy = 0; if (c === 171) { e.cx = ux; e.cy = uy; } } else if (c >= 190) { vx = (e.cx || ux) * v * 4.2; vy = (e.cy || uy) * v * 4.2; } }
+      else if (e.kind === "shark") { const c = e.t % 170; if (c > 118 && c < 136) { vx = vy = 0; e.cx = ux; e.cy = uy; } else if (c >= 136) { vx = (e.cx || ux) * v * 4; vy = (e.cy || uy) * v * 4; } else { vx += -uy * v * .5; vy += ux * v * .5; } }
+      else if (e.kind === "nautilus") { if (D < 260) { vx *= -.3; vy *= -.3; } if (D < 440 && e.t % 190 < 40 && e.t % 8 === 0) this.shoot(e, atan2(uy, ux) + (e.t % 190 - 20) * .035, 2.1, .55); }
+      else if (e.kind === "gulper") { if (D < 270) for (const q of live) if (q.local && q === p && q.dash <= 0) { const k = .75 * (1 - D / 330); q.x -= ux * k; q.y -= uy * k; } }
       if (bd > 1050 * 1050 && !e.boss) { [e.x, e.y] = this.spot(); continue; } if (e.boss && bd > 900 * 900) { e.x += ux * 6; e.y += uy * 6; }
       e.x += vx + e.kx; e.y += vy + e.ky; e.kx *= .82; e.ky *= .82; if (abs(vx) > .15) e.face = vx > 0 ? 1 : -1;
       const c = this.grid.get(floor(e.x / 80) * 4096 + floor(e.y / 80)); // they push each other apart a little
@@ -217,7 +233,7 @@ class Run {
   }
   bossTurn(e, p, D, ux, uy, v) { // one move at a time, with a clear windup before each
     if (--e.mt <= 0) { e.mv = (e.mv + 1) % e.moves.length; e.mt = { charge: 190, ring: 170, spiral: 260, call: 150, quake: 210 }[e.moves[e.mv]]; e.cx = 0; this.ev.push({ k: "windup" }); }
-    const m = e.mv < 0 ? "" : e.moves[e.mv], T = e.mt, rage = e.hp < e.mhp * .4 ? 1.35 : 1; e.wind = 0;
+    const m = e.mv < 0 ? "" : e.moves[e.mv], T = e.mt, rage = e.hp < e.mhp * .5 ? 1.4 : 1; e.wind = 0;
     if (m === "charge") { const c = T % 95; if (c > 55) { e.wind = (95 - c) / 40; e.cx = ux; e.cy = uy; return [0, 0]; } if (c > 12) return [e.cx * v * 6.4 * rage, e.cy * v * 6.4 * rage]; return [0, 0]; }
     if (m === "ring") { if (T > 120) { e.wind = (170 - T) / 50; return [0, 0]; } if (T % 40 === 0) { const n = 14 + (rage > 1 ? 6 : 0); for (let i = 0; i < n; i++) this.shoot(e, i / n * TAU + T * .02, 2.1, .55); } }
     if (m === "spiral") { if (T > 220) { e.wind = (260 - T) / 40; return [0, 0]; } if (T % (rage > 1 ? 5 : 7) === 0) { this.shoot(e, T * .11, 2.2, .5); this.shoot(e, T * .11 + Math.PI, 2.2, .5); } return [ux * v * .3, uy * v * .3]; }
@@ -322,7 +338,7 @@ const DIVERS = [ // name, first weapon, what's special, price in cores, suit col
 const LOG = [ // id, name, what to do, how far, goal, cores
   ["k1", "First Catch", "Defeat 500 enemies", s => s.st.k, 500, 2], ["k2", "Trawler", "Defeat 10,000 enemies", s => s.st.k, 10000, 6], ["k3", "Exterminator", "Defeat 100,000 enemies", s => s.st.k, 100000, 25], ["k4", "The Quiet Sea", "Defeat 500,000 enemies", s => s.st.k, 500000, 60],
   ["b1", "Crab Dinner", "Beat a boss", s => s.st.b, 1, 3], ["b2", "Trophy Wall", "Beat 10 bosses", s => s.st.b, 10, 8], ["b3", "Apex", "Beat 50 bosses", s => s.st.b, 50, 25], ["b4", "Nothing Left to Fear", "Beat 200 bosses", s => s.st.b, 200, 70],
-  ["d1", "Off the Shelf", "Clear dive 3", s => s.dive - 1, 3, 4], ["d2", "Into the Eye", "Clear dive 5", s => s.dive - 1, 5, 6], ["d3", "Pressure", "Clear dive 10", s => s.dive - 1, 10, 12], ["d4", "No Light Left", "Clear dive 20", s => s.dive - 1, 20, 25], ["d5", "Below the Map", "Clear dive 35", s => s.dive - 1, 35, 50], ["d6", "The Bottom", "Clear dive 60", s => s.dive - 1, 60, 150],
+  ["d1", "Off the Shelf", "Clear dive 3", s => s.dive - 1, 3, 4], ["d2", "Past the Light", "Clear dive 5", s => s.dive - 1, 5, 6], ["d3", "Into the Eye", "Reach 2,500 m (clear dive 10)", s => s.dive - 1, 10, 12], ["d4", "No Light Left", "Clear dive 20", s => s.dive - 1, 20, 25], ["d5", "Below the Map", "Clear dive 35", s => s.dive - 1, 35, 50], ["d6", "The Bottom", "Clear dive 60", s => s.dive - 1, 60, 150],
   ["e1", "Metamorphosis", "Evolve a weapon", s => s.st.e, 1, 3], ["e2", "Natural Selection", "Evolve 25 weapons", s => s.st.e, 25, 10], ["e3", "Full Collection", "Evolve all 10 kinds of weapon", s => Object.keys(s.evo).length, 10, 25],
   ["t1", "Sea Legs", "Spend an hour underwater", s => s.st.t / 60, 60, 5], ["t2", "Gills", "Spend 10 hours underwater", s => s.st.t / 60, 600, 30], ["c1", "Buddy System", "Finish 5 dives with someone", s => s.st.c, 5, 5], ["c2", "Dive Club", "Finish 50 dives with someone", s => s.st.c, 50, 25], ["r1", "Lifeguard", "Get teammates back up 10 times", s => s.st.r, 10, 8],
   ["g1", "Blue Glow", "Own a Rare item", s => topRar(s), 2, 3], ["g2", "Purple Reign", "Own an Epic item", s => topRar(s), 3, 8], ["g3", "Golden Age", "Own a Legendary item", s => topRar(s), 4, 20], ["g4", "Mythmaker", "Own a Mythic item", s => topRar(s), 5, 45], ["g5", "Abyssal", "Own an Abyssal item", s => topRar(s), 6, 100], ["v1", "Full Crew", "Unlock every diver", s => s.divers.length, 10, 40],
@@ -343,8 +359,8 @@ function stats(s, diver = s.diver) { // what you start a dive with
   s.eq.forEach((k, i) => { if (k) add(gearStats(k, s.slot[i])); }); add(DIVERS[diver][2]); let m = 0; for (const k in s.mast) m += min(20, mastLv(s.mast[k])); o.dmg += m * .01; o.hp += m * 2; o.cnt = floor(o.cnt + .001); o.rev = floor(o.rev + .001); return o;
 }
 const power = s => { const o = stats(s); return Math.round(100 * (1 + o.dmg) * (1 + o.cdr) * (1 + o.area * .6) * (1 + o.cnt * .25) * (1 + (o.crit - .05) * (.8 + o.critd)) * sqrt(o.hp * (1 + o.hpp) / 100 * (1 + o.armor * .04))); };
-const wants = d => Math.round(100 * Math.pow(foeHp(d), .8) * Math.pow(foeDmg(d), .45) * (1 + (d - 1) * .03)); // roughly the power a dive asks for
+const wants = d => { const w = 230 * climb(d, 1.42, 1.14, 1.12), q = Math.pow(10, floor(Math.log10(w)) - 1); return Math.round(w / q) * q; }; // the power that wins about half the time (measured with simulated dives)
 const rankOf = xp => { let l = 1, n = 60; while (xp >= n) { xp -= n; l++; n = 60 + l * 25; } return { lv: l, into: xp, need: n }; };
 function crate(d, R = Math.random) { const x = R() * (1 + d * .03); return `${floor(R() * GEAR.length)}.${x > .985 ? 3 : x > .9 ? 2 : x > .58 ? 1 : 0}`; }
-root.FA = { TICK, LAST, WEAPONS, PASSIVES, PMAX, WMAX, WAVE, DASH, FOES, ZONES, TRIPS, MIX, BOSSES, tripOf, bossOf, LEG, STREAM, STRIKE, WHIRL, SITE, PACTS, COMBO, COMBO_ON, MOVES, STAGE, ELITES, BOSS, Run, zoneOf, meters, needXp, pay, VER: 3, RARE, SLOTS, GEAR, STAT, DOCK, DIVERS, LOG, TASKS, fresh, mend, stats, power, wants, slotPrice, dockPrice, gearStats, mastLv, rankOf, crate, topRar };
+root.FA = { TICK, LAST, WEAPONS, PASSIVES, PMAX, WMAX, WAVE, DASH, FOES, ZONES, LINE, DEEP, MIX, BOSSES, tripOf, bossOf, LEG, STREAM, STRIKE, WHIRL, MINE, SITE, PACTS, COMBO, COMBO_ON, MOVES, STAGE, ELITES, BOSS, Run, zoneOf, meters, needXp, pay, VER: 4, RARE, SLOTS, GEAR, STAT, DOCK, DIVERS, LOG, TASKS, fresh, mend, stats, power, wants, slotPrice, dockPrice, gearStats, mastLv, rankOf, crate, topRar };
 })(typeof window !== "undefined" ? window : globalThis);
