@@ -81,3 +81,4 @@ button.go{background:var(--accent);color:#fff}
 .cp-in{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%}.cp-in input,.cp-in>small{grid-column:1/-1}
 .cp-note{margin:8px 0!important;line-height:1.4}
 @media (max-width:520px){.cp{grid-template-columns:1fr}}
+.cp-key{display:flex;align-items:center;gap:4px}.cp-key small{flex-basis:auto!important;margin-right:6px}

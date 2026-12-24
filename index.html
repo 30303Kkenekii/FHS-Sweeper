@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="nova-build" content="ca1c0184b9fb">
+<meta name="nova-build" content="25bb35c4f782">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <title>Sweepverse</title>
 <meta name="description" content="Nova: one account for every game, starting with Sweepverse, the giant Minesweeper board that everyone digs together.">
@@ -231,6 +231,9 @@ body.lq .hub-logo svg{animation:none}
 @font-face{font-family:"Rubik";font-weight:600;font-display:swap;src:url(fonts/rubik-latin-600-normal.woff2) format("woff2")}
 @font-face{font-family:"Barlow Condensed";font-weight:700;font-display:swap;src:url(fonts/barlow-condensed-latin-700-normal.woff2) format("woff2")}
 @font-face{font-family:"Barlow Condensed";font-weight:800;font-style:italic;font-display:swap;src:url(fonts/barlow-condensed-latin-800-italic.woff2) format("woff2")}
+@font-face{font-family:"Caprasimo";font-display:swap;src:url(fonts/caprasimo-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Saira Stencil One";font-display:swap;src:url(fonts/saira-stencil-one-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Saira Semi Condensed";font-weight:700;font-display:swap;src:url(fonts/saira-semi-condensed-latin-700-normal.woff2) format("woff2")}
 .hg-art{position:absolute;right:58px;top:0;height:100%;width:42%;pointer-events:none}
 #hub .hub-game .hg-t{position:relative;flex:0 1 49%}
 #hub .hg-go{position:absolute;right:11px;top:50%;margin-top:-19px;width:38px;height:38px;font-size:16px}
@@ -244,10 +247,15 @@ body.lq .hub-logo svg{animation:none}
 #hub-gp .hg-t b{font:400 30px/1 "Bagel Fat One","Arial Black",sans-serif;color:#ffc933}#hub-gp .hg-go{background:#db2c5c;border-radius:2px}
 #hub #hub-sk{color:#fff;border:0;border-radius:2px;font-family:"Barlow Condensed","Arial Narrow",sans-serif;background:linear-gradient(#2a2352,#7b3f77 45%,#e8735f 85%,#ffc27a)}
 #hub-sk .hg-t b{font:italic 800 42px/.85 "Barlow Condensed","Arial Narrow",sans-serif;text-transform:uppercase}#hub-sk .hg-live,#hub-sk .hg-modes{font-weight:700;font-size:16px;line-height:1.15;text-shadow:0 1px 3px #2a2352}#hub-sk .hg-art{right:0;width:56%;-webkit-mask-image:linear-gradient(90deg,#0000,#000 34%);mask-image:linear-gradient(90deg,#0000,#000 34%)}#hub-sk .hg-go{background:#f2542d;border-radius:5px}
+#hub #hub-qs{color:#3b1418;border:0;border-radius:2px;background:linear-gradient(174deg,#f7bd6c 34%,#ee9a4c 34.500% 62%,#dd7040 62.500%)}
+#hub-qs .hg-t b{font:400 33px/1 "Caprasimo","Cooper Black",serif}#hub-qs .hg-live,#hub-qs .hg-modes{font-weight:600}#hub-qs .hg-go{background:#3b1418;color:#ffecc8;border-radius:2px}
+#hub #hub-fa{color:#e4f4f2;border:0;border-radius:2px;font-family:"Saira Semi Condensed","Arial Narrow",sans-serif;background:linear-gradient(#0c6173,#04242e)}
+#hub-fa .hg-t b{font:400 35px/1 "Saira Stencil One","Arial Black",sans-serif;color:#ffc629}#hub-fa .hg-live,#hub-fa .hg-modes{font-weight:700;font-size:16px;line-height:1.2}#hub-fa .hg-go{background:#ffc629;color:#241a00;border-radius:2px}
 #hub .hg-modes{opacity:.88}
 .hub-game:focus-visible{outline:3px solid #f59e0b;outline-offset:3px}
 /* Every card is alive. Idle: one slow, small loop that never stops. Pointing at it (.play, set by the script at "pointing at a card"): the game plays its move
    over and over. Both start and end every loop in the resting pose, and the script lets the last loop finish, so nothing ever jumps. */
+.hg-art .qs-s{transform-box:fill-box;transform-origin:50% 100%}.hg-art :is(.fa-p,.fa-r){transform-box:fill-box;transform-origin:center}.hg-art :is(.qs-s,.qs-w,.fa-r,.fa-h){opacity:0}
 .hg-art .t,.hg-art .f,.hg-art .f-i,.hg-art .ln,.hg-art .sc,.hg-art .yo,.hg-art .ro-i,.hg-art .bl-i,.hg-art .nt{transform-box:fill-box;transform-origin:center}
 .hg-art .f,.hg-art .f-i,.hg-art .bl-i{transform-origin:50% 100%}.hg-art .ln,.hg-art .nt{transform-origin:50% 0}
 .hg-art .ln,.hg-art .sc,.hg-art .yo{opacity:0}
@@ -261,6 +269,9 @@ body.lq .hub-logo svg{animation:none}
 .hg-art .bl-r{transform-box:view-box;transform-origin:0 0}
 .hg-art .bl-i{animation:i-ball 3.4s ease-in-out infinite}
 .hg-art .cl{animation:i-cloud 26s linear infinite alternate}
+.hg-art .qs-i{animation:i-sand 3.6s ease-in-out infinite alternate}.hg-art .fa-i{animation:i-swim 3.8s ease-in-out infinite alternate}.hg-art .fa-j{animation:i-swim 3s ease-in-out -1.200s infinite alternate-reverse}
+@keyframes i-sand{from{transform:translateY(-3px)}to{transform:translateY(5px)}}
+@keyframes i-swim{from{transform:translateY(-4px) rotate(-1.500deg)}to{transform:translateY(4px) rotate(1.500deg)}}
 @keyframes i-tile{0%,78%,100%{transform:none}88%{transform:scale(.86)}}
 @keyframes i-flag{from{transform:skewY(-5deg) rotate(-3deg)}to{transform:skewY(5deg) rotate(5deg)}}
 @keyframes i-pen{from{transform:translate(-3px,-3px) rotate(-3deg)}to{transform:translate(4px,5px) rotate(4deg)}}
@@ -276,6 +287,16 @@ body.lq .hub-logo svg{animation:none}
 .play :is(.ro,.pr){animation:a-roll 3.2s var(--ease-io) infinite}.play .pb{animation:a-lift 3.2s var(--ease-io) infinite}
 .play .bl-x{animation:a-x 2.4s linear infinite}.play .bl-y{animation:a-y 2.4s linear infinite}.play .bl-r{animation:a-spin 2.4s linear infinite}.play .nt{animation:a-net 2.4s var(--ease-out) infinite}
 .play .bl-i{animation-play-state:paused}
+.play .qs-b{animation:a-drop 3.4s linear infinite}.play .qs-s{animation:a-pile 3.4s var(--ease-out) infinite}.play .qs-w{animation:a-wave 3.4s linear infinite}.play .qs-m{animation:a-gone 3.4s linear infinite}
+.play .fa-h{animation:a-shot 2.6s linear infinite}.play .fa-p{animation:a-hit 2.6s linear infinite}.play .fa-r{animation:a-burst 2.6s linear infinite}.play .fa-d{animation:a-kick 2.6s var(--ease-out) infinite}
+@keyframes a-drop{0%{opacity:1;transform:none;animation-timing-function:cubic-bezier(.6,0,.9,.6)}28%{opacity:1;transform:translateY(45px)}31%,78%{opacity:0;transform:translateY(47px)}79%{opacity:0;transform:none}90%,100%{opacity:1;transform:none}}
+@keyframes a-pile{0%,27%{opacity:0;transform:scale(.5,.6)}30%{opacity:1;transform:scale(.62,1)}46%,58%{opacity:1;transform:none}60%,100%{opacity:0;transform:none}}
+@keyframes a-gone{0%,58%{opacity:1}60%,78%{opacity:0}92%,100%{opacity:1}}
+@keyframes a-wave{0%,50%{opacity:0}53%,57%{opacity:1}62%,100%{opacity:0}}
+@keyframes a-shot{0%,11%{opacity:0;transform:none}12%{opacity:1;transform:none}30%{opacity:1;transform:translateX(66px)}31%,100%{opacity:0;transform:translateX(66px)}}
+@keyframes a-hit{0%,29%{opacity:1;transform:none}34%{opacity:1;transform:translateX(5px) scale(1.12)}40%,62%{opacity:0;transform:scale(.9)}63%{opacity:0;transform:translateX(34px)}88%,100%{opacity:1;transform:none}}
+@keyframes a-burst{0%,31%{opacity:0;transform:scale(.5)}33%{opacity:1;transform:scale(.6)}52%,100%{opacity:0;transform:scale(1.250)}}
+@keyframes a-kick{0%,10%{transform:none}14%{transform:translateX(-6px)}40%,100%{transform:none}}
 @keyframes a-tile{0%,10%{opacity:1;transform:none}20%,70%{opacity:0;transform:scale(.7)}80%,100%{opacity:1;transform:none}}
 @keyframes a-flag{0%,24%{opacity:1;transform:none}30%,38%{opacity:0;transform:translateY(-16px) scale(.9)}46%{opacity:1;transform:translateY(2px) scale(1.04)}52%,100%{opacity:1;transform:none}}
 @keyframes a-line{0%,14%{opacity:0;transform:scaleY(.05)}15%{opacity:1;transform:scaleY(.05)}30%,86%{opacity:1;transform:none}94%,100%{opacity:0;transform:none}}
@@ -1234,6 +1255,8 @@ body.lq #rush-glow{animation:none!important}
   </header>
   <div class="hub-main">
     <div id="hub-games">
+      <button class="hub-game" id="hub-fa"><svg class="hg-art" viewBox="0 0 215 120" preserveAspectRatio="xMaxYMid meet" aria-hidden="true"><g fill="none" stroke="#ffffff1f" stroke-width="4" stroke-linecap="round"><path d="M20 106q10-7 20 0t20 0 20 0M110 100q10-7 20 0t20 0 20 0"/></g><path d="M100 120q-8-14 0-26t0-24M112 120q8-12 0-22t0-18" stroke="#2f9e5b" stroke-width="6" stroke-linecap="round" fill="none" opacity=".75"/><circle class="fa-r" cx="172" cy="58" r="26" fill="none" stroke="#d8fbff" stroke-width="6"/><g class="fa-p"><g class="fa-j"><path d="M191 60q0-24-24-24-8 0-15 7l-1 11q9 2 14 9-2 9-12 10 9 11 20 9 18-4 18-22z" fill="#35545a"/><path d="M188 60l18-13v26z" fill="#35545a"/><path d="M151 54q12 1 15 9-3 9-14 10z" fill="#12080c"/><path d="M152 54l4 8 3-7zM158 73l2-7 4 4z" fill="#fff"/><circle cx="167" cy="47" r="5" fill="#fff"/><circle cx="165" cy="47" r="2.700" fill="#0b1216"/><path d="M160 39l12 3" stroke="#0b1216" stroke-width="3"/><path d="M168 36q-9-18-21-11" stroke="#83a5a4" stroke-width="2.500" fill="none"/><circle cx="146" cy="26" r="5" fill="#4ffbe0"/></g></g><path class="fa-h" d="M80 60h22M96 54l8 6-8 6" stroke="#e9f4f4" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/><g class="fa-d"><g class="fa-i"><path d="M40 67l-18 3-1-9zM41 74l-17 10-4-8z" fill="#7a3b12"/><path d="M58 64H42M58 70l-15 4" stroke="#f2a53a" stroke-width="9" stroke-linecap="round"/><rect x="42" y="42" width="11" height="22" rx="4" fill="#c9d3d4"/><path d="M42 50h11v4H42z" fill="#7a3b12"/><rect x="48" y="46" width="23" height="25" rx="9" fill="#f2a53a"/><path d="M50 62h19" stroke="#7a3b12" stroke-width="3"/><path d="M62 57l17 3" stroke="#f2a53a" stroke-width="8" stroke-linecap="round"/><path d="M76 60h20" stroke="#d7e3e4" stroke-width="4" stroke-linecap="round"/><circle cx="66" cy="39" r="15" fill="#d29a3c"/><circle cx="60" cy="33" r="5" fill="#f3c877"/><circle cx="71" cy="39" r="9" fill="#0b2c38"/><circle cx="71" cy="39" r="6.500" fill="#8defff"/><circle cx="69" cy="36.500" r="2" fill="#fff"/></g></g><g fill="none" stroke="#d8fbff" stroke-width="2"><circle cx="46" cy="22" r="4"/><circle cx="56" cy="11" r="2.500"/></g></svg><span class="hg-t"><b>Fathom</b><span class="hg-live" id="hl-fa"></span><span class="hg-modes">Solo · Up to 4 online · Split screen</span></span><span class="hg-go" aria-hidden="true">▶</span></button>
+      <button class="hub-game" id="hub-qs"><svg class="hg-art" viewBox="0 0 190 120" preserveAspectRatio="xMaxYMid meet" aria-hidden="true"><rect x="68" y="6" width="96" height="108" rx="3" fill="#3b1418"/><path d="M64 3h104v7H64zM64 110h104v7H64z" fill="#d9a13b"/><path fill="#2b1220" d="M72 10h88v100H72z"/><path fill="#4a58c4" d="M72 110V94h12v-4h12v4h16v4h16v-4h12v-4h12v4h8v16z"/><path fill="#1f9e97" d="M72 94V86h8v-4h12v4h12v4h8v4h16v-4h8v-4h12v-4h8v8h4v12h-8v-4h-12v4h-12v4h-16v-4h-16v-4h-12v4z"/><g class="qs-m"><path fill="#d9472b" d="M72 86V74h8v4h12v4h8v4h4v4h-12v-4h-12v-4h-8zM160 86V70h-8v4h-8v4h-8v4h-8v8h8v-4h12v-4h12v4z"/></g><g class="qs-s"><path fill="#d9472b" d="M96 90v-8h4v-8h4v-6h8v-4h8v4h8v6h4v8h4v8h-8v4h-16v-4h-8v-4h-4v4z"/></g><path class="qs-w" fill="#fff6e0" d="M72 86V74h8v4h12v4h8v-8h4v-6h8v-4h8v4h8v6h4v4h12v-4h8v-4h8v16h-12v4h-12v4h-20v-4h-12v-4h-12v-4h-20z"/><g class="qs-b"><g class="qs-i"><path fill="#d9472b" d="M98 20h12v12h-12z"/><path fill="#fff" opacity=".35" d="M98 20h12v2h-12zM98 20h2v12h-2z"/><path opacity=".25" d="M98 30h12v2h-12zM108 20h2v12h-2z"/><path fill="#d9472b" d="M110 20h12v12h-12z"/><path fill="#fff" opacity=".35" d="M110 20h12v2h-12zM110 20h2v12h-2z"/><path opacity=".25" d="M110 30h12v2h-12zM120 20h2v12h-2z"/><path fill="#d9472b" d="M122 20h12v12h-12z"/><path fill="#fff" opacity=".35" d="M122 20h12v2h-12zM122 20h2v12h-2z"/><path opacity=".25" d="M122 30h12v2h-12zM132 20h2v12h-2z"/><path fill="#d9472b" d="M110 32h12v12h-12z"/><path fill="#fff" opacity=".35" d="M110 32h12v2h-12zM110 32h2v12h-2z"/><path opacity=".25" d="M110 42h12v2h-12zM120 32h2v12h-2z"/></g></g></svg><span class="hg-t"><b>Quicksand</b><span class="hg-live" id="hl-qs"></span><span class="hg-modes">Solo · Bots · Ranked 1v1 · Same computer</span></span><span class="hg-go" aria-hidden="true">▶</span></button>
       <button class="hub-game" id="hub-ms"><svg class="hg-art" viewBox="0 0 210 120" preserveAspectRatio="xMaxYMid slice" aria-hidden="true"><rect width="210" height="120" fill="#bdbdbd"/><path d="M0 30H210M0 60H210M0 90H210M30 0V120M60 0V120M90 0V120M120 0V120M150 0V120M180 0V120" stroke="#8c8c8c" stroke-width="1.5"/><text x="45" y="23" fill="#0000ff">1</text><text x="105" y="23" fill="#0000ff">1</text><text x="195" y="23" fill="#0000ff">1</text><text x="15" y="53" fill="#0000ff">1</text><text x="45" y="53" fill="#007b00">2</text><text x="75" y="53" fill="#0000ff">1</text><text x="105" y="53" fill="#0000ff">1</text><text x="165" y="53" fill="#0000ff">1</text><text x="195" y="53" fill="#007b00">2</text><text x="45" y="83" fill="#0000ff">1</text><text x="165" y="83" fill="#0000ff">1</text><text x="15" y="113" fill="#0000ff">1</text><text x="45" y="113" fill="#0000ff">1</text><text x="165" y="113" fill="#0000ff">1</text><text x="195" y="113" fill="#0000ff">1</text><path fill="#fff" d="M0 60h30l-4 4h-22v22l-4 4z"/><path fill="#808080" d="M30 60v30h-30l4-4h22v-22z"/><path fill="#c6c6c6" d="M4 64h22v22h-22z"/><path fill="#fff" d="M60 0h30l-4 4h-22v22l-4 4z"/><path fill="#808080" d="M90 0v30h-30l4-4h22v-22z"/><path fill="#c6c6c6" d="M64 4h22v22h-22z"/><g class="t" style="--d:90ms"><path fill="#fff" d="M90 0h30l-4 4h-22v22l-4 4z"/><path fill="#808080" d="M120 0v30h-30l4-4h22v-22z"/><path fill="#c6c6c6" d="M94 4h22v22h-22z"/></g><g class="t" style="--d:45ms"><path fill="#fff" d="M90 30h30l-4 4h-22v22l-4 4z"/><path fill="#808080" d="M120 30v30h-30l4-4h22v-22z"/><path fill="#c6c6c6" d="M94 34h22v22h-22z"/></g><g class="t" style="--d:0ms"><path fill="#fff" d="M90 60h30l-4 4h-22v22l-4 4z"/><path fill="#808080" d="M120 60v30h-30l4-4h22v-22z"/><path fill="#c6c6c6" d="M94 64h22v22h-22z"/></g><g class="t" style="--d:135ms"><path fill="#fff" d="M120 0h30l-4 4h-22v22l-4 4z"/><path fill="#808080" d="M150 0v30h-30l4-4h22v-22z"/><path fill="#c6c6c6" d="M124 4h22v22h-22z"/></g><g class="t" style="--d:90ms"><path fill="#fff" d="M120 30h30l-4 4h-22v22l-4 4z"/><path fill="#808080" d="M150 30v30h-30l4-4h22v-22z"/><path fill="#c6c6c6" d="M124 34h22v22h-22z"/></g><g class="t" style="--d:45ms"><path fill="#fff" d="M120 60h30l-4 4h-22v22l-4 4z"/><path fill="#808080" d="M150 60v30h-30l4-4h22v-22z"/><path fill="#c6c6c6" d="M124 64h22v22h-22z"/></g><g class="t" style="--d:180ms"><path fill="#fff" d="M150 0h30l-4 4h-22v22l-4 4z"/><path fill="#808080" d="M180 0v30h-30l4-4h22v-22z"/><path fill="#c6c6c6" d="M154 4h22v22h-22z"/></g><g class="t" style="--d:135ms"><path fill="#fff" d="M150 30h30l-4 4h-22v22l-4 4z"/><path fill="#808080" d="M180 30v30h-30l4-4h22v-22z"/><path fill="#c6c6c6" d="M154 34h22v22h-22z"/></g><g class="t" style="--d:90ms"><path fill="#fff" d="M150 60h30l-4 4h-22v22l-4 4z"/><path fill="#808080" d="M180 60v30h-30l4-4h22v-22z"/><path fill="#c6c6c6" d="M154 64h22v22h-22z"/></g><g class="t" style="--d:225ms"><path fill="#fff" d="M180 0h30l-4 4h-22v22l-4 4z"/><path fill="#808080" d="M210 0v30h-30l4-4h22v-22z"/><path fill="#c6c6c6" d="M184 4h22v22h-22z"/></g><g class="t" style="--d:180ms"><path fill="#fff" d="M180 30h30l-4 4h-22v22l-4 4z"/><path fill="#808080" d="M210 30v30h-30l4-4h22v-22z"/><path fill="#c6c6c6" d="M184 34h22v22h-22z"/></g><path fill="#fff" d="M180 60h30l-4 4h-22v22l-4 4z"/><path fill="#808080" d="M210 60v30h-30l4-4h22v-22z"/><path fill="#c6c6c6" d="M184 64h22v22h-22z"/><path fill="#111" d="M68 22h14v3h-14zM74 6h2.4v17h-2.4z"/><path fill="#e11d1d" d="M76 5v10l-10-5z"/><path fill="#111" d="M8 82h14v3h-14zM14 66h2.4v17h-2.4z"/><path fill="#e11d1d" d="M16 65v10l-10-5z"/><g class="f"><g class="f-i"><path fill="#111" d="M188 82h14v3h-14zM194 66h2.4v17h-2.4z"/><path fill="#e11d1d" d="M196 65v10l-10-5z"/></g></g></svg><span class="hg-t"><b>Sweepverse</b><span class="hg-live" id="hl-ms"></span><span class="hg-modes">Easy · Medium · Hard · Daily · Ability · Duels · Arcade</span></span><span class="hg-go" aria-hidden="true">▶</span></button>
       <button class="hub-game" id="hub-bx"><svg class="hg-art" viewBox="0 0 200 120" preserveAspectRatio="xMaxYMid meet" aria-hidden="true"><g fill="none" stroke-width="6" stroke-linecap="round"><path stroke="#2563eb" d="M42 31C60 29 80 32 98 30M40 32C42 50 39 70 41 88M102 91C120 89 140 92 158 90"/><path stroke="#dc2626" d="M42 90C60 92 80 88 98 90M160 32C158 50 161 70 159 88"/><path class="ln" stroke="#2563eb" d="M100 32C102 50 98 70 100 88"/></g><g class="sc" fill="none" stroke="#2563eb" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path opacity=".5" d="M50 46L88 40L51 57L89 51L50 68L90 62L51 80L89 74"/></g><text class="yo" x="70" y="74">N</text><g fill="#22304a"><circle cx="40" cy="30" r="5.5"/><circle cx="100" cy="30" r="5.5"/><circle cx="160" cy="30" r="5.5"/><circle cx="40" cy="90" r="5.5"/><circle cx="100" cy="90" r="5.5"/><circle cx="160" cy="90" r="5.5"/></g><g class="pn"><g class="pn-i"><path d="M0 0L-4-9H4Z" fill="#22304a"/><path d="M-4-9L-7-19H7L4-9Z" fill="#e8edf5" stroke="#22304a" stroke-width="1.6"/><rect x="-7" y="-52" width="14" height="33" rx="2" fill="#2563eb" stroke="#22304a" stroke-width="1.6"/></g></g></svg><span class="hg-t"><b>Boxed In</b><span class="hg-live" id="hl-bx"></span><span class="hg-modes">Ranked 1v1 · Bots · Bronze to Nova</span></span><span class="hg-go" aria-hidden="true">▶</span></button>
       <button class="hub-game" id="hub-gp"><svg class="hg-art" viewBox="0 0 190 120" preserveAspectRatio="xMaxYMid meet" aria-hidden="true"><rect x="66" y="6" width="108" height="108" fill="#f3f5f8"/><path d="M70 10V110M70 10H170M80 10V110M70 20H170M90 10V110M70 30H170M100 10V110M70 40H170M110 10V110M70 50H170M120 10V110M70 60H170M130 10V110M70 70H170M140 10V110M70 80H170M150 10V110M70 90H170M160 10V110M70 100H170M170 10V110M70 110H170" stroke="#c9d3e2" stroke-width=".8"/><g fill="#ff6f91"><rect x="70" y="10" width="10.3" height="10.3"/><rect x="160" y="10" width="10.3" height="10.3"/></g><g fill="#ff6f91"><rect x="70" y="20" width="10.3" height="10.3"/><rect x="80" y="20" width="10.3" height="10.3"/><rect x="150" y="20" width="10.3" height="10.3"/><rect x="160" y="20" width="10.3" height="10.3"/></g><g fill="#ff6f91"><rect x="70" y="30" width="10.3" height="10.3"/><rect x="80" y="30" width="10.3" height="10.3"/><rect x="90" y="30" width="10.3" height="10.3"/><rect x="100" y="30" width="10.3" height="10.3"/><rect x="110" y="30" width="10.3" height="10.3"/><rect x="120" y="30" width="10.3" height="10.3"/><rect x="130" y="30" width="10.3" height="10.3"/><rect x="140" y="30" width="10.3" height="10.3"/><rect x="150" y="30" width="10.3" height="10.3"/><rect x="160" y="30" width="10.3" height="10.3"/></g><g fill="#ff6f91"><rect x="70" y="40" width="10.3" height="10.3"/><rect x="80" y="40" width="10.3" height="10.3"/><rect x="90" y="40" width="10.3" height="10.3"/><rect x="100" y="40" width="10.3" height="10.3"/><rect x="110" y="40" width="10.3" height="10.3"/><rect x="120" y="40" width="10.3" height="10.3"/><rect x="130" y="40" width="10.3" height="10.3"/><rect x="140" y="40" width="10.3" height="10.3"/><rect x="150" y="40" width="10.3" height="10.3"/><rect x="160" y="40" width="10.3" height="10.3"/></g><clipPath id="gp-cut"><rect x="60" y="-70" width="120" height="126"/></clipPath><g class="pr"><g class="pr-i" clip-path="url(#gp-cut)"><g class="pb-i"><g class="pb" fill="#ff6f91"><rect x="70" y="50" width="10.3" height="10.3"/><rect x="80" y="50" width="10.3" height="10.3"/><rect x="100" y="50" width="10.3" height="10.3"/><rect x="110" y="50" width="10.3" height="10.3"/><rect x="120" y="50" width="10.3" height="10.3"/><rect x="130" y="50" width="10.3" height="10.3"/><rect x="150" y="50" width="10.3" height="10.3"/><rect x="160" y="50" width="10.3" height="10.3"/><rect x="70" y="60" width="10.3" height="10.3"/><rect x="80" y="60" width="10.3" height="10.3"/><rect x="100" y="60" width="10.3" height="10.3"/><rect x="110" y="60" width="10.3" height="10.3"/><rect x="120" y="60" width="10.3" height="10.3"/><rect x="130" y="60" width="10.3" height="10.3"/><rect x="150" y="60" width="10.3" height="10.3"/><rect x="160" y="60" width="10.3" height="10.3"/><rect x="70" y="70" width="10.3" height="10.3"/><rect x="80" y="70" width="10.3" height="10.3"/><rect x="90" y="70" width="10.3" height="10.3"/><rect x="100" y="70" width="10.3" height="10.3"/><rect x="130" y="70" width="10.3" height="10.3"/><rect x="140" y="70" width="10.3" height="10.3"/><rect x="150" y="70" width="10.3" height="10.3"/><rect x="160" y="70" width="10.3" height="10.3"/><rect x="70" y="80" width="10.3" height="10.3"/><rect x="80" y="80" width="10.3" height="10.3"/><rect x="90" y="80" width="10.3" height="10.3"/><rect x="100" y="80" width="10.3" height="10.3"/><rect x="110" y="80" width="10.3" height="10.3"/><rect x="120" y="80" width="10.3" height="10.3"/><rect x="130" y="80" width="10.3" height="10.3"/><rect x="140" y="80" width="10.3" height="10.3"/><rect x="150" y="80" width="10.3" height="10.3"/><rect x="160" y="80" width="10.3" height="10.3"/><rect x="80" y="90" width="10.3" height="10.3"/><rect x="90" y="90" width="10.3" height="10.3"/><rect x="100" y="90" width="10.3" height="10.3"/><rect x="130" y="90" width="10.3" height="10.3"/><rect x="140" y="90" width="10.3" height="10.3"/><rect x="150" y="90" width="10.3" height="10.3"/><rect x="90" y="100" width="10.3" height="10.3"/><rect x="100" y="100" width="10.3" height="10.3"/><rect x="110" y="100" width="10.3" height="10.3"/><rect x="120" y="100" width="10.3" height="10.3"/><rect x="130" y="100" width="10.3" height="10.3"/><rect x="140" y="100" width="10.3" height="10.3"/></g></g></g></g><g class="ro"><g class="ro-i"><path d="M120 62V96" stroke="#dfe5ee" stroke-width="5"/><rect x="66" y="49" width="108" height="14" rx="5" fill="#e8567c"/><rect x="66" y="49" width="108" height="5" rx="2.5" fill="#fff5"/></g></g></svg><span class="hg-t"><b>Gridpaint</b><span class="hg-live" id="hl-gp"></span><span class="hg-modes">Shared mural · Daily picture · Quick puzzles</span></span><span class="hg-go" aria-hidden="true">▶</span></button>
@@ -1263,8 +1286,8 @@ body.lq #rush-glow{animation:none!important}
   <p><small>Squares: points equal to the number (min 1)<br>Open 25+ at once: +20 · 100+: +75<br>Correct flag: +5, x1.5 / x2 / x3 at a 5 / 10 / 25 streak<br>Every 10th flag: +25<br>Wrong flag −5 · Mine −25</small></p>
 </div></div>
 
-<script src="shared.js?b=ca1c0184b9fb"></script>
-<script src="lapse.js?b=ca1c0184b9fb"></script>
+<script src="shared.js?b=25bb35c4f782"></script>
+<script src="lapse.js?b=25bb35c4f782"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
@@ -5918,6 +5941,8 @@ function crewWhat(t) {
   const who = w => (typeof w === "string" && w && !isBad(w) ? w : "someone");
   if (t.map === "nova") return "✦ in the lobby";
   if (t.map === "bx") return "🔲 Boxed In" + ({ q: " · looking for a match", m: " · vs " + who(t.w), p: ` · practice vs ${["Easy", "Normal", "Hard"][t.b] || "a"} bot` }[t.st] || "");
+  if (t.map === "qs") return "⏳ Quicksand" + ({ q: " · looking for a match", m: " · vs " + who(t.w), b: ` · vs ${["", "Easy", "Normal", "Hard"][t.b] || "a"} bot`, l: " · same-computer game", r: " · in a room", s: " · solo" }[t.st] || "");
+  if (t.map === "fa") return "⚓ Fathom" + ({ r: " · in a room", c: ` · dive ${t.n | 0} with a team`, l: ` · dive ${t.n | 0}, split screen`, s: ` · dive ${t.n | 0}` }[t.st] || " · at the dock");
   if (t.map === "sk") return "🏀 Skyhook" + ({ q: " · looking for a match", m: " · vs " + who(t.w), b: ` · vs ${["", "Easy", "Normal", "Hard"][t.b] || "a"} bot`, l: " · same-computer game", r: " · in a 2v2 room", t: " · 2v2" }[t.st] || "");
   if (t.map === "gp") return "🎨 Gridpaint" + ({ mu: ` · Mural #${n}`, d: ` · Daily #${n}`, qk: " · quick puzzle" }[t.st] || "");
   return "💣 Sweepverse" + (SV[t.map] ? " · " + (t.map === "easy" || t.map === "medium" || t.map === "daily" ? mapLabel(t.map) || SV[t.map] : SV[t.map]) : "");
@@ -6059,7 +6084,7 @@ const FB_KINDS = {
 };
 let fbKind = "bug", fbFilter = "";
 // sent from the 💡 button inside another game: say which one
-const fbFrom = location.hash === "#feedback" ? (/boxedin/.test(document.referrer) ? "Boxed In" : /gridpaint/.test(document.referrer) ? "Gridpaint" : /skyhook/.test(document.referrer) ? "Skyhook" : "Nova lobby") : "Nova lobby";
+const fbFrom = location.hash === "#feedback" ? (/boxedin/.test(document.referrer) ? "Boxed In" : /gridpaint/.test(document.referrer) ? "Gridpaint" : /skyhook/.test(document.referrer) ? "Skyhook" : /quicksand/.test(document.referrer) ? "Quicksand" : /fathom/.test(document.referrer) ? "Fathom" : "Nova lobby") : "Nova lobby";
 function fbKindSet(k) {
   fbKind = FB_KINDS[k] ? k : "bug";
   for (const b of $("fb-kinds").children) b.setAttribute("aria-checked", String(b.dataset.k === fbKind));
@@ -6459,16 +6484,18 @@ function hubCrew() {
 // the line on each game card: who's in there right now
 function hubLive() {
   if ($("hub").hidden) return;
-  const signed = ref && firebase.auth().currentUser, n = { ms: 0, bx: 0, gp: 0, sk: 0, q: 0, sq: 0, sr: 0 };
+  const signed = ref && firebase.auth().currentUser, n = { ms: 0, bx: 0, gp: 0, sk: 0, q: 0, sq: 0, sr: 0, qs: 0, qq: 0, fa: 0, fr: 0 };
   if (signed) for (const p of Object.values(presence)) {
     const t = Object.values((p && p.tabs) || {}).sort((a, b) => (b.since || 0) - (a.since || 0))[0];
     if (!t || t.map === "nova") continue;
-    if (t.map === "bx") { n.bx++; if (t.st === "q") n.q++; } else if (t.map === "gp") n.gp++; else if (t.map === "sk") { n.sk++; if (t.st === "q") n.sq++; if (t.st === "r") n.sr++; } else n.ms++;
+    if (t.map === "bx") { n.bx++; if (t.st === "q") n.q++; } else if (t.map === "gp") n.gp++; else if (t.map === "sk") { n.sk++; if (t.st === "q") n.sq++; if (t.st === "r") n.sr++; } else if (t.map === "qs") { n.qs++; if (t.st === "q") n.qq++; } else if (t.map === "fa") { n.fa++; if (t.st === "r") n.fr++; } else n.ms++;
   }
   const live = (c, text) => { $("hl-" + c).textContent = text; };
   live("ms", signed ? (n.ms ? `🟢 ${n.ms} digging now` : "Quiet. Be the first one in.") : "");
   live("bx", signed ? (n.q ? `🟢 ${n.q} looking for a match` + (n.bx > n.q ? ` · ${n.bx - n.q} playing` : "") : n.bx ? `🟢 ${n.bx} playing` : "No one in the arena yet.") : "");
   live("sk", signed ? (n.sk ? [n.sq && `🟢 ${n.sq} looking for a match`, n.sr && `🟢 ${n.sr} in a 2v2 room`, n.sk - n.sq - n.sr && `🟢 ${n.sk - n.sq - n.sr} on court`].filter(Boolean).join(" · ") : "The court is empty. Shoot around?") : "");
+  live("qs", signed ? (n.qs ? [n.qq && `🟢 ${n.qq} looking for a match`, n.qs - n.qq && `🟢 ${n.qs - n.qq} playing`].filter(Boolean).join(" · ") : "Nobody's pouring right now.") : "");
+  live("fa", signed ? (n.fa ? [n.fr && `🟢 ${n.fr} in a room`, n.fa - n.fr && `🟢 ${n.fa - n.fr} diving`].filter(Boolean).join(" · ") : "The water's empty. Well, almost.") : "");
   live("gp", (hubMural ? `Mural #${hubMural}` : "") + (signed && n.gp ? ` · 🟢 ${n.gp} painting` : ""));
   hubCrew();
 }
@@ -6499,13 +6526,14 @@ function lockerCard() { // how you look to everyone else
   who.append(nm);
   const gear = abEl("div", "lk-gear"), item = (el, label) => { const d = abEl("div", "lk-it"); d.append(el, abEl("small", "", label)); return d; };
   const fl = abEl("span", "lk-fl"); try { fl.append(flagIcon(myFlag(), 30)); } catch (e) {}
-  gear.append(item(fl, "Flag"), item(lkSwatch(pen[1], "lk-sw round"), pen[0] + " pen"), item(lkSwatch(ink[1], "lk-sw"), ink[0] + " ink"), item(lkSwatch((NOVA_SHARE.KITS[(load("skS_" + uid, {}) || {}).kit | 0] || NOVA_SHARE.KITS[0])[1], "lk-sw"), "Jersey"), item(lkSwatch((NOVA_SHARE.BALLS[(load("skS_" + uid, {}) || {}).ball | 0] || NOVA_SHARE.BALLS[0])[1], "lk-sw round"), "Ball"), item(abEl("span", "lk-th", "🎨"), (THEMES[themeName] || THEMES.classic).label));
+  gear.append(item(fl, "Flag"), item(lkSwatch(pen[1], "lk-sw round"), pen[0] + " pen"), item(lkSwatch(ink[1], "lk-sw"), ink[0] + " ink"), item(lkSwatch((NOVA_SHARE.KITS[(load("skS_" + uid, {}) || {}).kit | 0] || NOVA_SHARE.KITS[0])[1], "lk-sw"), "Jersey"), item(lkSwatch((NOVA_SHARE.BALLS[(load("skS_" + uid, {}) || {}).ball | 0] || NOVA_SHARE.BALLS[0])[1], "lk-sw round"), "Ball"), item(lkSwatch(lkMix((NOVA_SHARE.SANDS[(load("qsS_" + uid, {}) || {}).sand | 0] || NOVA_SHARE.SANDS[0])[1]), "lk-sw"), "Sand"), item(lkSwatch(lkMix((NOVA_SHARE.TRAILS[(load("faS_" + uid, {}) || {}).trail | 0] || NOVA_SHARE.TRAILS[0])[1]), "lk-sw round"), "Bubbles"), item(abEl("span", "lk-th", "🎨"), (THEMES[themeName] || THEMES.classic).label));
   c.replaceChildren(who, gear);
 }
+const lkMix = cols => (cols.length < 2 ? cols[0] : `linear-gradient(90deg,${cols.map((c, i) => `${c} ${i / cols.length * 100}% ${(i + 1) / cols.length * 100}%`).join()})`);
 function lockerDraw() {
   lkReturn();
   lockerCard();
-  const GAMES = [["nova", "✦ Nova"], ["sv", "💣 Sweepverse"], ["bx", "🔲 Boxed In"], ["gp", "🎨 Gridpaint"], ["sk", "🏀 Skyhook"]];
+  const GAMES = [["nova", "✦ Nova"], ["sv", "💣 Sweepverse"], ["bx", "🔲 Boxed In"], ["gp", "🎨 Gridpaint"], ["sk", "🏀 Skyhook"], ["qs", "⏳ Quicksand"], ["fa", "⚓ Fathom"]];
   $("lk-nav").replaceChildren(...GAMES.map(([k, label]) => {
     const b = abEl("button", k === lkGame ? "on" : "", label);
     b.setAttribute("role", "tab"); b.setAttribute("aria-selected", String(k === lkGame));
@@ -6562,6 +6590,18 @@ function lockerDraw() {
     sec("🏷️ Name badge", `${owned} / ${BADGES.length} owned`, abEl("small", "", "Buy more with coins in the Sweepverse Shop (Quests → Shop)."), bg);
     sec("🏅 Title", "", lkBorrow($("achievements")));
     if (!uid) out.unshift(abEl("p", "lk-note", "Log in first to keep what you pick."));
+  } else if (lkGame === "qs" || lkGame === "fa") {
+    const qs = lkGame === "qs", key = (qs ? "qsS_" : "faS_") + uid, st = load(key, {}) || {}, list = qs ? NOVA_SHARE.SANDS : NOVA_SHARE.TRAILS, f = qs ? "sand" : "trail", g = grid("big");
+    let have = qs ? st.gr | 0 : 1; if (!qs) for (let x = +st.rank || 0, need = 60; x >= need; need = 60 + have * 25) { x -= need; have++; } // the same rank as in fathom.js
+    list.forEach(([nm, cols, need], i) => {
+      const b = abEl("button", i === (st[f] | 0) ? "on" : "");
+      b.append(lkSwatch(lkMix(cols), qs ? "lk-sw" : "lk-sw round"), abEl("b", "", nm), abEl("small", "", need ? (have >= need ? "✓ unlocked" : qs ? `🔒 ${need.toLocaleString()} grains` : `🔒 rank ${need}`) : "free"));
+      b.disabled = have < need || !uid;
+      b.onclick = () => { const v = load(key, {}) || {}; v[f] = i; if (!qs) v.n = (v.n | 0) + 1; store(key, v); lockerDraw(); };
+      g.append(b);
+    });
+    sec(qs ? "⏳ Sand" : "🫧 Bubble trail", `${list.filter(x => have >= x[2]).length} / ${list.length}`, abEl("small", "", qs ? `The colors of your blocks. "Clear sight" is the easiest to tell apart. ${have.toLocaleString()} grains cleared so far.` : `What you leave behind when you swim. You're dive rank ${have}. Divers and gear are at the dock, in the game.`), g);
+    if (!uid) out.unshift(abEl("p", "lk-note", "Log in to pick and keep these."));
   } else if (lkGame === "sk") {
     const key = "skS_" + uid, st = load(key, {}) || {}, have = (st.w | 0) + (st.bwn | 0) + (st.tw | 0);
     for (const [f, list, title, about] of [["kit", NOVA_SHARE.KITS, "👕 Jersey", "Your team's colors, for everyone to see."], ["ball", NOVA_SHARE.BALLS, "🏀 Ball", "The ball you see in your games."]]) {
@@ -6621,7 +6661,7 @@ function hubLeave() {
 }
 // pointing at a card: its game plays until you leave, and then finishes the move it's in
 document.querySelectorAll(".hub-game").forEach(card => {
-  const last = [...card.querySelectorAll(".t,.f,.ln,.ro,.bl-x")].pop(); let leave = false;
+  const last = [...card.querySelectorAll(".t,.f,.ln,.ro,.bl-x,.qs-b,.fa-d")].pop(); let leave = false;
   const lead = card.id === "hub-ms" ? [...card.querySelectorAll(".t")].sort((a, b) => parseFloat(b.style.getPropertyValue("--d")) - parseFloat(a.style.getPropertyValue("--d")))[0] : last;
   card.addEventListener("pointerenter", e => { if (e.pointerType !== "mouse") return; leave = false; card.classList.add("play"); });
   card.addEventListener("pointerleave", () => { leave = true; if (REDUCE.matches || LQ) card.classList.remove("play"); });
@@ -6635,6 +6675,8 @@ $("hub-ms").onclick = () => {
 $("hub-open").onclick = hubShow;
 $("hub-bx").onclick = () => { location.href = "boxedin.html"; };
 $("hub-gp").onclick = () => { location.href = "gridpaint.html"; };
+$("hub-qs").onclick = () => { location.href = "quicksand.html"; };
+$("hub-fa").onclick = () => { location.href = "fathom.html"; };
 $("hub-sk").onclick = () => { location.href = "skyhook.html"; };
 if (ref) firebase.database().ref("gp/mn").on("value", s => { hubMural = Number(s.val()) || 1; hubLive(); }, () => {});
 // ===== the ☰ More menu =====
@@ -7661,12 +7703,27 @@ addEventListener("keydown", e => { if (e.key === "Escape" && !$("prof").hidden) 
 
 // ===== news =====
 // To post an update: add an entry at the TOP of NEWS for each game that changed, and change NEWS_VERSION to today's date.
-// g: which game it's about (nova, sv, bx, gp or sk; left out = Sweepverse). A day with several games gets a tab for each one.
-const NEWS_VERSION = "2026-12-24-i";
+// g: which game it's about (nova, sv, bx, gp, sk, qs or fa; left out = Sweepverse). A day with several games gets a tab for each one.
+const NEWS_VERSION = "2026-12-24-j";
 // Every update gets a real name (never "New moves" or "Fixes"): one per day, shown on its tab. Add a line here with each new date.
-const DAY_NAMES = { "Dec 24, 2026": "Full Court", "Dec 22, 2026": "Nova Rising" };
+const DAY_NAMES = { "Dec 24, 2026": "Sand and Swarm", "Dec 22, 2026": "Nova Rising" };
 const NEWS = [
-  { tab: "Full Court", g: "sk", date: "Dec 24, 2026", title: "Skyhook, rebuilt", items: [
+  { tab: "Sand and Swarm", g: "fa", date: "Dec 24, 2026", title: "New game: Fathom", items: [
+    "Dive into a swarm that never stops coming. You swim, your weapons fire by themselves, and every level gives you one of three upgrades.",
+    "10 weapons and 10 tools. Bring a weapon to level 6 with the right tool and it EVOLVES.",
+    "A boss guards the bottom of each dive. There are 60 dives in five different seas, and each one is harder than the last.",
+    "What you pick up during a dive is gone when it ends. Salvage, crates and cores come home and buy gear, dock upgrades and 10 divers. Three of the same item merge into a better one, seven rarities up.",
+    "Dive with up to 4 people online, or in SPLIT SCREEN on one computer. Player 2 can be a guest, or log in and keep their own progress.",
+    "Daily orders, a logbook with 28 goals, and drones that bring in salvage while you're away.",
+  ] },
+  { tab: "Sand and Swarm", g: "qs", date: "Dec 24, 2026", title: "New game: Quicksand", items: [
+    "Falling blocks that crumble into sand. Connect one color from wall to wall and all of it disappears.",
+    "Alone: Endless, Two minutes, Sandstorm and Zen, with four speeds and 3 to 6 colors. Harder settings score more.",
+    "Against someone: first to 20,000 grains. Your clears dump ash into the other well, and overflowing costs you 3,000.",
+    "Ranked 1v1 from Bronze to Nova, bots in three levels, private rooms with a code, and two players on one keyboard, ranked if Player 2 logs in.",
+    "8 sand sets to unlock in the Locker. One is made to be easy to read if you're color-blind.",
+  ] },
+  { tab: "Sand and Swarm", g: "sk", date: "Dec 24, 2026", title: "Skyhook, rebuilt", items: [
     "Floppy players rock back and forth all the time. Press to jump the way they lean, hold to raise the arm, let go to shoot.",
     "Scoring takes timing now. Jump at a shot with your arm up to BLOCK it, press next to the ball to STEAL, tap quickly for a PUMP FAKE, and lean back for a FADEAWAY.",
     "Every basket is 1 point and first to 5 wins, except with the RAINBOW BALL: then it's 2.",
@@ -7674,7 +7731,7 @@ const NEWS = [
     "A bigger court, five places to play, real players instead of robots, and a proper celebration when you win.",
     "Playing on the same computer is easier to set up: two cards show who's playing and their keys, and Player 2 can log in right there to make it ranked.",
   ] },
-  { tab: "Full Court", g: "gp", date: "Dec 24, 2026", title: "Bigger, better murals", items: [
+  { tab: "Sand and Swarm", g: "gp", date: "Dec 24, 2026", title: "Bigger, better murals", items: [
     "Murals are real pictures now, up to 40 squares wide, and the name stays secret until the last square. 50 big ones to uncover and 35 new quick puzzles.",
     "Gridpaint has its own look: a painted wall, paint that flows together and splashes, and finished pictures get framed.",
     "Your squares can't get lost anymore if you refresh, and daily and quick puzzles save as you go.",
@@ -7682,16 +7739,16 @@ const NEWS = [
     "TIMELAPSE: watch any mural being painted, with a live graph of who painted the most.",
     "On phones, big murals get bigger squares and a Move button.",
   ] },
-  { tab: "Full Court", g: "sv", date: "Dec 24, 2026", title: "Watch the map being dug", items: [
+  { tab: "Sand and Swarm", g: "sv", date: "Dec 24, 2026", title: "Watch the map being dug", items: [
     "TIMELAPSE (in the ☰ More menu): play back a map from the first square with real tiles, flag colors and a live graph of who dug the most. Zoom and drag to look around.",
     "Zoomed all the way out, the map is clean, and the camera no longer jumps when you zoom while dragging.",
     "Duels, dailies, Arcade boards and finished maps all get proper confetti.",
   ] },
-  { tab: "Full Court", g: "bx", date: "Dec 24, 2026", title: "Boxed In, on paper", items: [
+  { tab: "Sand and Swarm", g: "bx", date: "Dec 24, 2026", title: "Boxed In, on paper", items: [
     "Played in a notebook: hand-drawn lines, signed boxes, tally marks, and you can watch your opponent's pen.",
     "Every match gets graded, with up to three gold stars.",
   ] },
-  { tab: "Full Court", g: "nova", date: "Dec 24, 2026", title: "Nova's own look", items: [
+  { tab: "Sand and Swarm", g: "nova", date: "Dec 24, 2026", title: "Nova's own look", items: [
     "Night sky, sharp corners and a gold star. Every game's card looks like its game and is always moving a little.",
     "News is shorter: one box per game for each day.",
     "Fixed missing box borders and a hard line across the page on some themes.",
@@ -7866,7 +7923,7 @@ const NEWS = [
 var newsSel = 0;
 // updates from the same day share one tab (named after the day when there are several)
 const NEWS_DAYS = NEWS.reduce((g, n) => { const last = g[g.length - 1]; if (last && last[0].date === n.date) last.push(n); else g.push([n]); return g; }, []);
-const NEWS_GAMES = [["sk", "🏀 Skyhook"], ["sv", "💣 Sweepverse"], ["gp", "🎨 Gridpaint"], ["bx", "🔲 Boxed In"], ["nova", "✦ Nova"]], newsG = n => n.g || "sv";
+const NEWS_GAMES = [["fa", "⚓ Fathom"], ["qs", "⏳ Quicksand"], ["sk", "🏀 Skyhook"], ["sv", "💣 Sweepverse"], ["gp", "🎨 Gridpaint"], ["bx", "🔲 Boxed In"], ["nova", "✦ Nova"]], newsG = n => n.g || "sv";
 var newsGame = ""; // "" = every game that changed that day
 function renderNews() {
   const tabs = document.createElement("div"), day = NEWS_DAYS[newsSel], games = NEWS_GAMES.filter(([g]) => day.some(n => newsG(n) === g));

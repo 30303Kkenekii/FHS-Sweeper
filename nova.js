@@ -325,7 +325,7 @@ window.novaKit = function (gameTitle) {
     let open = false, sub = "";
     const cards = el("div", "cp"), note = el("p", "cp-note"), err = el("p", "err"), modes = el("div", "tabs cp-pick");
     err.setAttribute("aria-live", "polite"); box.replaceChildren(cards, modes, err, note);
-    const keysOf = i => { const k = el("div", "cp-keys"); for (const x of o.keys[i]) k.append(el("kbd", "", x)); if (matchMedia("(pointer:coarse)").matches && o.touch) k.append(el("small", "", o.touch[i])); return k; };
+    const keysOf = i => { const k = el("div", "cp-keys"); for (const x of o.keys[i]) { if (!Array.isArray(x)) { k.append(el("kbd", "", x)); continue; } const g = el("span", "cp-key"); g.append(...x[0].split(" ").map(q => el("kbd", "", q)), el("small", "", x[1])); k.append(g); } if (matchMedia("(pointer:coarse)").matches && o.touch) k.append(el("small", "", o.touch[i])); return k; };
     async function signIn(n, p, b) {
       C.err(""); if (!db || !user || banned) return C.err("You need to be logged in first (on the Nova page).");
       b.disabled = true; b.textContent = "Logging in…";

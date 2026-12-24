@@ -1,0 +1,224 @@
+// Quicksand's rules, with no drawing and no network (quicksand.html does those).
+// Blocks fall, land and crumble into sand. Sand of one color that touches BOTH walls disappears.
+// The well is W x H grains. A grain is one byte: color (1-6, 7 = ash, 0 = empty) + shade * 8 + slip * 32.
+// slip = how much further it can slide (0-7). Fresh sand spreads a little and then holds, so where you drop a block matters;
+// without it, a heap in the middle would spread every block from wall to wall by itself.
+(function (root) {
+"use strict";
+const W = 80, H = 160, B = 8, ASH = 7; // B = grains along one side of a block
+const WEAR = 9, STEEP = 1; // 1 slip in 9 wears a grain out; worn out, it still slides where the drop beside it is this much deeper than one
+const TICK = 60; // ticks per second
+// the seven shapes as 4 x 4 pictures; the other turns are worked out from them
+const SHAPES = [["....", "####", "....", "...."], ["##", "##"], [".#.", "###", "..."], [".##", "##.", "..."], ["##.", ".##", "..."], ["#..", "###", "..."], ["..#", "###", "..."]].map(rows => {
+  const n = rows.length, out = []; let c = []; rows.forEach((r, y) => [...r].forEach((q, x) => { if (q === "#") c.push([x, y]); }));
+  for (let i = 0; i < 4; i++) { out.push(c); c = c.map(([x, y]) => [n - 1 - y, x]); }
+  return { n, t: out };
+});
+const SPEEDS = [["Slow", .17, 1], ["Normal", .29, 1.3], ["Fast", .52, 1.8], ["Blazing", .9, 2.6]]; // name, grains per tick, score multiplier
+const COLOR_MULT = { 3: 1, 4: 1.5, 5: 2.4, 6: 3.6 };
+const MODES = { endless: "Endless", rush: "Two minutes", storm: "Sandstorm", zen: "Zen", vs: "Versus" };
+const RUSH = 120 * TICK, STORM = 16 * TICK, FLASH = 26, GOAL = 20000, SPILL = 3000, // a match: first to GOAL grains; overflowing empties your well and costs SPILL
+  LOCK = 9;
+
+const rng = seed => { let a = seed >>> 0; return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; };
+
+// one step of falling: down, else down to a side if it can still slip or the slope is very steep. Returns true if anything moved
+function fall(g, odd) {
+  let moved = false; const E = W * H;
+  for (let y = H - 2; y >= 0; y--) {
+    const row = y * W, L = (odd + y) & 1;
+    for (let k = 0; k < W; k++) {
+      const x = L ? k : W - 1 - k, i = row + x, v = g[i];
+      if (!v) continue;
+      const d = i + W;
+      if (!g[d]) { g[d] = v; g[i] = 0; moved = true; continue; }
+      for (let q = 0, s = L ? 1 : -1; q < 2; q++, s = -s) {
+        const xx = x + s, j = d + s; if (xx < 0 || xx >= W || g[j] || g[i + s]) continue;
+        if (v > 31) g[j] = (i * 7 + odd) % WEAR ? v : v - 32; // slipping wears out
+        else if (j + STEEP * W < E && !g[j + W] && !g[j + STEEP * W]) g[j] = v; else continue;
+        g[i] = 0; moved = true; break;
+      }
+    }
+  }
+  return moved;
+}
+const seen = new Uint8Array(W * H), stack = new Int32Array(W * H);
+// the connected patch of one color starting at i (corners count as touching)
+function patch(g, i, out) {
+  const c = g[i] & 7; let n = 0, m = 0, lo = W, hi = 0; stack[n++] = i; seen[i] = 1;
+  while (n) {
+    const p = stack[--n], x = p % W, y = (p - x) / W; if (out) out[m] = p; m++;
+    if (x < lo) lo = x; if (x > hi) hi = x;
+    for (let dy = -1; dy <= 1; dy++) { const yy = y + dy; if (yy < 0 || yy >= H) continue; for (let dx = -1; dx <= 1; dx++) { const xx = x + dx; if (xx < 0 || xx >= W) continue; const q = yy * W + xx; if (!seen[q] && (g[q] & 7) === c && g[q]) { seen[q] = 1; stack[n++] = q; } } }
+  }
+  return { c, n: m, lo, hi };
+}
+const comp = new Int32Array(W * H);
+function bridges(g) { // every patch that reaches from wall to wall
+  seen.fill(0); const out = [];
+  for (let y = 0; y < H; y++) { const i = y * W; if (!g[i] || seen[i] || (g[i] & 7) === ASH) continue; const p = patch(g, i, comp); if (p.hi === W - 1) out.push({ c: p.c, cells: comp.slice(0, p.n) }); }
+  return out;
+}
+
+class Game {
+  constructor(o = {}) {
+    Object.assign(this, { mode: "endless", colors: 4, speed: 1, seed: Math.floor(Math.random() * 2147483647) }, o);
+    this.R = rng(this.seed); this.N = rng(this.seed ^ 0x5bd1e995); // pieces / everything else, so both sides of a match get the same pieces
+    this.g = new Uint8Array(W * H); this.t = 0; this.bag = []; this.cbag = []; this.next = []; this.hold = null; this.held = false;
+    this.score = 0; this.clears = 0; this.grains = 0; this.best = 0; this.chain = 0; this.maxChain = 0; this.last = -9999; this.pieces = 0; this.level = 1; this.over = false; this.why = "";
+    this.flash = null; this.pend = 0; this.pour = 0; this.pourX = W / 2; this.dirty = false; this.warn = 0; this.stormy = 0; this.jam = 0; this.late = null; this.keys = { l: 0, r: 0, d: 0 }; this.ev = []; this.out = 0; this.points = 0; this.spills = 0;
+    while (this.next.length < 3) this.next.push(this.draw());
+    this.spawn();
+  }
+  shuffle(a, R) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+  draw() {
+    if (!this.bag.length) this.bag = this.shuffle([0, 1, 2, 3, 4, 5, 6], this.R);
+    if (!this.cbag.length) this.cbag = this.shuffle(Array.from({ length: this.colors * 2 }, (_, i) => 1 + i % this.colors), this.R);
+    return { s: this.bag.pop(), c: this.cbag.pop() };
+  }
+  spawn(p) {
+    p = p || (this.next.push(this.draw()), this.next.shift());
+    const n = SHAPES[p.s].n; this.p = { s: p.s, c: p.c, r: 0, x: ((W - n * B) >> 1) & ~3, y: p.s === 0 ? -B : 0, f: 0, lock: 0 };
+    if (this.hits(this.p.x, this.p.y, 0)) {
+      if (this.jam < 75) { this.held = false; this.late = this.p; this.p = null; return; } // maybe it's only sand on its way down: look again in a moment
+      if (this.mode === "zen") { for (let i = 0; i < W * H * .55; i++) this.g[i] = 0; this.dirty = true; this.ev.push({ k: "sweep" }); }
+      else if (this.mode === "vs") { this.g.fill(0); this.points = Math.max(0, this.points - SPILL); this.spills++; this.pend = this.pour = 0; this.ev.push({ k: "spill" }); }
+      else this.end("full");
+    }
+  }
+  end(why) { if (!this.over) { this.over = true; this.why = why; this.ev.push({ k: "over" }); } }
+  hits(x, y, r, p = this.p) {
+    for (const [bx, by] of SHAPES[p.s].t[r]) {
+      const x0 = x + bx * B, y0 = y + by * B; if (x0 < 0 || x0 + B > W || y0 + B > H) return true;
+      for (let yy = Math.max(0, y0); yy < y0 + B; yy++) for (let i = yy * W + x0, e = i + B; i < e; i++) if (this.g[i]) return true;
+    }
+    return false;
+  }
+  can() { return !this.over && !this.flash && this.p; }
+  shift(d) { const p = this.p; for (let i = 0; i < Math.abs(d); i++) { if (this.hits(p.x + Math.sign(d), Math.floor(p.y), p.r)) return i > 0; p.x += Math.sign(d); p.lock = 0; } return true; }
+  turn(d = 1) {
+    if (!this.can()) return false; const p = this.p, r = (p.r + d + 4) % 4, y = Math.floor(p.y);
+    for (const [dx, dy] of [[0, 0], [4, 0], [-4, 0], [8, 0], [-8, 0], [0, -4], [4, -4], [-4, -4], [0, -8], [12, 0], [-12, 0], [16, 0], [-16, 0]]) if (!this.hits(p.x + dx, y + dy, r)) { p.x += dx; p.y = y + dy; p.r = r; p.lock = 0; this.ev.push({ k: "turn" }); return true; }
+    return false;
+  }
+  key(k, on) { // l, r, d: held keys
+    if (on && !this.keys[k]) { this.keys[k] = 1; if (k !== "d" && this.can()) { this.shift(k === "l" ? -4 : 4); this.ev.push({ k: "move" }); } }
+    else if (!on) this.keys[k] = 0;
+  }
+  drop() { if (!this.can()) return; const p = this.p; let y = Math.floor(p.y); const from = y; while (!this.hits(p.x, y + 1, p.r)) y++; p.y = y; this.score += (y - from) >> 3; this.ev.push({ k: "slam", x: p.x, y }); this.crumble(); }
+  swap() { if (!this.can() || this.held) return; const h = this.hold; this.hold = { s: this.p.s, c: this.p.c }; this.spawn(h); this.held = true; this.ev.push({ k: "hold" }); }
+  ghost() { const p = this.p; let y = Math.floor(p.y); while (!this.hits(p.x, y + 1, p.r)) y++; return y; }
+  crumble() {
+    const p = this.p, y = Math.floor(p.y);
+    for (const [bx, by] of SHAPES[p.s].t[p.r]) for (let j = 0; j < B; j++) for (let i = 0; i < B; i++) {
+      const yy = y + by * B + j, xx = p.x + bx * B + i; if (yy < 0) continue;
+      this.g[yy * W + xx] = p.c | (i === 0 || j === 0 ? 3 : i === B - 1 || j === B - 1 ? 0 : 1 + (this.N() < .5 ? 1 : 0)) << 3 | 224;
+    }
+    this.pieces++; this.dirty = true; this.held = false; this.ev.push({ k: "land", c: p.c, x: p.x, y }); this.spawn();
+  }
+  rate() { return Math.min(2.4, SPEEDS[this.speed][1] * (1 + (this.level - 1) * .07)); }
+  mult() { return SPEEDS[this.speed][2] * COLOR_MULT[this.colors]; }
+  gift(n) { this.pend += Math.round(n); } // ash on its way from the other side
+  tick() {
+    if (this.over) return; this.t++;
+    if (this.flash) { // everything stops while a bridge flashes, then it's gone
+      if (--this.flash.n > 0) return;
+      const near = this.flash.cells; let ash = 0;
+      for (const i of near) { const x = i % W, y = (i - x) / W; for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) { const q = (y + dy) * W + x + dx; if (x + dx >= 0 && x + dx < W && q >= 0 && q < W * H && (this.g[q] & 7) === ASH) { this.g[q] = 0; ash++; } } }
+      for (const i of near) this.g[i] = 0;
+      for (let i = 0; i < W * H; i++) if (this.g[i] && this.g[i] < 64) this.g[i] = this.g[i] & 31 | 64; // the floor just moved: everything can slip a little again
+      this.flash = null; this.dirty = true; this.last = this.pieces;
+    }
+    if (this.mode === "rush" && this.t >= RUSH) return this.end("time");
+    if (this.mode === "vs") this.level = 1 + Math.floor(this.t / TICK / 15); // a match speeds up by the clock, so waiting doesn't help
+    if (this.mode === "storm" && this.t % STORM === 0) { this.stormy = Math.min(900, 260 + this.t / STORM * 40); this.pourX = 10 + this.N() * (W - 20); this.pourC = 1 + Math.floor(this.N() * this.colors); this.ev.push({ k: "storm" }); }
+    if (this.stormy > 0) for (let i = 0; i < 5; i++) { const x = Math.max(0, Math.min(W - 1, Math.round(this.pourX + (this.N() - .5) * 26))); if (!this.g[x]) { this.g[x] = this.pourC | Math.floor(this.N() * 4) << 3 | 96; this.dirty = true; } this.stormy--; }
+    // ash lands in one go after a short warning, across the whole width
+    if (this.pend > 0 && this.pour <= 0 && ++this.warn > 110) { this.pour = Math.min(this.pend, 700); this.pend -= this.pour; this.warn = 0; this.ev.push({ k: "ash", n: this.pour }); }
+    if (!(this.pend > 0)) this.warn = 0;
+    if (this.pour > 0) for (let i = 0; i < 9 && this.pour > 0; i++) { const x = Math.floor(this.N() * W); if (!this.g[x]) { this.g[x] = ASH | Math.floor(this.N() * 4) << 3 | 96; this.dirty = true; } this.pour--; }
+    let moved = fall(this.g, this.t); moved = fall(this.g, this.t + 1) || moved; if (moved) this.dirty = true;
+    if (this.late) { const q = this.late; this.jam++; if (!this.hits(q.x, q.y, 0, q)) { this.p = q; this.late = null; this.jam = 0; } else if (this.jam >= 75) { this.late = null; this.spawn(q); this.jam = 0; } }
+    if (this.dirty && this.t % 4 === 0) { this.dirty = moved; this.check(); }
+    if (!this.p) return;
+    // the falling block
+    const p = this.p, k = this.keys;
+    for (const s of ["l", "r"]) if (k[s] && k[s]++ > 9) this.shift(s === "l" ? -2 : 2);
+    p.f += k.d ? Math.max(2.6, this.rate() * 3) : this.rate();
+    while (p.f >= 1) { p.f--; if (this.hits(p.x, Math.floor(p.y) + 1, p.r)) { p.f = 0; break; } p.y++; p.lock = 0; }
+    if (this.hits(p.x, Math.floor(p.y) + 1, p.r)) { if (++p.lock > (k.d ? 2 : LOCK)) this.crumble(); }
+  }
+  check() {
+    const b = bridges(this.g); if (!b.length) return;
+    const cells = b.length === 1 ? b[0].cells : Int32Array.from(b.flatMap(x => [...x.cells])), n = cells.length;
+    this.chain = this.clears && this.pieces - this.last < 2 ? this.chain + 1 : 1; this.maxChain = Math.max(this.maxChain, this.chain);
+    const pts = Math.round(n * this.mult() * (1 + (this.chain - 1) * .75) * (b.length > 1 ? 1.5 : 1));
+    this.score += pts; this.clears += b.length; this.grains += n; this.best = Math.max(this.best, n); this.flash = { cells, n: FLASH, c: b[0].c };
+    if (this.mode !== "zen" && this.mode !== "vs") this.level = 1 + Math.floor(this.clears / 4);
+    if (this.mode === "vs") this.points += Math.round(n * (1 + (this.chain - 1) * .2));
+    if (this.mode === "vs" && this.points >= GOAL) this.end("goal");
+    if (this.mode === "vs") { // a clear first cancels ash coming at you, the rest goes over
+      let send = Math.round(Math.min(n, 2600) * .34 * (1 + (this.chain - 1) * .6) * (1 + Math.max(0, this.t / TICK - 90) / 90)); const eat = Math.min(send, this.pend); this.pend -= eat; send -= eat; if (send > 0) { this.out += send; }
+    }
+    this.ev.push({ k: "clear", n, pts, chain: this.chain, c: b[0].c, cells });
+  }
+  top() { for (let i = 0; i < W * H; i++) if (this.g[i]) return Math.floor(i / W); return H; }
+  // a small picture of the well for the other player: every second grain, as runs of the same color
+  pack() { let s = "", c = -1, n = 0; for (let y = 1; y < H; y += 2) for (let x = 0; x < W; x += 2) { const v = this.g[y * W + x] & 7; if (v === c) n++; else { if (n) s += "ABCDEFGH"[c] + n.toString(36); c = v; n = 1; } } return s + "ABCDEFGH"[c] + n.toString(36); }
+}
+function unpack(s, out) { // back to a W x H well (anything odd in the text is ignored)
+  let i = 0; const w = W / 2; out.fill(0);
+  for (const m of String(s).matchAll(/([A-H])([0-9a-z]{1,3})/g)) { const c = m[1].charCodeAt(0) - 65; for (let n = parseInt(m[2], 36); n > 0 && i < W * H / 4; n--, i++) if (c) { const x = i % w * 2, y = Math.floor(i / w) * 2, v = c | ((x * 7 + y * 13) % 5 < 3 ? 2 : 1) << 3, q = y * W + x; out[q] = out[q + 1] = out[q + W] = out[q + W + 1] = v; } }
+  return out;
+}
+
+// ===== bots: try every place, imagine how the sand settles in the best few, and keep the widest stretches of one color growing =====
+const tmp = new Uint8Array(W * H);
+function rate(g, start) { // how good a well looks
+  seen.fill(0); const span = new Float64Array(8); let clear = 0;
+  for (let i = start; i < W * H; i++) { if (!g[i] || seen[i]) continue; const c = g[i] & 7; if (c === ASH) { seen[i] = 1; continue; } const p = patch(g, i), w = p.hi - p.lo + 1; if (w === W) clear += p.n * .5; const v = w * w * w / 5120 + (p.lo === 0 || p.hi === W - 1 ? w * .35 : 0); if (v > span[c]) span[c] = v; }
+  let s = clear; for (const v of span) s += v; return s;
+}
+class Bot {
+  constructor(lv) { this.lv = lv; this.go = null; this.n = -1; this.wait = 0; this.R = Math.random; }
+  think(G) {
+    const p = G.p, tops = new Int32Array(W); for (let x = 0; x < W; x++) { let y = 0; while (y < H && !G.g[y * W + x]) y++; tops[x] = y; }
+    const list = [], turns = p.s === 1 ? 1 : p.s === 0 || p.s === 3 || p.s === 4 ? 2 : 4;
+    for (let r = 0; r < turns; r++) {
+      const cells = SHAPES[p.s].t[r], lo = Math.min(...cells.map(c => c[0])), hi = Math.max(...cells.map(c => c[0])) + 1;
+      for (let x = -lo * B; x <= W - hi * B; x += 4) {
+        let y = 999; for (const [bx, by] of cells) for (let i = 0; i < B; i++) y = Math.min(y, tops[x + bx * B + i] - (by + 1) * B);
+        let same = 0, low = 0; for (const [bx, by] of cells) { low = Math.max(low, H - (y + by * B)); for (let i = 0; i < B; i += 2) { const q = tops[x + bx * B + i]; if (q < H && (G.g[q * W + x + bx * B + i] & 7) === p.c) same++; } for (const d of [-2, B + 1]) { const xx = x + bx * B + d, q = (y + by * B + 4) * W + xx; if (xx >= 0 && xx < W && y + by * B + 4 >= 0 && (G.g[q] & 7) === p.c) same += 3; } }
+        list.push({ r, x, y, v: same * 2.2 - low * .55 });
+      }
+    }
+    list.sort((a, b) => b.v - a.v); const look = [0, 3, 9, 14][this.lv];
+    // the best by eye, plus a few spread over the width
+    const tryOut = [...list.slice(0, look), ...list.filter((_, i) => i >= look && i % Math.ceil(list.length / (look * 1.2)) === 0)];
+    this.job = { list: tryOut, at: 0, best: null };
+  }
+  ponder(G) { // a few places per tick, so a slow computer never stutters
+    const J = this.job, p = G.p;
+    for (let k = 0; k < 3 && J.at < J.list.length; k++) {
+      const c = J.list[J.at++];
+      tmp.set(G.g); let bad = false; for (const [bx, by] of SHAPES[p.s].t[c.r]) for (let j = 0; j < B; j++) for (let i = 0; i < B; i++) { const yy = c.y + by * B + j; if (yy < 0) { bad = true; continue; } tmp[yy * W + c.x + bx * B + i] = p.c | 232; }
+      for (let i = [0, 26, 40, 60][this.lv]; i > 0; i--) if (!fall(tmp, i)) break;
+      let t = 0; while (t < W * H && !tmp[t]) t++; const high = H - Math.floor(t / W);
+      const v = rate(tmp, t) + c.v * .3 - (high > 90 ? (high - 90) * 2 : 0) - (bad ? 500 : 0) + (this.R() - .5) * [0, 95, 14, 2][this.lv];
+      if (!J.best || v > J.best.v) J.best = { v, r: c.r, x: c.x };
+    }
+    if (J.at >= J.list.length) { this.go = J.best; this.job = null; }
+  }
+  tick(G) { // plays with the same moves a person has
+    if (!G.can()) return;
+    if (this.n !== G.pieces * 2 + (G.held ? 1 : 0)) { this.n = G.pieces * 2 + (G.held ? 1 : 0); this.wait = [0, 70, 40, 26][this.lv]; this.go = null; this.job = null; this.stuck = 0; return; }
+    if (this.wait-- > 0) return;
+    if (!this.go) { if (!this.job) this.think(G); return this.ponder(G); }
+    const p = G.p; this.wait = [0, 8, 5, 3][this.lv];
+    if (p.r !== this.go.r) { if (!G.turn(1)) this.stuck += 5; else return; }
+    const d = this.go.x - p.x; if (d && this.stuck < 12) { const x = p.x; G.shift(Math.sign(d) * Math.min(4, Math.abs(d))); if (p.x === x) this.stuck += 4; return; }
+    G.drop();
+  }
+}
+root.QS = { W, H, B, ASH, TICK, SHAPES, SPEEDS, COLOR_MULT, MODES, RUSH, STORM, FLASH, GOAL, SPILL, VER: 1, Game, Bot, unpack, bridges, fall };
+})(typeof window !== "undefined" ? window : globalThis);
