@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Snug · Nova</title>
+<meta name="description" content="Snug: jigsaw puzzles that come alive when you finish them, on Nova. Alone, together, or racing.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🧩%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="nova.css">
+<link rel="stylesheet" href="play.css">
+<style>
+@font-face{font-family:"Shrikhand";font-display:swap;src:url(fonts/shrikhand-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Karla";font-weight:200 800;font-display:swap;src:url(fonts/karla-latin-wght-normal.woff2) format("woff2")}
+/* A cupboard full of puzzle boxes from the seventies. The mat is whichever one you picked */
+:root{--body:Karla,system-ui,sans-serif;--head:"Shrikhand",Georgia,serif;--panel:#fff4da;--text:#3d1532;--face:#f6dfae;--face-ink:#3d1532;--go:#cf3a22;--go-ink:#fff8e8;--line:#3d15322e;--field:#fffaf0;--r:9px;--accent:#cf3a22;--ring:#1d7c78;--bar:#3d1532;--bar-ink:#fff4da;--veil:#2a0c22b8;--fest:"Shrikhand",serif;--fest-ink:#3d1532}
+html{background:#f2ab35}body{background:none;color:var(--text);font-size:17px}
+#rays{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}#rays svg{position:absolute;right:-6vw;top:-30px;width:max(760px,74vw);height:auto;overflow:visible}
+.wrap{z-index:1;max-width:1240px}
+.panel{box-shadow:0 5px 0 #3d153230}
+h3{font-size:22px}
+#home{display:grid;grid-template-columns:minmax(0,1fr) 336px;gap:18px;align-items:start}
+#top{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,540px);gap:18px;align-items:center;padding:8px 0 4px}
+#top h1{font-size:clamp(96px,15vw,190px);line-height:.8;margin:0;color:#3d1532;letter-spacing:-.02em;padding-bottom:.1em}
+#daily{display:grid;grid-template-columns:minmax(0,220px) 1fr;gap:4px 18px;text-align:left;background:#3d1532;color:#fff4da;padding:14px;border-radius:14px;align-items:center;box-shadow:0 6px 0 #0002}#daily canvas{width:100%;aspect-ratio:3/2;border-radius:6px;display:block;grid-row:1/4}
+#daily b{font:400 32px/1 var(--head);align-self:end}#daily span{font-weight:500;line-height:1.3}#daily i{font:700 16px/1 var(--body);background:#f2ab35;color:#3d1532;padding:11px 16px;border-radius:9px;justify-self:start;align-self:start;margin-top:8px}
+#shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(196px,1fr));gap:20px 16px}
+.pbox{padding:0;text-align:left;display:flex;flex-direction:column;background:#fff4da;color:#3d1532;border-radius:6px;overflow:hidden;box-shadow:0 0 0 2px #3d1532,0 9px 0 1px var(--side),0 9px 0 3px #3d1532;transition:transform 160ms var(--ease-out);min-height:0}
+.pbox canvas{display:block;width:100%;aspect-ratio:3/2;border-bottom:2px solid #3d1532}.pbox .nm{flex:1;align-self:stretch;display:flex;align-items:center;gap:8px;padding:8px 10px 7px;font:400 19px/1.05 var(--head);min-height:44px}.pbox .nm span{flex:1}
+.pips{display:flex;gap:3px}.pips i{width:9px;height:9px;border-radius:50%;box-shadow:inset 0 0 0 2px #3d153288}.pips i.y{background:#cf3a22;box-shadow:none}
+.pbox.lock{background:#c99b62;--side:#a87c48!important}.pbox.lock .nm{font:700 15px/1.2 var(--body)}
+@media (hover:hover) and (pointer:fine){.pbox:not(.lock):hover{transform:translateY(-4px);filter:none!important}}
+#right{display:grid;gap:16px}
+.ways{display:grid;gap:9px}.ways button{display:grid;grid-template-columns:52px 1fr;gap:2px 12px;text-align:left;padding:11px 14px;background:var(--panel);box-shadow:0 5px 0 #3d153230;align-items:center;font:400 22px/1 var(--head)}.ways svg{grid-row:1/3;width:52px;height:52px}.ways small{font:500 15px/1.25 var(--body)}.ways button.sel{box-shadow:inset 0 0 0 3px #cf3a22,0 5px 0 #3d153230}
+#me-box{display:flex;gap:12px;align-items:center}#me-mat{width:58px;height:58px;border-radius:8px;flex:none}#me-box .grow{flex:1;min-width:0}#me-box a{font-weight:700}
+#lb{margin-top:10px;max-height:330px;overflow:auto}
+.sheet{position:fixed;inset:0;z-index:14;display:grid;place-items:center;padding:14px;background:var(--veil);overflow:auto;animation:fade 180ms}.sheet .panel{width:min(620px,100%);animation:pop 240ms var(--ease-out)}
+#pick canvas{width:100%;aspect-ratio:3/2;border-radius:8px;display:block;margin-bottom:12px}.sizes{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}.sizes button{padding:10px 4px;font:400 26px/1 var(--head);display:grid;gap:5px;justify-items:center}.sizes small{font:600 13px/1.1 var(--body)}
+.chk{display:flex;gap:9px;align-items:center;margin:14px 0}.chk input{width:21px;height:21px;accent-color:#cf3a22}
+/* at the table */
+body.play .wrap{max-width:none;padding:10px;height:calc(100dvh - var(--barh,54px));box-sizing:border-box}body.play #rays{display:none}body.play{overflow:hidden}
+#game{display:grid;grid-template-columns:minmax(0,1fr) 262px;grid-template-rows:auto minmax(0,1fr);gap:10px;height:100%}
+#info{grid-column:1/-1;display:flex;gap:9px;align-items:center;min-width:0;color:#3d1532}#info b{font:400 27px/1 var(--head);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#info .sp{flex:1}#info span{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}#info button{padding:8px 13px;min-height:40px;background:#fff4da}#info button.on{background:#3d1532;color:#fff4da}
+#mat{position:relative;border-radius:14px;overflow:hidden;box-shadow:0 0 0 3px #3d1532;min-height:0}#cv,#lv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}#lv{pointer-events:none;opacity:0;transition:opacity 900ms ease}#lv.on{opacity:1;pointer-events:auto;cursor:zoom-in;cursor:default}
+#side{display:flex;flex-direction:column;gap:10px;min-height:0}
+#cover{position:relative;border-radius:8px;overflow:hidden;box-shadow:0 0 0 3px #3d1532;background:#c99b62;padding:0;min-height:0;display:block;flex:none;aspect-ratio:3/2}#cover canvas{display:block;width:100%;aspect-ratio:3/2}#cover span{position:absolute;inset:0;display:grid;place-items:center;font:400 90px/1 var(--head);color:#3d1532}
+#tray{flex:1;min-height:0;overflow:auto;border-radius:12px;background:#b98850;box-shadow:inset 0 0 0 3px #3d1532,inset 0 12px 0 #9c6f3c;padding:20px 10px 12px;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:min-content;gap:4px;touch-action:pan-y;-webkit-user-select:none;user-select:none;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#3d1532 transparent}
+#tray canvas{width:100%;aspect-ratio:1;cursor:grab;display:block}#tray .gone{display:none}#tray p{grid-column:1/-1;text-align:center;color:#2a0c22;font-weight:700;margin:16px 6px}
+#tools{display:grid;grid-template-columns:1fr 1fr;gap:7px;flex:none}#tools button{padding:8px 6px;min-height:40px;background:#fff4da}#tools button.on{background:#3d1532;color:#fff4da}
+#held{position:fixed;left:0;top:0;z-index:20;pointer-events:none;filter:drop-shadow(0 9px 5px #0006)}
+#count{position:absolute;inset:0;display:grid;place-items:center;z-index:4;font:400 180px/1 var(--head);color:#fff4da;-webkit-text-stroke:18px #3d1532;paint-order:stroke fill;pointer-events:none}
+#hot{position:absolute;left:18px;top:14px;font:400 34px/1 var(--head);color:#ffd25e;-webkit-text-stroke:8px #3d1532;paint-order:stroke fill;z-index:3;pointer-events:none}
+.hand{position:absolute;left:0;top:0;z-index:3;pointer-events:none;transition:transform 900ms linear;font:700 14px/1 var(--body)}.hand b{position:absolute;left:14px;top:18px;background:var(--col);color:#fff;padding:5px 9px;border-radius:9px;white-space:nowrap}.hand svg{width:26px;height:26px;display:block}
+#foes{display:grid;gap:7px;flex:none}.foe{background:#fff4da;border-radius:9px;padding:7px 9px;display:grid;grid-template-columns:66px 1fr;gap:3px 10px;align-items:center}.foe .mini{grid-row:1/3;display:grid;gap:1px;grid-template-columns:repeat(6,1fr);width:66px;height:44px}.foe .mini i{background:#3d153222}.foe .mini i.y{background:var(--col)}.foe b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.foe .nv-bar i{background:var(--col)}
+#won{overflow:auto;min-height:0;text-align:left}#won h2{font-size:38px;margin-bottom:8px}#won .tabs{margin-top:14px}#won .tabs button{flex:1 1 100%}
+#gus{position:absolute;z-index:4;width:90px;height:90px;margin:-45px 0 0 -45px;border-radius:50%;background:none;padding:0}
+.names{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:7px}
+.how li{margin:5px 0}.how ul{padding-left:20px;margin:0 0 12px}
+@media (max-width:960px){#home,#top{grid-template-columns:minmax(0,1fr)}#right{display:contents}#top{order:-3}.ways{order:-2;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}#s-race,#s-tog,#s-code{order:-1}}
+@media (max-width:760px){#game{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto}#info b{font-size:21px}#side{gap:7px}#cover{display:none}#tools{grid-template-columns:repeat(5,1fr);gap:5px}#tools button{font-size:14px;padding:4px 2px}#tools .phone{display:block!important}#tray{display:flex;height:106px;flex:none;overflow:auto hidden;touch-action:pan-x;padding:12px 8px 6px;gap:2px;box-shadow:inset 0 0 0 3px #3d1532,inset 0 8px 0 #9c6f3c}#tray canvas{width:84px;height:84px;flex:none}#tray p{margin:auto}#foes{grid-template-columns:1fr 1fr}#foes.one{grid-template-columns:1fr}#won{max-height:46dvh}.sizes button{font-size:21px}#info button{padding:8px 10px}}
+@media (max-width:460px){#shelf{grid-template-columns:1fr 1fr;gap:18px 12px}.pbox .nm{font-size:16px;padding:7px 8px}.pips i{width:7px;height:7px}#daily{grid-template-columns:120px 1fr;gap:3px 12px}#daily b{font-size:25px}}
+@media (prefers-reduced-motion:reduce){.sheet .panel{animation-name:fade}.hand{transition:none}.pbox{transition:none}}
+</style>
+</head>
+<body>
+<div id="rays" aria-hidden="true"><svg viewBox="0 0 900 640"><g fill="none" stroke-width="44"><path stroke="#cf3a22" d="M-1400 60H470C690 60 770 210 770 350V660"/><path stroke="#f08aa4" d="M-1400 104H470C650 104 726 230 726 350V660"/><path stroke="#fff4da" d="M-1400 148H470C610 148 682 250 682 350V660"/><path stroke="#1d7c78" d="M-1400 192H470C575 192 638 270 638 350V660"/></g></svg></div>
+<main class="wrap">
+  <section id="home" class="screen">
+    <div id="top"><h1>Snug</h1><button id="daily"><canvas width="440" height="294"></canvas><b id="d-title"></b><span id="d-sub"></span><i id="d-go"></i></button></div>
+    <div id="shelf"></div>
+    <div id="right">
+      <div class="ways">
+        <button id="w-mys"><svg viewBox="0 0 52 52"><path fill="#1d7c78" d="M5 9h15a7 7 0 1 1 12 0h15v14a7 7 0 1 0 0 13v11H5V34a7 7 0 1 0 0-12z"/><text x="26" y="40" text-anchor="middle" font-family="Shrikhand" font-size="27" fill="#fff4da">?</text></svg>Mystery<small>A close-up, and no picture on the box</small></button>
+        <button id="w-race"><svg viewBox="0 0 52 52"><path fill="#cf3a22" d="M3 14h9a5 5 0 1 1 9 0h9v26H3V31a5 5 0 1 0 0-9z"/><path fill="#3d1532" d="M35 12h15v28H35v-8a5 5 0 1 0 0-10z"/></svg>Race<small>24 pieces, first one done wins</small></button>
+        <button id="w-tog"><svg viewBox="0 0 52 52"><path fill="#f2ab35" d="M4 4h20v7a5 5 0 1 0 0 8v5h-4a5 5 0 1 1-8 0H4z"/><path fill="#f08aa4" d="M28 4h20v20h-6a5 5 0 1 0-8 0h-6z"/><path fill="#1d7c78" d="M4 28h20v20H4v-6a5 5 0 1 0 0-8z"/><path fill="#cf3a22" d="M28 28h20v20H28v-6a5 5 0 1 1 0-8z"/></svg>Together<small>Up to 4 people at one table</small></button>
+      </div>
+      <div class="panel" id="s-race" hidden><div class="tabs"><button class="go" id="r-ranked">Ranked 1v1</button><button data-b="1">Easy bot</button><button data-b="2">Normal bot</button><button data-b="3">Hard bot</button></div><p style="margin:12px 0 0">Every fourth piece you place turns some of the others' pieces face down for a while.</p><h3>With friends</h3><button id="o-race">Make a race room</button><p class="err" id="o-err" aria-live="polite"></p></div>
+      <div class="panel" id="s-tog" hidden><button class="go" id="o-tog">Open a table</button><p style="margin:12px 0 0">You choose how many pieces in the room. Everyone sees every move.</p></div>
+      <div class="panel" id="s-code" hidden><b>Have a code?</b><div class="fld" style="margin-top:8px"><input id="o-code" maxlength="4" placeholder="ABCD" aria-label="Room code" autocomplete="off" style="text-transform:uppercase;letter-spacing:4px"><button id="o-join">Join</button></div><p class="err" id="o-err2" aria-live="polite"></p></div>
+      <div class="panel" id="me-box"><canvas id="me-mat" width="116" height="116" aria-hidden="true"></canvas><div class="grow"><b id="me-name"></b><div id="me-tier"></div><div class="nv-bar" style="margin:7px 0 4px"><i id="me-fill"></i></div><small id="me-sub"></small></div><a href="index.html#locker">Mats</a></div>
+      <div class="panel"><div class="tabs" id="lbs"><button data-v="day">Today</button><button data-v="pl">Race</button><button data-v="pieces">Pieces</button><button data-v="how">How to play</button></div><div id="lb" class="rows"></div></div>
+    </div>
+  </section>
+  <section id="wait" class="screen panel" hidden><h2>Finding someone to race</h2><p id="wait-t">0:00</p><button id="wait-cancel">Cancel</button></section>
+  <section id="room" class="screen panel" hidden></section>
+  <section id="game" hidden>
+    <div id="info"><b id="g-title"></b><span class="sp"></span><span id="g-left"></span><span id="g-time"></span><button id="g-guess" hidden>Guess</button><button id="g-quit">Leave</button></div>
+    <div id="mat"><canvas id="cv"></canvas><canvas id="lv"></canvas><div id="hot" hidden></div><div id="count" hidden></div><button id="gus" aria-label="Gus the snail" hidden></button></div>
+    <div id="side"><div id="foes" hidden></div><button id="cover" aria-label="Look at the picture on the box"></button><div id="tools"><button class="phone" id="t-box" hidden style="display:none">Box</button><button id="t-edge" aria-pressed="false">Edges</button><button id="t-ghost" aria-pressed="false">Ghost</button><button id="t-hint">Nudge</button><button id="t-mix">Shuffle</button></div><div id="tray"></div><div id="won" class="panel" hidden></div></div>
+  </section>
+</main>
+<div id="pick" class="sheet" hidden><div class="panel" role="dialog" aria-labelledby="pk-h" tabindex="-1" style="outline:0"></div></div>
+<div id="end" hidden><div class="panel" role="dialog" aria-labelledby="end-h" tabindex="-1" style="outline:0"></div></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+<script src="shared.js"></script>
+<script src="nova.js"></script>
+<script src="party.js"></script>
+<script src="race.js"></script>
+<script src="snug.js"></script>
+<script src="snugart.js"></script>
+<script src="kites.js"></script>
+<script>
+(function () {
+"use strict";
+const N = novaKit("Snug"), { $, el, load, store } = N, MATS = NOVA_SHARE.MATS, PICS = SNUGART.list, { W, H, MX, MY } = SN, fmt = n => Math.round(n).toLocaleString("en-US");
+for (const k of ["bg", "panel", "text", "edge", "shade", "accent", "hid", "open"]) document.documentElement.style.removeProperty("--" + k); // the cupboard is the look here, whatever your Nova theme is
+const LQ = () => load("msLQ", false), CALM = () => N.REDUCE.matches, LV = ["", "Easy", "Normal", "Hard"], COLS = ["#cf3a22", "#1d7c78", "#54234a", "#b8650f"], clip = t => String(t || "").slice(0, 16), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const NEED = [0, 0, 0, 0, 60, 150, 260, 400, 580, 800, 1050, 1350], SIDE = ["#1d7c78", "#cf3a22", "#4b5fb0", "#8a4b2f", "#e2872e", "#127c97", "#2d7d55", "#c94f6d", "#7c4fa0", "#33407f", "#b0532a", "#5a8f4a"], PAY = [12, 28, 50, 75, 110];
+N.fest({ cols: ["#cf3a22", "#f2ab35", "#f08aa4", "#1d7c78", "#fff4da"], kind: "paper" });
+let G = null, screen = "home";
+const R = novaRace(N, { key: "sn", ver: SN.VER, max: 4, go: "Start", stats: { n: 0, mat: 0, best: {}, tb: {}, days: {}, gus: {}, bw: 0, fw: 0 },
+  seat: () => ({ k: R.S.mat | 0 }), begin: matchBegin, state: matchState, foe: matchFoe, hit: flips, over: matchOver, home: () => show(R.party.room ? "room" : "home"),
+  room: (r, why) => { if (!r) { if (why) N.toast(why); return show("home"); } if (screen !== "game" && $("end").hidden) { show("room"); R.party.draw($("room")); } },
+  settings: (v, set) => { const b = el("div", "tabs"); b.style.justifyContent = "center"; [[0, "Race"], [1, "Together, 54"], [2, "Together, 96"], [3, "Together, 150"]].forEach(([k, t]) => { const x = el("button", k === v ? "on" : "", t); x.disabled = !set; x.onclick = () => set(k); b.append(x); }); return b; },
+  wait: s => { if (s < 0) return show("home"); if (screen !== "wait") show("wait"); $("wait-t").textContent = R.clock(s * 1000); }, err: t => { if (screen !== "home") show("home"); if ($("s-code").hidden) way("race"); $("o-err").textContent = $("s-race").hidden ? "" : t; $("o-err2").textContent = $("s-race").hidden ? t : ""; } });
+const S = () => R.S, matOk = k => MATS[k] && S().n >= MATS[k][2] ? k : 0, open = p => S().n >= NEED[p];
+const seedOf = t => { let h = 2166136261; for (const c of t) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 1; }, luck = () => Math.floor(Math.random() * 2147483647);
+
+// ===== pictures =====
+const FULL = { z: 1, x: 0, y: 0, f: 0 }; // the part of a picture that's on the puzzle: Mystery uses a close-up, sometimes mirrored
+const aim = (c, v) => { if (v.f) { c.translate(W, 0); c.scale(-1, 1); } c.scale(v.z, v.z); c.translate(-v.x, -v.y); };
+function paint(c, p, v, t) { c.save(); c.beginPath(); c.rect(0, 0, W, H); c.clip(); aim(c, v); PICS[p].still(c, SNUGART.rng(100 + p)); if (t !== undefined) PICS[p].live(c, t); c.restore(); }
+function sheet(p, v, k, t) { const e = document.createElement("canvas"); e.width = W * k; e.height = H * k; const c = e.getContext("2d"); c.scale(k, k); paint(c, p, v, t); return e; }
+const thumbs = []; let queue = [];
+const thumb = (p, cb) => { if (thumbs[p]) return cb(thumbs[p]); queue.push([p, cb]); if (queue.length === 1) setTimeout(work, 0); };
+function work() { const [p, cb] = queue[0]; thumbs[p] = thumbs[p] || sheet(p, FULL, .4, 0); cb(thumbs[p]); queue.shift(); if (queue.length) setTimeout(work, 0); }
+const cover = (e, p) => thumb(p, t => { e.width = t.width; e.height = t.height; e.getContext("2d").drawImage(t, 0, 0); });
+
+// ===== home =====
+const runs = () => load("snRun_" + N.uid(), {}), saveRuns = r => store("snRun_" + N.uid(), r);
+const today = () => { const n = R.dayNo(), d = new Date().getDay(); return { n, pic: ((n * 5) % 12 + 12) % 12, turned: d === 0 || d === 6, seed: seedOf("sn" + N.today()) }; };
+function homeDraw() {
+  const s = S(), t = R.tierOf(s.r), nx = R.nextTier(s.r), d = today(), ms = s.days[N.today()], run = runs(); s.mat = matOk(s.mat | 0); document.title = "Snug · Nova";
+  cover($("daily").firstElementChild, d.pic); $("d-title").textContent = `Daily #${d.n}`; $("d-sub").textContent = ms ? `Done in ${R.clock(ms)}. The next one comes at midnight.` : `${PICS[d.pic].name}, 54 pieces${d.turned ? ", turned" : ""}`; $("d-go").textContent = ms ? "See the times" : run.day && run.day.day === N.today() ? "Carry on" : "Open the box";
+  $("me-name").textContent = N.name(); $("me-tier").textContent = `${t[1]} · ${Math.round(s.r)}`; $("me-fill").style.transform = `scaleX(${nx ? (s.r - (t[0] || 900)) / (nx[0] - (t[0] || 900)) : 1})`; $("me-fill").style.background = "var(--go)";
+  const gus = Object.keys(s.gus).length; $("me-sub").textContent = `${fmt(s.n)} pieces placed${gus ? `. Gus found ${gus} of 12 times` : ""}`; const c = $("me-mat").getContext("2d"); c.setTransform(.8, 0, 0, .8, 0, 0); novaMat(c, 145, 145, s.mat);
+  $("shelf").replaceChildren(...PICS.map((q, p) => {
+    const ok = open(p), b = el("button", "pbox" + (ok ? "" : " lock")), v = document.createElement("canvas"), nm = el("div", "nm"); b.style.setProperty("--side", SIDE[p]); v.width = 440; v.height = 294; b.append(v, nm);
+    if (ok) { cover(v, p); const pips = el("div", "pips"); SN.SIZES.forEach((_, z) => pips.append(el("i", s.best[p + "-" + z] || s.tb[p + "-" + z] ? "y" : ""))); nm.append(el("span", "", q.name), pips); const going = Object.values(run).find(r => r.pic === p && r.mode === "solo"); if (going) nm.firstChild.textContent = `${q.name} (${going.p}%)`; b.onclick = () => pick(p); }
+    else { const c = v.getContext("2d"); c.fillStyle = "#c99b62"; c.fillRect(0, 0, 440, 294); c.fillStyle = "#b98850"; c.fillRect(0, 128, 440, 38); c.fillStyle = "#e6c795"; c.fillRect(0, 132, 440, 30); c.save(); c.translate(220, 147); c.rotate(-.06); c.fillStyle = "#fff4da"; c.fillRect(-92, -52, 184, 104); c.fillStyle = "#3d1532"; c.font = '400 62px "Shrikhand"'; c.textAlign = "center"; c.fillText("?", 0, 22); c.restore(); nm.append(el("span", "", `Opens at ${fmt(NEED[p])} pieces`)); b.onclick = () => N.toast(`Place ${fmt(NEED[p] - s.n)} more pieces to open this box.`); }
+    return b; }));
+}
+let picked = null;
+function dialog(e, fill) { const b = e.firstElementChild; b.replaceChildren(); fill(b); e.hidden = false; b.focus({ preventScroll: true }); }
+const shut = e => { e.hidden = true; }; for (const id of ["pick"]) $(id).addEventListener("pointerdown", e => { if (e.target === $(id)) shut($(id)); });
+const SAY = ["Quick", "One evening", "A good sit", "Rainy day", "Whole weekend"];
+function pick(p, mystery) {
+  const s = S(), run = runs(); dialog($("pick"), b => {
+    const h = el("h2", "", mystery ? "Mystery" : PICS[p].name); h.id = "pk-h"; if (!mystery) { const v = document.createElement("canvas"); cover(v, p); b.append(v); } b.append(h);
+    if (mystery) b.append(el("p", "", "A close-up from one of the twelve pictures, shown nowhere. You get one guess while you build. When it's done, you see the rest."));
+    const lab = el("label", "chk"), turn = document.createElement("input"); turn.type = "checkbox"; turn.checked = load("snTurn", false); lab.append(turn, "Turned pieces: they come out of the box the wrong way round"); const row = el("div", "sizes");
+    const sizes = () => row.replaceChildren(...SN.SIZES.map((_, z) => { if (mystery && z > 2) return ""; const id = mystery ? "mys" + z : p + "-" + z + (turn.checked ? "t" : ""), going = run[id], best = mystery ? 0 : (turn.checked ? s.tb : s.best)[p + "-" + z], x = el("button", going ? "go" : "", SN.count(z)); x.append(el("small", "", going ? going.p + "% done" : best ? R.clock(best) : SAY[z])); x.onclick = () => { shut($("pick")); mystery ? startMystery(z, turn.checked) : startSolo(p, z, turn.checked); }; return x; })); sizes();
+    turn.onchange = () => { store("snTurn", turn.checked); sizes(); }; const no = el("button", "", "Back"); no.onclick = () => shut($("pick")); b.append(lab, row, el("p", "")); b.append(no); });
+}
+function way(k) { const was = way.k === k ? "" : k; way.k = k === "race" && !$("s-race").hidden && was ? k : was; for (const q of ["race", "tog"]) { $("s-" + q).hidden = way.k !== q; $("w-" + q).classList.toggle("sel", way.k === q); } $("s-code").hidden = !way.k; }
+$("w-race").onclick = () => way("race"); $("w-tog").onclick = () => way("tog"); $("w-mys").onclick = () => pick(0, true); $("daily").onclick = () => (S().days[N.today()] ? (lbDraw("day"), $("lb").scrollIntoView({ block: "center" })) : startDaily());
+let lbNow = "day"; function lbDraw(v = lbNow) {
+  lbNow = v; $("lbs").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.v === v)); const box = $("lb"), f = { day: () => R.table(box, "d/" + N.today(), { by: "ms", low: true, show: x => R.clock(x.ms), empty: "Nobody has finished today's puzzle yet." }), pl: () => R.table(box, "pl", { by: "r", show: x => `${R.tierOf(x.r)[1]} ${Math.round(x.r)}` }), pieces: () => R.table(box, "b/pieces", { by: "s", show: x => fmt(x.s) }) }[v]; if (f) return f();
+  box.innerHTML = `<div class="how"><p style="margin-top:10px">Drag pieces out of the box and onto the mat. They click together when they fit, and lock when they're in the right place.</p><ul><li>Scroll or pinch to zoom. Drag the mat to move around.</li><li><b>Turned pieces:</b> tap one to turn it, or press <kbd>R</kbd> while you hold it.</li><li><b>Edges</b> shows only border pieces. <b>Ghost</b> puts a faint picture on the mat. <b>Nudge</b> shows where one piece goes (15 seconds on the daily).</li><li>A finished picture wakes up. Gus the snail hides in every one of them: tap him.</li><li>Placed pieces open new boxes and mats.</li></ul></div>`;
+}
+$("lbs").querySelectorAll("button").forEach(b => { b.onclick = () => lbDraw(b.dataset.v); });
+function show(s) {
+  screen = s; for (const k of ["home", "wait", "room", "game"]) $(k).hidden = k !== s; document.body.classList.toggle("play", s === "game"); if (s === "home") homeDraw(); scrollTo(0, 0);
+  if (s !== "game") { N.status(s === "wait" ? "q" : s === "room" ? "r" : "h"); G = null; }
+}
+
+// ===== the table =====
+const cv = $("cv"), cx = cv.getContext("2d"), lv = $("lv"), lx = lv.getContext("2d"), held = $("mat").parentNode.appendChild(Object.assign(document.createElement("canvas"), { id: "held", hidden: true }));
+let V = { z: 1, x: 0, y: 0 }, box = { w: 1, h: 1, l: 0, t: 0 }, dpr = 1, dirty = false, matPic = null, drag = null, fit0 = 1;
+const small = () => innerWidth <= 760;
+function measure() { const r = $("mat").getBoundingClientRect(); dpr = LQ() ? 1 : Math.min(2, devicePixelRatio || 1); box = { w: r.width, h: r.height, l: r.left, t: r.top }; for (const e of [cv, lv]) { const w = Math.round(r.width * dpr), h = Math.round(r.height * dpr); if (e.width !== w || e.height !== h) { e.width = w; e.height = h; } } }
+const fitView = close => { const T = G.T, w = close || small() ? W + 44 : T.TW, h = close || small() ? H + 44 : T.TH, z = Math.min(box.w / w, box.h / h); return { z, x: T.TW / 2 - box.w / z / 2, y: T.TH / 2 - box.h / z / 2 }; };
+function hold() { const T = G.T; V.z = clamp(V.z, fit0 * .8, fit0 * 5); const w = box.w / V.z, h = box.h / V.z; V.x = w > T.TW ? (T.TW - w) / 2 : clamp(V.x, -40, T.TW - w + 40); V.y = h > T.TH ? (T.TH - h) / 2 : clamp(V.y, -40, T.TH - h + 40); dirty = true; hands(); }
+const toTable = (px, py) => [(px - box.l) / V.z + V.x, (py - box.t) / V.z + V.y];
+function zoom(k, px, py) { const [a, b] = toTable(px, py); V.z = clamp(V.z * k, fit0 * .8, fit0 * 5); V.x = a - (px - box.l) / V.z; V.y = b - (py - box.t) / V.z; hold(); }
+const shape = i => { const g = G; if (!g.path[i]) { g.path[i] = new Path2D(); g.T.outline(g.path[i], i); } return g.path[i]; };
+function sprite(i, back) { // one cut piece, painted once
+  const g = G, T = g.T, a = back ? g.backs : g.sprites; if (a[i]) return a[i]; const k = g.k, q = Math.ceil(T.w * 1.76 * k), e = document.createElement("canvas"); e.width = e.height = q; const c = e.getContext("2d"), p = shape(i), [hx, hy] = T.home(i); c.translate(q / 2, q / 2); c.scale(k, k); c.save(); c.clip(p);
+  if (back) { c.fillStyle = "#b7936a"; c.fillRect(-T.w, -T.w, T.w * 2, T.w * 2); c.strokeStyle = "#a58059"; c.lineWidth = 3; for (let x = -2; x < 2; x += .14) { c.beginPath(); c.moveTo(x * T.w, -T.w); c.lineTo((x + 1) * T.w, T.w); c.stroke(); } }
+  else c.drawImage(g.src, MX - hx, MY - hy, W, H);
+  c.lineWidth = Math.max(2.4, T.w * .028); c.save(); c.translate(1, 1.2); c.strokeStyle = "#ffffff70"; c.stroke(p); c.restore(); c.save(); c.translate(-1, -1.2); c.strokeStyle = "#1a051470"; c.stroke(p); c.restore(); c.restore(); c.strokeStyle = "#1a0514aa"; c.lineWidth = .9; c.stroke(p); return (a[i] = e);
+}
+const put = (c, i, x, y, r, back) => { const s = G.T.w * 1.76; c.save(); c.translate(x, y); if (r) c.rotate(r * Math.PI / 2); c.drawImage(sprite(i, back), -s / 2, -s / 2, s, s); c.restore(); };
+function draw() {
+  const g = G, T = g.T, c = cx; dirty = false; if (!matPic || matPic.k !== S().mat) { matPic = document.createElement("canvas"); matPic.width = T.TW; matPic.height = T.TH; matPic.k = S().mat; novaMat(matPic.getContext("2d"), T.TW, T.TH, S().mat); }
+  c.setTransform(dpr, 0, 0, dpr, 0, 0); c.fillStyle = MATS[S().mat][1][0]; c.fillRect(0, 0, box.w, box.h); c.scale(V.z, V.z); c.translate(-V.x, -V.y); c.drawImage(matPic, 0, 0);
+  c.fillStyle = "#0000002e"; c.fillRect(MX, MY, W, H); if (g.ghost) { c.globalAlpha = .28; c.drawImage(g.src, MX, MY, W, H); c.globalAlpha = 1; } c.strokeStyle = "#ffffff66"; c.lineWidth = 2.5; c.strokeRect(MX - 2, MY - 2, W + 4, H + 4);
+  const hid = drag && drag.ids ? drag.set : null; for (let i = 0; i < T.n; i++) if (T.lock[i]) put(c, i, T.x[i], T.y[i], 0);
+  let k = 0; while (k < T.top.length) { let j = k; const id = T.g[T.top[k]]; while (j < T.top.length && T.g[T.top[j]] === id) j++; const run = T.top.slice(k, j).filter(i => !(hid && hid.has(i))); c.fillStyle = "#00000052"; for (const i of run) { c.save(); c.translate(T.x[i] + 2 / V.z, T.y[i] + 4 / V.z); if (T.r[i]) c.rotate(T.r[i] * Math.PI / 2); c.fill(shape(i)); c.restore(); } for (const i of run) put(c, i, T.x[i], T.y[i], T.r[i]); k = j; }
+  const now = performance.now(); g.flash = g.flash.filter(f => now < f.t + 420); for (const f of g.flash) { const a = 1 - Math.max(0, now - f.t) / 420; if (a > 1) continue; c.globalAlpha = a * (f.a || .55); c.fillStyle = "#fff6d8"; for (const i of f.ids) { c.save(); c.translate(T.x[i], T.y[i]); if (T.r[i]) c.rotate(T.r[i] * Math.PI / 2); c.fill(shape(i)); c.restore(); } c.globalAlpha = 1; }
+  if (g.nudge) { const [x, y] = T.home(g.nudge.i); if (now > g.nudge.t || T.lock[g.nudge.i]) { g.nudge = null; trayMark(); } else { c.save(); c.translate(x, y); c.strokeStyle = "#ffd25e"; c.lineWidth = 6 + (CALM() ? 0 : Math.sin(now / 130) * 2.5); c.fillStyle = "#ffd25e44"; c.fill(shape(g.nudge.i)); c.stroke(shape(g.nudge.i)); c.restore(); } }
+  if (g.flash.length || g.nudge) dirty = true;
+}
+
+// ===== the box with the pieces =====
+let tiles = [];
+function trayBuild() { const T = G.T; tiles = []; $("tray").replaceChildren(...T.tray.map(i => { const e = document.createElement("canvas"); e.i = i; e.setAttribute("aria-label", "Puzzle piece"); tiles[i] = e; return e; }), el("p", "", "")); trayDraw(); }
+function tileDraw(i) { const e = tiles[i], T = G.T, q = Math.round((small() ? 84 : 116) * dpr), back = (G.down[i] || 0) > performance.now(); if (e.width !== q) e.width = e.height = q; const c = e.getContext("2d"); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, q, q); c.translate(q / 2, q / 2); c.scale(q / (T.w * 1.62), q / (T.w * 1.62)); c.save(); c.translate(T.w * .02, T.w * .045); c.rotate(T.r[i] * Math.PI / 2); c.fillStyle = "#2a0c2277"; c.fill(shape(i)); c.restore(); put(c, i, 0, 0, T.r[i], back); e.done = T.r[i] + (back ? 9 : 0); }
+function trayDraw() {
+  const g = G, T = g.T; let left = 0, edges = 0; for (let i = 0; i < T.n; i++) { const inBox = !T.on[i]; if (inBox) { left++; if (T.edge(i)) edges++; } }
+  if (g.edges && !edges) { g.edges = false; $("t-edge").classList.remove("on"); }
+  for (let i = 0; i < T.n; i++) { const gone = T.on[i] || (g.edges && !T.edge(i)) || (drag && drag.p === i && drag.ids); tiles[i].classList.toggle("gone", !!gone); if (!gone && tiles[i].done !== T.r[i] + ((g.down[i] || 0) > performance.now() ? 9 : 0)) tileDraw(i); }
+  $("tray").lastChild.textContent = left ? "" : T.done ? "" : "The box is empty. The rest is on the mat."; $("g-left").textContent = `${T.placed} of ${T.n}`;
+}
+const trayMark = () => tiles.forEach((e, i) => { e.style.background = G.nudge && G.nudge.i === i ? "#ffd25e" : ""; e.style.borderRadius = "10px"; });
+
+// ===== picking up and putting down =====
+const busy = () => !G || G.over || performance.now() < G.t0;
+function lift(p, e, off, fromTray) {
+  const g = G, T = g.T; if (busy() || T.lock[p]) return; const ids = T.on[p] ? T.mates(p) : [p]; if (ids.some(i => T.lock[i])) return; Object.assign(drag, { p, ids, set: new Set(ids), r: T.r[p], off, fromTray, up: e.pointerType === "touch" ? (fromTray ? 58 : 0) : 0 }); heldDraw(); heldMove(e); dirty = true; trayDraw(); snd.pick(); $("tray").style.outline = "";
+}
+function heldDraw() { // the pieces in your hand live on their own little canvas, so moving them costs nothing
+  const T = G.T, d = drag, [hx, hy] = T.home(d.p), o = d.ids.map(i => { const [a, b] = T.home(i); return SN.spin(a - hx, b - hy, d.r); }), m = T.w * .9, x0 = Math.min(...o.map(q => q[0])) - m, y0 = Math.min(...o.map(q => q[1])) - m, x1 = Math.max(...o.map(q => q[0])) + m, y1 = Math.max(...o.map(q => q[1])) + m, k = V.z * dpr; held.width = Math.ceil((x1 - x0) * k); held.height = Math.ceil((y1 - y0) * k); held.style.width = (x1 - x0) * V.z + "px"; held.style.height = (y1 - y0) * V.z + "px"; d.x0 = x0; d.y0 = y0; const c = held.getContext("2d"); c.scale(k, k); c.translate(-x0, -y0); d.ids.forEach((i, j) => put(c, i, o[j][0], o[j][1], d.r, (G.down[i] || 0) > performance.now())); held.hidden = false; held.style.filter = d.ids.length > 40 ? "none" : "";
+}
+function heldMove(e) { const d = drag; d.px = e.clientX; d.py = e.clientY; const x = d.px + d.off[0] * V.z, y = d.py + d.off[1] * V.z - d.up; held.style.transform = `translate(${x + d.x0 * V.z}px,${y + d.y0 * V.z}px)`; const [a, b] = toTable(x, y); d.x = a; d.y = b; if (G.m && G.co) G.m.post(); }
+function turn(d = 1) { if (drag && drag.ids && G.T.turned) { drag.r = (drag.r + d + 4) & 3; const [a, b] = drag.off; if (drag.ids.length > 1 || a || b) drag.off = SN.spin(a, b, (d + 4) & 3); heldDraw(); heldMove({ clientX: drag.px, clientY: drag.py }); snd.pick(); } }
+function letGo(e) {
+  const d = drag, T = G.T; drag = null; held.hidden = true; if (!d.ids) return; dirty = true; const b = $("side").getBoundingClientRect(), x = e.clientX, y = e.clientY, over = x > b.left && x < b.right && y > b.top && y < b.bottom + 30;
+  if (over && d.ids.length === 1) { if (T.on[d.p]) { act(d.p, -1, 0, d.r); const el2 = tiles[d.p]; $("tray").prepend(el2); $("tray").scrollTo(0, 0); } else if (d.r !== T.r[d.p]) act(d.p, -1, 0, d.r); snd.drop(); trayDraw(); return; }
+  act(d.p, d.x, d.y, d.r);
+}
+$("tray").addEventListener("pointerdown", e => { const i = e.target.i; if (i === undefined || drag || busy() || e.button) return; drag = { id: e.pointerId, wait: i, sx: e.clientX, sy: e.clientY }; });
+addEventListener("pointermove", e => {
+  if (!drag || drag.id !== e.pointerId || !G) return; if (drag.ids) return heldMove(e); const dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
+  if (drag.wait !== undefined) { if (Math.hypot(dx, dy) < (e.pointerType === "touch" ? 7 : 3)) return; if (e.pointerType === "touch" && (small() ? Math.abs(dx) > Math.abs(dy) * 1.6 : Math.abs(dy) > Math.abs(dx) * 1.6)) return; lift(drag.wait, e, [0, 0], true); if (!drag.ids) drag = null; }
+});
+const done = e => { if (!drag || drag.id !== e.pointerId || !G) return; const d = drag; if (d.ids) return e.type === "pointercancel" ? (drag = null, held.hidden = true, dirty = true, trayDraw()) : letGo(e); drag = null; if (d.wait !== undefined && e.type === "pointerup" && G.T.turned && !busy() && Math.hypot(e.clientX - d.sx, e.clientY - d.sy) < 7) { act(d.wait, -1, 0, G.T.r[d.wait] + 1); snd.pick(); } };
+addEventListener("pointerup", done); addEventListener("pointercancel", done); addEventListener("contextmenu", e => { if (screen === "game" && e.target.closest("#mat,#tray,#held")) e.preventDefault(); });
+const fingers = new Map(); let pan = null;
+function hit(x, y) { const T = G.T; for (let k = T.top.length - 1; k >= 0; k--) { const i = T.top[k]; let dx = x - T.x[i], dy = y - T.y[i]; if (Math.abs(dx) > T.w || Math.abs(dy) > T.w) continue; [dx, dy] = SN.spin(dx, dy, (4 - T.r[i]) & 3); if (cx.isPointInPath(shape(i), ...tr(dx, dy))) return i; } return -1; }
+const tr = (x, y) => { cx.setTransform(1, 0, 0, 1, 0, 0); return [x, y]; };
+cv.addEventListener("pointerdown", e => {
+  if (!G) return; if (e.button === 2) return turn(); fingers.set(e.pointerId, e); cv.setPointerCapture(e.pointerId);
+  if (fingers.size === 2) { if (drag && drag.ids) { drag = null; held.hidden = true; dirty = true; trayDraw(); } drag = null; const [a, b] = [...fingers.values()]; pan = { two: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY), mx: (a.clientX + b.clientX) / 2, my: (a.clientY + b.clientY) / 2 }; return; }
+  if (drag || busy()) return; const [x, y] = toTable(e.clientX, e.clientY), i = hit(x, y); if (i >= 0) { drag = { id: e.pointerId, tap: i, sx: e.clientX, sy: e.clientY, at: performance.now() }; lift(i, e, [G.T.x[i] - x, G.T.y[i] - y]); if (!drag.ids) drag = null; } else { pan = { x: e.clientX, y: e.clientY }; cv.style.cursor = "grabbing"; }
+});
+cv.addEventListener("pointermove", e => {
+  if (!G) return; if (fingers.has(e.pointerId)) fingers.set(e.pointerId, e);
+  if (pan && pan.two && fingers.size === 2) { const [a, b] = [...fingers.values()], d = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY), mx = (a.clientX + b.clientX) / 2, my = (a.clientY + b.clientY) / 2; V.x -= (mx - pan.mx) / V.z; V.y -= (my - pan.my) / V.z; zoom(d / pan.two, mx, my); Object.assign(pan, { two: d, mx, my }); }
+  else if (pan && !pan.two) { V.x -= (e.clientX - pan.x) / V.z; V.y -= (e.clientY - pan.y) / V.z; pan.x = e.clientX; pan.y = e.clientY; hold(); }
+  else if (e.pointerType === "mouse" && !drag && !busy()) cv.style.cursor = hit(...toTable(e.clientX, e.clientY)) >= 0 ? "grab" : "";
+});
+for (const t of ["pointerup", "pointercancel"]) cv.addEventListener(t, e => { fingers.delete(e.pointerId); if (!fingers.size || (pan && pan.two)) pan = null; cv.style.cursor = ""; });
+cv.addEventListener("wheel", e => { if (!G) return; e.preventDefault(); if (drag && drag.ids) return turn(e.deltaY > 0 ? 1 : -1); zoom(Math.pow(1.0016, -clamp(e.deltaY, -160, 160)), e.clientX, e.clientY); }, { passive: false });
+addEventListener("keydown", e => { if (!G || screen !== "game" || e.ctrlKey || e.metaKey || /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return; const k = e.key.toLowerCase(); if (k === "r" || k === "e") turn(1); else if (k === "q") turn(-1); else if (k === "h" && !$("t-hint").hidden) $("t-hint").click(); else if (k === "g" && !$("t-ghost").hidden) $("t-ghost").click(); else if (k === "=" || k === "+") zoom(1.25, box.l + box.w / 2, box.t + box.h / 2); else if (k === "-") zoom(.8, box.l + box.w / 2, box.t + box.h / 2); });
+
+// ===== moves =====
+const snd = { pick: () => N.synth(({ air }) => air(2600, 2, .035, .06)), drop: () => N.synth(({ air, tone }) => { air(700, 1, .06, .12); tone(150, 110, .07, .06, "sine"); }), join: () => N.synth(({ air, tone }) => { air(3200, 3, .03, .16); tone(520, 700, .08, .06, "triangle", .01); }),
+  lock: k => N.synth(({ air, tone }) => { const f = 392 * Math.pow(2, [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24][Math.min(10, k)] / 12); air(3600, 3, .03, .18); tone(f, f, .2, .07, "triangle", .01); tone(f * 1.5, f * 1.5, .16, .03, "sine", .05); }), flip: () => N.synth(({ air }) => { for (let i = 0; i < 4; i++) air(1500 + i * 300, 2, .04, .1, i * .05); }) };
+function act(p, x, y, r) { const g = G; if (g.co) return g.m.at.child("ev").push({ p, x: Math.round(x), y: Math.round(y), r: r & 3, s: g.m.i }).catch(() => {}); after(g.T.move(p, x, y, r), true); }
+function after(out, mine) {
+  const g = G, T = g.T; dirty = true; if (!out.ok) return trayDraw(); const now = performance.now();
+  if (out.locked.length) { g.hot = now - g.hotAt < 9000 ? g.hot + 1 : 0; g.hotAt = now; if (mine) { g.mine += out.locked.length; snd.lock(g.hot); if (g.kind && !g.co) roll(out.locked.length); } else snd.join(); g.flash.push({ ids: out.all, t: now }); heat(); } else if (out.joined) { snd.join(); g.flash.push({ ids: out.all, t: now }); } else if (mine && out.all.length) snd.drop();
+  trayDraw(); if (g.m && !g.co) g.m.post(); keep(); if (T.done) finished(mine);
+}
+function heat() { const h = $("hot"), n = G.hot + 1; h.hidden = n < 3; if (n < 3) return; h.textContent = `${n} in a row`; if (!CALM()) h.animate([{ transform: "scale(1.2) rotate(-3deg)" }, { transform: "none" }], { duration: 200, easing: "cubic-bezier(.23,1,.32,1)" }); clearTimeout(heat.t); heat.t = setTimeout(() => { h.hidden = true; }, 2600); }
+let keepT = 0; function keep(now) { const g = G; clearTimeout(keepT); if (!g || g.over || g.co) return; if (!now) { keepT = setTimeout(() => keep(true), 500); return; } if (g.kind) { if (g.m) store("snRace", { id: g.m.id, t: g.T.save() }); return; } const r = runs(); r[g.id] = { mode: g.mode, pic: g.pic, size: g.T.size, turned: g.T.turned, view: g.view, seed: g.T.seed, el: Math.round(g.el), hints: g.hints, t: g.T.save(), day: g.day, began: g.began, p: Math.floor(g.T.placed / g.T.n * 100), at: Date.now() }; const k = Object.keys(r).sort((a, b) => r[b].at - r[a].at); for (const x of k.slice(8)) delete r[x]; saveRuns(r); }
+
+// ===== starting =====
+function begin(o) {
+  N.xpMark(); const T = new SN.Table(o.seed, o.size, o.turned); if (o.old) T.load(o.old); measure(); G = { view: FULL, mode: "race", t0: 0, el: 0, hints: 0, hot: -1, hotAt: 0, mine: 0, flash: [], down: [], path: [], sprites: [], backs: [], ghost: false, edges: false, over: false, began: Date.now(), ...o, T }; const g = G; screen = "";
+  show("game"); G = g; $("end").hidden = true; lv.classList.remove("on"); $("won").hidden = true; $("tray").hidden = false; $("tools").hidden = false; $("gus").hidden = true; $("hot").hidden = true; $("count").hidden = true; document.querySelectorAll(".hand").forEach(e => e.remove()); drag = null; held.hidden = true; pan = null; fingers.clear();
+  const mys = g.mode === "mys", race = g.kind && !g.co; $("g-title").textContent = g.title; $("g-guess").hidden = !mys || g.guess !== undefined; $("t-hint").hidden = $("t-ghost").hidden = $("t-edge").hidden = $("t-mix").hidden = false; $("t-hint").hidden = $("t-ghost").hidden = !!race; if (mys) $("t-ghost").hidden = true; $("t-box").hidden = !small() || mys; for (const k of ["edge", "ghost"]) $("t-" + k).classList.remove("on"); $("foes").hidden = !race; $("cover").hidden = false;
+  measure(); fit0 = Math.min(box.w / T.TW, box.h / T.TH); V = fitView(); g.k = LQ() ? 1 : clamp(V.z * dpr * (small() ? 1.7 : 1.25), 1, 2); g.src = sheet(g.pic, g.view, g.k, 0); const cb = $("cover"); if (mys) cb.replaceChildren(el("span", "", "?")); else { const v = document.createElement("canvas"); v.width = 520; v.height = 347; v.getContext("2d").drawImage(g.src, 0, 0, 520, 347); cb.replaceChildren(v); }
+  trayBuild(); dirty = true; if (!g.kind) keep(); if (T.done) finished(false);
+}
+function startSolo(p, size, turned) { const id = p + "-" + size + (turned ? "t" : ""), o = runs()[id]; N.status("s"); begin({ id, mode: "solo", pic: p, size, turned, seed: o ? o.seed : luck(), old: o && o.t, el: o ? o.el : 0, hints: o ? o.hints : 0, title: PICS[p].name }); G.again = () => pick(p); }
+function startMystery(size, turned) {
+  const id = "mys" + size, o = runs()[id], r = Math.random, z = 1.75 + r() * .55; let v = { z, x: Math.round(r() * (W - W / z)), y: Math.round(r() * (H - H / z)), f: r() < .5 ? 1 : 0 }, p = Math.floor(r() * 12); if (o) { v = o.view; p = o.pic; turned = o.turned; }
+  N.status("s"); begin({ id, mode: "mys", pic: p, view: v, size, turned, seed: o ? o.seed : luck(), old: o && o.t, el: o ? o.el : 0, hints: o ? o.hints : 0, title: "Mystery" }); G.again = () => pick(0, true);
+}
+function startDaily() { const d = today(), day = N.today(); let o = runs().day; if (o && o.day !== day) o = null; N.status("d", { n: d.n }); NOVA_SHARE.hold(true); begin({ id: "day", mode: "day", day, pic: d.pic, size: 1, turned: d.turned, seed: d.seed, old: o && o.t, began: o ? o.began : Date.now(), hints: o ? o.hints : 0, title: `Daily #${d.n}` }); }
+$("t-edge").onclick = () => { const g = G; g.edges = !g.edges; $("t-edge").classList.toggle("on", g.edges); $("t-edge").setAttribute("aria-pressed", g.edges); trayDraw(); }; $("t-ghost").onclick = () => { const g = G; g.ghost = !g.ghost; $("t-ghost").classList.toggle("on", g.ghost); $("t-ghost").setAttribute("aria-pressed", g.ghost); dirty = true; };
+$("t-mix").onclick = () => { const a = [...$("tray").querySelectorAll("canvas")].sort(() => Math.random() - .5); $("tray").prepend(...a); $("tray").scrollTo(0, 0); snd.flip(); };
+$("t-hint").onclick = () => { const g = G, T = g.T; if (busy()) return; const free = [...Array(T.n).keys()].filter(i => !T.lock[i]), score = i => (T.beside(i).filter(j => T.lock[j]).length * 3) + (T.edge(i) ? 1 : 0) + (4 - T.beside(i).length) + (T.on[i] ? 0 : .5); free.sort((a, b) => score(b) - score(a)); const i = free[0]; if (i === undefined) return; g.hints++; g.nudge = { i, t: performance.now() + 6000 }; if (!T.on[i]) { g.edges = false; $("t-edge").classList.remove("on"); trayDraw(); tiles[i].scrollIntoView({ block: "nearest", inline: "center" }); } else g.flash.push({ ids: T.mates(i), t: performance.now(), a: .9 }); trayMark(); dirty = true; if (g.mode === "day") N.toast("+15 seconds"); keep(); };
+const peek = () => { if (!G || G.mode === "mys") return; dialog($("pick"), b => { const v = document.createElement("canvas"); v.width = W; v.height = H; v.getContext("2d").drawImage(G.src, 0, 0, W, H); const no = el("button", "go", "Back to the table"), h = el("h2", "", PICS[G.pic].name); h.id = "pk-h"; no.onclick = () => shut($("pick")); b.append(v, h, no); }); }; $("cover").onclick = peek; $("t-box").onclick = peek;
+$("g-guess").onclick = () => dialog($("pick"), b => { const h = el("h2", "", "Which picture is it?"), r = el("div", "names"), no = el("button", "", "Not yet"); h.id = "pk-h"; r.append(...PICS.map((q, p) => { const x = el("button", "", q.name); x.onclick = () => { shut($("pick")); const g = G; g.guess = p === g.pic; $("g-guess").hidden = true; if (g.guess) { N.beep("win"); N.toast("That's the one! +30 pieces", "#1d7c78"); give(30); } else { N.beep("lose"); N.toast("It's not that one."); } }; return x; })); no.onclick = () => shut($("pick")); b.append(h, el("p", "", "You have one guess. A right one is worth 30 pieces."), r, el("p", ""), no); });
+$("g-quit").onclick = () => { const g = G; if (!g) return; if (g.m && !g.over) { if (!confirm(g.m.kind === "ranked" ? "Give up this race? It counts as a loss." : g.co ? "Leave this table? The others can carry on." : "Leave this race?")) return; g.m.quit(); if (g.m.kind === "friends") { R.party.leave(); R.stop(); show("home"); } return; } keep(true); leaveGame(); };
+function leaveGame() { NOVA_SHARE.hold(false); if (G && G.m) { R.stop(); R.party.leave(); } show("home"); }
+
+// ===== done: the picture wakes up =====
+function give(n) { const s = S(), was = s.n; s.n = Math.round(was + n); R.save(); if (N.online()) N.db.ref("sn/b/pieces/" + N.uid()).set({ n: clip(N.name()), s: s.n, i: N.myIcon() ?? -1, t: N.TS() }).catch(e => console.error(e)); const a = NEED.map((v, i) => (v > was && v <= s.n ? `the box “${PICS[i].name}”` : "")).filter(Boolean), b = MATS.filter(m => m[2] > was && m[2] <= s.n).map(m => `the ${m[0]} mat`); return a.length || b.length ? `You opened ${[...a, ...b].join(" and ")}.` : ""; }
+function finished(mine) {
+  const g = G; if (g.over) return; if (g.kind && !g.co) { if (g.m) return g.m.won(); return raceEnd(true); }
+  g.over = true; NOVA_SHARE.hold(false); const s = S(), T = g.T, z = T.size, key = g.pic + "-" + z; let head = "Done", sub = "", line = "", news = "", got = T.n; const ms = Math.round(g.co ? performance.now() - g.t0 : g.mode === "day" ? Date.now() - g.began + g.hints * 15000 : g.el);
+  if (g.co) { got = g.mine; if (mine) g.m.won(); else setTimeout(() => { if (R.m === g.m && !g.m.done) g.m.won(); }, 5000); R.xp(10 + g.mine * .8, "Built together"); sub = `${T.n} pieces in ${R.clock(ms)}. You placed ${g.mine}.`; }
+  else if (g.mode === "day") { s.days[g.day] = ms; for (const k of Object.keys(s.days).sort().slice(0, -400)) delete s.days[k]; sub = `${R.clock(ms)}${g.hints ? `, ${g.hints} ${g.hints === 1 ? "nudge" : "nudges"} included` : ""}`; if (N.online()) N.db.ref(`sn/d/${g.day}/${N.uid()}`).set({ ms: clamp(ms, 10000, 864e5), n: clip(N.name()), ic: N.myIcon() ?? -1, t: N.TS() }).then(() => lbDraw("day")).catch(e => { console.error(e); N.toast("Couldn't save your time.", "#cf3a22"); }); N.xp(80, "Daily jigsaw"); }
+  else { sub = `${T.n} pieces in ${R.clock(ms)}${g.hints ? `, ${g.hints} ${g.hints === 1 ? "nudge" : "nudges"}` : ""}`; if (g.mode === "solo") { const b = T.turned ? s.tb : s.best, was = b[key]; if (!was || ms < was) { b[key] = ms; if (was) line = "New best time!"; } else line = "Best " + R.clock(was); } R.xp(PAY[z] * (T.turned ? 1.4 : 1) * Math.max(.5, 1 - g.hints * .05), "Jigsaw finished"); }
+  const r = runs(); delete r[g.id]; saveRuns(r); news = give(got); const wait = wave(); N.beep("win"); setTimeout(() => { if (G === g) wake(g); }, wait); setTimeout(() => { if (G === g) result(g, head, sub, line, news); }, wait + (g.mode === "mys" ? 4200 : 500)); setTimeout(() => { if (G === g) N.celebrate(g.mode === "mys" ? PICS[g.pic].name.toUpperCase() : "ALL TOGETHER!", "#ffd25e"); }, wait + (g.mode === "mys" ? 3600 : 300));
+}
+function wave() { const g = G, T = g.T, now = performance.now(), last = T.n >> 1; $("hot").hidden = true; if (!CALM()) for (let i = 0; i < T.n; i++) g.flash.push({ ids: [i], a: .7, t: now + 260 + (i % T.cols + Math.floor(i / T.cols)) * 34 }); glide(fitView(true)); dirty = true; return CALM() ? 200 : 1000; }
+function glide(to) { const from = { ...V }, t0 = performance.now(), g = G; if (CALM()) { V = to; dirty = true; return; } (function step() { if (G !== g) return; const k = Math.min(1, (performance.now() - t0) / 450), e = 1 - Math.pow(1 - k, 4); V = { z: from.z + (to.z - from.z) * e, x: from.x + (to.x - from.x) * e, y: from.y + (to.y - from.y) * e }; dirty = true; if (k < 1) requestAnimationFrame(step); })(); }
+function wake(g) { g.alive = performance.now(); g.full = g.mode === "mys" ? sheet(g.pic, FULL, g.k) : sheet(g.pic, g.view, g.k); g.move = !CALM(); lv.classList.add("on"); g.lt = 0; $("tray").hidden = $("tools").hidden = true; gusPut(g.mode === "mys" ? 0 : 1); if (g.mode === "mys") setTimeout(() => { if (G === g) gusPut(1); }, 4000); }
+function gusPut(on) { const g = G, b = $("gus"), [x, y] = PICS[g.pic].snail; b.hidden = !on || !!S().gus[g.pic]; b.style.left = (x + MX - V.x) * V.z + "px"; b.style.top = (y + MY - V.y) * V.z + "px"; const q = Math.max(44, 70 * V.z); b.style.width = b.style.height = q + "px"; b.style.margin = `${-q / 2}px 0 0 ${-q / 2}px`; }
+$("gus").onclick = () => { const s = S(); s.gus[G.pic] = 1; const n = Object.keys(s.gus).length; $("gus").hidden = true; N.beep("win"); N.celebrate("GUS!", "#ffd25e"); N.toast(n === 12 ? "That's Gus in all twelve pictures!" : `You found Gus. ${n} of 12`); R.xp(15, "Found Gus"); R.save(); };
+function live(now) { // the finished picture
+  const g = G, dt = Math.min(.1, (now - (g.lnow || now)) / 1000); g.lnow = now; if (g.move) g.lt += dt; const c = lx, o = (now - g.alive) / 1000; let v = g.view; if (g.mode === "mys") { const k = clamp((o - 1.5) / 2, 0, 1), e = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; const z = Math.exp(Math.log(v.z) * (1 - e)), q = v.z === 1 ? 0 : (v.z / z - 1) / (v.z - 1); v = k >= 1 ? { ...FULL, f: v.f } : { z, x: v.x * (1 - q), y: v.y * (1 - q), f: v.f }; if (CALM()) v = o > 1.5 ? { ...FULL, f: v.f } : g.view; if (v.f && o > 3.5) v.f = 0; }
+  c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, box.w, box.h); c.scale(V.z, V.z); c.translate(MX - V.x, MY - V.y); c.beginPath(); c.rect(0, 0, W, H); c.clip(); if (g.mode === "mys") aim(c, v); c.drawImage(g.full, 0, 0, W, H); if (g.mode !== "mys") aim(c, v); PICS[g.pic].live(c, g.lt);
+}
+function result(g, head, sub, line, news) {
+  const b = $("won"), h = el("h2", "", head), r = el("p"), x = el("div"), t = el("div", "tabs"), go = el("button", "go", g.co ? "Back to the room" : g.mode === "day" ? "Pick another box" : "Another one"), out = el("button", "", "Home"); if (g.mode === "mys") sub += `. It was ${PICS[g.pic].name}${g.guess ? ", as you said" : ""}.`; N.ratingLine(r, line); x.append(N.xpBar()); b.replaceChildren(h, el("p", "", sub)); if (line) b.append(r); if (news) b.append(el("p", "", news)); if (!S().gus[g.pic]) b.append(el("p", "muted", "Gus the snail is hiding somewhere in this picture.")); b.append(x, t);
+  if (CALM()) { const p = el("button", "", "Let it move"); p.onclick = () => { g.move = !g.move; p.textContent = g.move ? "Hold it still" : "Let it move"; }; t.append(p); } t.append(go, out); $("cover").hidden = true; $("foes").hidden = true; b.hidden = false; $("g-quit").focus({ preventScroll: true }); setTimeout(() => { if (G === g) { measure(); dirty = true; if (small()) { V = fitView(true); gusPut(1); } } }, 30);
+  go.onclick = () => { if (g.co) { const room = R.party.room; R.m = null; if (room) { show("room"); return R.party.draw($("room")); } return show("home"); } show("home"); if (g.again) g.again(); }; out.onclick = leaveGame;
+}
+
+// ===== the clock and the drawing loop =====
+let was = 0, liveAt = 0; function loop(now) {
+  requestAnimationFrame(loop); const dt = Math.min(1000, now - was); was = now; const g = G; if (!g || screen !== "game" || document.hidden) return;
+  if (g.kind && !g.over) { const w = g.t0 - now; $("count").hidden = w <= 0; $("tray").style.visibility = w > 0 ? "hidden" : ""; if (w > 0) $("count").textContent = Math.min(3, Math.ceil(w / 1000)); $("g-time").textContent = R.clock(Math.max(0, -w)); if (g.bot && w <= 0) botGo(-w); }
+  else if (!g.over) { g.el += dt; $("g-time").textContent = R.clock(g.mode === "day" ? Date.now() - g.began + g.hints * 15000 : g.el); }
+  if (dirty) draw(); if (g.alive && now - liveAt > (LQ() ? 90 : 28)) { liveAt = now; live(now); }
+}
+let rs = 0; addEventListener("resize", () => { clearTimeout(rs); rs = setTimeout(() => { if (!G) return; measure(); fit0 = Math.min(box.w / G.T.TW, box.h / G.T.TH); V = fitView(G.over); if (G.alive) gusPut($("won").hidden ? 0 : 1); tiles.forEach(e => { e.done = -1; }); trayDraw(); dirty = true; hands(); }, 120); });
+document.addEventListener("visibilitychange", () => { if (document.hidden) keep(true); }); addEventListener("pagehide", () => keep(true));
+
+// ===== racing =====
+function foeBox(f) { const b = el("div", "foe"), m = el("div", "mini"), n = el("b", "", f.name), bar = el("div", "nv-bar"), i = el("i"); b.style.setProperty("--col", f.col); for (let k = 0; k < 24; k++) m.append(el("i")); bar.append(i); b.append(m, n, bar); f.bar = i; f.mini = m; i.style.transform = "scaleX(0)"; return b; }
+function foeAt(f, p, s) { f.bar.style.transform = `scaleX(${p / 100})`; [...f.mini.children].forEach((e, i) => e.classList.toggle("y", s[i] === "1")); }
+function raceGo(o, foes) { begin({ size: 0, turned: false, pic: o.seed % 12, title: "Race", ...o }); G.foes = foes; $("foes").classList.toggle("one", foes.length < 2); $("foes").replaceChildren(...foes.map(foeBox)); NOVA_SHARE.hold(true); measure(); V = fitView(); dirty = true; }
+function roll(n) { const g = G; g.sent = (g.sent || 0) + n; while (g.sent >= 4) { g.sent -= 4; if (g.m) g.m.send(1); else g.shift += 2600; N.toast(g.foes.length > 1 ? "You flipped their pieces" : "You flipped some of their pieces", "#f2ab35"); } }
+function flips(n, from, t) { // someone else got four in: some of your pieces turn face down for a while
+  const g = G; if (!g || g.over || !g.kind || g.co || (t && N.now() - t > 6000)) return; const T = g.T, till = performance.now() + 7000, a = T.tray.filter(i => !T.on[i] && !(g.down[i] > performance.now())).sort(() => Math.random() - .5).slice(0, 6); if (!a.length) return; a.forEach(i => { g.down[i] = till; if (!CALM()) tiles[i].animate([{ transform: "scaleX(.1)" }, { transform: "none" }], { duration: 200, easing: "cubic-bezier(.23,1,.32,1)" }); }); snd.flip(); trayDraw(); setTimeout(() => { if (G === g && !g.over) trayDraw(); }, 7060);
+}
+function startBot(lv) { const seed = luck(); N.status("b", { b: lv }); raceGo({ kind: "bot", bot: lv, seed, t0: performance.now() + 3200 }, [{ name: LV[lv] + " bot", col: COLS[lv], i: 1 }]); const g = G; g.plan = SN.bot(g.T, lv); g.bn = 0; g.shift = 0; g.again = () => startBot(lv); }
+function botGo(t) { const g = G, P = g.plan; let moved = false; while (g.bn < P.at.length && t - g.shift > P.at[g.bn]) { g.bn++; moved = true; if (g.bn % 4 === 0) flips(1, 1); } if (!moved) return; const s = Array(24).fill("0"); for (let i = 0; i < g.bn; i++) s[P.order[i]] = "1"; foeAt(g.foes[0], g.bn / 24 * 100, s.join("")); if (g.bn >= 24) raceEnd(false); }
+function raceEnd(won, line = "", sub) {
+  const g = G; if (!g || g.over) return; g.over = true; drag = null; held.hidden = true; NOVA_SHARE.hold(false); const s = S(), t = R.clock(Math.max(0, performance.now() - g.t0)); if (g.kind === "bot") { if (won) s.bw++; R.xp(won ? [0, 15, 30, 50][g.bot] : 10, won ? "Bot beaten" : "Good race"); } if (g.kind === "friends") { if (won) s.fw++; R.xp(won ? 40 : 20, "Race with friends"); }
+  const news = give(g.T.placed); trayDraw(); if (won) { const w = wave(); setTimeout(() => { if (G === g) wake(g); }, w); N.beep("win"); N.celebrate("YOU WIN!", "#ffd25e"); } else N.beep("lose");
+  setTimeout(() => { if (G !== g) return; const e = $("end"); dialog(e, b => { const h = el("h2", "", won ? "You win" : "You lost"), r = el("p"), x = el("div"), tb = el("div", "tabs"), go = el("button", "go", g.kind === "ranked" ? "Find another" : g.kind === "friends" ? "Back to the room" : "Race again"), out = el("button", "", "Home"); h.id = "end-h"; N.ratingLine(r, line); x.append(N.xpBar()); b.append(h, el("p", "", sub || (won ? `All 24 pieces in ${t}` : `You had ${g.T.placed} of 24 in place.`)), r); if (news) b.append(el("p", "", news)); b.append(x, tb); tb.append(go, out);
+    go.onclick = () => { e.hidden = true; R.m = null; if (g.kind === "friends") { if (R.party.room) { show("room"); return R.party.draw($("room")); } return show("home"); } if (g.kind === "ranked") { show("home"); return R.party.find(); } g.again(); }; out.onclick = () => { e.hidden = true; leaveGame(); }; }); }, won ? (CALM() ? 900 : 3800) : 700);
+}
+
+// ===== matches online: races, and one table for everybody =====
+function matchBegin(m) {
+  const t0 = performance.now() + m.t0 - N.now(); N.status("m", { w: m.others[0] ? m.others[0].name : "" });
+  if (m.kind === "friends" && m.o) return coBegin(m, t0); const old = load("snRace", null); raceGo({ kind: m.kind, m, seed: m.seed, t0, old: old && old.id === m.id ? old.t : null }, m.others.map(s => ({ name: s.name, col: COLS[s.i], i: s.i })));
+}
+function matchState() { const g = G; if (!g) return { g: "0", p: 0 }; const T = g.T, p = T.placed / T.n * 100; if (g.co) return { g: drag && drag.ids ? `${drag.p},${Math.round(drag.x)},${Math.round(drag.y)}` : "-1,0,0", p }; return { g: T.lock.map(v => (v ? 1 : 0)).join(""), p }; }
+function matchFoe(i, v) { const g = G; if (!g) return; if (g.co) { const h = g.hands[i]; if (h) { const [p, x, y] = String(v.g).split(",").map(Number); h.on = p >= 0 && p < g.T.n; if (h.on) { h.x = x; h.y = y; } hands(); } return; } const f = g.foes && g.foes.find(q => q.i === i); if (f) foeAt(f, clamp(Number(v.p) || 0, 0, 100), String(v.g || "")); }
+function matchOver(m, w, why, line) { if (G && G.co) { if (!G.over && G.T.done) finished(false); return; } const won = w === m.i, who = m.seats[w]; raceEnd(won, line, why === "resign" ? (won ? "They gave up." : "You gave up.") : why === "left" ? (won ? "They left the race." : "You lost the connection.") : why === "noshow" ? "They never showed up." : won ? "" : `${who ? who.name : "Someone"} finished first. You had ${G ? G.T.placed : 0} of 24 in place.`); }
+function hands() { const g = G; if (!g || !g.hands) return; for (const h of Object.values(g.hands)) { h.el.hidden = !h.on; if (h.on) h.el.style.transform = `translate(${(h.x - V.x) * V.z - 8}px,${(h.y - V.y) * V.z - 6}px)`; } }
+function coBegin(m, t0) {
+  const size = clamp(m.o, 1, 3); begin({ kind: "co", co: true, m, seed: m.seed, size, turned: false, pic: m.seed % 12, t0, title: PICS[m.seed % 12].name }); const g = G, T = g.T; g.hands = {}; let log = [], live0 = false;
+  for (const s of m.others) { const e = el("div", "hand"); e.style.setProperty("--col", COLS[s.i]); e.innerHTML = `<svg viewBox="0 0 26 26"><path fill="${COLS[s.i]}" stroke="#fff4da" stroke-width="2" d="M4 3l18 9-8 2-4 8z"/></svg>`; e.append(el("b", "", s.name)); e.hidden = true; $("mat").append(e); g.hands[s.i] = { el: e, on: false, x: 0, y: 0 }; }
+  const run = e => T.move(e.p, e.x, e.y, e.r), again = () => { T.reset(); g.mine = 0; for (const q of log) { const out = run(q.e); if (q.e.s === m.i) g.mine += out.locked.length; } dirty = true; trayDraw(); if (T.done) finished(false); };
+  m.on("ev", "child_added", q => { if (G !== g) return; const e = q.val(), k = q.key, last = log[log.length - 1]; if (!last || last.k < k) { log.push({ k, e }); const out = run(e); if (live0) after(out, e.s === m.i); else if (e.s === m.i) g.mine += out.locked.length; } else { log.push({ k, e }); log.sort((a, b) => (a.k < b.k ? -1 : 1)); again(); } });
+  m.on("ev", "child_removed", q => { log = log.filter(x => x.k !== q.key); if (G === g && !g.over) again(); }); m.on("ev", "value", () => { if (!live0) { live0 = true; if (G === g) { dirty = true; trayDraw(); if (T.done) finished(false); } } });
+}
+$("s-race").querySelectorAll("[data-b]").forEach(b => { b.onclick = () => startBot(+b.dataset.b); }); const clear = () => { $("o-err").textContent = $("o-err2").textContent = ""; }; $("r-ranked").onclick = () => { clear(); R.party.find(); }; $("wait-cancel").onclick = () => R.party.cancel();
+$("o-race").onclick = () => { clear(); R.party.make(true, 0); }; $("o-tog").onclick = () => { clear(); R.party.make(true, 1); }; $("o-join").onclick = () => { clear(); R.party.join($("o-code").value); }; $("o-code").onkeydown = e => { if (e.key === "Enter") $("o-join").click(); };
+
+// ===== start =====
+document.documentElement.style.setProperty("--barh", ($("nv-top") || document.querySelector(".nv-top")).offsetHeight + "px");
+show("home"); requestAnimationFrame(loop); if (document.fonts) document.fonts.ready.then(() => { if (screen === "home") homeDraw(); });
+N.onUser(async () => { await R.open(); if (screen === "home") homeDraw(); lbDraw(); if (!N.online()) return; if (await R.resume()) return; R.link(); });
+})();
+</script>
+</body>
+</html>
