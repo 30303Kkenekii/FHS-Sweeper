@@ -2,12 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="nova-build" content="b834e8372087">
+<meta name="nova-build" content="ca5b140c9d82">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <title>Sweepverse</title>
 <meta name="description" content="Nova: one account for every game, starting with Sweepverse, the giant Minesweeper board that everyone digs together.">
 <meta property="og:title" content="Nova · Sweepverse"><meta property="og:description" content="Sweepverse, Boxed In and Gridpaint: Minesweeper on one giant shared board, 1v1 dots and boxes, and picture puzzles painted together.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E💣%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23ffc53d' d='M12 0C12.9 8 16 11.1 24 12C16 12.9 12.9 16 12 24C11.1 16 8 12.9 0 12C8 11.1 11.1 8 12 0Z'/%3E%3C/svg%3E">
 <style>
 html,body{margin:0;height:100%;overflow:hidden;font-family:Tahoma,Verdana,sans-serif;background:#c0c0c0;color:#111}
 canvas{display:block;touch-action:none}
@@ -35,6 +35,7 @@ input,textarea{width:100%;box-sizing:border-box;font-size:16px;padding:10px;bord
 #colors button.on{border-color:#000}
 #flags{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:10px 0}
 #flags button{margin:0;padding:5px 0;font-size:11px}
+#reflag-box{margin:0 0 10px}#reflag-box button{width:100%;margin:0 0 4px}#reflag-box small{display:block}
 #flags button:disabled{opacity:.45;cursor:default}
 #play{background:#2e7d32;color:#fff;padding:10px 30px}
 #stats-page{position:fixed;inset:0;background:#c0c0c0;overflow:auto;z-index:4;padding:14px}
@@ -223,7 +224,7 @@ body.lq .hub-logo svg{animation:none}
 #hub-err{color:#b91c1c;font-weight:bold;min-height:1em;margin:4px 0 0}
 .hub-main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
 #hub-games{display:flex;flex-direction:column;gap:10px}
-.hub-game{position:relative;overflow:hidden;display:flex;align-items:center;gap:12px;width:100%;min-height:118px;padding:14px 16px;margin:0;font-weight:normal;text-align:left;transition:transform 160ms var(--ease-out)}
+.hub-game{position:relative;overflow:hidden;display:flex;align-items:center;gap:12px;width:100%;min-height:136px;padding:14px 16px;margin:0;font-weight:normal;text-align:left;transition:transform 160ms var(--ease-out)}
 /* every card wears its own game: these colors don't follow the theme */
 @font-face{font-family:"Gochi Hand";font-display:swap;src:url(fonts/gochi-hand-latin-400-normal.woff2) format("woff2")}
 @font-face{font-family:"Patrick Hand";font-display:swap;src:url(fonts/patrick-hand-latin-400-normal.woff2) format("woff2")}
@@ -234,19 +235,19 @@ body.lq .hub-logo svg{animation:none}
 @font-face{font-family:"Caprasimo";font-display:swap;src:url(fonts/caprasimo-latin-400-normal.woff2) format("woff2")}
 @font-face{font-family:"Dela Gothic One";font-display:swap;src:url(fonts/dela-gothic-one-latin-400-normal.woff2) format("woff2")}
 @font-face{font-family:"Saira Semi Condensed";font-weight:700;font-display:swap;src:url(fonts/saira-semi-condensed-latin-700-normal.woff2) format("woff2")}
-.hg-art{position:absolute;right:58px;top:0;height:100%;width:42%;pointer-events:none}
+.hg-art{position:absolute;right:58px;top:0;height:100%;width:42%;pointer-events:none;overflow:visible}
 #hub .hub-game .hg-t{position:relative;flex:0 1 49%}
 #hub .hg-go{position:absolute;right:11px;top:50%;margin-top:-19px;width:38px;height:38px;font-size:16px}
 #hub #hub-ms{background:#c6c6c6;color:#111;border:4px solid;border-color:#fff #808080 #808080 #fff}
 #hub-ms .hg-t b{font:bold 27px/1 "Courier New",monospace;letter-spacing:-.5px}#hub-ms text{font:bold 22px "Courier New",monospace;text-anchor:middle}
-#hub-ms .hg-art{width:38%;border:solid #808080;border-width:0 3px}
+#hub-ms .hg-art{width:auto;aspect-ratio:1/1;overflow:hidden;border:solid #808080;border-width:0 3px}
 #hub #hub-bx{color:#22304a;border:2.5px solid #22304a;border-radius:225px 14px 245px 16px/16px 245px 14px 225px;font-family:"Patrick Hand","Comic Sans MS",cursive;background:linear-gradient(#a9c6ea66 1px,#0000 1px) 0 0/20px 20px,linear-gradient(90deg,#a9c6ea66 1px,#0000 1px) 0 0/20px 20px,#fdfefe}
 #hub-bx .hg-t b{font:400 38px/.9 "Gochi Hand","Comic Sans MS",cursive;color:#2563eb}#hub-bx .hg-live,#hub-bx .hg-modes{font-size:16px;line-height:1.15}#hub-bx .hg-go{background:#2563eb;border-radius:14px 235px 16px 215px/215px 16px 235px 14px}
 #hub-bx .yo{font:400 40px "Gochi Hand",cursive;text-anchor:middle;fill:#2563eb;paint-order:stroke;stroke:#fdfefe;stroke-width:7}
 #hub #hub-gp{color:#fff;border:0;border-radius:2px;font-family:Rubik,Tahoma,sans-serif;background:repeating-linear-gradient(#0000 0 14px,#1d3157 14px 16px),repeating-linear-gradient(90deg,#0000 0 38px,#1d315780 38px 40px),#294370}
 #hub-gp .hg-t b{font:400 30px/1 "Bagel Fat One","Arial Black",sans-serif;color:#ffc933}#hub-gp .hg-go{background:#db2c5c;border-radius:2px}
 #hub #hub-sk{color:#fff;border:0;border-radius:2px;font-family:"Barlow Condensed","Arial Narrow",sans-serif;background:linear-gradient(#2a2352,#7b3f77 45%,#e8735f 85%,#ffc27a)}
-#hub-sk .hg-t b{font:italic 800 42px/.85 "Barlow Condensed","Arial Narrow",sans-serif;text-transform:uppercase}#hub-sk .hg-live,#hub-sk .hg-modes{font-weight:700;font-size:16px;line-height:1.15;text-shadow:0 1px 3px #2a2352}#hub-sk .hg-art{right:0;width:56%;-webkit-mask-image:linear-gradient(90deg,#0000,#000 34%);mask-image:linear-gradient(90deg,#0000,#000 34%)}#hub-sk .hg-go{background:#f2542d;border-radius:5px}
+#hub-sk .hg-t b{font:italic 800 42px/.85 "Barlow Condensed","Arial Narrow",sans-serif;text-transform:uppercase}#hub-sk .hg-live,#hub-sk .hg-modes{font-weight:700;font-size:16px;line-height:1.15;text-shadow:0 1px 3px #2a2352}#hub-sk .hg-art{right:0;width:62%;-webkit-mask-image:linear-gradient(90deg,#0000,#000 16%);mask-image:linear-gradient(90deg,#0000,#000 16%)}#hub-sk .hg-go{background:#f2542d;border-radius:5px}
 #hub #hub-qs{color:#3b1418;border:0;border-radius:2px;background:linear-gradient(174deg,#f7bd6c 34%,#ee9a4c 34.500% 62%,#dd7040 62.500%)}
 #hub-qs .hg-t b{font:400 33px/1 "Caprasimo","Cooper Black",serif}#hub-qs .hg-live,#hub-qs .hg-modes{font-weight:600}#hub-qs .hg-go{background:#ffc94a;color:#3b1418;border-radius:2px}
 #hub #hub-fa{color:#eefaf7;border:0;border-radius:2px;font-family:"Saira Semi Condensed","Arial Narrow",sans-serif;background:#0a4a5c}
@@ -312,9 +313,11 @@ body.lq .hg-art *{animation:none!important}
 .hub-tabs button[aria-selected=true]{background:#fff6;box-shadow:inset 0 -3px 0 #4f46e5}
 .hub-row button.fresh::before{content:"";position:absolute;top:3px;right:5px;width:8px;height:8px;background:#ef4444;border:1px solid #fff}
 .hub-tabs .dot::after{content:"";position:absolute;top:5px;right:8px;width:8px;height:8px;background:#ef4444;border:1px solid #fff}
-@media (min-width:900px) and (min-height:560px){#hub{overflow:hidden}.hub-in{max-width:1380px;height:100%;padding:0 4px;display:flex;flex-direction:column}.hub-head{flex-wrap:nowrap;flex:none}.hub-main{flex:1;min-height:0;max-height:900px;grid-template-columns:minmax(0,1fr) minmax(320px,29%);align-items:stretch}#hub-games{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(3,minmax(0,1fr));min-height:0}.hub-game{min-height:0;height:100%}.hub-side{height:auto;min-height:0}
+@media (min-width:900px) and (min-height:560px){#hub{overflow:hidden}.hub-in{max-width:1480px;height:100%;padding:0 4px;display:flex;flex-direction:column}.hub-head{flex-wrap:nowrap;flex:none}.hub-main{flex:1;min-height:0;max-height:1040px;grid-template-columns:minmax(0,1fr) minmax(320px,26%);align-items:stretch}#hub-games{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(3,minmax(0,1fr));min-height:0}.hub-game{min-height:0;height:100%}#hub #hub-ms .hg-art{width:auto;aspect-ratio:3/4}#hub #hub-ms .hg-t{flex-basis:42%}.hub-side{height:auto;min-height:0}
   #hub .hub-box{display:flex;flex-wrap:wrap;align-items:center;gap:8px;width:auto;flex:0 1 700px;padding:10px 12px!important}.hub-box>*{order:2}.hub-box>h3{order:0;flex:1;margin:0;white-space:nowrap}.hub-box>.hub-lk{order:1;flex:0 0 auto;width:auto!important;margin:0}.hub-box>.hub-row{margin:0;flex:0 0 auto;order:1}.hub-box>.hub-me{order:0;flex:1 1 200px}.hub-box>input{flex:1 1 130px;width:0;margin:0}.hub-box>#hub-go{flex:0 0 auto;width:auto!important;margin:0}.hub-box>#hub-err,.hub-box>small{order:3;flex:1 1 100%;margin:0}.hub-box>#hub-err:empty{display:none}}
-@media (min-width:900px) and (max-width:1180px){#hub .hub-game .hg-t b{font-size:23px}#hub .hub-game :is(.hg-live,.hg-modes){font-size:12px}#hub .hub-main{grid-template-columns:minmax(0,1fr) 270px}#hub .hub-game{padding:8px 12px}#hub .hub-game .hg-art{right:46px;width:36%}#hub #hub-sk .hg-art{right:0;width:52%}}
+@media (min-width:900px) and (max-width:1180px){#hub .hub-game .hg-t b{font-size:23px}#hub .hub-game :is(.hg-live,.hg-modes){font-size:12px}#hub .hub-main{grid-template-columns:minmax(0,1fr) 270px}#hub .hub-game{padding:8px 12px}#hub .hub-game .hg-art{right:46px;width:36%}#hub #hub-sk .hg-art{right:0;width:58%}#hub #hub-ms .hg-art{width:auto;aspect-ratio:1/2}}
+@media (min-width:900px) and (min-height:560px) and (max-height:719px){#hub #hub-ms .hg-art{aspect-ratio:1/1}}
+@media (min-width:900px) and (max-width:1180px) and (min-height:560px) and (max-height:719px){#hub #hub-ms .hg-art{aspect-ratio:3/4}}
 .hub-pane{flex:1;min-height:0;overflow:auto;padding:10px 12px;text-align:left}
 .hub-pane>small:first-child{display:block;margin-bottom:6px}
 .crew-h{font:bold 11px Tahoma,sans-serif;letter-spacing:1px;opacity:.65;margin:10px 0 4px}
@@ -1248,9 +1251,9 @@ body.lq #rush-glow{animation:none!important}
       <button class="hub-game" id="hub-ms"><svg class="hg-art" viewBox="0 0 210 120" preserveAspectRatio="xMaxYMid slice" aria-hidden="true"><rect width="210" height="120" fill="#bdbdbd"/><path d="M0 30H210M0 60H210M0 90H210M30 0V120M60 0V120M90 0V120M120 0V120M150 0V120M180 0V120" stroke="#8c8c8c" stroke-width="1.5"/><text x="45" y="23" fill="#0000ff">1</text><text x="105" y="23" fill="#0000ff">1</text><text x="195" y="23" fill="#0000ff">1</text><text x="15" y="53" fill="#0000ff">1</text><text x="45" y="53" fill="#007b00">2</text><text x="75" y="53" fill="#0000ff">1</text><text x="105" y="53" fill="#0000ff">1</text><text x="165" y="53" fill="#0000ff">1</text><text x="195" y="53" fill="#007b00">2</text><text x="45" y="83" fill="#0000ff">1</text><text x="165" y="83" fill="#0000ff">1</text><text x="15" y="113" fill="#0000ff">1</text><text x="45" y="113" fill="#0000ff">1</text><text x="165" y="113" fill="#0000ff">1</text><text x="195" y="113" fill="#0000ff">1</text><path fill="#fff" d="M0 60h30l-4 4h-22v22l-4 4z"/><path fill="#808080" d="M30 60v30h-30l4-4h22v-22z"/><path fill="#c6c6c6" d="M4 64h22v22h-22z"/><path fill="#fff" d="M60 0h30l-4 4h-22v22l-4 4z"/><path fill="#808080" d="M90 0v30h-30l4-4h22v-22z"/><path fill="#c6c6c6" d="M64 4h22v22h-22z"/><g class="t" style="--d:90ms"><path fill="#fff" d="M90 0h30l-4 4h-22v22l-4 4z"/><path fill="#808080" d="M120 0v30h-30l4-4h22v-22z"/><path fill="#c6c6c6" d="M94 4h22v22h-22z"/></g><g class="t" style="--d:45ms"><path fill="#fff" d="M90 30h30l-4 4h-22v22l-4 4z"/><path fill="#808080" d="M120 30v30h-30l4-4h22v-22z"/><path fill="#c6c6c6" d="M94 34h22v22h-22z"/></g><g class="t" style="--d:0ms"><path fill="#fff" d="M90 60h30l-4 4h-22v22l-4 4z"/><path fill="#808080" d="M120 60v30h-30l4-4h22v-22z"/><path fill="#c6c6c6" d="M94 64h22v22h-22z"/></g><g class="t" style="--d:135ms"><path fill="#fff" d="M120 0h30l-4 4h-22v22l-4 4z"/><path fill="#808080" d="M150 0v30h-30l4-4h22v-22z"/><path fill="#c6c6c6" d="M124 4h22v22h-22z"/></g><g class="t" style="--d:90ms"><path fill="#fff" d="M120 30h30l-4 4h-22v22l-4 4z"/><path fill="#808080" d="M150 30v30h-30l4-4h22v-22z"/><path fill="#c6c6c6" d="M124 34h22v22h-22z"/></g><g class="t" style="--d:45ms"><path fill="#fff" d="M120 60h30l-4 4h-22v22l-4 4z"/><path fill="#808080" d="M150 60v30h-30l4-4h22v-22z"/><path fill="#c6c6c6" d="M124 64h22v22h-22z"/></g><g class="t" style="--d:180ms"><path fill="#fff" d="M150 0h30l-4 4h-22v22l-4 4z"/><path fill="#808080" d="M180 0v30h-30l4-4h22v-22z"/><path fill="#c6c6c6" d="M154 4h22v22h-22z"/></g><g class="t" style="--d:135ms"><path fill="#fff" d="M150 30h30l-4 4h-22v22l-4 4z"/><path fill="#808080" d="M180 30v30h-30l4-4h22v-22z"/><path fill="#c6c6c6" d="M154 34h22v22h-22z"/></g><g class="t" style="--d:90ms"><path fill="#fff" d="M150 60h30l-4 4h-22v22l-4 4z"/><path fill="#808080" d="M180 60v30h-30l4-4h22v-22z"/><path fill="#c6c6c6" d="M154 64h22v22h-22z"/></g><g class="t" style="--d:225ms"><path fill="#fff" d="M180 0h30l-4 4h-22v22l-4 4z"/><path fill="#808080" d="M210 0v30h-30l4-4h22v-22z"/><path fill="#c6c6c6" d="M184 4h22v22h-22z"/></g><g class="t" style="--d:180ms"><path fill="#fff" d="M180 30h30l-4 4h-22v22l-4 4z"/><path fill="#808080" d="M210 30v30h-30l4-4h22v-22z"/><path fill="#c6c6c6" d="M184 34h22v22h-22z"/></g><path fill="#fff" d="M180 60h30l-4 4h-22v22l-4 4z"/><path fill="#808080" d="M210 60v30h-30l4-4h22v-22z"/><path fill="#c6c6c6" d="M184 64h22v22h-22z"/><path fill="#111" d="M68 22h14v3h-14zM74 6h2.4v17h-2.4z"/><path fill="#e11d1d" d="M76 5v10l-10-5z"/><path fill="#111" d="M8 82h14v3h-14zM14 66h2.4v17h-2.4z"/><path fill="#e11d1d" d="M16 65v10l-10-5z"/><g class="f"><g class="f-i"><path fill="#111" d="M188 82h14v3h-14zM194 66h2.4v17h-2.4z"/><path fill="#e11d1d" d="M196 65v10l-10-5z"/></g></g></svg><span class="hg-t"><b>Sweepverse</b><span class="hg-live" id="hl-ms"></span><span class="hg-modes">Easy · Medium · Hard · Daily · Ability · Duels · Arcade</span></span><span class="hg-go" aria-hidden="true">▶</span></button>
       <button class="hub-game" id="hub-qs"><canvas class="hg-cv" aria-hidden="true"></canvas><span class="hg-t"><b>Quicksand</b><span class="hg-live" id="hl-qs"></span><span class="hg-modes">Solo · Bots · Ranked 1v1 · Same computer</span></span><span class="hg-go" aria-hidden="true">▶</span></button>
       <button class="hub-game" id="hub-fa"><canvas class="hg-cv" aria-hidden="true"></canvas><span class="hg-t"><b>Depth</b><span class="hg-live" id="hl-fa"></span><span class="hg-modes">Solo · Up to 4 online · Split screen</span></span><span class="hg-go" aria-hidden="true">▶</span></button>
-      <button class="hub-game" id="hub-sk"><svg class="hg-art" viewBox="-10 0 290 120" preserveAspectRatio="xMaxYMax slice" aria-hidden="true"><g class="cl" fill="#ffd9b8" opacity=".5"><path d="M30 30h54a7 7 0 0 0 0-14H70a12 12 0 0 0-23-3 9 9 0 0 0-14 6 6 6 0 0 0-3 11z"/><path d="M130 20h36a5 5 0 0 0 0-10h-8a9 9 0 0 0-17-2 7 7 0 0 0-10 5 4 4 0 0 0-1 7z" opacity=".7"/></g><path fill="#3d2a55" d="M-10 120V84h10V70h22V48h26v30h18V58h30v32h16V64h28v26h20V52h26v36h34v-24h26v18h34v38z"/><path fill="#2f7d80" d="M-10 104h290v16H-10z"/><path d="M212 104V34" stroke="#1b1626" stroke-width="9"/><rect x="194" y="8" width="9" height="50" rx="2" fill="#fbf7ee" stroke="#1b1626" stroke-width="3"/><path d="M152 47h42" stroke="#1b1626" stroke-width="8" stroke-linecap="round"/><path d="M152 47h42" stroke="#f2542d" stroke-width="4.5" stroke-linecap="round"/><g class="bl-x"><g class="bl-y"><g class="bl-i"><g class="bl-r"><circle r="12" fill="#f08a3c" stroke="#1b1626" stroke-width="3"/><path d="M-12 0H12M0-12V12M-8-9Q-2 0-8 9M8-9Q2 0 8 9" fill="none" stroke="#7a3410" stroke-width="2"/></g></g></g></g><path class="nt" d="M154 49l5 26M166 49l-1 26M178 49l1 26M190 49l-5 26M155 57h34M158 67h28" stroke="#fffdf6" stroke-width="2.2" fill="none"/><path d="M152 47h38" stroke="#f2542d" stroke-width="4.5" stroke-linecap="round"/></svg><span class="hg-t"><b>Skyhook</b><span class="hg-live" id="hl-sk"></span><span class="hg-modes">Ranked 1v1 · Bots · Same computer · 2v2</span></span><span class="hg-go" aria-hidden="true">▶</span></button>
-      <button class="hub-game" id="hub-bx"><svg class="hg-art" viewBox="0 0 200 120" preserveAspectRatio="xMaxYMid meet" aria-hidden="true"><g fill="none" stroke-width="6" stroke-linecap="round"><path stroke="#2563eb" d="M42 31C60 29 80 32 98 30M40 32C42 50 39 70 41 88M102 91C120 89 140 92 158 90"/><path stroke="#dc2626" d="M42 90C60 92 80 88 98 90M160 32C158 50 161 70 159 88"/><path class="ln" stroke="#2563eb" d="M100 32C102 50 98 70 100 88"/></g><g class="sc" fill="none" stroke="#2563eb" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path opacity=".5" d="M50 46L88 40L51 57L89 51L50 68L90 62L51 80L89 74"/></g><text class="yo" x="70" y="74">N</text><g fill="#22304a"><circle cx="40" cy="30" r="5.5"/><circle cx="100" cy="30" r="5.5"/><circle cx="160" cy="30" r="5.5"/><circle cx="40" cy="90" r="5.5"/><circle cx="100" cy="90" r="5.5"/><circle cx="160" cy="90" r="5.5"/></g><g class="pn"><g class="pn-i"><path d="M0 0L-4-9H4Z" fill="#22304a"/><path d="M-4-9L-7-19H7L4-9Z" fill="#e8edf5" stroke="#22304a" stroke-width="1.6"/><rect x="-7" y="-52" width="14" height="33" rx="2" fill="#2563eb" stroke="#22304a" stroke-width="1.6"/></g></g></svg><span class="hg-t"><b>Boxed In</b><span class="hg-live" id="hl-bx"></span><span class="hg-modes">Ranked 1v1 · Bots · Bronze to Nova</span></span><span class="hg-go" aria-hidden="true">▶</span></button>
-      <button class="hub-game" id="hub-gp"><svg class="hg-art" viewBox="0 0 190 120" preserveAspectRatio="xMaxYMid meet" aria-hidden="true"><rect x="66" y="6" width="108" height="108" fill="#f3f5f8"/><path d="M70 10V110M70 10H170M80 10V110M70 20H170M90 10V110M70 30H170M100 10V110M70 40H170M110 10V110M70 50H170M120 10V110M70 60H170M130 10V110M70 70H170M140 10V110M70 80H170M150 10V110M70 90H170M160 10V110M70 100H170M170 10V110M70 110H170" stroke="#c9d3e2" stroke-width=".8"/><g fill="#ff6f91"><rect x="70" y="10" width="10.3" height="10.3"/><rect x="160" y="10" width="10.3" height="10.3"/></g><g fill="#ff6f91"><rect x="70" y="20" width="10.3" height="10.3"/><rect x="80" y="20" width="10.3" height="10.3"/><rect x="150" y="20" width="10.3" height="10.3"/><rect x="160" y="20" width="10.3" height="10.3"/></g><g fill="#ff6f91"><rect x="70" y="30" width="10.3" height="10.3"/><rect x="80" y="30" width="10.3" height="10.3"/><rect x="90" y="30" width="10.3" height="10.3"/><rect x="100" y="30" width="10.3" height="10.3"/><rect x="110" y="30" width="10.3" height="10.3"/><rect x="120" y="30" width="10.3" height="10.3"/><rect x="130" y="30" width="10.3" height="10.3"/><rect x="140" y="30" width="10.3" height="10.3"/><rect x="150" y="30" width="10.3" height="10.3"/><rect x="160" y="30" width="10.3" height="10.3"/></g><g fill="#ff6f91"><rect x="70" y="40" width="10.3" height="10.3"/><rect x="80" y="40" width="10.3" height="10.3"/><rect x="90" y="40" width="10.3" height="10.3"/><rect x="100" y="40" width="10.3" height="10.3"/><rect x="110" y="40" width="10.3" height="10.3"/><rect x="120" y="40" width="10.3" height="10.3"/><rect x="130" y="40" width="10.3" height="10.3"/><rect x="140" y="40" width="10.3" height="10.3"/><rect x="150" y="40" width="10.3" height="10.3"/><rect x="160" y="40" width="10.3" height="10.3"/></g><clipPath id="gp-cut"><rect x="60" y="-70" width="120" height="126"/></clipPath><g class="pr"><g class="pr-i" clip-path="url(#gp-cut)"><g class="pb-i"><g class="pb" fill="#ff6f91"><rect x="70" y="50" width="10.3" height="10.3"/><rect x="80" y="50" width="10.3" height="10.3"/><rect x="100" y="50" width="10.3" height="10.3"/><rect x="110" y="50" width="10.3" height="10.3"/><rect x="120" y="50" width="10.3" height="10.3"/><rect x="130" y="50" width="10.3" height="10.3"/><rect x="150" y="50" width="10.3" height="10.3"/><rect x="160" y="50" width="10.3" height="10.3"/><rect x="70" y="60" width="10.3" height="10.3"/><rect x="80" y="60" width="10.3" height="10.3"/><rect x="100" y="60" width="10.3" height="10.3"/><rect x="110" y="60" width="10.3" height="10.3"/><rect x="120" y="60" width="10.3" height="10.3"/><rect x="130" y="60" width="10.3" height="10.3"/><rect x="150" y="60" width="10.3" height="10.3"/><rect x="160" y="60" width="10.3" height="10.3"/><rect x="70" y="70" width="10.3" height="10.3"/><rect x="80" y="70" width="10.3" height="10.3"/><rect x="90" y="70" width="10.3" height="10.3"/><rect x="100" y="70" width="10.3" height="10.3"/><rect x="130" y="70" width="10.3" height="10.3"/><rect x="140" y="70" width="10.3" height="10.3"/><rect x="150" y="70" width="10.3" height="10.3"/><rect x="160" y="70" width="10.3" height="10.3"/><rect x="70" y="80" width="10.3" height="10.3"/><rect x="80" y="80" width="10.3" height="10.3"/><rect x="90" y="80" width="10.3" height="10.3"/><rect x="100" y="80" width="10.3" height="10.3"/><rect x="110" y="80" width="10.3" height="10.3"/><rect x="120" y="80" width="10.3" height="10.3"/><rect x="130" y="80" width="10.3" height="10.3"/><rect x="140" y="80" width="10.3" height="10.3"/><rect x="150" y="80" width="10.3" height="10.3"/><rect x="160" y="80" width="10.3" height="10.3"/><rect x="80" y="90" width="10.3" height="10.3"/><rect x="90" y="90" width="10.3" height="10.3"/><rect x="100" y="90" width="10.3" height="10.3"/><rect x="130" y="90" width="10.3" height="10.3"/><rect x="140" y="90" width="10.3" height="10.3"/><rect x="150" y="90" width="10.3" height="10.3"/><rect x="90" y="100" width="10.3" height="10.3"/><rect x="100" y="100" width="10.3" height="10.3"/><rect x="110" y="100" width="10.3" height="10.3"/><rect x="120" y="100" width="10.3" height="10.3"/><rect x="130" y="100" width="10.3" height="10.3"/><rect x="140" y="100" width="10.3" height="10.3"/></g></g></g></g><g class="ro"><g class="ro-i"><path d="M120 62V96" stroke="#dfe5ee" stroke-width="5"/><rect x="66" y="49" width="108" height="14" rx="5" fill="#e8567c"/><rect x="66" y="49" width="108" height="5" rx="2.5" fill="#fff5"/></g></g></svg><span class="hg-t"><b>Gridpaint</b><span class="hg-live" id="hl-gp"></span><span class="hg-modes">Shared mural · Daily picture · Quick puzzles</span></span><span class="hg-go" aria-hidden="true">▶</span></button>
+      <button class="hub-game" id="hub-sk"><svg class="hg-art" viewBox="40 -8 206 128" preserveAspectRatio="xMaxYMax meet" aria-hidden="true"><g class="cl" fill="#ffd9b8" opacity=".5"><path d="M30 30h54a7 7 0 0 0 0-14H70a12 12 0 0 0-23-3 9 9 0 0 0-14 6 6 6 0 0 0-3 11z"/><path d="M130 20h36a5 5 0 0 0 0-10h-8a9 9 0 0 0-17-2 7 7 0 0 0-10 5 4 4 0 0 0-1 7z" opacity=".7"/></g><path fill="#3d2a55" d="M-10 120V84h10V70h22V48h26v30h18V58h30v32h16V64h28v26h20V52h26v36h34v-24h26v18h34v38z"/><path fill="#2f7d80" d="M-10 104h290v16H-10z"/><path d="M212 104V34" stroke="#1b1626" stroke-width="9"/><rect x="194" y="8" width="9" height="50" rx="2" fill="#fbf7ee" stroke="#1b1626" stroke-width="3"/><path d="M152 47h42" stroke="#1b1626" stroke-width="8" stroke-linecap="round"/><path d="M152 47h42" stroke="#f2542d" stroke-width="4.5" stroke-linecap="round"/><g class="bl-x"><g class="bl-y"><g class="bl-i"><g class="bl-r"><circle r="12" fill="#f08a3c" stroke="#1b1626" stroke-width="3"/><path d="M-12 0H12M0-12V12M-8-9Q-2 0-8 9M8-9Q2 0 8 9" fill="none" stroke="#7a3410" stroke-width="2"/></g></g></g></g><path class="nt" d="M154 49l5 26M166 49l-1 26M178 49l1 26M190 49l-5 26M155 57h34M158 67h28" stroke="#fffdf6" stroke-width="2.2" fill="none"/><path d="M152 47h38" stroke="#f2542d" stroke-width="4.5" stroke-linecap="round"/></svg><span class="hg-t"><b>Skyhook</b><span class="hg-live" id="hl-sk"></span><span class="hg-modes">Ranked 1v1 · Bots · Same computer · 2v2</span></span><span class="hg-go" aria-hidden="true">▶</span></button>
+      <button class="hub-game" id="hub-bx"><svg class="hg-art" viewBox="28 -28 146 134" preserveAspectRatio="xMaxYMid meet" aria-hidden="true"><g fill="none" stroke-width="6" stroke-linecap="round"><path stroke="#2563eb" d="M42 31C60 29 80 32 98 30M40 32C42 50 39 70 41 88M102 91C120 89 140 92 158 90"/><path stroke="#dc2626" d="M42 90C60 92 80 88 98 90M160 32C158 50 161 70 159 88"/><path class="ln" stroke="#2563eb" d="M100 32C102 50 98 70 100 88"/></g><g class="sc" fill="none" stroke="#2563eb" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path opacity=".5" d="M50 46L88 40L51 57L89 51L50 68L90 62L51 80L89 74"/></g><text class="yo" x="70" y="74">N</text><g fill="#22304a"><circle cx="40" cy="30" r="5.5"/><circle cx="100" cy="30" r="5.5"/><circle cx="160" cy="30" r="5.5"/><circle cx="40" cy="90" r="5.5"/><circle cx="100" cy="90" r="5.5"/><circle cx="160" cy="90" r="5.5"/></g><g class="pn"><g class="pn-i"><path d="M0 0L-4-9H4Z" fill="#22304a"/><path d="M-4-9L-7-19H7L4-9Z" fill="#e8edf5" stroke="#22304a" stroke-width="1.6"/><rect x="-7" y="-52" width="14" height="33" rx="2" fill="#2563eb" stroke="#22304a" stroke-width="1.6"/></g></g></svg><span class="hg-t"><b>Boxed In</b><span class="hg-live" id="hl-bx"></span><span class="hg-modes">Ranked 1v1 · Bots · Bronze to Nova</span></span><span class="hg-go" aria-hidden="true">▶</span></button>
+      <button class="hub-game" id="hub-gp"><svg class="hg-art" viewBox="58 -6 124 142" preserveAspectRatio="xMaxYMid meet" aria-hidden="true"><rect x="66" y="6" width="108" height="108" fill="#f3f5f8"/><path d="M70 10V110M70 10H170M80 10V110M70 20H170M90 10V110M70 30H170M100 10V110M70 40H170M110 10V110M70 50H170M120 10V110M70 60H170M130 10V110M70 70H170M140 10V110M70 80H170M150 10V110M70 90H170M160 10V110M70 100H170M170 10V110M70 110H170" stroke="#c9d3e2" stroke-width=".8"/><g fill="#ff6f91"><rect x="70" y="10" width="10.3" height="10.3"/><rect x="160" y="10" width="10.3" height="10.3"/></g><g fill="#ff6f91"><rect x="70" y="20" width="10.3" height="10.3"/><rect x="80" y="20" width="10.3" height="10.3"/><rect x="150" y="20" width="10.3" height="10.3"/><rect x="160" y="20" width="10.3" height="10.3"/></g><g fill="#ff6f91"><rect x="70" y="30" width="10.3" height="10.3"/><rect x="80" y="30" width="10.3" height="10.3"/><rect x="90" y="30" width="10.3" height="10.3"/><rect x="100" y="30" width="10.3" height="10.3"/><rect x="110" y="30" width="10.3" height="10.3"/><rect x="120" y="30" width="10.3" height="10.3"/><rect x="130" y="30" width="10.3" height="10.3"/><rect x="140" y="30" width="10.3" height="10.3"/><rect x="150" y="30" width="10.3" height="10.3"/><rect x="160" y="30" width="10.3" height="10.3"/></g><g fill="#ff6f91"><rect x="70" y="40" width="10.3" height="10.3"/><rect x="80" y="40" width="10.3" height="10.3"/><rect x="90" y="40" width="10.3" height="10.3"/><rect x="100" y="40" width="10.3" height="10.3"/><rect x="110" y="40" width="10.3" height="10.3"/><rect x="120" y="40" width="10.3" height="10.3"/><rect x="130" y="40" width="10.3" height="10.3"/><rect x="140" y="40" width="10.3" height="10.3"/><rect x="150" y="40" width="10.3" height="10.3"/><rect x="160" y="40" width="10.3" height="10.3"/></g><clipPath id="gp-cut"><rect x="60" y="-70" width="120" height="126"/></clipPath><g class="pr"><g class="pr-i" clip-path="url(#gp-cut)"><g class="pb-i"><g class="pb" fill="#ff6f91"><rect x="70" y="50" width="10.3" height="10.3"/><rect x="80" y="50" width="10.3" height="10.3"/><rect x="100" y="50" width="10.3" height="10.3"/><rect x="110" y="50" width="10.3" height="10.3"/><rect x="120" y="50" width="10.3" height="10.3"/><rect x="130" y="50" width="10.3" height="10.3"/><rect x="150" y="50" width="10.3" height="10.3"/><rect x="160" y="50" width="10.3" height="10.3"/><rect x="70" y="60" width="10.3" height="10.3"/><rect x="80" y="60" width="10.3" height="10.3"/><rect x="100" y="60" width="10.3" height="10.3"/><rect x="110" y="60" width="10.3" height="10.3"/><rect x="120" y="60" width="10.3" height="10.3"/><rect x="130" y="60" width="10.3" height="10.3"/><rect x="150" y="60" width="10.3" height="10.3"/><rect x="160" y="60" width="10.3" height="10.3"/><rect x="70" y="70" width="10.3" height="10.3"/><rect x="80" y="70" width="10.3" height="10.3"/><rect x="90" y="70" width="10.3" height="10.3"/><rect x="100" y="70" width="10.3" height="10.3"/><rect x="130" y="70" width="10.3" height="10.3"/><rect x="140" y="70" width="10.3" height="10.3"/><rect x="150" y="70" width="10.3" height="10.3"/><rect x="160" y="70" width="10.3" height="10.3"/><rect x="70" y="80" width="10.3" height="10.3"/><rect x="80" y="80" width="10.3" height="10.3"/><rect x="90" y="80" width="10.3" height="10.3"/><rect x="100" y="80" width="10.3" height="10.3"/><rect x="110" y="80" width="10.3" height="10.3"/><rect x="120" y="80" width="10.3" height="10.3"/><rect x="130" y="80" width="10.3" height="10.3"/><rect x="140" y="80" width="10.3" height="10.3"/><rect x="150" y="80" width="10.3" height="10.3"/><rect x="160" y="80" width="10.3" height="10.3"/><rect x="80" y="90" width="10.3" height="10.3"/><rect x="90" y="90" width="10.3" height="10.3"/><rect x="100" y="90" width="10.3" height="10.3"/><rect x="130" y="90" width="10.3" height="10.3"/><rect x="140" y="90" width="10.3" height="10.3"/><rect x="150" y="90" width="10.3" height="10.3"/><rect x="90" y="100" width="10.3" height="10.3"/><rect x="100" y="100" width="10.3" height="10.3"/><rect x="110" y="100" width="10.3" height="10.3"/><rect x="120" y="100" width="10.3" height="10.3"/><rect x="130" y="100" width="10.3" height="10.3"/><rect x="140" y="100" width="10.3" height="10.3"/></g></g></g></g><g class="ro"><g class="ro-i"><path d="M120 62V96" stroke="#dfe5ee" stroke-width="5"/><rect x="66" y="49" width="108" height="14" rx="5" fill="#e8567c"/><rect x="66" y="49" width="108" height="5" rx="2.5" fill="#fff5"/></g></g></svg><span class="hg-t"><b>Gridpaint</b><span class="hg-live" id="hl-gp"></span><span class="hg-modes">Shared mural · Daily picture · Quick puzzles</span></span><span class="hg-go" aria-hidden="true">▶</span></button>
     </div>
     <section class="panel hub-side">
       <div class="hub-tabs" id="hub-tabs" role="tablist"></div>
@@ -1268,6 +1271,7 @@ body.lq #rush-glow{animation:none!important}
   <p id="error"></p>
   <div id="colors"></div>
   <div id="flags"></div>
+  <div id="reflag-box"><button id="reflag">🚩 Change my placed flags to this one</button><small id="reflag-msg" role="status">Optional. Repaints every flag you've placed on this map.</small></div>
   <button id="play">Log in</button>
   <button id="signout" hidden>Sign out</button>
   <button id="pw-open" hidden>Change password</button>
@@ -1276,9 +1280,9 @@ body.lq #rush-glow{animation:none!important}
   <p><small>Squares: points equal to the number (min 1)<br>Open 25+ at once: +20 · 100+: +75<br>Correct flag: +5, x1.5 / x2 / x3 at a 5 / 10 / 25 streak<br>Every 10th flag: +25<br>Wrong flag −5 · Mine −25</small></p>
 </div></div>
 
-<script src="shared.js?b=b834e8372087"></script>
-<script src="skylook.js?b=b834e8372087"></script>
-<script src="lapse.js?b=b834e8372087"></script>
+<script src="shared.js?b=ca5b140c9d82"></script>
+<script src="skylook.js?b=ca5b140c9d82"></script>
+<script src="lapse.js?b=ca5b140c9d82"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
@@ -1516,6 +1520,11 @@ const typeOf = st => st >= 1000 ? st % 100 : Math.floor(st / 8);
 const makeStyle = (type, color) => color < 8 ? type * 8 + color : 1000 + (color - 8) * 100 + type;
 const FLAG_COLORS = ["#ef4444", "#f97316", "#facc15", "#22c55e", "#06b6d4", "#3b82f6", "#a855f7", "#ec4899",
   "#ffffff", "#111111", "#92400e", "#a3e635", "#1e3a8a", "#7f1d1d", "#9ca3af", "#0d9488"];
+// The admin's flag color: it drifts through every hue. The database only takes it from the admin (values from 1810 up, see database-rules.json)
+const ADMIN_RB = 16;
+const rainbowHue = (x = 0, y = 0) => (REDUCE.matches || LQ ? 0 : performance.now() / 22) + (x + y) * 9;
+function hslHex(h, s, l) { const f = n => { const k = (n + h / 30) % 12, a = s * Math.min(l, 1 - l); return Math.round(255 * (l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)))).toString(16).padStart(2, "0"); }; return "#" + f(0) + f(8) + f(4); }
+const flagHex = (style, x, y) => colorOf(style) === ADMIN_RB ? hslHex(((rainbowHue(x, y) % 360) + 360) % 360, .9, .56) : FLAG_COLORS[colorOf(style)] || FLAG_COLORS[0];
 const FLAG_TYPES = ["Pennant", "Banner", "Swallowtail", "Wave", "Pirate", "Stripes", "Checkered", "Double", "Champion",
   "Star", "Heart", "Bolt", "Diamond", "Target", "Moon", "Flame", "Shield", "Legend", "Sun",
   "Snowflake", "Tree", "Sword", "Infinity", "Eye", "Trophy", "Galaxy", "Gold",
@@ -4370,8 +4379,12 @@ if (!Object.hasOwn(THEMES, themeName)) themeName = "classic";
 let T = THEMES[themeName];
 document.body.dataset.theme = themeName;
 
-function drawFlag(c, x, y, s, style) {
-  const color = FLAG_COLORS[colorOf(style)], type = typeOf(style);
+function drawFlag(c, x, y, s, style, hue) { // hue: where a rainbow flag is in its cycle
+  let color = flagHex(style); const type = typeOf(style);
+  if (colorOf(style) === ADMIN_RB) { // a soft gradient across the cloth that keeps moving
+    const h = hue === undefined ? rainbowHue() : hue; color = c.createLinearGradient(x + s * .3, y, x + s * .88, y);
+    for (let i = 0; i < 4; i++) color.addColorStop(i / 3, hslHex((((h + i * 32) % 360) + 360) % 360, .92, .56));
+  }
   const ink = [2, 8, 11].includes(colorOf(style)) ? "#111" : "#fff"; // symbol color that shows up
   const P = (px, py) => [x + px * s, y + py * s];
   const shape = (pts, fill) => {
@@ -4551,13 +4564,21 @@ function allStats() { // lifetime totals across every map, dailies included
 }
 const unlocked = type => !!UNLOCKS[type] && UNLOCKS[type].ok(allStats());
 // falls back to the pennant if your flag is locked (for example, you lost #1)
-const myFlag = () => unlocked(typeOf(me.flag)) ? me.flag : makeStyle(0, colorOf(me.flag));
+const myColor = () => colorOf(me.flag) === ADMIN_RB && !adminHere ? 0 : colorOf(me.flag); // the rainbow is the admin's
+const myFlag = () => makeStyle(unlocked(typeOf(me.flag)) ? typeOf(me.flag) : 0, myColor());
 function flagIcon(style, size) {
   const el = document.createElement("canvas");
   el.width = el.height = size * 2;
   el.style.cssText = `width:${size}px;height:${size}px;vertical-align:middle;`;
   drawFlag(el.getContext("2d"), 0, 0, size * 2, style);
+  if (colorOf(style) === ADMIN_RB && !REDUCE.matches && !LQ) { rbIcons.set(el, style); if (!rbTimer) rbTimer = setInterval(rbTick, 90); }
   return el;
+}
+var rbIcons = new Map(), rbTimer = 0; // rainbow flags in lists: repainted while they're on the page
+function rbTick() {
+  if (document.hidden) return;
+  for (const [el, style] of rbIcons) { if (!el.isConnected) { rbIcons.delete(el); continue; } const c = el.getContext("2d"); c.clearRect(0, 0, el.width, el.height); drawFlag(c, 0, 0, el.width, style); }
+  if (!rbIcons.size) { clearInterval(rbTimer); rbTimer = 0; }
 }
 
 // ===== daily win =====
@@ -4814,7 +4835,7 @@ async function tlOpen(board) {
     const mix = c => "#" + [1, 3, 5].map(a => Math.round(parseInt(c.slice(a, a + 2), 16) * .5 + 236 * .5).toString(16).padStart(2, "0")).join(""), dugC = tint.map(c => c && mix(c)), here = path === BOARD, NUMC = ["", "#1d4ed8", "#15803d", "#c81e1e", "#312e81", "#7f1d1d", "#0f766e", "#111111", "#57534e"];
     const cover = (c, s) => { const b = Math.max(1, Math.round(s * .1)); c.fillStyle = "#4a5270"; c.fillRect(0, 0, s, s); c.fillStyle = "#67708f"; c.fillRect(0, 0, s, b * 2); c.fillRect(0, 0, b * 2, s); c.fillStyle = "#343a50"; c.fillRect(0, s - b, s, b); c.fillRect(s - b, 0, b, s); };
     NOVA_SHARE.lapse({ title: "Timelapse: " + label, w: size, h: size, back: "#4a5270", grid: "#262b3a", cells: order, time: k => when[order[k]],
-      color: i => val[i] === 2 ? "#a3202f" : val[i] === 3 ? FLAG_COLORS[colorOf(flagId[i])] : own[i] ? dugC[own[i]] : "#d5d8e2",
+      color: i => val[i] === 2 ? "#a3202f" : val[i] === 3 ? flagHex(flagId[i]) : own[i] ? dugC[own[i]] : "#d5d8e2",
       who: i => own[i], flag: i => val[i] === 3, people: who.map((_, w) => w ? { color: tint[w] } : null),
       name: async w => { let n = here && players[who[w]] && players[who[w]].name; if (!n) n = (await db.ref(`${path}/players/${who[w]}/name`).get()).val(); return nameOf(who[w], n ? String(n).slice(0, 16) : "player"); }, // the name they have now, not the one saved with this map
       glyph: i => val[i] === 3 ? 100 + flagId[i] : val[i] === 2 ? 99 : here ? count(i % size, Math.floor(i / size)) : 0, // numbers only for the board you're on: older ones had other mines
@@ -4920,7 +4941,7 @@ function placeCursors(dt = 0) { // glide other players' cursors instead of jumpi
       if (Math.abs(c.x - c.dx) + Math.abs(c.y - c.dy) < .01) { c.dx = c.x; c.dy = c.y; } else moving = true;
     }
     const sx = innerWidth / 2 + (c.dx - camX) * zoom, sy = innerHeight / 2 + (c.dy - camY) * zoom;
-    const p = players[id] || {}, color = FLAG_COLORS[colorOf(Number(p.flag) || 0)];
+    const p = players[id] || {}, color = flagHex(Number(p.flag) || 0);
     const tr = `translate(${sx}px,${sy}px)`;
     if (c.tr !== tr) { c.tr = tr; c.el.style.transform = tr; }
     if (c.col !== color) { c.col = color; c.el.querySelector("path").setAttribute("fill", color); c.el.lastChild.style.background = color; }
@@ -5161,11 +5182,11 @@ function paintHidden(c, px, py, face) {
 }
 function paint(k, v) {
   const [x, y] = k.split("_").map(Number), px = x * DETAIL, py = y * DETAIL, c = overview;
-  flat.fillStyle = v >= 10 ? FLAG_COLORS[colorOf(v - 10)] : v === BOOM ? "#f00" : v ? T.open : x === MID && y === MID ? T.start : flatHid; flat.fillRect(x, y, 1, 1);
+  flat.fillStyle = v >= 10 ? flagHex(v - 10) : v === BOOM ? "#f00" : v ? T.open : x === MID && y === MID ? T.start : flatHid; flat.fillRect(x, y, 1, 1);
   if (!v || v >= 10) {
     paintHidden(c, px, py, (x === MID && y === MID && !v) ? T.start : T.hidden);
     if (v) {
-      c.fillStyle = FLAG_COLORS[colorOf(v - 10)] + "99"; // tint so flags show from far away
+      c.fillStyle = flagHex(v - 10) + "99"; // tint so flags show from far away
       c.fillRect(px, py, DETAIL, DETAIL);
       drawFlag(c, px, py, DETAIL, v - 10);
     }
@@ -5223,10 +5244,25 @@ function drawMine(px, py) {
   g.fillStyle = "#fff"; g.fillRect(cx - zoom * .12, cy - zoom * .12, zoom * .1, zoom * .1);
 }
 // ----- the squares, drawn once and copied while nothing changes -----
-var boardVer = 0, layer = null, layerSig = "", layerHave = false;
+var rainbows = new Map(), boardVer = 0, layer = null, layerSig = "", layerHave = false;
 (function () { // any change to the squares bumps the version
-  for (const m of ["set", "delete", "clear"]) { const f = cells[m]; cells[m] = function () { boardVer++; return f.apply(this, arguments); }; }
+  const note = (k, v) => { if (v >= 10 && colorOf(v - 10) === ADMIN_RB) rainbows.set(k, v); else rainbows.delete(k); };
+  cells.forEach((v, k) => note(k, v));
+  for (const m of ["set", "delete", "clear"]) { const f = cells[m]; cells[m] = function (k, v) { boardVer++; if (m === "clear") rainbows.clear(); else note(k, m === "set" ? v : 0); return f.apply(this, arguments); }; }
 })();
+let rbDraw = 0;
+function drawRainbows(left, top, far) { // the board itself is copied while nothing changes, so the moving colors go on top
+  if (!rainbows.size) return;
+  const w = innerWidth / zoom, h = innerHeight / zoom; let seen = 0;
+  for (const [k, v] of rainbows) {
+    const i = k.indexOf("_"), x = +k.slice(0, i), y = +k.slice(i + 1); if (x < left - 1 || y < top - 1 || x > left + w || y > top + h) continue;
+    const px = (x - left) * zoom, py = (y - top) * zoom; seen++;
+    if (far) { g.fillStyle = flagHex(v - 10, x, y); g.fillRect(px, py, zoom, zoom); if (zoom >= 5) drawFlag(g, px, py, zoom, v - 10, rainbowHue(x, y) + 180); continue; }
+    if (anims.has(k)) continue;
+    tile(px, py, T.hidden, false); drawFlag(g, px, py, zoom, v - 10, rainbowHue(x, y));
+  }
+  if (seen && !rbDraw && !REDUCE.matches && !LQ) rbDraw = setTimeout(() => { rbDraw = 0; if (!document.hidden && $("hub").hidden) draw(); }, 50); // about 20 times a second is plenty for a slow fade
+}
 function drawCells(left, top, now, dpr) {
     for (let x = Math.floor(left); x < left + innerWidth / zoom; x++)
       for (let y = Math.floor(top); y < top + innerHeight / zoom; y++) {
@@ -5341,7 +5377,9 @@ function drawFrame() {
     const left = camX - innerWidth / 2 / zoom, top = camY - innerHeight / 2 / zoom;
     const far = zoom < 10;
     if (far) drawOverview(left, top);
-    else { drawBoard(left, top, now, dpr); if (marks.size || radar || toolMode) drawTools(left, top); }
+    else drawBoard(left, top, now, dpr);
+    drawRainbows(left, top, far);
+    if (!far) { if (marks.size || radar || toolMode) drawTools(left, top); }
     let sliding = false;
     if (hoverKey && hoverKey !== pressKey) { // one soft block that slides from square to square
       const [hx, hy] = hoverKey.split("_").map(Number);
@@ -5605,6 +5643,37 @@ $("flag").onclick = e => {
 };
 
 let flagPicked = false; // true once you choose a flag on this visit
+var adminHere = false; // set when the admin logs in
+// "Change my placed flags": gives every flag you've put on this map the look you have picked now. Only ever runs when you press it
+let reBusy = false;
+const reSay = text => { $("reflag-msg").textContent = text; };
+async function reflag() {
+  if (reBusy) return;
+  if (ref && !firebase.auth().currentUser) return reSay("Log in first.");
+  if (!cellsReady) return reSay("The map is still loading. Try again in a moment.");
+  reBusy = true; $("reflag").disabled = true; reSay("Looking for your flags…");
+  let done = 0;
+  try {
+    const want = 10 + myFlag(); let mine;
+    if (ref) {
+      if (ownTimer) { clearTimeout(ownTimer); ownFlush(); }
+      mine = Object.keys((await ref.child("owners").orderByValue().equalTo(myId).get()).val() || {});
+    } else mine = [...cells.keys()];
+    const list = mine.filter(k => cells.get(k) >= 10 && cells.get(k) !== want);
+    if (!list.length) reSay(mine.some(k => cells.get(k) >= 10) ? "All your flags here already look like this." : "You haven't placed any flags on this map yet.");
+    else {
+      for (let i = 0; i < list.length; i += 300) { // in batches, so a big collection doesn't hit everyone's screen at once
+        const part = list.slice(i, i + 300);
+        if (ref) await ref.child("cells").update(Object.fromEntries(part.map(k => [k, want]))); else for (const k of part) setLocal(k, want);
+        done += part.length; reSay(`${done.toLocaleString()} of ${list.length.toLocaleString()} flags changed…`);
+      }
+      if (ref) await ref.child("players/" + myId + "/flag").set(want - 10).catch(() => {}); else store(BOARD + SEED, [...cells]);
+      reSay(`Done: ${done.toLocaleString()} flag${done === 1 ? "" : "s"} changed.`);
+    }
+  } catch (e) { console.error(e); reSay(done ? `Stopped after ${done.toLocaleString()} flags. Press it again to do the rest.` : "That didn't work. Check your connection and try again."); }
+  reBusy = false; $("reflag").disabled = false;
+}
+$("reflag").onclick = reflag;
 function pickFlag(style) {
   me.flag = style;
   const color = colorOf(style), type = typeOf(style);
@@ -5616,6 +5685,13 @@ function pickFlag(style) {
     btn.onclick = () => { flagPicked = true; pickFlag(makeStyle(type, i)); };
     return btn;
   }));
+  if (adminHere) { // only the admin gets this one
+    const btn = document.createElement("button");
+    btn.style.setProperty("background", "conic-gradient(#ef4444,#facc15,#22c55e,#06b6d4,#6366f1,#ec4899,#ef4444)", "important");
+    btn.className = color === ADMIN_RB ? "on" : ""; btn.title = "Rainbow (admin only)"; btn.setAttribute("aria-label", "rainbow, admin only");
+    btn.onclick = () => { flagPicked = true; pickFlag(makeStyle(type, ADMIN_RB)); };
+    $("colors").append(btn);
+  }
   $("flags").replaceChildren(...FLAG_TYPES.map((name, i) => {
     const btn = document.createElement("button");
     const label = document.createElement("div");
@@ -5955,7 +6031,7 @@ if (ref) {
   db.ref("admins").on("value", s => { admins = s.val() || {}; draw(); });
   db.ref("names").on("value", s => { names = s.val() || {}; draw(); });
   db.ref("banned").on("value", s => { banned = s.val() || {}; showPeople(); });
-  firebase.auth().onAuthStateChanged(() => { if (isAdmin()) db.ref("admins/" + myId).set(true).catch(e => console.error(e)); });
+  firebase.auth().onAuthStateChanged(() => { adminHere = isAdmin(); pickFlag(me.flag); if (isAdmin()) db.ref("admins/" + myId).set(true).catch(e => console.error(e)); });
 }
 const ALL_BOARDS = [...new Set([...Object.values(BASE_MAPS), ...Object.values(MAPS)].map(m => m.board))];
 const failed = e => alert("That didn't work. Check the Firebase rules.\n" + e.message);
@@ -6222,7 +6298,7 @@ const custom = document.createElement("div");
 custom.id = "custom";
 custom.innerHTML = '<div id="prog"></div><h3>Flag</h3>';
 const heading = text => Object.assign(document.createElement("h3"), { textContent: text });
-custom.append($("colors"), $("flags"), heading("Theme (✨ = moving effects)"), $("theme"), $("themes"), heading("Click effect"), fxBox, heading("Title"), $("achievements"), heading("Account"), $("pw-open"), $("bug-open"));
+custom.append($("colors"), $("flags"), $("reflag-box"), heading("Theme (✨ = moving effects)"), $("theme"), $("themes"), heading("Click effect"), fxBox, heading("Title"), $("achievements"), heading("Account"), $("pw-open"), $("bug-open"));
 $("play").before(custom);
 $("maps").hidden = true;
 // the unlock rules are written as text, so read the number and the stat out of them
@@ -6562,7 +6638,7 @@ function lockerDraw() {
     sec("⭐ Level road", `you're level ${lv}`, abEl("small", "", "✦ XP comes from every game."), road);
   } else if (lkGame === "sv") {
     try { pickFlag(me.flag); showFx(); showAchievements(); } catch (e) {}
-    sec("🚩 Flag", "", abEl("small", "", "Color and shape. Rare shapes unlock as you play."), lkBorrow($("colors")), lkBorrow($("flags")));
+    sec("🚩 Flag", "", abEl("small", "", "Color and shape. Rare shapes unlock as you play."), lkBorrow($("colors")), lkBorrow($("flags")), lkBorrow($("reflag-box")));
     sec("💥 Click effect", "", lkBorrow(fxBox));
     const o = lkOV(), bg = grid(), cur = lkBadge(), wear = i => {
       if (OV) shopWear(i); else store("msBadgeWant", i); // applied when Sweepverse loads your quests
@@ -6684,7 +6760,7 @@ const HUB_SCENES = [
         c.fillStyle = "#2b1220"; c.fillRect(X, 0, w - X, h); c.save(); c.beginPath(); c.rect(X, 0, W * z, h); c.clip(); c.imageSmoothingEnabled = false; c.drawImage(off, X, 0, W * z, H * z); if (p) for (const [a, b] of p.s) { const x = X + (p.x + a * B) * z, y = (p.y + b * B) * z, s = B * z, e = Math.max(1.5, s / 8); c.fillStyle = COL[p.c]; c.fillRect(x, y, s, s); c.fillStyle = "#ffffff59"; c.fillRect(x, y, s, e); c.fillRect(x, y, e, s); c.fillStyle = "#00000047"; c.fillRect(x, y + s - e, s, e); c.fillRect(x + s - e, y, e, s); } c.restore(); c.fillStyle = "#d9a13b"; c.fillRect(X - 7, 0, 7, h); c.fillRect(X + W * z, 0, 7, h); c.fillStyle = "#f7d98e"; c.fillRect(X - 7, 0, 2, h); c.fillRect(X + W * z, 0, 2, h); return true; } };
   })(),
   (() => { // a diver sinking from the sunny reef into the storm at the bottom, and back up again
-    const Z = [["#2bb3bd", "#0a6a90"], ["#2a9279", "#0a4a55"], ["#4b7f8c", "#1a3c4b"], ["#4a4c92", "#191c45"], ["#55745a", "#182b25"], ["#123c50", "#04101a"], ["#6a2f55", "#190b22"]].map(z => z.map(c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)))), N = Z.length - 1, img = new Image(); img.src = "depth-art.webp";
+    const Z = [["#2bb3bd", "#0a6a90"], ["#2a9279", "#0a4a55"], ["#4b7f8c", "#1a3c4b"], ["#4a4c92", "#191c45"], ["#55745a", "#182b25"], ["#123c50", "#04101a"], ["#6a2f55", "#190b22"]].map(z => z.map(c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)))), N = Z.length - 1, img = new Image(); img.src = "depth-art.webp?v=2";
     const rnd = (a, b) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); }, mix = (d, k, m = 1) => { const u = Math.max(0, Math.min(N - .001, d)), i = Math.floor(u), f = u - i; return `rgb(${Z[i][k].map((v, j) => Math.round((v + (Z[i + 1][k][j] - v) * f) * m)).join()})`; }, KIND = [1, 5, 2, 3, 3, 4, 4], PX = 165;
     let T = 0, d = 0, up = false; const spr = (c, row, f, x, y, s, flip) => { if (!img.complete || !img.naturalWidth) return; c.save(); c.translate(x, y); if (flip) c.scale(-1, 1); c.drawImage(img, (Math.floor(f) % 10) * 100, row * 100, 100, 100, -s / 2, -s / 2, s, s); c.restore(); };
     img.onload = () => HUB_SCENES.redraw && HUB_SCENES.redraw();
@@ -7753,6 +7829,7 @@ const NEWS = [
     "Seven places, and the water fights you in each one: streams that carry you, lightning, walls of water, erupting vents and whirlpools. They hurt the swarm too, so use them.",
     "Seven bosses, one at the bottom of every dive, each with its own attacks.",
     "Every diver has a BIG MOVE (E) that charges while you fight.",
+    "All 10 divers are redrawn: proper swimmers with their own faces, helmets and hair, who kick their fins and lean the way they swim.",
     "Weapons work together now: soak enemies and shock them, cover them in oil and set them on fire, crack their shells for your harpoon.",
     "Make a DEAL when you reach a new place, or play it safe. Crack SUNKEN SAFES for a free upgrade.",
     "10 weapons and 10 tools. Bring a weapon to level 6 with the right tool and it EVOLVES.",
@@ -7773,7 +7850,8 @@ const NEWS = [
     "MAKE YOUR OWN PLAYERS: skin, hair, beard, glasses, hats, jersey, shorts, sleeves, socks, shoes and number, for both of them. Everyone you play sees them.",
     "The dotted SHOOTING LINE is back. It turns yellow when the shot will go in.",
     "A block puts the ball in YOUR hands. You can't travel: with the ball you only jump on the spot, so pass it on or shoot.",
-    "Players get back up much faster, and modifiers stay on screen long enough to read.",
+    "Players move faster, jump higher, and start swinging again the moment they land. They also get back up much faster.",
+    "The ball waits over the middle while the modifiers are announced, so nobody gets a head start.",
     "Floppy players rock back and forth all the time. Press to jump the way they lean, hold to raise the arm, let go to shoot.",
     "Scoring takes timing now. Jump at a shot with your arm up to BLOCK it, press next to the ball to STEAL, tap quickly for a PUMP FAKE, and lean back for a FADEAWAY.",
     "Every basket is 1 point and first to 5 wins, except with the RAINBOW BALL: then it's 2.",
@@ -7791,15 +7869,17 @@ const NEWS = [
   ] },
   { tab: "Sand and Swarm", g: "sv", date: "Dec 24, 2026", title: "Watch the map being dug", items: [
     "TIMELAPSE (in the ☰ More menu): play back a map from the first square with real tiles, flag colors and a live graph of who dug the most. Zoom and drag to look around.",
+    "NEW FLAG, OLD FLAGS TOO: under the flag picker (Account or Locker) you can now change every flag you've placed on a map to the one you just picked. Only if you want to.",
     "Zoomed all the way out, the map is clean, and the camera no longer jumps when you zoom while dragging.",
     "Duels, dailies, Arcade boards and finished maps all get proper confetti.",
   ] },
   { tab: "Sand and Swarm", g: "bx", date: "Dec 24, 2026", title: "Boxed In, on paper", items: [
     "SEE WHERE IT WAS WON AND LOST: after a game, step through every line with your chance of winning, your blunders, the better line, and an accuracy score for both players.",
-    "Played in a notebook: hand-drawn lines, signed boxes, tally marks, and you can watch your opponent's pen.",
+    "Played in a notebook: hand-drawn lines, signed boxes, tally marks, and you can watch your opponent's pen, which now takes its time.",
     "Every match gets graded, with up to three gold stars.",
   ] },
   { tab: "Sand and Swarm", g: "nova", date: "Dec 24, 2026", title: "Nova's own look", items: [
+    "Bigger game cards, and their animations aren't cut off at the edges anymore. The tab icon is the Nova star.",
     "All six games fit on one screen now, and the Quicksand and Depth cards are little live scenes.",
     "Night sky, sharp corners and a gold star. Every game's card looks like its game and is always moving a little.",
     "News is shorter: one box per game for each day.",
