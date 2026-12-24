@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="nova-build" content="7c1368aacc42">
+<meta name="nova-build" content="6ef9465ce55a">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <title>Sweepverse</title>
 <meta name="description" content="Nova: one account for every game, starting with Sweepverse, the giant Minesweeper board that everyone digs together.">
@@ -152,9 +152,9 @@ body[data-custom] .page{background:var(--bg)}
 .hub-in{width:100%;max-width:1040px;margin:0 auto;box-sizing:border-box;padding:8px 4px 24px}
 .hub-head{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:14px}
 .hub-logo{font:bold clamp(36px,7vw,60px)/1 "Courier New",monospace;letter-spacing:4px;text-shadow:3px 3px 0 #0003;display:flex;align-items:center;gap:6px}
-.hub-logo svg{width:.72em;height:.72em;fill:#4f46e5;animation:star-spin 5s linear infinite}
+.hub-logo svg{width:.72em;height:.72em;fill:#4f46e5;animation:star-spin 5s linear infinite;transition:scale 200ms var(--ease-out)}
 @keyframes star-spin{to{transform:rotate(360deg)}}
-@media (hover:hover) and (pointer:fine){.hub-logo:hover svg{animation-play-state:paused}}
+@media (hover:hover) and (pointer:fine){.hub-logo:hover svg{scale:.7}} /* scale is separate from the spin, so it never stops turning */
 @media (prefers-reduced-motion:reduce){.hub-logo svg{animation:none}}
 body.lq .hub-logo svg{animation:none}
 .hub-box{position:static!important;box-shadow:none!important;width:min(380px,100%);margin:0;padding:10px 12px!important;text-align:left;box-sizing:border-box}
@@ -1196,8 +1196,8 @@ body.lq #rush-glow{animation:none!important}
   <p><small>Squares: points equal to the number (min 1)<br>Open 25+ at once: +20 · 100+: +75<br>Correct flag: +5, x1.5 / x2 / x3 at a 5 / 10 / 25 streak<br>Every 10th flag: +25<br>Wrong flag −5 · Mine −25</small></p>
 </div></div>
 
-<script src="shared.js?b=7c1368aacc42"></script>
-<script src="lapse.js?b=7c1368aacc42"></script>
+<script src="shared.js?b=6ef9465ce55a"></script>
+<script src="lapse.js?b=6ef9465ce55a"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
@@ -7550,13 +7550,15 @@ addEventListener("keydown", e => { if (e.key === "Escape" && !$("prof").hidden) 
 // ===== news =====
 // To post an update: add an entry at the TOP of NEWS for each game that changed, and change NEWS_VERSION to today's date.
 // g: which game it's about (nova, sv, bx, gp or sk; left out = Sweepverse). A day with several games gets a tab for each one.
-const NEWS_VERSION = "2026-12-24-c";
+const NEWS_VERSION = "2026-12-24-d";
 // Every update gets a real name (never "New moves" or "Fixes"): one per day, shown on its tab. Add a line here with each new date.
 const DAY_NAMES = { "Dec 24, 2026": "Full Court", "Dec 22, 2026": "Nova Rising" };
 const NEWS = [
-  { tab: "Full Court", g: "sk", date: "Dec 24, 2026", title: "Bigger court, quicker feet", items: [
+  { tab: "Full Court", g: "sk", date: "Dec 24, 2026", title: "Bigger court, all jumping", items: [
     "The court is a third wider and everyone on it is smaller, so there's room to actually play.",
-    "Players run now. They chase loose balls, dribble to the hoop and get back on defense by themselves. You decide when to jump, shoot, fake and steal, and you jump the way you're running.",
+    "Nobody walks. The only way to move is to jump, and little arrows at your players' feet show which way they'll go.",
+    "Every basket is 1 point, from anywhere, and first to 5 wins. No more clock deciding it.",
+    "Hold the button through the landing to carry the ball up the court. Glue gloves (nobody can steal) replaces Money ball.",
     "The last basket gets a close-up, then the winners celebrate on the court.",
     "On phones the camera follows the ball.",
   ] },
@@ -7574,7 +7576,7 @@ const NEWS = [
   ] },
   { tab: "Full Court", g: "nova", date: "Dec 24, 2026", title: "The front page plays along", items: [
     "Every game's card looks like its game. Point at one and it makes a move.",
-    "The star spins. Point at it to stop it.",
+    "The star spins, and shrinks a little when you point at it.",
     "Fixed the hard line across the page on Aurora, Lagoon and Jade.",
   ] },
   { tab: "New moves", g: "sk", date: "Dec 24, 2026", title: "Steals, fakes and step-backs", items: [
