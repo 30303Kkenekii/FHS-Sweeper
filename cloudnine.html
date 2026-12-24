@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="nova-build" content="e460a2c635ed">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cloud Nine · Nova</title>
+<meta name="description" content="Cloud Nine: sudoku in the sky, on Nova. Daily puzzles, fog, and races.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🪁%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="nova.css?b=e460a2c635ed">
+<link rel="stylesheet" href="play.css?b=e460a2c635ed">
+<style>
+@font-face{font-family:"DynaPuff";font-display:swap;src:url(fonts/dynapuff-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Lexend";font-weight:100 900;font-display:swap;src:url(fonts/lexend-latin-wght-normal.woff2) format("woff2")}
+/* Always a sky. It goes from dawn to night while you solve, and at home it's as high as your kite has climbed */
+:root{--body:Lexend,system-ui,sans-serif;--head:"DynaPuff","Lexend",sans-serif;--panel:#fffdf8;--text:#1d2b5c;--face:#e3edfb;--face-ink:#1d2b5c;--go:#ff5d4a;--go-ink:#2a0703;--line:#1d2b5c2b;--field:#f1f6fd;--r:12px;--accent:#2f7de0;--ring:#ffcf3d;--bar:#fffdf8;--veil:#0b133899;--ink:#1d2b5c;--mine:#1f62c9;--fest:"DynaPuff",sans-serif;--fest-ink:#1d2b5c}
+html{background:#8fc7f2}body{background:none;color:var(--text)}
+.panel,.modes>button,#info,#pad button,#tools button,.foe,#tip{box-shadow:0 4px 0 #1d2b5c24}
+#sky{position:fixed;inset:0;width:100%;height:100%;z-index:0}
+.wrap{z-index:1}
+#home{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px;align-items:start}
+#top{grid-column:1/-1;min-height:clamp(190px,30vh,280px);display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;padding:0 4px 6px;color:#fff}
+#top h1{font-size:clamp(54px,9vw,104px);line-height:.86;margin:0 0 12px;color:#fff;-webkit-text-stroke:10px var(--ink);paint-order:stroke fill;letter-spacing:-.01em}
+#alt{background:var(--ink);color:#fff;border-radius:12px;padding:9px 14px;display:flex;gap:6px 14px;align-items:baseline;flex-wrap:wrap}#alt b{font:400 24px/1 var(--head);font-variant-numeric:tabular-nums}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.modes>button{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;min-height:104px;padding:14px 16px;text-align:left;font:400 23px/1.05 var(--head);background:var(--panel);position:relative;overflow:hidden}
+.modes>button small{font:400 14px/1.3 var(--body);opacity:1;margin-top:5px}
+.modes>button.wide{grid-column:1/-1;background:#ffcf3d;color:#2b1d00;min-height:118px;font-size:30px}
+.modes>button.sel{box-shadow:inset 0 0 0 3px var(--accent),0 4px 0 #1d2b5c24}
+.modes .pc{position:absolute;right:10px;top:8px;width:74px;height:62px}.modes .wide .pc{width:150px;height:104px;right:16px;top:7px}
+.setup{grid-column:1/-1}.setup .tabs button{flex:1 1 110px}
+.pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}.pick button{display:flex;flex-direction:column;gap:3px;align-items:flex-start;text-align:left;padding:12px 14px}.pick small{font-weight:400;opacity:1}
+#right{display:grid;gap:14px}
+#me-box{display:flex;gap:12px;align-items:center}#me-kite{width:64px;height:74px;flex:none}#me-box .grow{flex:1;min-width:0}#me-box a{font-weight:700;white-space:nowrap}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;font-variant-numeric:tabular-nums}.cal small{opacity:.7}.cal i{font-style:normal;width:36px;height:36px;margin:auto;display:grid;place-items:center;border-radius:50%;font-size:14px;color:#5b688f}.cal i.got{background:#ffcf3d;color:#2b1d00;font-weight:700}.cal i.now{box-shadow:inset 0 0 0 2px var(--accent);color:var(--text);font-weight:700}
+#lb{margin-top:10px;max-height:340px;overflow:auto}
+/* the game */
+#game{display:grid;grid-template-columns:minmax(0,1fr) auto 250px minmax(0,1fr);gap:20px 34px;align-items:center;padding-top:4px}
+#info{grid-column:2/4;display:flex;gap:10px;align-items:center;background:var(--panel);border-radius:14px;padding:7px 8px 7px 16px;min-width:0}#info b{font:400 21px/1 var(--head);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#info span{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}#info button{padding:8px 12px;min-height:38px}
+#stage{grid-column:2;position:relative;--sz:min(calc(100vh - 184px),620px,calc(100vw - 330px))}
+#board{width:var(--sz);height:var(--sz);display:grid;gap:calc(var(--sz)*.044);touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.bx{position:relative;display:grid;gap:2px;padding:calc(var(--sz)*.004);min-width:0}
+.bx>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.bx .sh{fill:#1d2b5c2e}.bx .pf{fill:#fffdf8;transition:fill 400ms ease}.bx.done .pf{fill:#fff1c2}
+.c{position:relative;min-height:0;padding:0;border-radius:7px;background:#e9f0fb;color:var(--mine);font:500 calc(var(--sz)/var(--n)*.56)/1 var(--body);display:grid;place-items:center;transition:background-color 120ms ease}
+.bx.done .c{background:#fff8e2}.c.given{color:var(--ink);font-weight:700}.c.peer{background:#d5e4fa}.c.same{background:#ffe48f}.c.sel{background:#ffcf3d}.c.bad{color:#c4182c;background:#ffd9d6}.c.why{background:#c9f0d8}.c.tip{background:#7fdca4}
+.c:active:not(:disabled){transform:none}.c:focus-visible{outline-offset:-3px}
+.c .nt{display:grid;grid-template-columns:repeat(3,1fr);width:92%;height:92%;font:500 calc(var(--sz)/var(--n)*.23)/1 var(--body);color:#44588c;place-items:center}.c .nt .hi{background:#ffcf3d;border-radius:4px;color:#2b1d00;min-width:1.15em;padding:.06em 0;font-weight:700}
+.pf2{position:absolute;inset:-9%;width:118%;height:118%;z-index:2;pointer-events:none;opacity:1;transition:opacity 240ms var(--ease-out),transform 240ms var(--ease-out)}.pf2.off{opacity:0;transform:translateY(-12%) scale(1.12)}
+.c.fog{background:#cfdcef}
+#side{grid-column:3;display:grid;gap:10px}
+#pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#pad button{font:600 32px/1 var(--body);background:var(--panel);color:var(--mine);min-height:64px;padding:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}#pad button small{font:500 12px/1 var(--body);color:var(--text);opacity:.8}#pad button.full{opacity:.35}#pad button.on{background:#ffcf3d;color:#2b1d00}
+#tools{display:flex;flex-wrap:wrap;gap:8px}#tools button{flex:1 1 calc(50% - 8px);background:var(--panel);font-size:14px;padding:8px}#tools button.on{background:var(--ink);color:#fff}
+#tip{background:var(--panel);border-radius:14px;padding:12px 14px;font-size:15px}#tip b{display:block;margin-bottom:3px}#tip button{margin-top:8px;width:100%}
+#foes{display:grid;gap:8px}.foe{background:var(--panel);border-radius:14px;padding:10px 12px;display:grid;grid-template-columns:62px 1fr;gap:4px 10px;align-items:center}.foe .mini{grid-row:1/3;display:grid;gap:1px;grid-template-columns:repeat(6,1fr);width:62px;height:62px}.foe .mini i{background:#dbe6f6;border-radius:2px}.foe .mini i.y{background:var(--col)}.foe b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.foe .nv-bar i{background:var(--col)}
+#count{position:absolute;inset:0;display:grid;place-items:center;z-index:4;font:400 150px/1 var(--head);color:#fff;-webkit-text-stroke:16px var(--ink);paint-order:stroke fill;pointer-events:none}
+#stage.veil #board{visibility:hidden}#paused{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:12px;background:var(--panel);border-radius:26px;z-index:4;text-align:center}
+#hot{position:absolute;right:0;top:-14px;font:400 26px/1 var(--head);color:#fff;-webkit-text-stroke:7px var(--ink);paint-order:stroke fill;pointer-events:none;z-index:3}
+#rush{height:10px;border-radius:99px;background:#1d2b5c33;overflow:hidden;position:absolute;left:0;right:0;bottom:-20px}#rush i{display:block;height:100%;background:#ff5d4a;transform-origin:left}
+.how li{margin:5px 0}.how ul{padding-left:20px;margin:0 0 12px}
+@media (max-width:860px){#stage:has(#rush:not([hidden])){margin-bottom:14px}#home{grid-template-columns:1fr}#game{grid-template-columns:1fr;gap:12px;justify-items:center}#info,#stage,#side{grid-column:1}#info{width:100%}#stage{--sz:min(calc(100vw - 30px),calc(100vh - 330px),620px)}#side{width:min(100%,620px)}#pad{grid-template-columns:repeat(var(--n),1fr);gap:4px}#pad button{min-height:54px;font-size:25px;border-radius:9px}#tools{grid-template-columns:repeat(5,1fr);gap:5px}#t-auto{grid-column:auto}#tools button{font-size:13px;padding:6px 4px}.foe{grid-template-columns:44px 1fr}.foe .mini{width:44px;height:44px}#foes.many{grid-template-columns:1fr 1fr}}
+@media (max-width:460px){.modes>button{font-size:20px;min-height:92px}.modes>button{min-height:122px}.modes>button:not(.wide) .pc{transform:scale(.8);transform-origin:100% 0}.modes>button.wide{font-size:26px}.modes>button.wide .pc{width:116px}#info b{font-size:17px}}
+@media (prefers-reduced-motion:reduce){.pf2{transition:opacity 200ms}.pf2.off{transform:none}.bx .pf{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<main class="wrap">
+  <section id="home" class="screen">
+    <div id="top"><h1>Cloud<br>Nine</h1><div id="alt"><b id="alt-m"></b><span id="alt-s"></span></div></div>
+    <div id="left">
+      <div class="modes" id="modes">
+        <button class="wide" data-m="daily"><canvas class="pc" data-k="sun"></canvas><span id="d-title">Today's sudoku</span><small id="d-sub"></small></button>
+        <button data-m="classic"><canvas class="pc" data-k="nine"></canvas>Classic<small>Easy to Expert</small></button>
+        <button data-m="fog"><canvas class="pc" data-k="fog"></canvas>Fog<small>Clouds cover the numbers</small></button>
+        <button data-m="rush"><canvas class="pc" data-k="wind"></canvas>Tailwind<small>Small boards against the clock</small></button>
+        <button data-m="race"><canvas class="pc" data-k="race"></canvas>Race<small>Two small boards, first one done wins</small></button>
+        <div class="panel setup" id="s-classic" hidden><div class="pick" id="p-classic"></div><label style="display:flex;gap:8px;align-items:center;margin-top:12px"><input type="checkbox" id="o-check" style="width:20px;height:20px"> Tell me right away when a number is wrong</label></div>
+        <div class="panel setup" id="s-fog" hidden><p>You only see the numbers under a clear sky. Every right number blows the clouds away around it. You never have to guess.</p><div class="pick" id="p-fog"></div></div>
+        <div class="panel setup" id="s-race" hidden>
+          <p>Everyone gets the same two 6×6 boards. Finish a row, column or box and you blow clouds over the others' boards.</p>
+          <div class="tabs"><button class="go" id="r-ranked">Ranked 1v1</button><button data-b="1">Easy bot</button><button data-b="2">Normal bot</button><button data-b="3">Hard bot</button></div>
+          <h3>With friends (2 to 4)</h3><div class="fld"><input id="o-code" maxlength="4" placeholder="ABCD" aria-label="Room code" autocomplete="off" style="text-transform:uppercase;letter-spacing:4px"><button id="o-join">Join</button><button id="o-make">Make a room</button></div><p class="err" id="o-err" aria-live="polite"></p>
+        </div>
+      </div>
+    </div>
+    <div id="right">
+      <div class="panel" id="me-box"><canvas id="me-kite" width="128" height="148" aria-hidden="true"></canvas><div class="grow"><b id="me-name"></b><div id="me-tier"></div><div class="nv-bar" style="margin:7px 0 4px"><i id="me-fill"></i></div><small id="me-sub"></small></div><a href="index.html#locker">Kites</a></div>
+      <div class="panel"><h3 id="cal-h"></h3><div class="cal" id="cal"></div></div>
+      <div class="panel"><div class="tabs" id="lbs"><button data-v="day">Today</button><button data-v="pl">Race</button><button data-v="rush">Tailwind</button><button data-v="alt">Highest</button><button data-v="how">How to play</button></div><div id="lb" class="rows"></div></div>
+    </div>
+  </section>
+  <section id="wait" class="screen panel" hidden><h2>Finding someone to race</h2><p id="wait-t">0:00</p><button id="wait-cancel">Cancel</button></section>
+  <section id="room" class="screen panel" hidden></section>
+  <section id="game" class="screen" hidden>
+    <div id="info"><b id="g-title"></b><span id="g-miss"></span><span id="g-time"></span><button id="g-pause">Pause</button><button id="g-quit">Leave</button></div>
+    <div id="stage"><div id="board"></div><div id="hot" hidden></div><div id="rush" hidden><i></i></div><div id="count" hidden></div><div id="paused" hidden><h2>Paused</h2><button class="go" id="g-go">Keep going</button></div></div>
+    <div id="side"><div id="foes" hidden></div><div id="pad"></div><div id="tools"><button id="t-note" aria-pressed="false">Notes</button><button id="t-undo">Undo</button><button id="t-wipe">Erase</button><button id="t-hint">Hint</button><button id="t-auto">Fill notes</button></div><div id="tip" hidden></div></div>
+  </section>
+</main>
+<div id="end" hidden><div class="panel" role="dialog" aria-labelledby="end-h" tabindex="-1" style="outline:0"><h2 id="end-h"></h2><p id="end-s"></p><p id="end-r"></p><p id="end-a"></p><div id="end-xp"></div><div class="tabs"><button id="end-again" class="go"></button><button id="end-home">Home</button></div></div></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+<script src="shared.js?b=e460a2c635ed"></script>
+<script src="nova.js?b=e460a2c635ed"></script>
+<script src="party.js?b=e460a2c635ed"></script>
+<script src="race.js?b=e460a2c635ed"></script>
+<script src="kites.js?b=e460a2c635ed"></script>
+<script src="cloudnine.js?b=e460a2c635ed"></script>
+<script>
+(function () {
+"use strict";
+const N = novaKit("Cloud Nine"), { $, el, load, store } = N, KITES = NOVA_SHARE.KITES, kite = novaKite, fmt = n => Math.round(n).toLocaleString("en-US");
+for (const k of ["bg", "panel", "text", "edge", "shade", "accent", "hid", "open"]) document.documentElement.style.removeProperty("--" + k); // the sky is the look here, whatever your Nova theme is
+const LQ = () => load("msLQ", false), CALM = () => N.REDUCE.matches, LV = ["", "Easy", "Normal", "Hard"], LEVELS = ["", "Easy", "Medium", "Hard", "Expert"], COLS = ["#ff5d4a", "#2f7de0", "#12a08a", "#b0569e"];
+N.fest({ cols: ["#ff5d4a", "#ffcf3d", "#ffffff", "#2f7de0", "#8fd3ff"], kind: "strip" });
+let G = null, screen = "home", ERR = "o-err";
+const R = novaRace(N, { key: "c9", ver: C9.VER, max: 4, go: "Start the race", stats: { alt: 0, kite: 0, best: {}, n: {}, days: {}, check: true, rush: 0, bw: 0, fw: 0 },
+  seat: () => ({ k: R.S.kite | 0 }), begin: raceBegin, state: raceState, foe: raceFoe, hit: gust, over: raceOver, home: () => show(R.party.room ? "room" : "home"),
+  room: (r, why) => { if (!r) { if (why) N.toast(why); return show("home"); } if (screen !== "game" && $("end").hidden) { show("room"); R.party.draw($("room")); } },
+  wait: s => { if (s < 0) return show("home"); if (screen !== "wait") show("wait"); $("wait-t").textContent = R.clock(s * 1000); }, err: t => { if (screen !== "home") show("home"); setup("race"); $(ERR).textContent = t; } });
+const S = () => R.S;
+
+// ===== the sky =====
+const SKY = [[0, "#6f9fe6", "#ffcfae", "#fff3e8", "#f3c3b0"], [.13, "#3b97e3", "#c3ebff", "#ffffff", "#cfe5f7"], [.55, "#4a78c6", "#ffc583", "#ffefd2", "#efb18c"], [.8, "#3b307f", "#ee7389", "#d79cc0", "#8f5fa3"], [1, "#0b1338", "#2f438f", "#53659f", "#37487f"]].map(([k, ...c]) => [k, ...c.map(h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)))]);
+const skyAt = (p, j) => { let i = 0; while (i < SKY.length - 2 && p > SKY[i + 1][0]) i++; const a = SKY[i], b = SKY[i + 1], k = Math.max(0, Math.min(1, (p - a[0]) / (b[0] - a[0]))); return `rgb(${a[j].map((v, q) => Math.round(v + (b[j][q] - v) * k)).join()})`; };
+const cv = $("sky"), cx = cv.getContext("2d"), A = { p: .2, want: .2, up: 0, upTo: 0, t: 0, W: 0, H: 0, kites: [], land: 1 };
+const rnd = (a, b = 0) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); };
+const PUFF = Array.from({ length: 7 }, (_, s) => { const p = new Path2D(), n = 4 + s % 3; let x = -1; p.rect(-1, -.12, 2, .32); for (let i = 0; i < n; i++) { const r = .24 + Math.sin((i + .5) / n * Math.PI) * (.26 + rnd(s, i) * .16), at = -1 + (i + .5) / n * 2; p.moveTo(at + r, -.08); p.arc(at, -.08, r, 0, 7); x = at; } for (const q of [-1, 1]) { p.moveTo(q + .2, .02); p.arc(q, .02, .18, 0, 7); } return p; });
+function cloud(c, x, y, s, k, a, b) { c.save(); c.translate(x, y); c.scale(s, s); c.fillStyle = b; c.translate(.03, .09); c.fill(PUFF[k % 7]); c.translate(-.03, -.09); c.fillStyle = a; c.fill(PUFF[k % 7]); c.restore(); }
+function hills(c, w, h, y, p) { // the town you start from: it sinks away as you climb
+  if (y > h) return; const lum = p > .75; [["#8fb98a", 0, 90], ["#5f9a7c", 46, 60], ["#3f7a6b", 96, 40]].forEach(([col, o, amp], i) => { c.fillStyle = lum ? ["#3a4a78", "#2c3a66", "#202c52"][i] : col; c.beginPath(); c.moveTo(0, h + 400); for (let x = 0; x <= w + 40; x += 40) c.lineTo(x, y + o + Math.sin(x * .004 + i * 2) * amp * .5 + Math.sin(x * .011 + i) * amp * .16); c.lineTo(w + 40, h + 400); c.fill(); });
+  for (let i = 0; i < w / 46; i++) { const x = i * 46 + rnd(i) * 26, b = y + 118 + Math.sin(x * .004 + 4) * 20, q = 20 + rnd(i, 2) * 22, r = 18 + rnd(i, 3) * 26; c.fillStyle = lum ? "#141c3a" : ["#f4efe2", "#ffd9a0", "#f2b8a0", "#cfe0ea"][i % 4]; c.fillRect(x, b - r, q, r + 300); c.fillStyle = lum ? "#0e1530" : ["#c94f3d", "#a8453a", "#7a5a86"][i % 3]; c.beginPath(); c.moveTo(x - 4, b - r); c.lineTo(x + q / 2, b - r - 15); c.lineTo(x + q + 4, b - r); c.fill(); c.fillStyle = lum ? "#ffd36b" : "#5b7fa6"; if (q > 24) c.fillRect(x + q / 2 - 4, b - r + 8, 8, 9); }
+}
+function sky(dt) {
+  const k = Math.min(LQ() ? 1 : 2, devicePixelRatio || 1), w = innerWidth, h = innerHeight; if (cv.width !== Math.round(w * k) || cv.height !== Math.round(h * k)) { cv.width = Math.round(w * k); cv.height = Math.round(h * k); }
+  A.t += dt; const e = 1 - Math.pow(.05, dt); A.p += (A.want - A.p) * e; A.up += (A.upTo - A.up) * e; const p = A.p, c = cx; c.setTransform(k, 0, 0, k, 0, 0);
+  const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, skyAt(p, 1)); g.addColorStop(1, skyAt(p, 2)); c.fillStyle = g; c.fillRect(0, 0, w, h);
+  const st = Math.max(0, (p - .7) / .3); if (st) { c.fillStyle = "#fff6d8"; for (let i = 0; i < 90; i++) { const x = rnd(i, 1) * w, y = rnd(i, 2) * h * .9, r = .8 + rnd(i, 3) * 1.6; c.globalAlpha = st * (.5 + .5 * Math.sin(A.t * (.6 + rnd(i, 4)) + i)); c.beginPath(); c.moveTo(x, y - r * 2.2); c.lineTo(x + r * .6, y - r * .6); c.lineTo(x + r * 2.2, y); c.lineTo(x + r * .6, y + r * .6); c.lineTo(x, y + r * 2.2); c.lineTo(x - r * .6, y + r * .6); c.lineTo(x - r * 2.2, y); c.lineTo(x - r * .6, y - r * .6); c.fill(); } c.globalAlpha = 1; }
+  const sx = w * .84, sun = Math.min(1, Math.max(0, p / .82)), sy = h * (.16 + sun * .8); if (p < .86) { c.fillStyle = "#fff3c4"; c.globalAlpha = .35; c.beginPath(); c.arc(sx, sy, 66, 0, 7); c.fill(); c.globalAlpha = 1; c.fillStyle = p > .45 ? "#ffd27a" : "#fff0b0"; c.beginPath(); c.arc(sx, sy, 44, 0, 7); c.fill(); }
+  if (p > .74) { const m = Math.min(1, (p - .74) / .2), y = h * (.5 - m * .32); c.globalAlpha = m; c.fillStyle = "#fdf3d0"; c.beginPath(); c.arc(w * .12, y, 34, .55, 5.4); c.arc(w * .12 + 14, y - 7, 27, 5.15, .8, true); c.fill(); c.globalAlpha = 1; }
+  const a = skyAt(p, 3), b = skyAt(p, 4); for (let i = 0; i < 11; i++) { const deep = i % 3, s = [46, 78, 118][deep] * (.8 + rnd(i, 5) * .5), sp = w + s * 3, x = ((rnd(i, 6) * sp + A.t * (3 + deep * 5)) % sp) - s * 1.5, hh = h + 300, y = ((rnd(i, 7) * hh + A.up * (120 + deep * 130)) % hh) - 120; c.globalAlpha = [.5, .7, .85][deep]; cloud(c, x, y, s, i, a, b); } c.globalAlpha = 1;
+  if (A.land) hills(c, w, h, h * .8 + A.up * 620, p);
+  for (const q of A.kites) { // each kite glides to where it should be and leans into the wind
+    q.x += (q.tx * w - q.x) * e; q.y += (q.ty * h - q.y) * e; const x = q.x + Math.sin(A.t * .9 + q.k) * 9, y = q.y + Math.sin(A.t * 1.3 + q.k * 2) * 7, lean = Math.sin(A.t * .9 + q.k) * .14 + .16, bx = q.bx * w, by = h + 30;
+    c.strokeStyle = p > .7 ? "#ffffff88" : "#1d2b5c77"; c.lineWidth = 1.4; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x * .35 + bx * .65, y * .3 + by * .7 - 20, bx, by); c.stroke(); kite(c, x, y, q.s, lean, q.k, A.t);
+    if (q.name) { c.font = '600 15px "Lexend",sans-serif'; c.textAlign = "center"; c.lineWidth = 5; c.strokeStyle = "#1d2b5c"; c.lineJoin = "round"; c.strokeText(q.name, x, y - q.s * 1.25 - 6); c.fillStyle = "#fff"; c.fillText(q.name, x, y - q.s * 1.25 - 6); } }
+}
+const flyer = (k, o) => ({ k, x: (o.tx || .5) * innerWidth, y: innerHeight * 1.1, s: 40, bx: .5, ...o });
+let last = 0; function loop(t) { requestAnimationFrame(loop); if (document.hidden) return; const dt = (t - last) / 1000; if (dt < (LQ() || CALM() ? .12 : .02)) return; last = t; sky(Math.min(.1, CALM() ? .1 : dt)); if (CALM()) { A.t = 1; A.p = A.want; A.up = A.upTo; } tick(); }
+
+// ===== home =====
+const FLOORS = [[0, "over the rooftops"], [400, "above the kites of the kids next door"], [1500, "in the low clouds"], [4000, "in the high clouds"], [9000, "in the jet stream"], [16000, "where the air gets thin"], [30000, "at the edge of space"], [50000, "among the stars"]];
+const kiteOk = k => KITES[k] && S().alt >= KITES[k][2] ? k : 0, nextKite = () => KITES.find(k => k[2] > S().alt), clip = t => String(t || "").slice(0, 16);
+function homeDraw() {
+  const s = S(), t = R.tierOf(s.r), nx = R.nextTier(s.r), nk = nextKite(); s.kite = kiteOk(s.kite | 0);
+  $("alt-m").textContent = fmt(s.alt) + " m"; $("alt-s").textContent = FLOORS.filter(f => s.alt >= f[0]).pop()[1] + (nk ? `. Next kite: ${nk[0]} at ${fmt(nk[2])} m` : ". You have every kite");
+  $("me-name").textContent = N.name(); $("me-tier").textContent = `${t[1]} · ${Math.round(s.r)}`; $("me-fill").style.transform = `scaleX(${nx ? (s.r - (t[0] || 900)) / (nx[0] - (t[0] || 900)) : 1})`; $("me-fill").style.background = "var(--go)"; $("me-sub").textContent = s.w + s.l ? `${s.w} races won, ${s.l} lost` : "No ranked races yet";
+  const c = $("me-kite").getContext("2d"); c.setTransform(2, 0, 0, 2, 0, 0); c.clearRect(0, 0, 64, 74); kite(c, 31, 28, 21, .16, s.kite, 1);
+  const day = N.today(), d = s.days[day], q = dailyKind(); $("d-title").textContent = "Daily #" + R.dayNo(); $("d-sub").textContent = d ? `Done in ${R.clock(d)}. A new one comes at midnight.` : `${new Date().toLocaleDateString("en-US", { weekday: "long" })} is ${q.name}` + (load("c9Run_daily_" + N.uid(), null) ? ". You've started it" : "");
+  $("p-classic").replaceChildren(...[1, 2, 3, 4].map(l => { const b = el("button", "", LEVELS[l]), run = load(`c9Run_classic${l}_${N.uid()}`, null), best = s.best["c" + l]; b.append(el("small", "", run ? "Continue" : best ? "Best " + R.clock(best) : ["", "Relaxed", "A bit of thinking", "Pairs and lines", "Trios and wings"][l])); b.onclick = () => startClassic(l); return b; }));
+  $("p-fog").replaceChildren(...[1, 2].map(l => { const b = el("button", "", ["", "Light fog", "Thick fog"][l]), best = s.best["f" + l]; b.append(el("small", "", load(`c9Run_fog${l}_${N.uid()}`, null) ? "Continue" : best ? "Best " + R.clock(best) : ["", "Simple steps", "Trickier, and you see less"][l])); b.onclick = () => startFog(l); return b; }));
+  $("o-check").checked = !!s.check; cal();
+  A.kites = [flyer(s.kite, { tx: innerWidth < 860 ? .8 : .62, ty: innerWidth < 860 ? .2 : .19, bx: .4, s: innerWidth < 860 ? 34 : 50 })]; A.want = Math.min(1, .16 + Math.pow(s.alt / 42000, .55) * .84); A.upTo = Math.min(1.6, s.alt / 2600); A.land = 1; document.title = "Cloud Nine · Nova";
+}
+function cal() {
+  const d = new Date(), y = d.getFullYear(), m = d.getMonth(), first = new Date(y, m, 1).getDay(), n = new Date(y, m + 1, 0).getDate(), s = S(); let run = 0; for (let k = new Date(d), i = 0; i < 400; i++, k.setDate(k.getDate() - 1)) { if (s.days[N.today(k)]) run++; else if (i) break; }
+  $("cal-h").textContent = d.toLocaleDateString("en-US", { month: "long" }) + (run > 1 ? `: ${run} days in a row` : "");
+  $("cal").replaceChildren(...["S", "M", "T", "W", "T", "F", "S"].map(t => el("small", "", t)), ...Array.from({ length: first }, () => el("span")), ...Array.from({ length: n }, (_, i) => { const k = N.today(new Date(y, m, i + 1)), e = el("i", (s.days[k] ? "got" : "") + (i + 1 === d.getDate() ? " now" : ""), i + 1); if (s.days[k]) e.title = R.clock(s.days[k]); return e; }));
+}
+function icons() { // little pictures on the mode buttons
+  document.querySelectorAll(".pc").forEach(e => { const c = e.getContext("2d"), w = e.clientWidth, h = e.clientHeight, k = 2; if (!w) return; e.width = w * k; e.height = h * k; c.setTransform(k, 0, 0, k, 0, 0); c.lineCap = "round"; const a = "#bcd8f8", b = "#8fbcec";
+    if (e.dataset.k === "sun") { c.fillStyle = "#ff8f3d"; c.beginPath(); c.arc(w * .66, h * .5, 26, 0, 7); c.fill(); c.strokeStyle = "#ff8f3d"; c.lineWidth = 5; for (let i = 0; i < 12; i++) { const q = i * Math.PI / 6; c.beginPath(); c.moveTo(w * .66 + Math.cos(q) * 34, h * .5 + Math.sin(q) * 34); c.lineTo(w * .66 + Math.cos(q) * 42, h * .5 + Math.sin(q) * 42); c.stroke(); } cloud(c, w * .4, h * .76, 32, 2, "#fffdf8", "#f0b52a"); cloud(c, w * .86, h * .88, 20, 1, "#fffdf8", "#f0b52a"); }
+    if (e.dataset.k === "nine") for (let i = 0; i < 9; i++) { c.fillStyle = [0, 4, 5, 7].includes(i) ? "#2f7de0" : a; c.beginPath(); c.roundRect(w - 60 + i % 3 * 20, 2 + Math.floor(i / 3) * 20, 17, 17, 5); c.fill(); }
+    if (e.dataset.k === "fog") { for (let i = 0; i < 9; i++) { c.fillStyle = "#2f7de0"; c.beginPath(); c.roundRect(w - 60 + i % 3 * 20, 2 + Math.floor(i / 3) * 20, 17, 17, 5); c.fill(); } cloud(c, w - 44, 46, 25, 3, "#dbeafb", b); cloud(c, w - 18, 26, 19, 1, "#dbeafb", b); }
+    if (e.dataset.k === "wind") { c.lineWidth = 5; [["#ff5d4a", 14, 40], ["#ffcf3d", 30, 58], ["#2f7de0", 46, 46]].forEach(([col, y, l]) => { c.strokeStyle = col; c.beginPath(); c.moveTo(w - 66, y); c.lineTo(w - 66 + l - 8, y); c.arc(w - 66 + l - 8, y - 7, 7, Math.PI / 2, -2.4, true); c.stroke(); }); }
+    if (e.dataset.k === "race") { kite(c, w - 46, 32, 14, -.1, 0, 1); kite(c, w - 16, 20, 14, .2, 1, 1); } });
+}
+let open = ""; function setup(m) { open = m; for (const k of ["classic", "fog", "race"]) $("s-" + k).hidden = k !== m; $("modes").querySelectorAll("[data-m]").forEach(b => b.classList.toggle("sel", b.dataset.m === m)); }
+$("modes").querySelectorAll("[data-m]").forEach(b => { b.onclick = () => { const m = b.dataset.m; if (m === "daily") return startDaily(); if (m === "rush") return startRush(); setup(open === m ? "" : m); }; });
+$("o-check").onchange = e => { S().check = e.target.checked; R.save(); };
+let lbNow = "day"; function lbDraw(v = lbNow) {
+  lbNow = v; $("lbs").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.v === v)); const box = $("lb"), show = { day: () => R.table(box, "d/" + N.today(), { by: "ms", low: true, show: x => R.clock(x.ms), empty: "Nobody has finished today's sudoku yet." }), pl: () => R.table(box, "pl", { by: "r", show: x => `${R.tierOf(x.r)[1]} ${Math.round(x.r)}` }), rush: () => R.table(box, "b/rush", { by: "s", show: x => fmt(x.s) }), alt: () => R.table(box, "b/alt", { by: "s", show: x => fmt(x.s) + " m" }) }[v]; if (show) return show();
+  box.innerHTML = `<div class="how"><p style="margin-top:10px">Every row, every column and every cloud holds each number once.</p><ul><li><b>Daily:</b> the same puzzle for everyone. It gets harder through the week, and Sunday is foggy. A wrong number costs 20 seconds.</li><li><b>Fog:</b> clouds hide most of the board. Right numbers clear the sky around them.</li><li><b>Tailwind:</b> small boards, one after the other. Right numbers win you time, fast ones build a streak.</li><li><b>Race:</b> two 6×6 boards. A finished row, column or box sends clouds to the others. A wrong number stops you for 2 seconds.</li></ul><p>Everything you solve lifts your kite, and new kites wait higher up. Pick one in the Locker.</p><p><kbd>1</kbd>–<kbd>9</kbd> write · <kbd>N</kbd> notes, or hold <kbd>Shift</kbd> · <kbd>⌫</kbd> erase · <kbd>Z</kbd> undo · <kbd>H</kbd> hint</p></div>`;
+}
+$("lbs").querySelectorAll("button").forEach(b => { b.onclick = () => lbDraw(b.dataset.v); });
+function show(s) {
+  screen = s; for (const k of ["home", "wait", "room", "game"]) $(k).hidden = k !== s; if (s === "home") { homeDraw(); icons(); } scrollTo(0, 0);
+  if (s !== "game") N.status(s === "wait" ? "q" : s === "room" ? "r" : "h"); if (s === "room") { A.want = .28; A.upTo = .4; }
+}
+
+// ===== the board =====
+const scallop = (() => { const memo = {}; return (w, h) => { const key = w + "x" + h; if (memo[key]) return memo[key]; const n = 6, W = 100 * w, H = 100 * h, nx = n * w / Math.min(w, h), ny = n * h / Math.min(w, h), a = W / nx, b = H / ny; let d = "M0 0"; for (let i = 1; i <= nx; i++) d += `A${a * .6} ${a * .6} 0 0 1 ${a * i} 0`; for (let i = 1; i <= ny; i++) d += `A${b * .6} ${b * .6} 0 0 1 ${W} ${b * i}`; for (let i = nx - 1; i >= 0; i--) d += `A${a * .6} ${a * .6} 0 0 1 ${a * i} ${H}`; for (let i = ny - 1; i >= 0; i--) d += `A${b * .6} ${b * .6} 0 0 1 0 ${b * i}`; return (memo[key] = { d: d + "Z", W, H }); }; })();
+const NS = "http://www.w3.org/2000/svg", svg = (t, a) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); return e; };
+const puffy = () => { const s = svg("svg", { viewBox: "-50 -50 100 100", class: "pf2" }), r = Math.random; const q = [[-22, -18, 25], [14, -22, 25], [27, 6, 23], [2, 22, 26], [-26, 12, 23], [0, 0, 28]]; for (const [f, o] of [["#93b3dc", 4], ["#dbe7f7", 0]]) for (const [x, y, z] of q) s.append(svg("circle", { cx: x + r() * 4 - 2, cy: y + o, r: z, fill: f })); return s; };
+let cells = [], boxes = [], pads = [];
+function build() {
+  const g = G, n = g.n, Z = C9.SHAPE[n]; $("game").style.setProperty("--n", n); const B = $("board"); B.style.gridTemplateColumns = `repeat(${n / Z.bw},1fr)`; B.style.gridTemplateRows = `repeat(${n / Z.bh},1fr)`; cells = []; boxes = [];
+  const q = scallop(Z.bw, Z.bh); B.replaceChildren(...Z.units.slice(2 * n).map(u => {
+    const b = el("div", "bx"), s = svg("svg", { viewBox: `0 0 ${q.W} ${q.H}`, preserveAspectRatio: "none" }); s.append(svg("path", { d: q.d, class: "sh", transform: "translate(0 10)" }), svg("path", { d: q.d, class: "pf" })); b.append(s); b.style.gridTemplateColumns = `repeat(${Z.bw},1fr)`; b.style.gridTemplateRows = `repeat(${Z.bh},1fr)`;
+    for (const i of u) { const c = el("button", "c"); c.onclick = () => pick(i); c.oncontextmenu = e => e.preventDefault(); cells[i] = c; b.append(c); if (g.open && !g.open[i]) c.append((c.cloud = puffy())); } boxes.push(b); return b; }));
+  $("pad").replaceChildren(...(pads = Array.from({ length: n }, (_, d) => { const b = el("button", "", d + 1); b.append(el("small")); b.onclick = () => type(d + 1); return b; }))); draw();
+}
+const seen = i => !G.open || G.open[i] || G.v[i], fixed = i => G.puz[i] && seen(i) && (!G.open || G.open[i]), wrongAt = i => G.v[i] && G.v[i] !== G.sol[i];
+function draw() {
+  const g = G; if (!g) return; const Z = C9.SHAPE[g.n], at = g.at, d = at >= 0 && seen(at) ? g.v[at] : 0, look = d || g.dig || 0, peers = at >= 0 ? new Set(Z.peers[at]) : new Set(), clash = new Set(); // same number twice in a unit: shown even when "tell me right away" is off
+  for (let i = 0; i < Z.N; i++) if (g.v[i] && seen(i)) for (const j of Z.peers[i]) if (g.v[j] === g.v[i] && seen(j)) clash.add(i);
+  for (let i = 0; i < Z.N; i++) {
+    const c = cells[i], v = seen(i) ? g.v[i] : 0, bad = v && !fixed(i) && ((g.check && wrongAt(i)) || clash.has(i)), nt = !v && g.nt[i] ? g.nt[i] : 0;
+    const cls = "c" + (fixed(i) ? " given" : "") + (g.open && !g.open[i] ? " fog" : "") + (i === at ? " sel" : bad ? " bad" : g.tip && g.tip.at === i ? " tip" : g.tip && g.tip.why.includes(i) ? " why" : v && v === look ? " same" : peers.has(i) ? " peer" : ""); if (c.className !== cls) c.className = cls;
+    const sig = v + "|" + nt + "|" + (nt && look); if (c.sig !== sig) { c.sig = sig; const keep = c.cloud && c.cloud.isConnected ? c.cloud : null; c.textContent = v || ""; if (nt) { const b = el("span", "nt"); for (let k = 1; k <= g.n; k++) b.append(el("i", k === look && nt & (1 << k) ? "hi" : "", nt & (1 << k) ? k : "")); b.querySelectorAll("i").forEach(e => { e.style.fontStyle = "normal"; }); c.append(b); } if (keep) c.append(keep); }
+    c.setAttribute("aria-label", `Row ${Math.floor(i / g.n) + 1} column ${i % g.n + 1}: ${v || (g.open && !g.open[i] ? "cloud" : "empty")}`);
+  }
+  boxes.forEach((b, k) => b.classList.toggle("done", Z.units[2 * g.n + k].every(i => g.v[i] === g.sol[i] && seen(i))));
+  pads.forEach((b, k) => { const left = g.n - g.v.filter((v, i) => v === k + 1 && seen(i)).length; b.lastChild.textContent = left > 0 ? left + " left" : "done"; b.classList.toggle("full", left <= 0); b.classList.toggle("on", look === k + 1); });
+  $("t-note").classList.toggle("on", !!g.pen); $("t-note").setAttribute("aria-pressed", !!g.pen); $("g-miss").textContent = g.miss && g.check ? `${g.miss} wrong` : "";
+}
+function pick(i) { const g = G; if (!g || g.done || g.stop) return; g.at = i; if (g.v[i] && seen(i)) g.dig = 0; draw(); }
+const pop = (i, late = 0, big = 1.18) => { if (!CALM()) cells[i].animate([{ transform: "none" }, { transform: `scale(${big})`, offset: .35 }, { transform: "none" }], { duration: 260, delay: late, easing: "cubic-bezier(.23,1,.32,1)" }); };
+const NOTE = [0, 262, 294, 330, 392, 440, 523, 587, 659, 784];
+const snd = { put: d => N.synth(({ tone, air }) => { tone(NOTE[d], NOTE[d] * 1.003, .22, .07, "triangle"); air(2400, 1, .07, .03); }), bad: () => N.synth(({ tone }) => tone(196, 130, .25, .07, "triangle")), row: k => N.synth(({ tone }) => { for (let j = 0; j < 4 + k; j++) tone(NOTE[3 + j] || 880 + j * 60, NOTE[3 + j] || 880 + j * 60, .3, .05, "sine", j * .055); }), gust: () => N.synth(({ air }) => { air(500, .8, .7, .14); air(900, 1.2, .5, .08, .1); }), clear: () => N.synth(({ air, tone }) => { air(1500, .7, .3, .05); tone(880, 1320, .16, .03, "sine"); }) };
+function hold2(ms) { G.stop = performance.now() + ms; $("stage").style.opacity = .55; setTimeout(() => { if (G) G.stop = 0; $("stage").style.opacity = ""; }, ms); }
+function type(d, note = G && G.pen) {
+  const g = G; if (!g || g.done || g.stop || g.paused || performance.now() < g.t0) return; const i = g.at; g.tip = null; tip();
+  if (i < 0 || (g.v[i] && seen(i))) { if (i < 0 || fixed(i) || (g.v[i] === g.sol[i] && (g.check || g.fast)) || note) { g.dig = g.dig === d ? 0 : d; if (i >= 0) g.at = -1; return draw(); } }
+  if (note) { g.undo.push([i, g.v[i], g.nt.slice()]); g.nt[i] ^= 1 << d; draw(); return keep(); }
+  if (g.v[i] === d && seen(i)) return wipe();
+  const right = g.sol[i] === d, now = Date.now();
+  if (!right && g.fast) { g.miss++; g.hot = 0; heat(); snd.bad(); shake(i); if (g.mode === "rush") g.left -= 3; else { N.toast("Wrong number. Headwind for 2 seconds.", "#ff5d4a"); hold2(2000); } return draw(); }
+  if (!right && g.open) { g.miss++; snd.bad(); shake(i); if (g.mode === "daily") g.pen20 += 20; N.toast(g.mode === "daily" ? "Not a " + d + ". +20 seconds" : "The clouds don't move. It isn't a " + d + ".", "#ff5d4a"); keep(); return draw(); }
+  g.undo.push([i, g.v[i], g.nt.slice()]); g.v[i] = d; const Z = C9.SHAPE[g.n]; g.nt[i] = 0;
+  if (!right) { if (g.check) { g.miss++; snd.bad(); shake(i); if (g.mode === "daily") { g.pen20 += 20; N.toast("Not a " + d + ". +20 seconds", "#ff5d4a"); } } else snd.put(d); keep(); draw(); return full(); }
+  for (const j of Z.peers[i]) g.nt[j] &= ~(1 << d); snd.put(d); pop(i);
+  if (g.open) uncover(i); if (g.fast) { g.hot = now - g.hotAt < (g.n === 4 ? 2600 : 5200) ? g.hot + 1 : 1; g.hotAt = now; heat(); }
+  let lines = 0; for (const u of Z.of[i]) if (Z.units[u].every(j => g.v[j] === g.sol[j] && seen(j))) { lines++; Z.units[u].slice().sort((a, b) => dist(a, i) - dist(b, i)).forEach((j, k) => j !== i && pop(j, 40 + k * 28, 1.12)); }
+  if (lines) snd.row(lines); if (g.mode === "rush") rushGot(lines); if (g.kind && lines) { if (g.m) g.m.send(lines); else g.shift += 1300 * lines; N.toast(lines > 1 ? "Big gust sent!" : "Gust sent", "#ffcf3d"); }
+  climb(); keep(); draw(); if (g.m) g.m.post(); full();
+}
+const dist = (a, b) => Math.abs(a % G.n - b % G.n) + Math.abs(Math.floor(a / G.n) - Math.floor(b / G.n));
+const shake = i => { if (!CALM()) cells[i].animate([{ transform: "translateX(-5px)" }, { transform: "translateX(5px)" }, { transform: "translateX(-3px)" }, { transform: "none" }], { duration: 220 }); };
+function uncover(i) { const g = G; let n = 0; for (const j of C9.near(g.n, i)) if (!g.open[j]) { g.open[j] = 1; if (g.puz[j]) g.v[j] = g.puz[j]; n++; const s = cells[j].cloud; if (s) { cells[j].cloud = null; s.classList.add("off"); setTimeout(() => s.remove(), 260); } } if (n) snd.clear(); }
+function wipe() { const g = G; if (!g || g.done || g.fast) return; const i = g.at; if (i < 0 || fixed(i) || (g.open && g.v[i]) || !(g.v[i] || g.nt[i])) return; if (g.check && g.v[i] && g.v[i] === g.sol[i]) return; g.undo.push([i, g.v[i], g.nt.slice()]); g.v[i] = 0; g.nt[i] = 0; draw(); keep(); }
+function undo() { const g = G; if (!g || g.done || g.fast) return; const u = g.undo.pop(); if (!u) return; const [i, v, nt] = u; if (!(g.open && g.v[i])) g.v[i] = v; g.nt = nt; g.at = i; draw(); keep(); }
+function autoNotes() { const g = G; if (!g || g.done) return; g.undo.push([g.at < 0 ? 0 : g.at, g.at < 0 ? g.v[0] : g.v[g.at], g.nt.slice()]); const m = C9.marks(C9.SHAPE[g.n], g.v.map((v, i) => (seen(i) ? v : 0))); g.nt = g.v.map((v, i) => (v && seen(i) ? 0 : m[i])); draw(); keep(); }
+function help() { // a hint says where to look first; press again to have it written
+  const g = G; if (!g || g.done || g.fast) return; if (g.mode === "daily") return N.toast("No hints in the daily. You can do it.");
+  if (g.tip && g.tip.at >= 0) { const t = g.tip; g.at = t.at; g.tip = null; tip(); g.pen = 0; return type(t.d); }
+  const bad = g.v.findIndex((v, i) => v && !fixed(i) && wrongAt(i)); if (bad >= 0) { g.at = bad; draw(); return N.toast("This number is wrong. Fix it first.", "#ff5d4a"); }
+  const h = C9.hint(g.n, g.v.map((v, i) => (seen(i) ? v : 0))); if (!h) return; g.hints++; g.at = -1; g.tip = { at: h.at, d: h.d, why: (h.first || h).why, say: (h.first || h).say + (h.first ? ` Follow that and the green cell can only be ${h.d}.` : ""), name: h.name }; tip(); draw();
+}
+function tip() { const t = G && G.tip, b = $("tip"); b.hidden = !t; if (!t) return; const go = el("button", "go", `Write the ${t.d}`); go.onclick = help; b.replaceChildren(el("b", "", t.name), el("span", "", t.say), go); }
+function climb() { const g = G, s = progress(); A.want = g.night ? .1 + s * .9 : A.want; A.upTo = s * 1.7; if (g.mine) g.mine.ty = .78 - s * .58; }
+function progress() { const g = G; if (g.mode === "rush") return Math.min(1, g.score / 3000); let got = 0, all = 0; if (g.boards) { g.boards.forEach((b, k) => { const n = b.puz.filter(v => !v).length; all += n; if (k < g.bi) got += n; }); } else all = g.puz.filter((v, i) => !v).length; got += g.puz.reduce((s, v, i) => s + (!v && g.v[i] === g.sol[i] ? 1 : 0), 0); return got / all; }
+$("t-note").onclick = () => { if (G) { G.pen = !G.pen; draw(); } }; $("t-undo").onclick = undo; $("t-wipe").onclick = wipe; $("t-hint").onclick = help; $("t-auto").onclick = autoNotes;
+addEventListener("keydown", e => {
+  const g = G; if (!g || g.done || screen !== "game" || e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return; const k = e.key, d = /^(Digit|Numpad)([1-9])$/.exec(e.code);
+  if (d && +d[2] <= g.n) { e.preventDefault(); return type(+d[2], g.pen !== e.shiftKey); } const mv = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1], a: [-1, 0], d: [1, 0], w: [0, -1], s: [0, 1] }[k];
+  if (mv) { e.preventDefault(); const i = g.at < 0 ? 0 : g.at, x = (i % g.n + mv[0] + g.n) % g.n, y = (Math.floor(i / g.n) + mv[1] + g.n) % g.n; if (document.activeElement && document.activeElement.classList.contains("c")) document.activeElement.blur(); return pick(y * g.n + x); }
+  if (k === "Backspace" || k === "Delete" || k === "0") { e.preventDefault(); wipe(); } else if (k === "n" || k === "N") $("t-note").click(); else if (k === "z" || k === "Z") undo(); else if (k === "h" || k === "H") help(); else if ((k === "p" || k === "P" || k === "Escape") && !$("g-pause").hidden) $("g-pause").click();
+});
+
+// ===== starting and keeping games =====
+const runKey = g => `c9Run_${g.mode}${g.mode === "daily" ? "" : g.level}_${N.uid()}`;
+function keep() { const g = G; if (!g || g.done || g.fast) { if (g && g.m) store("c9Race", { id: g.m.id, bi: g.bi, v: g.v, miss: g.miss }); return; } store(runKey(g), { seed: g.seed, day: g.day, v: g.v, nt: g.nt, open: g.open, el: g.el, miss: g.miss, hints: g.hints, p: g.pen20, at: g.began }); }
+function begin(o, kites) {
+  N.xpMark(); G = { n: 9, v: o.puz.slice(), nt: Array(o.puz.length).fill(0), at: -1, dig: 0, pen: 0, undo: [], miss: 0, hints: 0, el: 0, pen20: 0, hot: 0, hotAt: 0, t0: 0, check: true, night: true, began: Date.now(), done: false, ...o }; const g = G;
+  if (g.open) g.v = g.v.map((v, i) => (g.open[i] ? v : 0));
+  show("game"); $("end").hidden = true; $("count").hidden = true; $("paused").hidden = true; $("stage").classList.remove("veil"); $("stage").style.opacity = ""; $("g-title").textContent = g.title; $("rush").hidden = g.mode !== "rush"; $("foes").hidden = !g.kind; for (const k of ["undo", "wipe", "hint"]) $("t-" + k).hidden = !!g.fast; $("t-hint").hidden = !!g.fast || g.mode === "daily"; $("g-pause").hidden = !!g.fast || g.mode === "daily"; heat(); tip();
+  g.mine = flyer(kiteOk(S().kite | 0), { tx: innerWidth < 1000 ? .9 : .09, bx: .02, s: innerWidth < 1000 ? 22 : 44, ty: .78 }); A.kites = [g.mine, ...(kites || [])]; A.want = .1; A.upTo = 0; A.land = 1; build(); climb();
+}
+const seedOf = t => { let h = 2166136261; for (const c of t) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 1; }, luck = () => Math.floor(Math.random() * 2147483647);
+const back = (g, r) => { if (!r) return; Object.assign(g, { v: r.v, nt: r.nt, open: r.open || null, el: r.el || 0, miss: r.miss | 0, hints: r.hints | 0, pen20: r.p | 0, began: r.at || Date.now() }); };
+let again = () => {};
+function startClassic(level) { again = () => startClassic(level); const old = load(`c9Run_classic${level}_${N.uid()}`, null), seed = old ? old.seed : luck(), p = C9.make(seed, level); N.status("s"); begin({ ...p, mode: "classic", level, seed, title: LEVELS[level], check: !!S().check }); back(G, old); build(); climb(); }
+function startFog(level) { again = () => startFog(level); const old = load(`c9Run_fog${level}_${N.uid()}`, null), seed = old ? old.seed : luck(), p = C9.fog(seed, level); N.status("s"); begin({ ...p, mode: "fog", level, seed, title: ["", "Light fog", "Thick fog"][level] }); back(G, old); build(); climb(); }
+const dailyKind = (d = new Date()) => [{ fog: 2, name: "foggy" }, { l: 1, name: "easy" }, { l: 2, name: "medium" }, { l: 2, name: "medium" }, { l: 3, name: "hard" }, { l: 3, name: "hard" }, { l: 4, name: "expert" }][d.getDay()];
+function startDaily() {
+  const day = N.today(), s = S(); if (s.days[day]) return N.toast(`You finished today's in ${R.clock(s.days[day])}. Try Classic or Fog.`, "#ffcf3d"); const q = dailyKind(), seed = seedOf("c9" + day), p = q.fog ? C9.fog(seed, q.fog) : C9.make(seed, q.l); let old = load("c9Run_daily_" + N.uid(), null); if (old && old.day !== day) old = null;
+  again = null; N.status("d", { n: R.dayNo() }); begin({ ...p, mode: "daily", level: 0, seed, day, title: `Daily #${R.dayNo()}, ${q.name}` }); back(G, old); NOVA_SHARE.hold(true); build(); climb(); keep();
+}
+function full() {
+  const g = G, bad = g.v.filter((v, i) => v !== g.sol[i]).length; if (g.v.some((v, i) => !v || !seen(i))) return; if (bad) return void (g.check || N.toast(`Something's off: ${bad} ${bad === 1 ? "number is" : "numbers are"} wrong.`, "#ff5d4a"));
+  if (g.boards && g.bi < g.boards.length - 1) return next(); if (g.mode === "rush") return next(); if (g.kind) return raceDone(); finish();
+}
+const GAIN = { classic: [0, 40, 70, 130, 220], fog: [0, 90, 170], daily: [160] }, PAY = { classic: [0, 15, 25, 40, 60], fog: [0, 30, 50] };
+function lift(m) { // your kite climbs; returns what to say about it
+  const s = S(), was = s.alt; s.alt = Math.round(was + m); R.save(); if (N.online()) N.db.ref("c9/b/alt/" + N.uid()).set({ n: clip(N.name()), s: s.alt, i: N.myIcon() ?? -1, t: N.TS() }).catch(e => console.error(e));
+  const got = KITES.filter(k => k[2] > was && k[2] <= s.alt); return { was, now: s.alt, text: got.length ? `New kite: ${got.map(k => k[0]).join(", ")}! It's in the Locker.` : "" };
+}
+function finish() {
+  const g = G, s = S(); g.done = true; NOVA_SHARE.hold(false); store(runKey(g), null); localStorage.removeItem(runKey(g)); const ms = Math.round((g.mode === "daily" ? Date.now() - g.began : g.el) + g.pen20 * 1000), slow = Math.max(.4, 1 - g.hints * .1); let head = g.mode === "daily" ? "Daily done" : "Solved", line = "";
+  if (g.mode === "daily") { s.days[g.day] = ms; for (const k of Object.keys(s.days).sort().slice(0, -400)) delete s.days[k]; if (N.online()) N.db.ref(`c9/d/${g.day}/${N.uid()}`).set({ ms: Math.max(20000, Math.min(864e5, ms)), n: clip(N.name()), ic: N.myIcon() ?? -1, t: N.TS() }).then(() => lbDraw("day")).catch(e => { console.error(e); N.toast("Couldn't save your time.", "#ff5d4a"); }); N.xp(80, "Daily sudoku"); }
+  else { const k = g.mode[0] + g.level, best = s.best[k]; if (!g.hints && (!best || ms < best)) { s.best[k] = ms; if (best) line = "New best time!"; } else if (best) line = "Best " + R.clock(best); s.n[k] = (s.n[k] | 0) + 1; R.xp(PAY[g.mode][g.level] * slow, "Sudoku solved"); }
+  const up = lift(GAIN[g.mode][g.level] * slow); wave(); N.beep("win"); setTimeout(() => N.celebrate(g.miss || g.hints ? "SOLVED!" : "FLAWLESS!", "#ffcf3d"), 500);
+  card(g, head, `${R.clock(ms)}${g.miss ? `, ${g.miss} wrong` : ", no mistakes"}${g.hints ? `, ${g.hints} ${g.hints === 1 ? "hint" : "hints"}` : ""}`, line, up, g.mode === "daily" ? "" : "Another one", 2500);
+}
+function wave() { A.want = 1; A.upTo = 1.9; if (G.mine) { G.mine.tx = .5; G.mine.ty = .2; G.mine.s *= 1.25; } if (!CALM()) cells.forEach((c, i) => pop(i, (i % G.n + Math.floor(i / G.n)) * 45, 1.16)); }
+function card(g, head, sub, line, up, more, wait) {
+  setTimeout(() => { if (G !== g) return; $("end-h").textContent = head; $("end-s").textContent = sub; N.ratingLine($("end-r"), line); const a = $("end-a"); a.replaceChildren(); if (up) { const n = el("b"); a.append("Your kite is at ", n, " m. ", up.text); N.roll(n, up.was, up.now, fmt); } $("end-xp").replaceChildren(N.xpBar()); $("end-again").textContent = more; $("end-again").hidden = !more; $("end").hidden = false; $("end").firstElementChild.focus(); }, CALM() ? 400 : wait);
+}
+$("end-again").onclick = () => { const g = G; $("end").hidden = true; G = null; if (g && g.m && g.m.kind === "friends") { R.m = null; if (R.party.room) { show("room"); return R.party.draw($("room")); } return show("home"); } again(); };
+$("end-home").onclick = () => { $("end").hidden = true; G = null; R.stop(); R.party.leave(); show("home"); lbDraw(); };
+$("g-quit").onclick = () => { const g = G; if (!g) return; if (g.done) return $("end").hidden ? null : $("end-home").click(); if (g.m) { if (confirm(g.m.kind === "ranked" ? "Give up this race? It counts as a loss." : "Leave this race?")) { g.m.quit(); if (g.m.kind === "friends") { R.party.leave(); G = null; show("home"); } } return; } if (g.mode === "rush" && g.score) return rushOver(); keep(); NOVA_SHARE.hold(false); G = null; show("home"); };
+$("g-pause").onclick = () => { const g = G; if (!g || g.done) return; g.paused = !g.paused; $("paused").hidden = !g.paused; $("stage").classList.toggle("veil", g.paused); if (g.paused) $("g-go").focus(); }; $("g-go").onclick = () => $("g-pause").click();
+document.addEventListener("visibilitychange", () => { if (document.hidden && G && !G.done && !$("g-pause").hidden && !G.paused) $("g-pause").click(); });
+let was = 0; function tick() { // runs with the sky, for the clocks
+  const now = performance.now(), dt = Math.min(1000, now - was); was = now; const g = G; if (!g || g.done || screen !== "game") return;
+  if (g.kind) { const w = g.t0 - now; $("count").hidden = w <= 0; $("stage").classList.toggle("veil", w > 0); if (w > 0) $("count").textContent = Math.min(3, Math.ceil(w / 1000)); $("g-time").textContent = R.clock(Math.max(0, -w)); if (g.bot && w <= 0) botGo(-w); return; }
+  if (g.paused) return; if (g.mode === "rush") return rushTick(dt); g.el += dt; $("g-time").textContent = R.clock(g.mode === "daily" ? Date.now() - g.began + g.pen20 * 1000 : g.el); if (Math.floor(g.el / 5000) !== g.kept) { g.kept = Math.floor(g.el / 5000); if (g.mode !== "daily") keep(); }
+}
+function heat() { const g = G, h = $("hot"); h.hidden = !(g && g.hot > 2); if (!h.hidden) { h.textContent = `${g.hot} in a row`; if (!CALM()) h.animate([{ transform: "scale(1.2) rotate(-3deg)" }, { transform: "none" }], { duration: 200, easing: "cubic-bezier(.23,1,.32,1)" }); } }
+
+// ===== Tailwind: small boards against the clock =====
+const rushBoard = (seed, k) => (k < 3 ? C9.make(seed + k * 31, 1, 4) : C9.make(seed + k * 31, Math.min(4, 1 + Math.floor((k - 3) / 2)), 6));
+function startRush() { again = startRush; const seed = luck(); N.status("s"); begin({ ...rushBoard(seed, 0), mode: "rush", fast: true, level: 0, seed, title: "Tailwind", k: 0, score: 0, left: 45, night: false }); }
+function rushGot(lines) { const g = G, mult = 1 + Math.min(4, Math.floor(g.hot / 4)); g.score += 10 * mult + lines * 15; g.left = Math.min(60, g.left + (g.n === 4 ? 1.6 : Math.max(1.2, 3 - g.k * .13)) + lines * .4); A.want = Math.min(1, .1 + g.k / 16); }
+function rushTick(dt) { const g = G; g.left -= dt / 1000; $("rush").firstElementChild.style.transform = `scaleX(${Math.max(0, g.left / 60)})`; $("g-title").textContent = `Tailwind: ${fmt(g.score)}`; $("g-time").textContent = Math.max(0, Math.ceil(g.left)) + " s"; if (g.left <= 0) rushOver(); }
+function next() { // the next small board of a race or of Tailwind
+  const g = G; g.stop = 1; cells.forEach((c, i) => pop(i, i * 6, 1.12)); snd.row(3); if (g.mode === "rush") { g.score += 60 + g.k * 10; g.left = Math.min(60, g.left + 3); }
+  setTimeout(() => { if (G !== g || g.done) return; g.stop = 0; const b = g.boards ? g.boards[++g.bi] : rushBoard(g.seed, ++g.k); if (g.boards) g.title = $("g-title").textContent = `Board ${g.bi + 1} of ${g.boards.length}`; Object.assign(g, { n: b.n, puz: b.puz, sol: b.sol, v: b.puz.slice(), nt: Array(b.puz.length).fill(0), at: -1, undo: [], dig: 0 }); build(); keep(); if (!CALM()) $("board").animate([{ opacity: 0, transform: "translateY(14px)" }, { opacity: 1, transform: "none" }], { duration: 220, easing: "cubic-bezier(.23,1,.32,1)" }); }, CALM() ? 100 : 320);
+}
+function rushOver() {
+  const g = G, s = S(), best = s.rush | 0; g.done = true; const top = g.score > best; if (top) { s.rush = g.score; if (N.online()) N.db.ref("c9/b/rush/" + N.uid()).set({ n: clip(N.name()), s: g.score, i: N.myIcon() ?? -1, t: N.TS() }).catch(e => console.error(e)); }
+  R.xp(Math.min(45, g.score / 45), "Tailwind"); const up = lift(Math.min(250, g.score / 14)); N.beep(top && best ? "win" : "score"); if (top && best) N.celebrate("NEW BEST!", "#ffcf3d"); card(g, fmt(g.score) + " points", `${g.k} boards cleared`, top && best ? "That's your best yet." : best ? `Your best is ${fmt(Math.max(best, g.score))}` : "", up, "Again", top && best ? 1700 : 500);
+}
+
+// ===== races =====
+function raceState() { const g = G; if (!g || !g.boards) return { g: "0", p: 0 }; return { g: g.bi + g.v.map((v, i) => (v ? 1 : 0)).join(""), p: progress() * 100 }; }
+function foeBox(f) { const b = el("div", "foe"), m = el("div", "mini"), n = el("b", "", f.name), bar = el("div", "nv-bar"), i = el("i"); b.style.setProperty("--col", f.col); for (let k = 0; k < 36; k++) m.append(el("i")); bar.append(i); b.append(m, n, bar); f.el = b; f.bar = i; f.mini = m; i.style.transform = "scaleX(0)"; return b; }
+function raceGo(o, foes) {
+  const boards = C9.race(o.seed); begin({ ...boards[0], boards, bi: 0, mode: "race", fast: true, level: 0, title: `Board 1 of ${boards.length}`, ...o }, foes.map((f, k) => (f.fly = flyer(f.k, { tx: innerWidth < 1000 ? .1 + k * .2 : .91 - k * .05, bx: .98, s: innerWidth < 1000 ? 20 : 42 - foes.length * 4, ty: .78, name: innerWidth < 1000 ? "" : f.name }))));
+  G.foes = foes; $("foes").classList.toggle("many", foes.length > 1); $("foes").replaceChildren(...foes.map(foeBox)); NOVA_SHARE.hold(true);
+}
+function foeAt(f, p, g) { f.p = p; f.bar.style.transform = `scaleX(${p / 100})`; if (f.fly) f.fly.ty = .78 - p / 100 * .58; const s = String(g || ""); [...f.mini.children].forEach((e, i) => e.classList.toggle("y", s[i + 1] === "1")); }
+function startBot(lv) { again = () => startBot(lv); const seed = luck(); N.status("b", { b: lv }); raceGo({ kind: "bot", bot: lv, seed, t0: performance.now() + 3200 }, [{ name: LV[lv] + " bot", k: lv + 1, col: COLS[lv - 1], i: 1 }]); const g = G; g.plan = C9.bot(seed, lv, C9.raceTotal(g.boards)); g.order = g.boards.map(b => b.puz.map((v, i) => (v ? -1 : i)).filter(i => i >= 0).sort((a, b) => rnd(a, seed % 97) - rnd(b, seed % 97))); g.bn = 0; g.shift = 0; }
+function botGo(t) { const g = G, all = g.plan.length; let moved = false; while (g.bn < all && t - g.shift > g.plan[g.bn]) { g.bn++; moved = true; if (g.bn % 6 === 0) gust(1, 1); } if (!moved) return; let k = g.bn, bi = 0; while (bi < g.boards.length - 1 && k >= g.order[bi].length) { k -= g.order[bi].length; bi++; } const s = g.boards[bi].puz.map(v => (v ? 1 : 0)); for (let i = 0; i < k; i++) s[g.order[bi][i]] = 1; foeAt(g.foes[0], g.bn / all * 100, bi + s.join("")); if (g.bn >= all) raceEnd(false, ""); }
+function raceDone() { const g = G; if (g.m) { g.stop = 1; g.m.won(); return; } raceEnd(true, ""); }
+function raceEnd(won, line, sub) {
+  const g = G; if (!g || g.done) return; g.done = true; NOVA_SHARE.hold(false); const s = S(), t = R.clock(Math.max(0, performance.now() - g.t0)); if (g.kind === "bot") { if (won) s.bw++; R.xp(won ? [0, 15, 30, 50][g.bot] : 10, won ? "Bot beaten" : "Good race"); } if (g.kind === "friends") { if (won) s.fw++; R.xp(won ? 40 : 20, "Race with friends"); }
+  const up = lift(won ? 100 : 30); if (won) { wave(); N.beep("win"); N.celebrate("YOU WIN!", "#ffcf3d"); } else N.beep("lose"); card(g, won ? "You win" : "You lost", sub || (won ? `Both boards in ${t}` : `You had ${Math.round(progress() * 100)}% done`), line, up, g.kind === "ranked" ? "Find another" : g.kind === "friends" ? "Back to the room" : "Race again", won ? 1900 : 700);
+}
+function raceBegin(m) {
+  const old = load("c9Race", null); again = m.kind === "ranked" ? () => { R.m = null; R.party.find(); } : null; N.status("m", { w: m.others[0] ? m.others[0].name : "" });
+  raceGo({ kind: m.kind, m, seed: m.seed, t0: performance.now() + m.t0 - N.now() }, m.others.map(s => ({ name: s.name, k: s.k, col: COLS[s.i], i: s.i })));
+  if (old && old.id === m.id) { const g = G, b = g.boards[old.bi] || g.boards[0]; g.bi = old.bi | 0; Object.assign(g, { puz: b.puz, sol: b.sol, v: b.puz.map((v, i) => v || (old.v[i] === b.sol[i] ? old.v[i] : 0)), miss: old.miss | 0 }); $("g-title").textContent = `Board ${g.bi + 1} of ${g.boards.length}`; build(); climb(); if (progress() >= 1) raceDone(); else full(); }
+}
+function raceFoe(i, v) { const f = G && G.foes && G.foes.find(q => q.i === i); if (f) foeAt(f, Math.max(0, Math.min(100, Number(v.p) || 0)), v.g); }
+function raceOver(m, w, why, line) { const won = w === m.i, who = m.seats[w]; raceEnd(won, line, why === "resign" ? (won ? "They gave up." : "You gave up.") : why === "left" ? (won ? "They left the race." : "You lost the connection.") : why === "noshow" ? "They never showed up." : won ? "" : `${who ? who.name : "Someone"} finished first. You had ${Math.round(progress() * 100)}% done.`); }
+function gust(n, from, t) { // someone finished a line: clouds roll over your board for a few seconds
+  const g = G; if (!g || g.done || !g.boards || (t && N.now() - t > 6000)) return; const free = cells.filter(c => !c.cloud).sort(() => Math.random() - .5).slice(0, Math.max(1, Math.min(3, n)) * 5); snd.gust();
+  free.forEach((c, k) => setTimeout(() => { if (!c.isConnected || c.cloud) return; const s = puffy(); s.classList.add("off"); c.append((c.cloud = s)); requestAnimationFrame(() => requestAnimationFrame(() => s.classList.remove("off"))); setTimeout(() => { s.classList.add("off"); if (c.cloud === s) c.cloud = null; setTimeout(() => s.remove(), 260); }, 5000); }, k * 45));
+}
+$("s-race").querySelectorAll("[data-b]").forEach(b => { b.onclick = () => startBot(+b.dataset.b); }); $("r-ranked").onclick = () => { $("o-err").textContent = ""; R.party.find(); }; $("wait-cancel").onclick = () => R.party.cancel();
+$("o-make").onclick = () => { $("o-err").textContent = ""; R.party.make(true); }; $("o-join").onclick = () => { $("o-err").textContent = ""; R.party.join($("o-code").value); }; $("o-code").onkeydown = e => { if (e.key === "Enter") $("o-join").click(); };
+
+// ===== start =====
+show("home"); requestAnimationFrame(loop); if (document.fonts) document.fonts.ready.then(icons); addEventListener("resize", () => { if (screen === "home") { homeDraw(); icons(); } });
+N.onUser(async () => { await R.open(); if (screen === "home") homeDraw(); lbDraw(); if (!N.online()) return; if (await R.resume()) return; R.link(); });
+})();
+</script>
+</body>
+</html>

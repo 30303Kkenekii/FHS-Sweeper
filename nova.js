@@ -259,7 +259,7 @@ window.novaKit = function (gameTitle) {
       } catch (e) { console.error(e); }
     });
   }
-  const GAME = { "Boxed In": "bx", Skyhook: "sk", Gridpaint: "gp", Quicksand: "qs", Depth: "fa" }[gameTitle] || "gp";
+  const GAME = { "Boxed In": "bx", Skyhook: "sk", Gridpaint: "gp", Quicksand: "qs", Depth: "fa", "Cloud Nine": "c9", Snug: "sn", "Bad Neighbors": "bn" }[gameTitle] || "gp";
   function status(st, extra = {}) { // st: a short code the Nova page turns into words (see crewWhat in index.html)
     const next = { st, ...extra };
     if (JSON.stringify(next) === JSON.stringify(doing)) return;

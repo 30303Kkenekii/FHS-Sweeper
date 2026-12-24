@@ -140,7 +140,14 @@ window.NOVA_SHARE = { party,
   // Quicksand sand: [name, six colors (a game uses the first 3 to 6), grains cleared needed]. Neighbors in a set must stay easy to tell apart
   SANDS: [["Canyon", ["#d9472b", "#1f9e97", "#f2b32c", "#4a58c4", "#e86fa0", "#6fa534"], 0], ["Clear sight", ["#d55e00", "#56b4e9", "#f0e442", "#0b4f8a", "#cc79a7", "#00a676"], 0], ["Candy", ["#ff5d8f", "#4fd3d9", "#ffe066", "#8b4fe0", "#ff9f45", "#57cc7a"], 20000],
     ["Reef", ["#ff6b5e", "#16c5c0", "#fff0b8", "#2a5fd0", "#f59e2b", "#8a4fd6"], 60000], ["Harvest", ["#b5391f", "#e9a23b", "#5b7f2b", "#f3e2bd", "#7a3f68", "#2f7f86"], 150000], ["Neon", ["#ff2e63", "#08e0b8", "#f9f871", "#7a3cff", "#ff8c1a", "#2fa8ff"], 350000],
-    ["Jewel", ["#c1123c", "#0d8f6b", "#f6c445", "#2742b8", "#8d3bb5", "#e7e9f5"], 700000], ["Moonrock", ["#e8e4da", "#e0653a", "#4d7ea8", "#f4c95d", "#9a5fb0", "#5fa777"], 1500000], ["Tide pool", ["#0077b6", "#ffd166", "#ef476f", "#06d6a0", "#6a4c93", "#f78c3b"], 2500000], ["Festival", ["#e63946", "#ffb703", "#219ebc", "#8ac926", "#ff70a6", "#5a189a"], 4000000]]
+    ["Jewel", ["#c1123c", "#0d8f6b", "#f6c445", "#2742b8", "#8d3bb5", "#e7e9f5"], 700000], ["Moonrock", ["#e8e4da", "#e0653a", "#4d7ea8", "#f4c95d", "#9a5fb0", "#5fa777"], 1500000], ["Tide pool", ["#0077b6", "#ffd166", "#ef476f", "#06d6a0", "#6a4c93", "#f78c3b"], 2500000], ["Festival", ["#e63946", "#ffb703", "#219ebc", "#8ac926", "#ff70a6", "#5a189a"], 4000000]],
+  // Cloud Nine kites: [name, three colors, meters climbed needed]. The order is also the shape (kite() in kites.js)
+  // what houses in Bad Neighbors walk on: name, wins needed (all runs together). Only add at the end
+  LEGS: [["Chicken", 0], ["Boots", 0], ["Frog", 5], ["Flamingo", 15], ["Skates", 30], ["Spider", 50], ["Robot", 80], ["Octopus", 120]],
+  // table mats in Snug: name, [cloth, dots, thread], pieces placed to get it, pattern. Only add at the end
+  MATS: [["Bottle green", ["#1f5b4c", "#2a6f5d", "#f3b33d"], 0, 0], ["Plum", ["#54234a", "#66305a", "#f49ab0"], 150, 0], ["Diner check", ["#b93a2b", "#cf5a45", "#fff1d2"], 500, 1], ["Sea stripe", ["#1f6f86", "#2f8aa0", "#fff1d2"], 1000, 2], ["Marigold", ["#d98a1c", "#eaa53c", "#4a1836"], 1800, 3], ["Midnight dots", ["#1d2350", "#39408a", "#ffd25e"], 3000, 4], ["Rug", ["#7a2f3d", "#d9893b", "#f7e3b8"], 5000, 5]],
+  KITES: [["Diamond", ["#ff5d4a", "#ffcf3d", "#ffffff"], 0], ["Delta", ["#2f7de0", "#bfe7ff", "#ffcf3d"], 0], ["Goldfish", ["#ff8a2b", "#ffd166", "#fff4d6"], 300], ["Box", ["#12a08a", "#f6e7b4", "#ff5d4a"], 800], ["Swallow", ["#253a8e", "#f4efe2", "#ff5d4a"], 1600],
+    ["Manta", ["#6a4bd0", "#c9b8ff", "#ff9ec4"], 3000], ["Lantern", ["#d92f4b", "#ffb52e", "#ffe9a8"], 5000], ["Dragon", ["#1f9d55", "#ffd23f", "#ff5d4a"], 8000], ["Paper plane", ["#ffffff", "#c9d8f2", "#ff5d4a"], 13000], ["Star", ["#ffc21f", "#fff3b8", "#ff7a59"], 21000], ["Moon", ["#f3eedd", "#cfc6ea", "#7f8cf5"], 35000]]
 };
 })();
 
@@ -157,8 +164,8 @@ window.NOVA_SHARE = { party,
 (() => {
   const LIVE = 40000, SHOW = 14000, EVERY = 30000, AGAIN = 300000, LATER = 1800000; // ms: how old an entry can be, how long a card stays, the pause between two cards, and before the same person shows up again (after "Not now")
   const get = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }, put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
-  const WAITS = [["bx", "Boxed In", "boxedin.html"], ["sk", "Skyhook", "skyhook.html"], ["qs", "Quicksand", "quicksand.html"]];
-  const ROOMS = [["sk", "is looking for players for Skyhook 2v2", "skyhook.html"], ["qs", "wants to play Quicksand", "quicksand.html"], ["fa", "is looking for divers in Depth", "depth.html"]];
+  const WAITS = [["bx", "Boxed In", "boxedin.html"], ["sk", "Skyhook", "skyhook.html"], ["qs", "Quicksand", "quicksand.html"], ["c9", "Cloud Nine", "cloudnine.html"], ["sn", "Snug", "snug.html"]];
+  const ROOMS = [["sk", "is looking for players for Skyhook 2v2", "skyhook.html"], ["qs", "wants to play Quicksand", "quicksand.html"], ["fa", "is looking for divers in Depth", "depth.html"], ["c9", "wants to race at sudoku", "cloudnine.html"], ["sn", "has a jigsaw room open", "snug.html"], ["bn", "is looking for bad neighbors", "neighbors.html"]];
   const css = `.qn{position:fixed;z-index:9990;right:12px;top:64px;width:min(320px,calc(100vw - 24px));box-sizing:border-box;padding:12px 14px 13px;border:2px solid #e8b84a;border-radius:2px;background:#12162a;color:#f3f1ea;font:500 15px/1.35 system-ui,sans-serif;box-shadow:0 8px 26px #0008;transition:transform 220ms cubic-bezier(.23,1,.32,1),opacity 220ms cubic-bezier(.23,1,.32,1)}
 .qn.off{transform:translateX(24px);opacity:0;pointer-events:none}.qn b{overflow-wrap:anywhere}.qn div{display:flex;gap:8px;margin-top:10px}
 .qn button{flex:1;margin:0;min-height:36px;padding:6px 10px;border:1px solid #59608a;border-radius:2px;background:#232a4a;color:#f3f1ea;font:700 14px system-ui,sans-serif;box-shadow:none;cursor:pointer}.qn .y{border-color:#e8b84a;background:#e8b84a;color:#1a1405}
