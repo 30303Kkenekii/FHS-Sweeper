@@ -48,11 +48,13 @@ const SCENES = 5; // 0 rooftop, 1 beach, 2 gym, 3 snow, 4 moon base (sc above: a
 // The whole game state is one array of numbers, so saving and rewinding it is a plain copy.
 const F = 0, PH = 1, T = 2, S0 = 3, S1 = 4, CARD = 5, RNG = 6, PLAY = 7, LAST = 8, WINNER = 9, PTS = 10, HOW = 11, // PH: 0 tip-off, 1 play, 2 point scored, 3 over
   BX = 12, BY = 13, BVX = 14, BVY = 15, HOLD = 16, HELD = 17, THR = 18, THRT = 19, THRX = 20, WIND = 21,
-  N_HOP = 22, N_BNC = 23, N_CATCH = 24, N_THROW = 25, N_RIM = 26, N_STEAL = 27, LOOSE = 28, CARD2 = 29, SCENE = 30, CLEAN = 31, C = 32, CN = 5, P = C + 4 * CN, PN = 15; // CLEAN: the shot hasn't touched the rim
+  N_HOP = 22, N_BNC = 23, N_CATCH = 24, N_THROW = 25, N_RIM = 26, N_STEAL = 27, LOOSE = 28, CARD2 = 29, SCENE = 30, CLEAN = 31, N_FAKE = 32, FADE = 33, C = 34, CN = 5, P = C + 4 * CN, PN = 18; // CLEAN: the shot hasn't touched the rim, FADE: it was thrown off a step-back
 // per controller (4): button, frames held, bot wait, bot noise, bot hold time
 const cB = 0, cT = 1, cW = 2, cN = 3, cH = 4;
-// per player (4): foot x y, speed, lean, lean speed, rock, arm 0..1, facing -1..1, on the ground, wants to hop, armed to throw, squash, air time, used the second hop
-const X = 0, Y = 1, VX = 2, VY = 3, A = 4, AV = 5, RK = 6, AR = 7, D = 8, G = 9, J = 10, TH = 11, SQ = 12, AIR = 13, DJ = 14;
+// per player (4): foot x y, speed, lean, lean speed, rock, arm 0..1, facing -1..1, on the ground, wants to hop, armed to throw, squash, air time, used the second hop,
+// winding up to jump with the ball, step-back time left, pump fake time left
+const X = 0, Y = 1, VX = 2, VY = 3, A = 4, AV = 5, RK = 6, AR = 7, D = 8, G = 9, J = 10, TH = 11, SQ = 12, AIR = 13, DJ = 14, GA = 15, BK = 16, FK = 17;
+const WINDUP = 6, TAP = 9, BACK = 50, FAKE = 20, SAFE = 34; // frames: crouch before a jump with the ball, a press shorter than this is a pump fake, how long after landing the next jump is a step-back, how long a fake lasts, how long a new owner can't be robbed
 const SIZE = P + 4 * PN;
 
 function rnd(s) { // mulberry32, kept in the state
@@ -83,7 +85,7 @@ function tipoff(s, setup, first) {
   }
   s[CARD] = a; s[CARD2] = b === a ? 0 : b; s[PH] = 0; s[T] = 80;
   const own = card(s).sc; let sc = Math.floor(rnd(s) * SCENES); if (sc === s[SCENE]) sc = (sc + 1) % SCENES;
-  s[SCENE] = own === undefined ? sc : own; s[CLEAN] = 0;
+  s[SCENE] = own === undefined ? sc : own; s[CLEAN] = 0; s[FADE] = 0;
   s[WIND] = card(s).wind ? (rnd(s) < .5 ? -1 : 1) * card(s).wind : 0;
   s[BX] = W / 2; s[BY] = 150; s[BVX] = (rnd(s) - .5) * 1.6; s[BVY] = -5; s[HOLD] = -1; s[HELD] = 0; s[THR] = -1; s[THRT] = 0; s[LOOSE] = 0;
   const spots = [330, 170, W - 330, W - 170], flip = rnd(s) < .5 ? 1 : 0, r0 = rnd(s) * TAU, r1 = rnd(s) * TAU;
@@ -91,7 +93,7 @@ function tipoff(s, setup, first) {
     const p = P + i * PN, t = team(i);
     s[p + X] = spots[i ^ flip]; s[p + Y] = FLOOR; s[p + VX] = s[p + VY] = s[p + A] = s[p + AV] = 0;
     s[p + RK] = (i & 1 ? r1 : r0) * (t ? -1 : 1) + (t ? TAU / 2 : 0); // both sides start as mirror images: a fair tip-off
-    s[p + AR] = 0; s[p + D] = t ? -1 : 1; s[p + G] = 1; s[p + J] = 0; s[p + TH] = 0; s[p + SQ] = 0; s[p + AIR] = 0; s[p + DJ] = 0;
+    s[p + AR] = 0; s[p + D] = t ? -1 : 1; s[p + G] = 1; s[p + J] = 0; s[p + TH] = 0; s[p + SQ] = 0; s[p + AIR] = 0; s[p + DJ] = 0; s[p + GA] = s[p + BK] = s[p + FK] = 0;
   }
 }
 function create(seed, setup) {
@@ -131,7 +133,7 @@ function letGo(s, i) {
   s[BVX] = v[0]; s[BVY] = v[1]; s[HOLD] = -1; s[HELD] = 0; s[THR] = i; s[THRT] = 22; s[THRX] = s[P + i * PN + X]; s[LOOSE] = 0; s[CLEAN] = 1;
   s[P + i * PN + TH] = 0; s[N_THROW]++;
 }
-function grab(s, i) { s[HOLD] = i; s[HELD] = 0; s[CLEAN] = 0; s[P + i * PN + TH] = 0; s[THR] = -1; s[N_CATCH]++; }
+function grab(s, i) { s[HOLD] = i; s[HELD] = 0; s[CLEAN] = 0; s[FADE] = 0; s[P + i * PN + BK] = 0; s[P + i * PN + FK] = 0; s[P + i * PN + GA] = 0; s[P + i * PN + TH] = 0; s[THR] = -1; s[N_CATCH]++; }
 function point(s, t, pts, how) {
   if (card(s).x2) pts *= 2;
   s[S0 + t] += pts; s[LAST] = t; s[PTS] = pts; s[HOW] = how; s[PH] = 2; s[T] = 105;
@@ -139,7 +141,7 @@ function point(s, t, pts, how) {
 }
 
 // ===== the bot: it presses the same one button you do =====
-const BOT = [null, { re: 62, no: 190, ok: 45 }, { re: 30, no: 95, ok: 26 }, { re: 10, no: 30, ok: 14 }]; // 1 easy, 2 normal, 3 hard: reaction, aim error, how close is good enough
+const BOT = [null, { re: 62, no: 190, ok: 45, fk: .04, st: .02 }, { re: 30, no: 95, ok: 26, fk: .16, st: .05 }, { re: 10, no: 30, ok: 14, fk: .3, st: .12 }]; // 1 easy, 2 normal, 3 hard: reaction, aim error, how close is good enough, how often it pump fakes, how eagerly it goes for a steal
 function bot(s, k, ctl, lv) {
   const c = C + k * CN, L = BOT[lv], down = s[c + cB], h = s[HOLD];
   if (s[c + cW] > 0) s[c + cW]--;
@@ -148,14 +150,16 @@ function bot(s, k, ctl, lv) {
     if (!down) {
       if (s[c + cW] > 0 || !s[p + G]) return 0;
       const go = dist > 420 ? lean > .3 : dist > 230 ? lean > .1 : dist > 110 ? lean > -.12 && lean < .3 : lean < -.12;
-      if (!go) return 0;
-      s[c + cN] = (rnd(s) - .5) * 2 * L.no; s[c + cH] = 0;
+      if (!go && !(s[p + BK] > 0 && dist < 460)) return 0; // just landed with it: a step-back works from any lean
+      let guarded = 0; for (let i = 0; i < 4; i++) if (team(i) !== team(h)) { const d = (s[P + i * PN + X] - s[p + X]) * dir; if (d > -20 && d < 130) guarded = 1; }
+      s[c + cN] = (rnd(s) - .5) * 2 * L.no; s[c + cH] = guarded && s[p + BK] <= 0 && rnd(s) < L.fk ? 1 : 0; // 1: this press is only a fake
       return 1;
     }
     if (!s[p + TH]) return 0; // still holding from before the catch: let go so the next press counts
+    if (s[c + cH] === 1) { if (s[c + cT] < 4) return 1; s[c + cW] = 12; return 0; }
     if (dist > 640) return s[c + cT] > 13 ? 0 : 1; // too far to aim: throw it up the court
     const m = throwV(s, h, Q[h])[2] * dist * 1.4 + s[c + cN];
-    if (m < L.ok && m > -L.ok && s[c + cT] > 5) { s[c + cW] = L.re; return 0; }
+    if (m < L.ok && m > -L.ok && s[c + cT] > TAP) { s[c + cW] = L.re; return 0; }
     if (s[p + G] && s[c + cT] > 20) { s[c + cW] = L.re; return 0; }
     return 1;
   }
@@ -166,6 +170,11 @@ function bot(s, k, ctl, lv) {
   const tx = Math.max(40, Math.min(W - 40, s[BX] + s[BVX] * 14));
   for (let i = 0; i < 4; i++) if (ctl[i] === k && s[P + i * PN + G]) { const d = Math.abs(s[P + i * PN + X] - tx); if (d < bd) { bd = d; best = i; } }
   if (best < 0) return 0;
+  if (h >= 0 && bd < 105) { // they have it, close by: jump at a shot (or at a fake), or reach in
+    const o = P + h * PN;
+    if ((s[o + AR] > .3 && rnd(s) < .12) || (s[HELD] > SAFE && rnd(s) < L.st)) { s[c + cH] = 12; return 1; }
+    return 0;
+  }
   const a = s[P + best * PN + A], dx = tx - s[P + best * PN + X], toward = a * dx > 0;
   if ((bd > 60 && toward && Math.abs(a) > (bd > 200 ? .32 : .14)) || (bd <= 60 && s[BY] < 380 && Math.abs(a) < .25)) { s[c + cH] = 12 + Math.floor(rnd(s) * 14); return 1; }
   return 0;
@@ -180,11 +189,11 @@ function step(s, setup, inp) {
   for (let i = 0; i < 4; i++) parts(s, i, Q[i]);
   const live = s[PH] === 1;
   // buttons
-  const edge = [0, 0, 0, 0];
+  const edge = [0, 0, 0, 0], held = [0, 0, 0, 0]; // held: how long the button had been down
   for (let k = 0; k < setup.bots.length; k++) {
     const q = C + k * CN, was = s[q + cB], lv = setup.bots[k] || (setup.out && s[F] > setup.out[k] ? 2 : 0);
     const b = s[PH] === 0 ? 0 : lv ? (live ? bot(s, k, ctl, lv) : 0) : inp[k] ? 1 : 0;
-    s[q + cB] = b; s[q + cT] = b && was ? s[q + cT] + 1 : 0;
+    held[k] = s[q + cT]; s[q + cB] = b; s[q + cT] = b && was ? s[q + cT] + 1 : 0;
     edge[k] = b && !was ? 1 : !b && was ? -1 : 0;
   }
   if (s[PH] === 0) { if (--s[T] <= 0) s[PH] = 1; }
@@ -198,18 +207,27 @@ function step(s, setup, inp) {
   const HOP = 13.4 * (c.hop || 1), pg = .56 * (c.g || 1), Z = c.sz || 1;
   for (let i = 0; i < 4; i++) {
     const p = P + i * PN, k = ctl[i], b = s[C + k * CN + cB], e = edge[k];
-    if (e > 0) { s[p + J] = 9; if (s[HOLD] === i) s[p + TH] = 1; } else if (s[p + J] > 0) s[p + J]--;
-    s[p + AR] = b ? Math.min(1, s[p + AR] + 1 / 24) : Math.max(0, s[p + AR] - 1 / 11);
-    const face = s[HOLD] === i ? (team(i) ? -1 : 1) : s[BX] > s[p + X] ? 1 : -1;
+    const mine = s[HOLD] === i, dir = team(i) ? -1 : 1;
+    if (e > 0) { if (mine) s[p + TH] = 1; if (mine && s[p + G]) s[p + GA] = WINDUP; else s[p + J] = 9; } else if (s[p + J] > 0) s[p + J]--;
+    if (s[p + GA] > 0) { // with the ball you crouch for a moment first: let go in time and it was only a fake
+      if (!mine) { s[p + GA] = 0; s[p + J] = 9; } else if (!b) s[p + GA] = 0;
+      else { if (s[p + SQ] < .5) s[p + SQ] = .5; if (--s[p + GA] === 0) s[p + J] = 9; }
+    }
+    if (s[p + FK] > 0) s[p + FK]--;
+    if (s[p + BK] > 0) s[p + BK]--;
+    if (s[p + FK] > FAKE * .55) s[p + AR] = Math.min(.8, s[p + AR] + 1 / 10); // the fake: arm up, and down again
+    else s[p + AR] = b && !(mine && s[p + G] && !s[p + TH]) ? Math.min(1, s[p + AR] + 1 / 24) : Math.max(0, s[p + AR] - 1 / 11);
+    const face = mine ? dir : s[BX] > s[p + X] ? 1 : -1;
     s[p + D] += (face - s[p + D]) * .18;
     s[p + SQ] *= .84;
-    s[p + RK] += .078 * (c.rk || 1);
+    if (!(s[p + GA] > 0)) s[p + RK] += .078 * (c.rk || 1); // you hop the way you leaned when you pressed
     if (s[p + G]) {
       s[p + A] += (.6 * sn(s[p + RK]) - s[p + A]) * .24;
       s[p + VX] *= c.ice ? .985 : .72;
       if (s[p + J] > 0 && live) { // hop the way you're leaning
-        s[p + VX] = sn(s[p + A]) * HOP * 1.04 + (c.ice ? s[p + VX] * .5 : 0); s[p + VY] = -cs(s[p + A]) * HOP;
-        s[p + G] = 0; s[p + J] = 0; s[p + AIR] = 0; s[p + AV] = s[p + A] * .009; s[p + DJ] = 0; s[N_HOP]++;
+        const back = mine && s[p + BK] > 0; // just came down with the ball: this jump goes away from the hoop, still facing it
+        s[p + VX] = back ? -dir * HOP * .36 : sn(s[p + A]) * HOP * 1.04 + (c.ice ? s[p + VX] * .5 : 0); s[p + VY] = back ? -HOP * .97 : -cs(s[p + A]) * HOP;
+        s[p + G] = 0; s[p + J] = 0; s[p + AIR] = 0; s[p + AV] = back ? (-dir * .3 - s[p + A]) * .022 : s[p + A] * .009; if (mine) s[FADE] = back ? 1 : 0; s[p + BK] = 0; s[p + DJ] = 0; s[N_HOP]++;
       }
     } else {
       s[p + AIR]++;
@@ -219,7 +237,7 @@ function step(s, setup, inp) {
     }
     s[p + X] += s[p + VX]; s[p + Y] += s[p + VY];
     if (s[p + Y] >= FLOOR && !s[p + G]) { s[p + Y] = FLOOR; s[p + SQ] = Math.min(1, s[p + VY] / 13);
-      if (c.tr && s[p + VY] > 5) { s[p + VY] *= -.66; s[p + AIR] = 0; s[p + DJ] = 0; } else { s[p + VY] = 0; s[p + G] = 1; } }
+      if (c.tr && s[p + VY] > 5) { s[p + VY] *= -.66; s[p + AIR] = 0; s[p + DJ] = 0; } else { s[p + VY] = 0; s[p + G] = 1; if (mine && s[p + TH]) { s[p + BK] = BACK; if (!(s[p + J] > 0)) s[p + TH] = 0; } } } // came down still holding it: no throw, and the next jump is a step-back
     if (s[p + X] < 34) { s[p + X] = 34; s[p + VX] = Math.abs(s[p + VX]) * .5; } else if (s[p + X] > W - 34) { s[p + X] = W - 34; s[p + VX] = -Math.abs(s[p + VX]) * .5; }
     parts(s, i, Q[i]);
   }
@@ -245,12 +263,14 @@ function step(s, setup, inp) {
       if (!s[P + i * PN + G] && py <= ry && s[BY] >= ry - 6 && s[BX] > sp[0] && s[BX] < sp[1]) { // carried down through the hoop
         s[HOLD] = -1; s[BVX] = 0; s[BVY] = 9; s[BX] = (sp[0] + sp[1]) / 2; s[THR] = i; s[THRT] = 40; s[N_THROW]++; point(s, team(i), 1, 2);
       } else {
-        for (let j = 0; j < 4 && s[HELD] > 26; j++) if (team(j) !== team(i) && s[C + ctl[j] * CN + cB]) { // a swinging hand on the ball takes it
-          const dx = Q[j].gx - s[BX], dy = Q[j].gy - s[BY];
-          if (dx * dx + dy * dy < (br + 15) * (br + 15)) { grab(s, j); s[N_STEAL]++; }
+        const fk = P + i * PN + FK;
+        for (let j = 0; j < 4 && s[HOLD] === i && s[HELD] > SAFE && !(s[fk] > 0); j++) if (team(j) !== team(i) && s[C + ctl[j] * CN + cB] && s[C + ctl[j] * CN + cT] < 18) { // a fresh press with the ball in reach takes it (a pump fake pulls the ball away)
+          const near = (x, y, r) => (x - s[BX]) * (x - s[BX]) + (y - s[BY]) * (y - s[BY]) < (br + r) * (br + r);
+          if (near(Q[j].gx, Q[j].gy, 24 * Z) || near(Q[j].tx, Q[j].ty, 26 * Z)) { grab(s, j); s[N_STEAL]++; }
         }
         const h = s[HOLD], k = ctl[h];
-        if ((h === i && edge[k] < 0 && s[P + h * PN + TH]) || s[HELD] > (c.hot || 420)) letGo(s, h); // let go of the button = throw (too long with the ball: it slips out)
+        if (h === i && edge[k] < 0 && s[P + h * PN + TH] && held[k] < TAP) { s[P + h * PN + TH] = 0; s[P + h * PN + FK] = FAKE; s[N_FAKE]++; } // a quick tap: pump fake
+        else if ((h === i && edge[k] < 0 && s[P + h * PN + TH]) || s[HELD] > (c.hot || 420)) letGo(s, h); // let go of the button = throw (too long with the ball: it slips out)
       }
     }
   } else {
@@ -332,7 +352,7 @@ class Match {
 }
 // ranked online: turns the raw presses into the same list on every screen. A press counts at the frame it was made, but never more
 // than LATE frames before the server got it, so nobody can rewrite the past.
-const LATE = 60, VER = 2; // VER goes up whenever the rules of the game change: two people on different versions can't play each other
+const LATE = 60, VER = 3; // VER goes up whenever the rules of the game change: two people on different versions can't play each other
 function clean(list, t0) { // list: [{f, d, t}] in the order they were sent
   const out = []; let last = -1, was = 0;
   for (const m of list) {
@@ -342,6 +362,6 @@ function clean(list, t0) { // list: [{f, d, t}] in the order they were sent
   }
   return out;
 }
-root.SKY = { VER, SCENES, aim, names, W, H, FLOOR, WIN, CLOCK, CARDS, SIZE, LATE, create, step, parts, card, rimY, rimSpan, ballR, team, sn, cs, Match, clean,
-  K: { F, PH, T, S0, S1, CARD, PLAY, LAST, WINNER, PTS, HOW, BX, BY, BVX, BVY, HOLD, HELD, THR, WIND, N_HOP, N_BNC, N_CATCH, N_THROW, N_RIM, N_STEAL, CARD2, SCENE, CLEAN, C, CN, P, PN, X, Y, VX, VY, A, AR, D, G, AIR, SQ, TH, RK, cB } };
+root.SKY = { VER, TAP, SCENES, aim, names, W, H, FLOOR, WIN, CLOCK, CARDS, SIZE, LATE, create, step, parts, card, rimY, rimSpan, ballR, team, sn, cs, Match, clean,
+  K: { F, PH, T, S0, S1, CARD, PLAY, LAST, WINNER, PTS, HOW, BX, BY, BVX, BVY, HOLD, HELD, THR, WIND, N_HOP, N_BNC, N_CATCH, N_THROW, N_RIM, N_STEAL, CARD2, SCENE, CLEAN, N_FAKE, FADE, C, CN, P, PN, X, Y, VX, VY, A, AR, D, G, AIR, SQ, TH, RK, BK, FK, cB, cT } };
 })(typeof window === "undefined" ? module.exports : window);

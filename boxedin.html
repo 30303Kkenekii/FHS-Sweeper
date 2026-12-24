@@ -2,96 +2,133 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="nova-build" content="e4bdcf1f0556">
+<meta name="nova-build" content="5e82653c5db7">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Boxed In · Nova</title>
 <meta name="description" content="Boxed In: quick 1v1 dots-and-boxes duels on Nova.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🔲%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="nova.css?b=e4bdcf1f0556">
+<link rel="stylesheet" href="nova.css?b=5e82653c5db7">
 <style>
+@font-face{font-family:"Gochi Hand";font-display:swap;src:url(fonts/gochi-hand-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Patrick Hand";font-display:swap;src:url(fonts/patrick-hand-latin-400-normal.woff2) format("woff2")}
+/* Boxed In is played in a notebook: the page is always paper, your theme is the desk around it */
+:root{--big:"Gochi Hand","Comic Sans MS",cursive;--hand:"Patrick Hand","Comic Sans MS",cursive;--rough:225px 14px 245px 16px/16px 245px 14px 225px;--rough2:14px 235px 16px 215px/215px 16px 235px 14px;--red:#c81e3a}
+.wrap{max-width:860px}
+main.wrap{--panel:#fdfefe;--text:#22304a;--line:#22304a;--accent:#2563eb;--shade:#22304a40;--edge:#22304a40;color:var(--text);font:18px/1.35 var(--hand);margin:14px auto 28px;padding:22px 26px 30px 84px;border-radius:4px 14px 14px 4px;box-shadow:0 2px 0 #0002,0 10px 30px #0004;
+  background:radial-gradient(circle at 24px 40px,var(--bg) 0 9px,#22304a30 9px 10.5px,#0000 11px) 0 0/48px 130px repeat-y,linear-gradient(90deg,#0000 62px,#e8536b80 62px 64px,#0000 64px),linear-gradient(#a9c6ea66 1px,#0000 1px) 0 0/24px 24px,linear-gradient(90deg,#a9c6ea66 1px,#0000 1px) 0 0/24px 24px,#fdfefe}
+main .panel{border:2.5px solid var(--line);border-radius:var(--rough);background:#fdfefeeb;padding:14px 20px}
+main button,#end button{border:2.5px solid #22304a;border-radius:var(--rough2);background:#fdfefe;color:#22304a;font:400 20px/1.15 var(--hand);padding:9px 18px}
+main button:nth-child(even){border-radius:var(--rough)}
+main button:active:not(:disabled),#end button:active{border-color:#22304a}
+main button.on{background:#ffe873;border-color:#22304a}
+main button.go,#end button.go{background:var(--pen,#2563eb);color:#fff}
+main button:focus-visible,main a:focus-visible,#end button:focus-visible{outline:3px solid #f59e0b;outline-offset:3px}
+@media (hover:hover) and (pointer:fine){main button:not(:disabled):not(.on):not(.go):hover{background:#eef4fc}main button.go:not(:disabled):hover,#end button.go:hover{filter:brightness(1.1)}}
 .screen{animation:scr-in 220ms var(--ease-out) both}
 @keyframes scr-in{from{opacity:0;transform:translateY(6px)}}
-#me-box{display:flex;gap:12px;align-items:center}
-#me-ic{font-size:40px;line-height:1}
+small{font-size:16px;opacity:.85}
+#cover{display:grid;grid-template-columns:1fr minmax(180px,270px);gap:20px;align-items:center;margin-bottom:16px}
+#cover h1{margin:0;font:400 clamp(58px,12.5vw,112px)/.82 var(--big);transform:rotate(-3deg);color:var(--pen,#2563eb)}
+#cover h1 svg{display:block;width:min(100%,330px);height:22px;margin-top:8px;overflow:visible}
+#cover .big-btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.big-btns button{font-size:24px;padding:12px 22px}
+#demo{width:100%;aspect-ratio:1;display:block;overflow:visible}
+#me-box{display:flex;gap:14px;align-items:center;margin-bottom:12px}
+#me-ic{font-size:38px;line-height:1}
 #me-box .grow{flex:1;min-width:0}
-#me-name{font-size:18px;font-weight:bold}
-#me-tier{font-weight:bold}
-.big-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
-.big-btns button{font-size:17px;padding:16px 10px}
+#me-name{font:400 28px/1 var(--big);overflow-wrap:anywhere}
+main .nv-bar{border:2px solid #22304a;border-radius:var(--rough);height:14px;background:#fdfefe}.nv-bar i{background:repeating-linear-gradient(-55deg,var(--pen,#2563eb) 0 5px,color-mix(in srgb,var(--pen,#2563eb) 55%,#fff) 5px 8px)}
 #practice{margin-bottom:12px}
-#practice .tabs{margin-top:6px}
-#practice small{display:block;margin-top:6px}
-#tabs{margin-bottom:8px}
-.locker{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;font-weight:bold;text-decoration:none;padding:6px;border:2px solid;border-color:var(--edge) var(--shade) var(--shade) var(--edge)}
-.locker i{width:22px;height:22px;border-radius:50%;display:block;border:2px solid #fff}
-.pc .sc{display:inline-block}
-#how p{margin:6px 0;line-height:1.45}
+#practice b{display:block;font:400 22px var(--big);margin:8px 0 4px}#practice b:first-child{margin-top:0}
+#practice .tabs{gap:8px}#practice>small{display:block;margin-top:8px}
+#tabs{margin-bottom:10px;gap:8px}
+.locker{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:16px;line-height:1;text-decoration:none;padding:6px}
+.locker svg{width:46px;height:46px}
+#t-how p{margin:8px 0;line-height:1.45}
+main .rows .row{border-bottom:1.5px dashed #22304a40;padding:6px 6px}
 /* the match */
-#vs{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:stretch}
-.pc{padding:8px 10px;border-width:3px;position:relative;overflow:hidden;transition:transform 200ms var(--ease-out)}
-.pc .nm{font-weight:bold;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pc .sc{font:bold 30px "Courier New",monospace;line-height:1.1}
-.pc .tm{position:absolute;left:0;right:0;bottom:0;height:4px;background:var(--pc);transform-origin:left;transform:scaleX(0)}
-.pc.turn{outline:3px solid var(--pc);outline-offset:-3px}
+#vs{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:stretch}
+main .pc{padding:6px 16px 10px;position:relative;overflow:hidden;border-color:#22304a45;transition:transform 200ms var(--ease-out)}
+.pc .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:20px}
+.pc .in{display:flex;align-items:center;gap:12px}
+.pc.r .in{flex-direction:row-reverse}
+.pc .sc{display:inline-block;font:400 46px/1 var(--big);color:var(--pc)}
+.pc .tally{flex:1;min-width:0;height:30px}
+.pc.r .tally{transform:scaleX(-1)}
+.pc .tm{position:absolute;left:0;right:0;bottom:0;height:5px;background:var(--pc);transform-origin:left;transform:scaleX(0)}
+main .pc.turn{border-color:var(--pc);background:color-mix(in srgb,var(--pc) 9%,#fdfefe)}
 .pc.r{text-align:right}
-#vs .x{align-self:center;font:bold 16px "Courier New",monospace;opacity:.7}
-#bd{width:min(100%,540px);aspect-ratio:1;display:block;margin:8px auto;touch-action:manipulation;user-select:none;-webkit-user-select:none}
-#bd .dot{fill:var(--text)}
-#bd .lv{stroke:var(--text);stroke-width:7;stroke-linecap:round;opacity:.13;transform-box:fill-box;transform-origin:center}
-#bd .ln.p .lv{opacity:1}
-#bd .ln.last .lv{stroke-width:10}
-#bd .hit{stroke:transparent;stroke-width:24;stroke-linecap:round;cursor:pointer}
+#vs .x{align-self:center;font:400 24px var(--big)}
+#bd{position:relative;z-index:1;width:min(100%,560px);aspect-ratio:1;display:block;margin:10px auto 0;touch-action:manipulation;user-select:none;-webkit-user-select:none;overflow:visible}
+.brd .dot{fill:#22304a}
+.brd .lv{fill:none;stroke:#22304a;stroke-width:5;stroke-linecap:round;opacity:0;transform-box:fill-box;transform-origin:0 0}
+.brd .ln.p .lv{opacity:.92}
+#bd .gd{stroke:#22304a;stroke-width:2.5;stroke-dasharray:2 7;stroke-linecap:round;opacity:.22}
+#bd .ln.p .gd{opacity:0}
+#bd .ln.last .lv{stroke-width:7.5}
+#bd .hit{stroke:transparent;stroke-width:26;stroke-linecap:round;cursor:pointer}
 #bd .ln.p .hit{cursor:default}
-@media (hover:hover) and (pointer:fine){#bd.mine .ln:not(.p):hover .lv{opacity:.5;stroke:var(--me)}}
-#bd .bx{opacity:0;transform-box:fill-box;transform-origin:center;transform:scale(.88);transition:opacity 200ms var(--ease-out),transform 200ms var(--ease-out)}
-#bd .bx.own{opacity:.82;transform:none}
-#bd .bt{font:bold 24px Tahoma,Verdana,sans-serif;text-anchor:middle;dominant-baseline:central;fill:#fff;pointer-events:none;opacity:0;transition:opacity 200ms var(--ease-out)}
-#bd .bt.own{opacity:1}
-#msg{text-align:center;font-weight:bold;min-height:1.3em;margin:4px 0}
+@media (hover:hover) and (pointer:fine){#bd.mine .ln:not(.p):hover .lv{opacity:.45;stroke:var(--me)}#bd.mine,#bd.mine .hit{cursor:var(--cur,pointer)}}
+.brd .bx{fill:none;stroke-width:4.5;stroke-linecap:round;stroke-linejoin:round;opacity:0;transform-box:fill-box;transform-origin:0 0;transform:scale(.7);transition:opacity 180ms var(--ease-out),transform 260ms var(--ease-out)}
+.brd .bx.own{opacity:.5;transform:none}
+.brd .bt{font:400 36px var(--big);text-anchor:middle;dominant-baseline:central;pointer-events:none;opacity:0;paint-order:stroke;stroke:#fdfefe;stroke-width:7;stroke-linejoin:round;transition:opacity 200ms var(--ease-out)}
+.brd .bt.own{opacity:1}
+.brd .pen{pointer-events:none;opacity:0}
+#msg{text-align:center;font:400 27px/1.1 var(--big);min-height:1.2em;margin:8px 0}
 #g-foot{display:flex;justify-content:center;gap:8px}
-#wait{text-align:center}
-#wait .spin{display:inline-block;font-size:42px;animation:spin 1200ms linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
-#end{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:#0006;padding:16px}
-#end .panel{width:min(380px,100%);text-align:center;animation:pop-in 220ms var(--ease-out) both}
+#wait{text-align:center;padding:30px 20px}
+#wait h2{font:400 34px var(--big)}
+#wait .spin{width:74px;height:74px;margin:0 auto}
+#wait .spin path{stroke-dasharray:1;animation:loop 1600ms linear infinite}
+#wait .spin path:nth-child(2){animation-delay:-400ms}#wait .spin path:nth-child(3){animation-delay:-800ms}#wait .spin path:nth-child(4){animation-delay:-1200ms}
+@keyframes loop{0%,60%{opacity:1}85%,100%{opacity:.12}}
+#end{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:#0f172a99;padding:16px}
+#end .panel{position:relative;width:min(400px,100%);text-align:center;color:#22304a;border:0;border-radius:3px;padding:26px 22px 22px;font:20px/1.35 var(--hand);background:linear-gradient(#a9c6ea66 1px,#0000 1px) 0 0/24px 24px,linear-gradient(90deg,#a9c6ea66 1px,#0000 1px) 0 0/24px 24px,#fdfefe;animation:pop-in 220ms var(--ease-out) both}
 @keyframes pop-in{from{opacity:0;transform:scale(.96)}}
-#end h2{font:bold 34px "Courier New",monospace;margin:4px 0}
-#end .tabs{margin-top:12px}
+#end h2{font:400 50px/1 var(--big);margin:4px 0}
+#end p{margin:6px 0}
+#grade{width:150px;height:112px;display:block;margin:0 auto 4px;overflow:visible;animation:stamp 240ms var(--ease-out) 160ms both}
+@keyframes stamp{from{opacity:0;transform:scale(1.25) rotate(4deg)}}
+#grade text{font:400 74px var(--big);fill:var(--red);text-anchor:middle;dominant-baseline:central}
+#grade path{fill:none;stroke:var(--red);stroke-width:4;stroke-linecap:round}
+#end .tabs{margin-top:16px;gap:10px}
 @media (prefers-reduced-motion:reduce){
-  .screen{animation-name:nv-fade-in}#end .panel{animation-name:nv-fade-in}
-  #bd .bx,#bd .bt,.pc{transition:none}#bd .bx{transform:none}
-  #wait .spin{animation:none}
+  .screen,#end .panel,#grade{animation-name:nv-fade-in}
+  .brd .bx,.brd .bt,.pc{transition:none}.brd .bx{transform:none}
+  #wait .spin path{animation:none}
 }
 @keyframes nv-fade-in{from{opacity:0}}
-@media (max-width:520px){.big-btns{grid-template-columns:1fr}.pc .sc{font-size:24px}}
+@media (max-width:640px){main.wrap{padding:16px 12px 24px;margin:6px;border-radius:8px;background:linear-gradient(#a9c6ea66 1px,#0000 1px) 0 0/24px 24px,linear-gradient(90deg,#a9c6ea66 1px,#0000 1px) 0 0/24px 24px,#fdfefe}
+  #cover{grid-template-columns:1fr 128px;gap:8px}#cover .big-btns{grid-column:1/-1}.big-btns button{flex:1;font-size:20px;padding:11px 8px}.pc .tally{display:none}main .pc{padding:4px 12px 9px}#vs{gap:6px}.pc .nm{font-size:17px}}
 </style>
 </head>
 <body>
 <main class="wrap">
   <section id="home" class="screen">
+    <div id="cover">
+      <h1>Boxed In<svg viewBox="0 0 330 22" aria-hidden="true"><path d="M4 10C70 3 160 5 322 7M26 18C110 11 200 12 300 15" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/></svg></h1>
+      <svg id="demo" class="brd" role="img" aria-label="Two pens playing a small game"></svg>
+      <div class="big-btns" style="grid-column:1/-1;margin-top:0"><button id="ranked" class="go">Ranked match</button><button id="prac-btn">Practice with a bot</button></div>
+    </div>
     <div id="me-box" class="panel">
       <span id="me-ic">👤</span>
       <div class="grow">
         <div id="me-name"></div>
         <div><span id="me-tier"></span> · <span id="me-r"></span></div>
-        <div class="nv-bar" style="margin:6px 0 3px"><i id="me-fill"></i></div>
+        <div class="nv-bar" style="margin:6px 0 4px"><i id="me-fill"></i></div>
         <small id="me-sub"></small>
       </div>
-      <a class="locker" href="index.html#locker" title="Change your pen in the Nova Locker"><i id="me-pen"></i><span id="me-pen-n"></span></a>
-    </div>
-    <div class="big-btns">
-      <button id="ranked" class="go">⚔️ Ranked match</button>
-      <button id="prac-btn">🤖 Practice vs bot</button>
+      <a class="locker" href="index.html#locker" title="Change your pen in the Nova Locker"><svg viewBox="0 0 60 60" aria-hidden="true"><g id="me-pen"></g></svg><span id="me-pen-n"></span></a>
     </div>
     <div id="practice" class="panel" hidden>
       <b>Bot</b>
-      <div class="tabs" id="p-lv"><button data-v="0">😊 Easy</button><button data-v="1">🙂 Normal</button><button data-v="2">😈 Hard</button></div>
-      <b style="display:block;margin-top:8px">Board</b>
+      <div class="tabs" id="p-lv"><button data-v="0">Easy</button><button data-v="1">Normal</button><button data-v="2">Hard</button></div>
+      <b>Board</b>
       <div class="tabs" id="p-sz"><button data-v="3">Small 3×3</button><button data-v="5">Normal 5×5</button><button data-v="7">Big 7×7</button></div>
-      <div class="tabs" style="margin-top:10px"><button id="p-go" class="go">▶ Start practice</button></div>
+      <div class="tabs" style="margin-top:10px"><button id="p-go" class="go">Start</button></div>
       <small>Practice never changes your rating. Bot wins still count toward pens.</small>
     </div>
-    <div class="tabs" id="tabs"><button data-t="lb" class="on">🏆 Leaderboard</button><button data-t="how">❓ How to play</button></div>
+    <div class="tabs" id="tabs"><button data-t="lb" class="on">Leaderboard</button><button data-t="how">How to play</button></div>
     <div class="panel">
       <div id="t-lb" class="rows"></div>
       <div id="t-how" hidden>
@@ -104,7 +141,7 @@
   </section>
 
   <section id="wait" class="screen panel" hidden>
-    <div class="spin" aria-hidden="true">🔲</div>
+    <div class="spin" aria-hidden="true"><svg viewBox="0 0 74 74" fill="none" stroke="#22304a" stroke-width="5" stroke-linecap="round"><path d="M12 13C30 11 46 12 62 12"/><path d="M62 12C63 30 61 46 62 62"/><path d="M62 62C46 63 30 61 12 62"/><path d="M12 62C11 46 13 30 12 13"/></svg></div>
     <h2>Finding an opponent…</h2>
     <p id="wait-sub"><small id="wait-t">0:00</small></p>
     <button id="wait-cancel">Cancel</button>
@@ -112,31 +149,32 @@
 
   <section id="game" class="screen" hidden>
     <div id="vs">
-      <div class="pc panel" id="pc0"><div class="nm"></div><div class="sc">0</div><i class="tm"></i></div>
-      <div class="x">VS</div>
-      <div class="pc panel r" id="pc1"><div class="nm"></div><div class="sc">0</div><i class="tm"></i></div>
+      <div class="pc panel" id="pc0"><div class="nm"></div><div class="in"><div class="sc">0</div><svg class="tally" viewBox="0 0 200 30" preserveAspectRatio="xMinYMid meet" aria-hidden="true"></svg></div><i class="tm"></i></div>
+      <div class="x">vs</div>
+      <div class="pc panel r" id="pc1"><div class="nm"></div><div class="in"><div class="sc">0</div><svg class="tally" viewBox="0 0 200 30" preserveAspectRatio="xMinYMid meet" aria-hidden="true"></svg></div><i class="tm"></i></div>
     </div>
-    <svg id="bd" role="img" aria-label="Dots and boxes board"></svg>
+    <svg id="bd" class="brd" role="img" aria-label="Dots and boxes board"></svg>
     <p id="msg"></p>
-    <div id="g-foot"><button id="resign">🏳️ Resign</button></div>
+    <div id="g-foot"><button id="resign">Resign</button></div>
   </section>
 </main>
-<div id="end" hidden><div class="panel">
+<div id="end" hidden><div class="panel" role="dialog" aria-labelledby="end-h">
+  <svg id="grade" viewBox="0 0 150 112" aria-hidden="true"><path d="M30 20C70 -4 138 12 138 56C138 98 76 110 38 98C2 86 4 40 40 18C58 8 84 6 104 14"/><text x="74" y="58"></text></svg>
   <h2 id="end-h"></h2>
   <p id="end-s"></p>
   <p id="end-r"></p>
-  <div class="tabs"><button id="end-again" class="go"></button><button id="end-home">🏠 Home</button></div>
+  <div class="tabs"><button id="end-again" class="go"></button><button id="end-home">Home</button></div>
 </div></div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
-<script src="shared.js?b=e4bdcf1f0556"></script>
-<script src="nova.js?b=e4bdcf1f0556"></script>
+<script src="shared.js?b=5e82653c5db7"></script>
+<script src="nova.js?b=5e82653c5db7"></script>
 <script>
 (function () {
 "use strict";
-const N = novaKit("🔲 Boxed In"), { $, el, load, store } = N;
+const N = novaKit("Boxed In"), { $, el, load, store } = N;
 const svgEl = (tag, attrs) => { const e = document.createElementNS("http://www.w3.org/2000/svg", tag); for (const k in attrs) e.setAttribute(k, attrs[k]); return e; };
 const EASE = "cubic-bezier(.23,1,.32,1)";
 const { PENS } = NOVA_SHARE; // shared.js: the Nova Locker shows them too
@@ -178,7 +216,7 @@ function show(id) {
   // what the Crew list on the Nova page says you're doing
   if (id === "wait") N.status("q");
   else if (id === "game" && G) N.status(G.online ? "m" : "p", G.online ? { w: String(G.names[1 - G.me] || "").slice(0, 16) } : { b: G.bot });
-  else N.status("h");
+  else { N.status("h"); demoStart(); }
 }
 function homeDraw() {
   if (!S) return;
@@ -193,7 +231,8 @@ function homeDraw() {
   $("ranked").disabled = !N.online();
   $("ranked").title = N.online() ? "" : "Log in on the Nova page to play ranked";
   const pen = PENS[S.pen] || PENS[0];
-  $("me-pen").style.background = pen[1]; $("me-pen-n").textContent = pen[0] + " pen";
+  penArt($("me-pen"), pen[1]); document.documentElement.style.setProperty("--pen", pen[1]);
+  demoStart(); $("me-pen-n").textContent = pen[0] + " pen";
 }
 for (const b of $("tabs").children) b.onclick = () => {
   for (const x of $("tabs").children) x.classList.toggle("on", x === b);
@@ -271,63 +310,107 @@ function botMove(g, lv) {
   return best;
 }
 
-// ===== drawing the board =====
+// ===== drawing the board: everything is a little wobbly, like a real pen =====
 const SZ = 60, M = 26;
-let G = null, lineEls = [], boxEls = [], textEls = [];
+let G = null, B = null;
 const penCol = i => (PENS[i] || PENS[0])[1];
-function buildBoard() {
-  const n = G.n, W = n * SZ + 2 * M, bd = $("bd");
-  bd.setAttribute("viewBox", `0 0 ${W} ${W}`);
-  bd.replaceChildren();
-  boxEls = []; textEls = []; lineEls = [];
-  for (let b = 0; b < n * n; b++) {
-    const r = Math.floor(b / n), c = b % n;
-    const rect = svgEl("rect", { class: "bx", x: M + c * SZ + 5, y: M + r * SZ + 5, width: SZ - 10, height: SZ - 10, rx: 6 });
-    const t = svgEl("text", { class: "bt", x: M + c * SZ + SZ / 2, y: M + r * SZ + SZ / 2 });
-    bd.append(rect, t); boxEls.push(rect); textEls.push(t);
-  }
-  for (let l = 0; l < G.L; l++) {
-    let x1, y1, x2, y2;
-    if (l < G.H) { const r = Math.floor(l / n), c = l % n; x1 = M + c * SZ; y1 = y2 = M + r * SZ; x2 = x1 + SZ; }
-    else { const k = l - G.H, r = Math.floor(k / (n + 1)), c = k % (n + 1); x1 = x2 = M + c * SZ; y1 = M + r * SZ; y2 = y1 + SZ; }
-    const g = svgEl("g", { class: "ln" }), pad = 9, h = l < G.H;
-    const vis = svgEl("line", { class: "lv", x1: h ? x1 + pad : x1, y1: h ? y1 : y1 + pad, x2: h ? x2 - pad : x2, y2: h ? y2 : y2 - pad });
-    const hit = svgEl("line", { class: "hit", x1: h ? x1 + pad : x1, y1: h ? y1 : y1 + pad, x2: h ? x2 - pad : x2, y2: h ? y2 : y2 - pad });
-    g.append(vis, hit);
-    g.addEventListener("click", () => tryMove(l));
-    bd.append(g); lineEls.push(g);
-  }
-  for (let r = 0; r <= n; r++) for (let c = 0; c <= n; c++) bd.append(svgEl("circle", { class: "dot", cx: M + c * SZ, cy: M + r * SZ, r: 5.5 }));
-  bd.style.setProperty("--me", penCol(G.pens[G.me]));
+const jit = (seed, k) => { const x = Math.sin(seed * 127.1 + k * 311.7) * 43758.5453; return (x - Math.floor(x)) * 2 - 1; }; // the same line always wobbles the same way
+function penArt(g, col) { // a felt-tip pen with its tip at 0,0 (or in the corner of the Locker swatch)
+  const at = g.id === "me-pen" ? "translate(6 54)" : "";
+  g.replaceChildren(); const k = svgEl("g", { transform: at + " rotate(38)" });
+  for (const [tag, o] of [["path", { d: "M0 0L-4 -9H4Z", fill: "#22304a" }], ["path", { d: "M-4 -9L-7 -19H7L4 -9Z", fill: "#e8edf5", stroke: "#22304a", "stroke-width": 1.6 }], ["rect", { x: -7, y: -58, width: 14, height: 39, rx: 2, fill: col, stroke: "#22304a", "stroke-width": 1.6 }], ["rect", { x: -7, y: -30, width: 14, height: 5, fill: "#ffffff66" }], ["rect", { x: -5.5, y: -64, width: 11, height: 7, rx: 2, fill: "#22304a" }]]) k.append(svgEl(tag, o));
+  g.append(k);
 }
-let shown = null; // what is on screen, to animate only what changed
-function render() {
-  const g = G, bd = $("bd");
+function ends(n, H, l) { // where line l starts and stops
+  if (l < H) { const r = Math.floor(l / n), c = l % n; return [M + c * SZ, M + r * SZ, M + (c + 1) * SZ, M + r * SZ]; }
+  const k = l - H, r = Math.floor(k / (n + 1)), c = k % (n + 1); return [M + c * SZ, M + r * SZ, M + c * SZ, M + (r + 1) * SZ];
+}
+function makeBoard(bd, n, onLine) {
+  const W = n * SZ + 2 * M, H = (n + 1) * n, o = { bd, n, H, lines: [], boxes: [], texts: [], shown: null };
+  bd.setAttribute("viewBox", `0 0 ${W} ${W}`); bd.replaceChildren();
+  for (let b = 0; b < n * n; b++) { // a box is scribbled in, then signed
+    const x = M + (b % n) * SZ + 9, y = M + Math.floor(b / n) * SZ + 9, w = SZ - 18; let d = `M${x} ${y + 6}`;
+    for (let k = 0; k < 7; k++) { const t = (k + 1) / 7; d += k % 2 ? `L${x + jit(b, k) * 2.5} ${y + Math.min(w, t * w * 1.12)}` : `L${x + w + jit(b, k) * 2.5} ${y + Math.max(0, t * w * 1.12 - 13)}`; }
+    const p = svgEl("path", { class: "bx", d }), t = svgEl("text", { class: "bt", x: x + w / 2, y: y + w / 2 });
+    bd.append(p); o.boxes.push(p); o.texts.push(t);
+  }
+  for (let l = 0; l < 2 * H; l++) {
+    const [x1, y1, x2, y2] = ends(n, H, l), h = l < H, a = jit(l, 1) * 2.6, b = jit(l, 2) * 2.6, e = jit(l, 3) * 2;
+    const g = svgEl("g", { class: "ln" }), P = { x1: h ? x1 + 9 : x1, y1: h ? y1 : y1 + 9, x2: h ? x2 - 9 : x2, y2: h ? y2 : y2 - 9 };
+    const d = h ? `M${x1 + 2} ${y1 + a * .5}C${x1 + 20} ${y1 + a} ${x1 + 40} ${y1 + b} ${x2 - 2} ${y1 + e}` : `M${x1 + a * .5} ${y1 + 2}C${x1 + a} ${y1 + 20} ${x1 + b} ${y1 + 40} ${x1 + e} ${y2 - 2}`;
+    g.append(svgEl("path", { class: "lv", d }));
+    if (onLine) { g.append(svgEl("line", { class: "gd", ...P }), svgEl("line", { class: "hit", ...P })); g.addEventListener("click", () => onLine(l)); }
+    bd.append(g); o.lines.push(g);
+  }
+  for (let r = 0; r <= n; r++) for (let c = 0; c <= n; c++) bd.append(svgEl("circle", { class: "dot", cx: M + c * SZ + jit(r, c), cy: M + r * SZ + jit(c, r + 9), r: 5 }));
+  o.texts.forEach(t => bd.append(t));
+  o.pen = svgEl("g", { class: "pen" }); bd.append(o.pen);
+  return o;
+}
+function drawBoard(o, g, pens, names, showPen) { // showPen(player): does a pen draw this one? (not when your own cursor already is the pen)
+  const was = o.shown;
   for (let l = 0; l < g.L; l++) {
-    const p = g.lines[l], e = lineEls[l], was = shown ? shown.lines[l] : -1;
+    const p = g.lines[l], e = o.lines[l], v = e.firstChild;
     e.classList.toggle("p", p >= 0); e.classList.toggle("last", l === g.last);
-    const v = e.firstChild;
-    v.style.stroke = p >= 0 ? penCol(g.pens[p]) : "";
-    if (p >= 0 && was < 0 && shown && !N.REDUCE.matches) // the line draws out from its middle
-      v.animate([{ transform: l < g.H ? "scaleX(.15)" : "scaleY(.15)" }, { transform: "none" }], { duration: 160, easing: EASE });
+    v.style.stroke = p >= 0 ? penCol(pens[p]) : "";
+    if (p >= 0 && was && was.lines[l] < 0 && !N.REDUCE.matches) {
+      v.animate([{ transform: l < g.H ? "scaleX(.02)" : "scaleY(.02)" }, { transform: "none" }], { duration: 220, easing: EASE });
+      if (showPen(p)) { const [x1, y1, x2, y2] = ends(o.n, o.H, l); penArt(o.pen, penCol(pens[p])); o.pen.animate([{ transform: `translate(${x1}px,${y1}px)`, opacity: 1 }, { transform: `translate(${x2}px,${y2}px)`, opacity: 1, offset: .5, easing: EASE }, { transform: `translate(${x2 + 16}px,${y2 - 18}px)`, opacity: 0 }], { duration: 460, easing: EASE }); }
+    }
   }
   for (let b = 0; b < g.n * g.n; b++) {
-    const p = g.boxes[b];
-    boxEls[b].classList.toggle("own", p >= 0); textEls[b].classList.toggle("own", p >= 0);
-    if (p >= 0) { boxEls[b].style.fill = penCol(g.pens[p]); textEls[b].textContent = (g.names[p] || "?").slice(0, 1).toUpperCase(); }
+    const p = g.boxes[b], own = p >= 0, e = o.boxes[b], t = o.texts[b];
+    if (own) { e.style.stroke = t.style.fill = penCol(pens[p]); t.textContent = ([...(names[p] || "?")][0] || "?").toUpperCase(); }
+    e.classList.toggle("own", own); t.classList.toggle("own", own);
   }
-  bd.classList.toggle("mine", !g.over && g.turn === g.me);
+  o.shown = clone(g);
+}
+function tally(svg, n, col) { // the score in tally marks
+  let d = ""; for (let k = 0; k < n; k++) { const x = 4 + Math.floor(k / 5) * 34 + (k % 5) * 6.5; d += k % 5 === 4 ? `M${x - 30} 21L${x + 1} 8` : `M${x + jit(k, 1)} 5L${x + jit(k, 2)} 25`; }
+  svg.setAttribute("viewBox", `0 0 ${Math.max(200, Math.ceil(n / 5) * 34 + 6)} 30`);
+  svg.replaceChildren(svgEl("path", { d: d || "M0 0", fill: "none", stroke: col, "stroke-width": 3, "stroke-linecap": "round" }));
+}
+// a pen on paper
+const sound = made => N.synth(({ tone, air }) => { air(3400, 1.1, .1, .07); air(4300, 1.4, .09, .05, .08); if (made) { for (let i = 0; i < 5; i++) air(2500 + (i % 2) * 900, 1.2, .07, .06, .16 + i * .055); tone(620, 930, .12, .05, "triangle", .2); } });
+let shown = null; // the last drawn score
+function buildBoard() {
+  B = makeBoard($("bd"), G.n, tryMove); shown = null;
+  const col = penCol(G.pens[G.me]), art = `<svg xmlns='http://www.w3.org/2000/svg' width='34' height='34'><g transform='translate(3 31) rotate(38) scale(.62)' stroke='#22304a' stroke-width='2'><path d='M0 0L-4 -9H4Z' fill='#22304a'/><path d='M-4 -9L-7 -19H7L4 -9Z' fill='#e8edf5'/><rect x='-7' y='-46' width='14' height='27' rx='2' fill='${col}'/></g></svg>`;
+  $("bd").style.setProperty("--me", col); $("bd").style.setProperty("--cur", `url("data:image/svg+xml,${encodeURIComponent(art)}") 3 31, pointer`);
+}
+const FINE = matchMedia("(hover:hover) and (pointer:fine)");
+function render() {
+  const g = G;
+  drawBoard(B, g, g.pens, g.names, p => p !== g.me || !FINE.matches);
+  $("bd").classList.toggle("mine", !g.over && g.turn === g.me);
   for (const i of [0, 1]) {
-    const pc = $("pc" + i);
-    pc.style.setProperty("--pc", penCol(g.pens[i]));
+    const pc = $("pc" + i), col = penCol(g.pens[i]);
+    pc.style.setProperty("--pc", col);
     pc.querySelector(".nm").textContent = N.iconOf(g.icons[i]) + (g.names[i] || "?") + (i === g.me ? " (you)" : "");
     const sc = pc.querySelector(".sc");
     sc.textContent = g.sc[i];
+    if (!shown || shown.sc[i] !== g.sc[i]) tally(pc.querySelector(".tally"), g.sc[i], col);
     if (shown && g.sc[i] > shown.sc[i] && !N.REDUCE.matches) sc.animate([{ transform: "scale(1.35)" }, { transform: "none" }], { duration: 180, easing: EASE });
     pc.classList.toggle("turn", !g.over && g.turn === i);
   }
   shown = clone(g);
   msgDraw();
+}
+// the little game on the cover: two pens playing each other
+let demoT = 0, demoB = null, demoG = null;
+function demoStart() {
+  if (demoT || $("home").hidden) return;
+  const still = N.REDUCE.matches || load("msLQ", false), pens = () => { const m = S ? S.pen : 0; return [m, m === 1 ? 0 : 1]; };
+  if (!demoG) { demoG = newGame(3, {}); demoB = makeBoard($("demo"), 3, null); for (let i = 0; i < (still ? 19 : 9); i++) play(demoG, botMove(demoG, 1), demoG.turn); }
+  const go = () => { drawBoard(demoB, demoG, pens(), ["A", "B"], () => true); };
+  go(); if (still) return;
+  let rest = 0;
+  demoT = setInterval(() => {
+    if ($("home").hidden) { clearInterval(demoT); demoT = 0; return; }
+    if (document.hidden) return;
+    if (demoG.over) { if (++rest < 4) return; rest = 0; demoG = newGame(3, {}); demoB.shown = null; go(); return; }
+    play(demoG, botMove(demoG, 2), demoG.turn); go();
+  }, 900);
 }
 let timerAnim = null, timerFor = -1;
 function timerDraw() { // the bar under the player whose turn it is runs down over 30 seconds
@@ -346,7 +429,7 @@ function msgDraw() {
   if (!g || g.over) { $("msg").textContent = ""; return; }
   const secs = g.online ? ` · ${Math.max(0, Math.ceil((g.deadline - N.now()) / 1000))}s` : "";
   if (g.online && !g.oppReady) $("msg").textContent = "Waiting for your opponent to connect…";
-  else if (g.chain && g.turn === g.me) $("msg").textContent = `📦 ${g.chain > 1 ? g.chain + " boxes" : "Box"}! Go again` + secs;
+  else if (g.chain && g.turn === g.me) $("msg").textContent = `${g.chain > 1 ? g.chain + " boxes" : "Box"}! Go again` + secs;
   else $("msg").textContent = (g.turn === g.me ? "Your turn" : `${g.names[g.turn]}'s turn`) + secs;
 }
 
@@ -364,7 +447,7 @@ function tryMove(l) {
 function localMove(l, p) {
   const made = play(G, l, p);
   if (made === null) return;
-  N.beep(made ? "box" : "line");
+  sound(made);
   render();
   if (G.over) return finish();
   if (G.turn !== G.me) setTimeout(botTurn, 420 + Math.random() * 300);
@@ -390,7 +473,7 @@ function startPractice() {
   names[1 - me] = ["Easy Bot", "Bot", "Hard Bot"][pLv]; pens[1 - me] = botPen; icons[1 - me] = 8; // 🤖
   G = newGame(pSz, { me, names, pens, icons, online: false, bot: pLv });
   shown = null; buildBoard(); render(); show("game");
-  $("resign").textContent = "🏳️ Quit";
+  $("resign").textContent = "Quit";
   if (G.turn !== me) setTimeout(botTurn, 600);
 }
 $("p-go").onclick = startPractice;
@@ -470,7 +553,7 @@ async function startOnline(mid) {
   store("bxCur", mid);
   NOVA_SHARE.hold(true); // a new version waits for the end of the match
   shown = null; buildBoard(); render(); show("game");
-  $("resign").textContent = "🏳️ Resign";
+  $("resign").textContent = "Resign";
   db.ref(`bx/m/${mid}/ok/${me}`).set(N.TS()).catch(() => {});
   const mv = db.ref(`bx/m/${mid}/mv`), ok = db.ref(`bx/m/${mid}/ok`), end = db.ref(`bx/m/${mid}/end`);
   mRefs = [mv, ok, end];
@@ -495,7 +578,7 @@ function replay() { // rebuild the board from every move in order; moves that ar
   Object.assign(g, { lines: fresh.lines, boxes: fresh.boxes, sc: fresh.sc, turn: fresh.turn, last: fresh.last, chain: fresh.chain, count });
   if (fresh.over) g.over = true;
   if (count) g.deadline = lastT + TURN_MS;
-  if (newLine) N.beep(newBox ? "box" : "line");
+  if (newLine) sound(newBox);
   render(); timerDraw();
   if (g.over && !g.done) finish();
 }
@@ -557,13 +640,15 @@ function finish() {
     else rLine = "Practice Nova XP is used up for today.";
   }
   const unlocked = PENS.filter(([, , need]) => need && winsForPens() === need).map(p => p[0]);
-  if (win && unlocked.length) setTimeout(() => N.toast(`🖊️ New pen unlocked: ${unlocked.join(", ")}`, "#22c55e"), 1500);
+  if (win && unlocked.length) setTimeout(() => N.toast(`New pen unlocked: ${unlocked.join(", ")}`, "#22c55e"), 1500);
   if (win) { N.beep("win"); N.celebrate("YOU WIN!", "#22c55e"); } else N.beep("lose");
   setTimeout(() => {
-    $("end-h").textContent = win === null ? "Match over" : win ? "🏆 YOU WIN" : "You lost";
+    $("end-h").textContent = win === null ? "Match over" : win ? "You win!" : "You lost";
     $("end-s").textContent = why === "resign" ? (win ? "Your opponent resigned." : "You resigned.") : why === "time" ? "Your opponent left the match." : noshow ? "" : `${g.sc[g.me]} – ${g.sc[1 - g.me]} boxes`;
     $("end-r").textContent = rLine;
-    $("end-again").textContent = g.online ? "⚔️ Find another" : "🔁 Play again";
+    const share = g.sc[g.me] / Math.max(1, g.sc[0] + g.sc[1]); // graded like homework
+    $("grade").lastElementChild.textContent = win === null || noshow ? "?" : g.ended ? (win ? "A" : "F") : win ? (share >= .8 ? "A+" : share >= .64 ? "A" : "B+") : share >= .4 ? "C+" : share >= .2 ? "C" : "D";
+    $("end-again").textContent = g.online ? "Find another" : "Play again";
     $("end").hidden = false;
     $("end-again").focus();
   }, win ? 1000 : 500);
