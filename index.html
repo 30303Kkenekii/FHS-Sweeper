@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="nova-build" content="5e82653c5db7">
+<meta name="nova-build" content="7c1368aacc42">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <title>Sweepverse</title>
 <meta name="description" content="Nova: one account for every game, starting with Sweepverse, the giant Minesweeper board that everyone digs together.">
@@ -152,7 +152,11 @@ body[data-custom] .page{background:var(--bg)}
 .hub-in{width:100%;max-width:1040px;margin:0 auto;box-sizing:border-box;padding:8px 4px 24px}
 .hub-head{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:14px}
 .hub-logo{font:bold clamp(36px,7vw,60px)/1 "Courier New",monospace;letter-spacing:4px;text-shadow:3px 3px 0 #0003;display:flex;align-items:center;gap:6px}
-.hub-logo span{font-size:.62em;color:#4f46e5;text-shadow:none}
+.hub-logo svg{width:.72em;height:.72em;fill:#4f46e5;animation:star-spin 5s linear infinite}
+@keyframes star-spin{to{transform:rotate(360deg)}}
+@media (hover:hover) and (pointer:fine){.hub-logo:hover svg{animation-play-state:paused}}
+@media (prefers-reduced-motion:reduce){.hub-logo svg{animation:none}}
+body.lq .hub-logo svg{animation:none}
 .hub-box{position:static!important;box-shadow:none!important;width:min(380px,100%);margin:0;padding:10px 12px!important;text-align:left;box-sizing:border-box}
 .hub-box h3{margin:0 0 8px}
 .hub-box input{margin-bottom:6px;width:100%;box-sizing:border-box}
@@ -177,8 +181,52 @@ body[data-custom] .page{background:var(--bg)}
 #hub-err{color:#b91c1c;font-weight:bold;min-height:1em;margin:4px 0 0}
 .hub-main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
 #hub-games{display:flex;flex-direction:column;gap:10px}
-.hub-game{display:flex;align-items:center;gap:14px;width:100%;padding:14px 16px;margin:0;font-weight:normal;text-align:left;transition:transform 160ms var(--ease-out)}
-.hg-i{font-size:38px;line-height:1;flex:none}
+.hub-game{position:relative;overflow:hidden;display:flex;align-items:center;gap:12px;width:100%;min-height:118px;padding:14px 16px;margin:0;font-weight:normal;text-align:left;transition:transform 160ms var(--ease-out)}
+/* every card wears its own game: these colors don't follow the theme */
+@font-face{font-family:"Gochi Hand";font-display:swap;src:url(fonts/gochi-hand-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Patrick Hand";font-display:swap;src:url(fonts/patrick-hand-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Bagel Fat One";font-display:swap;src:url(fonts/bagel-fat-one-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Rubik";font-weight:600;font-display:swap;src:url(fonts/rubik-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:700;font-display:swap;src:url(fonts/barlow-condensed-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:800;font-style:italic;font-display:swap;src:url(fonts/barlow-condensed-latin-800-italic.woff2) format("woff2")}
+.hg-art{position:absolute;right:58px;top:0;height:100%;width:42%;pointer-events:none}
+#hub .hub-game .hg-t{position:relative;flex:0 1 49%}
+#hub .hg-go{position:absolute;right:11px;top:50%;margin-top:-19px;width:38px;height:38px;font-size:16px}
+#hub #hub-ms{background:#c6c6c6;color:#111;border:4px solid;border-color:#fff #808080 #808080 #fff}
+#hub-ms .hg-t b{font:bold 27px/1 "Courier New",monospace;letter-spacing:-.5px}#hub-ms text{font:bold 22px "Courier New",monospace;text-anchor:middle}
+#hub-ms .hg-art{width:38%;border:solid #808080;border-width:0 3px}
+#hub #hub-bx{color:#22304a;border:2.5px solid #22304a;border-radius:225px 14px 245px 16px/16px 245px 14px 225px;font-family:"Patrick Hand","Comic Sans MS",cursive;background:linear-gradient(#a9c6ea66 1px,#0000 1px) 0 0/20px 20px,linear-gradient(90deg,#a9c6ea66 1px,#0000 1px) 0 0/20px 20px,#fdfefe}
+#hub-bx .hg-t b{font:400 38px/.9 "Gochi Hand","Comic Sans MS",cursive;color:#2563eb}#hub-bx .hg-live,#hub-bx .hg-modes{font-size:16px;line-height:1.15}#hub-bx .hg-go{background:#2563eb;border-radius:14px 235px 16px 215px/215px 16px 235px 14px}
+#hub-bx .yo{font:400 40px "Gochi Hand",cursive;text-anchor:middle;fill:#2563eb;paint-order:stroke;stroke:#fdfefe;stroke-width:7}
+#hub #hub-gp{color:#fff;border:0;border-radius:16px;font-family:Rubik,Tahoma,sans-serif;background:repeating-linear-gradient(#0000 0 14px,#1d3157 14px 16px),repeating-linear-gradient(90deg,#0000 0 38px,#1d315780 38px 40px),#294370}
+#hub-gp .hg-t b{font:400 30px/1 "Bagel Fat One","Arial Black",sans-serif;color:#ffc933}#hub-gp .hg-go{background:#db2c5c;border-radius:12px}
+#hub #hub-sk{color:#fff;border:0;border-radius:6px;font-family:"Barlow Condensed","Arial Narrow",sans-serif;background:linear-gradient(#2a2352,#7b3f77 45%,#e8735f 85%,#ffc27a)}
+#hub-sk .hg-t b{font:italic 800 42px/.85 "Barlow Condensed","Arial Narrow",sans-serif;text-transform:uppercase}#hub-sk .hg-live,#hub-sk .hg-modes{font-weight:700;font-size:16px;line-height:1.15;text-shadow:0 1px 3px #2a2352}#hub-sk .hg-art{right:0;width:56%;-webkit-mask-image:linear-gradient(90deg,#0000,#000 34%);mask-image:linear-gradient(90deg,#0000,#000 34%)}#hub-sk .hg-go{background:#f2542d;border-radius:5px}
+#hub .hg-modes{opacity:.88}
+.hub-game:focus-visible{outline:3px solid #f59e0b;outline-offset:3px}
+/* point at a card and its game plays a move. Transitions wherever it can be undone halfway, one keyframe run for the shot */
+.hg-art .t,.hg-art .f,.hg-art .ln,.hg-art .sc,.hg-art .yo,.hg-art .p,.hg-art .ro,.hg-art .pn{transform-box:fill-box;transform-origin:center;transition:transform 260ms var(--ease-out),opacity 200ms var(--ease-out)}
+.hg-art .f{opacity:0;transform:translateY(-14px) scale(.9);transform-origin:50% 100%}
+.hg-art .ln{opacity:0;transform:scaleY(.05);transform-origin:50% 0}
+.hg-art .sc,.hg-art .yo{opacity:0;transform:scale(.8)}
+.hg-art .p{opacity:0;transform:translateY(-6px)}
+.hg-art .pn{transform-box:view-box;transform-origin:0 0;transform:translate(118px,26px) rotate(38deg)}
+.hg-art .bl-x{transform:translateX(62px)}.hg-art .bl-y{transform:translateY(91px)}
+@media (hover:hover) and (pointer:fine){
+  .hub-game:hover{transform:translateY(-2px)}
+  .hub-game:hover .t{opacity:0;transform:scale(.7)}
+  .hub-game:hover .f{opacity:1;transform:none;transition-delay:420ms}
+  .hub-game:hover .ln{opacity:1;transform:none;transition-delay:60ms}.hub-game:hover .pn{transform:translate(101px,88px) rotate(38deg);transition-delay:60ms}
+  .hub-game:hover .sc{opacity:1;transform:none;transition-delay:260ms}.hub-game:hover .yo{opacity:1;transform:none;transition-delay:380ms}
+  .hub-game:hover .p{opacity:1;transform:none}.hub-game:hover .ro{transform:translateY(46px);transition-duration:620ms}
+  .hub-game:hover .bl-x{animation:sk-x 1150ms linear both}.hub-game:hover .bl-y{animation:sk-y 1150ms both}.hub-game:hover .bl-r{animation:star-spin 1150ms linear}.hub-game:hover .nt{animation:sk-net 420ms var(--ease-out) 640ms}
+}
+@keyframes sk-x{0%{transform:translateX(62px)}56%,100%{transform:translateX(172px)}}
+@keyframes sk-y{0%{transform:translateY(91px);animation-timing-function:cubic-bezier(.2,.6,.4,1)}30%{transform:translateY(12px);animation-timing-function:cubic-bezier(.6,0,.8,.4)}78%{transform:translateY(92px);animation-timing-function:cubic-bezier(.2,.6,.4,1)}89%{transform:translateY(76px);animation-timing-function:cubic-bezier(.6,0,.8,.4)}100%{transform:translateY(92px)}}
+.hg-art .nt{transform-box:fill-box;transform-origin:50% 0}
+@keyframes sk-net{40%{transform:scaleY(1.22) skewX(5deg)}}
+@media (prefers-reduced-motion:reduce){.hg-art *{animation:none!important;transition-property:opacity!important;transition-delay:0ms!important}.hub-game:hover .ro,.hub-game:hover .t{transform:none}}
+@media (max-width:420px){#hub-gp .hg-modes,#hub-ms .hg-modes{font-size:11px}}
 .hg-t{display:flex;flex-direction:column;gap:3px;flex:1;min-width:0}
 .hg-t b{font-size:20px}
 .hg-live{font-weight:bold;font-size:13px;min-height:1.2em}
@@ -252,6 +300,10 @@ body[data-custom] .page{background:var(--bg)}
 @media (hover:hover) and (pointer:fine){.hub-game:hover{transform:translateY(-2px)}}
 .hub-game.live:active{transform:scale(.98)}
 @media (prefers-reduced-motion:reduce){.hub-in>*{animation:none}.hub-game,.nv-fill{transition:none}.hub-game.live:hover,.hub-game.live:active{transform:none}}
+#dr-medal{width:120px;display:block;margin:4vh auto 8px}
+#duel-result.won #dr-medal{animation:medal 520ms var(--ease-out) both}#duel-result.won h2{font-size:clamp(30px,7vw,46px)}#duel-result.won #dr-score{font-size:20px;font-weight:bold}
+@keyframes medal{from{opacity:0;transform:translateY(-60px) rotate(-14deg)}60%{opacity:1;transform:rotate(5deg)}}
+@media (prefers-reduced-motion:reduce){#duel-result.won #dr-medal{animation-name:hub-fade}}
 #bug-text{font-family:inherit;resize:vertical;display:block}
 #bug-admin,#cc-body{text-align:left;margin-top:18px}
 #cc-body .bug-r button{font-size:12px;padding:3px 8px;margin:4px 6px 0 0}
@@ -427,7 +479,7 @@ body>#news-list{display:none}
 .snow.drift{left:-20px;opacity:.6;animation-name:drift}
 @keyframes drift{to{transform:translate(105vw,6vh)}}
 body:is([data-theme=inferno],[data-theme=volcano],[data-theme=ember],[data-theme=redline],[data-theme=sunset2],[data-theme=solarflare]) #tfx::before{background:radial-gradient(ellipse 75% 45% at 50% 105%,#f9731638,transparent 70%);animation:tg-pulse 3.2s ease-in-out infinite alternate}
-body:is([data-theme=aurora],[data-theme=aurora2],[data-theme=lagoon],[data-theme=jade]) #tfx::before{inset:-10% -60% 55% -60%;background:linear-gradient(100deg,transparent 20%,#5eead42e 35%,#a3e63522 45%,#22d3ee28 55%,transparent 70%);animation:tg-sway 14s ease-in-out infinite alternate}
+body:is([data-theme=aurora],[data-theme=aurora2],[data-theme=lagoon],[data-theme=jade]) #tfx::before{inset:-10% -60% 0 -60%;-webkit-mask-image:linear-gradient(#000 25%,#0000 85%);mask-image:linear-gradient(#000 25%,#0000 85%);background:linear-gradient(100deg,transparent 20%,#5eead42e 35%,#a3e63522 45%,#22d3ee28 55%,transparent 70%);animation:tg-sway 14s ease-in-out infinite alternate}
 body:is([data-theme=neonpulse],[data-theme=neon],[data-theme=blueprint]) #tfx::before{box-shadow:inset 0 0 90px color-mix(in srgb,var(--accent) 45%,transparent);animation:tg-pulse 1.6s ease-in-out infinite alternate}
 body:is([data-theme=casino],[data-theme=gold],[data-theme=royal],[data-theme=platinum],[data-theme=copper]) #tfx::before{inset:0 -20%;background:linear-gradient(105deg,transparent 44%,#ffffff40 50%,transparent 56%);animation:tg-sweep 7s cubic-bezier(.23,1,.32,1) infinite}
 body:is([data-theme=void],[data-theme=abyss],[data-theme=starfield],[data-theme=cosmic],[data-theme=midnight],[data-theme=supernova],[data-theme=obsidian]) #tfx::before{background:radial-gradient(ellipse at center,transparent 55%,#00000066);opacity:1}
@@ -1104,20 +1156,21 @@ body.lq #rush-glow{animation:none!important}
   <button id="dl-leave">Leave</button>
 </div></div>
 <div id="duel-result" class="page" hidden><div class="wrap">
+  <svg id="dr-medal" viewBox="0 0 120 130" aria-hidden="true" hidden><path d="M34 0h22l14 42-16 10zM86 0H64L50 42l16 10z" fill="#4f46e5"/><path d="M34 0h9l18 48-7 4zM86 0h-9L59 48l7 4z" fill="#818cf8"/><circle cx="60" cy="84" r="42" fill="#f59e0b"/><circle cx="60" cy="84" r="34" fill="#facc15"/><path d="M60 58C62 76 68 82 86 84C68 86 62 92 60 110C58 92 52 86 34 84C52 82 58 76 60 58Z" fill="#fff"/></svg>
   <h2 id="dr-title"></h2><p id="dr-score"></p><p id="dr-reward"></p>
   <button id="dr-again">Play again</button><button id="dr-view">Look at the board</button>
 </div></div>
 <div id="hub" class="page" hidden><div class="hub-in">
   <header class="hub-head">
-    <div class="hub-logo" aria-label="Nova"><span aria-hidden="true">✦</span>NOVA</div>
+    <div class="hub-logo" aria-label="Nova"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0C12.9 8 16 11.1 24 12C16 12.9 12.9 16 12 24C11.1 16 8 12.9 0 12C8 11.1 11.1 8 12 0Z"/></svg>NOVA</div>
     <div id="hub-acct" class="panel hub-box"></div>
   </header>
   <div class="hub-main">
     <div id="hub-games">
-      <button class="hub-game" id="hub-ms"><span class="hg-i" aria-hidden="true">💣</span><span class="hg-t"><b>Sweepverse</b><span class="hg-live" id="hl-ms"></span><span class="hg-modes">Easy · Medium · Hard · Daily · Ability · Duels · Arcade</span></span><span class="hg-go" aria-hidden="true">▶</span></button>
-      <button class="hub-game" id="hub-bx"><span class="hg-i" aria-hidden="true">🔲</span><span class="hg-t"><b>Boxed In</b><span class="hg-live" id="hl-bx"></span><span class="hg-modes">Ranked 1v1 · Bots · Bronze to Nova</span></span><span class="hg-go" aria-hidden="true">▶</span></button>
-      <button class="hub-game" id="hub-gp"><span class="hg-i" aria-hidden="true">🎨</span><span class="hg-t"><b>Gridpaint</b><span class="hg-live" id="hl-gp"></span><span class="hg-modes">Shared mural · Daily picture · Quick puzzles</span></span><span class="hg-go" aria-hidden="true">▶</span></button>
-      <button class="hub-game" id="hub-sk"><span class="hg-i" aria-hidden="true">🏀</span><span class="hg-t"><b>Skyhook</b><span class="hg-live" id="hl-sk"></span><span class="hg-modes">Ranked 1v1 · Bots · Same computer · 2v2</span></span><span class="hg-go" aria-hidden="true">▶</span></button>
+      <button class="hub-game" id="hub-ms"><svg class="hg-art" viewBox="0 0 210 120" preserveAspectRatio="xMaxYMid slice" aria-hidden="true"><rect width="210" height="120" fill="#bdbdbd"/><path d="M0 30H210M0 60H210M0 90H210M30 0V120M60 0V120M90 0V120M120 0V120M150 0V120M180 0V120" stroke="#8c8c8c" stroke-width="1.5"/><text x="45" y="23" fill="#0000ff">1</text><text x="105" y="23" fill="#0000ff">1</text><text x="195" y="23" fill="#0000ff">1</text><text x="15" y="53" fill="#0000ff">1</text><text x="45" y="53" fill="#007b00">2</text><text x="75" y="53" fill="#0000ff">1</text><text x="105" y="53" fill="#0000ff">1</text><text x="165" y="53" fill="#0000ff">1</text><text x="195" y="53" fill="#007b00">2</text><text x="45" y="83" fill="#0000ff">1</text><text x="165" y="83" fill="#0000ff">1</text><text x="15" y="113" fill="#0000ff">1</text><text x="45" y="113" fill="#0000ff">1</text><text x="165" y="113" fill="#0000ff">1</text><text x="195" y="113" fill="#0000ff">1</text><path fill="#fff" d="M0 60h30l-4 4h-22v22l-4 4z"/><path fill="#808080" d="M30 60v30h-30l4-4h22v-22z"/><path fill="#c6c6c6" d="M4 64h22v22h-22z"/><path fill="#fff" d="M60 0h30l-4 4h-22v22l-4 4z"/><path fill="#808080" d="M90 0v30h-30l4-4h22v-22z"/><path fill="#c6c6c6" d="M64 4h22v22h-22z"/><g class="t" style="transition-delay:90ms"><path fill="#fff" d="M90 0h30l-4 4h-22v22l-4 4z"/><path fill="#808080" d="M120 0v30h-30l4-4h22v-22z"/><path fill="#c6c6c6" d="M94 4h22v22h-22z"/></g><g class="t" style="transition-delay:45ms"><path fill="#fff" d="M90 30h30l-4 4h-22v22l-4 4z"/><path fill="#808080" d="M120 30v30h-30l4-4h22v-22z"/><path fill="#c6c6c6" d="M94 34h22v22h-22z"/></g><g class="t" style="transition-delay:0ms"><path fill="#fff" d="M90 60h30l-4 4h-22v22l-4 4z"/><path fill="#808080" d="M120 60v30h-30l4-4h22v-22z"/><path fill="#c6c6c6" d="M94 64h22v22h-22z"/></g><g class="t" style="transition-delay:135ms"><path fill="#fff" d="M120 0h30l-4 4h-22v22l-4 4z"/><path fill="#808080" d="M150 0v30h-30l4-4h22v-22z"/><path fill="#c6c6c6" d="M124 4h22v22h-22z"/></g><g class="t" style="transition-delay:90ms"><path fill="#fff" d="M120 30h30l-4 4h-22v22l-4 4z"/><path fill="#808080" d="M150 30v30h-30l4-4h22v-22z"/><path fill="#c6c6c6" d="M124 34h22v22h-22z"/></g><g class="t" style="transition-delay:45ms"><path fill="#fff" d="M120 60h30l-4 4h-22v22l-4 4z"/><path fill="#808080" d="M150 60v30h-30l4-4h22v-22z"/><path fill="#c6c6c6" d="M124 64h22v22h-22z"/></g><g class="t" style="transition-delay:180ms"><path fill="#fff" d="M150 0h30l-4 4h-22v22l-4 4z"/><path fill="#808080" d="M180 0v30h-30l4-4h22v-22z"/><path fill="#c6c6c6" d="M154 4h22v22h-22z"/></g><g class="t" style="transition-delay:135ms"><path fill="#fff" d="M150 30h30l-4 4h-22v22l-4 4z"/><path fill="#808080" d="M180 30v30h-30l4-4h22v-22z"/><path fill="#c6c6c6" d="M154 34h22v22h-22z"/></g><g class="t" style="transition-delay:90ms"><path fill="#fff" d="M150 60h30l-4 4h-22v22l-4 4z"/><path fill="#808080" d="M180 60v30h-30l4-4h22v-22z"/><path fill="#c6c6c6" d="M154 64h22v22h-22z"/></g><g class="t" style="transition-delay:225ms"><path fill="#fff" d="M180 0h30l-4 4h-22v22l-4 4z"/><path fill="#808080" d="M210 0v30h-30l4-4h22v-22z"/><path fill="#c6c6c6" d="M184 4h22v22h-22z"/></g><g class="t" style="transition-delay:180ms"><path fill="#fff" d="M180 30h30l-4 4h-22v22l-4 4z"/><path fill="#808080" d="M210 30v30h-30l4-4h22v-22z"/><path fill="#c6c6c6" d="M184 34h22v22h-22z"/></g><path fill="#fff" d="M180 60h30l-4 4h-22v22l-4 4z"/><path fill="#808080" d="M210 60v30h-30l4-4h22v-22z"/><path fill="#c6c6c6" d="M184 64h22v22h-22z"/><path fill="#111" d="M68 22h14v3h-14zM74 6h2.4v17h-2.4z"/><path fill="#e11d1d" d="M76 5v10l-10-5z"/><path fill="#111" d="M8 82h14v3h-14zM14 66h2.4v17h-2.4z"/><path fill="#e11d1d" d="M16 65v10l-10-5z"/><g class="f"><path fill="#111" d="M188 82h14v3h-14zM194 66h2.4v17h-2.4z"/><path fill="#e11d1d" d="M196 65v10l-10-5z"/></g></svg><span class="hg-t"><b>Sweepverse</b><span class="hg-live" id="hl-ms"></span><span class="hg-modes">Easy · Medium · Hard · Daily · Ability · Duels · Arcade</span></span><span class="hg-go" aria-hidden="true">▶</span></button>
+      <button class="hub-game" id="hub-bx"><svg class="hg-art" viewBox="0 0 200 120" preserveAspectRatio="xMaxYMid meet" aria-hidden="true"><g fill="none" stroke-width="6" stroke-linecap="round"><path stroke="#2563eb" d="M42 31C60 29 80 32 98 30M40 32C42 50 39 70 41 88M102 91C120 89 140 92 158 90"/><path stroke="#dc2626" d="M42 90C60 92 80 88 98 90M160 32C158 50 161 70 159 88"/><path class="ln" stroke="#2563eb" d="M100 32C102 50 98 70 100 88"/></g><g class="sc" fill="none" stroke="#2563eb" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path opacity=".5" d="M50 46L88 40L51 57L89 51L50 68L90 62L51 80L89 74"/></g><text class="yo" x="70" y="74">N</text><g fill="#22304a"><circle cx="40" cy="30" r="5.5"/><circle cx="100" cy="30" r="5.5"/><circle cx="160" cy="30" r="5.5"/><circle cx="40" cy="90" r="5.5"/><circle cx="100" cy="90" r="5.5"/><circle cx="160" cy="90" r="5.5"/></g><g class="pn"><path d="M0 0L-4-9H4Z" fill="#22304a"/><path d="M-4-9L-7-19H7L4-9Z" fill="#e8edf5" stroke="#22304a" stroke-width="1.6"/><rect x="-7" y="-52" width="14" height="33" rx="2" fill="#2563eb" stroke="#22304a" stroke-width="1.6"/></g></svg><span class="hg-t"><b>Boxed In</b><span class="hg-live" id="hl-bx"></span><span class="hg-modes">Ranked 1v1 · Bots · Bronze to Nova</span></span><span class="hg-go" aria-hidden="true">▶</span></button>
+      <button class="hub-game" id="hub-gp"><svg class="hg-art" viewBox="0 0 190 120" preserveAspectRatio="xMaxYMid meet" aria-hidden="true"><rect x="66" y="6" width="108" height="108" fill="#f3f5f8"/><path d="M70 10V110M70 10H170M80 10V110M70 20H170M90 10V110M70 30H170M100 10V110M70 40H170M110 10V110M70 50H170M120 10V110M70 60H170M130 10V110M70 70H170M140 10V110M70 80H170M150 10V110M70 90H170M160 10V110M70 100H170M170 10V110M70 110H170" stroke="#c9d3e2" stroke-width=".8"/><g fill="#ff6f91" class="" style="transition-delay:0ms"><rect x="70" y="10" width="10.3" height="10.3"/><rect x="160" y="10" width="10.3" height="10.3"/></g><g fill="#ff6f91" class="" style="transition-delay:0ms"><rect x="70" y="20" width="10.3" height="10.3"/><rect x="80" y="20" width="10.3" height="10.3"/><rect x="150" y="20" width="10.3" height="10.3"/><rect x="160" y="20" width="10.3" height="10.3"/></g><g fill="#ff6f91" class="" style="transition-delay:0ms"><rect x="70" y="30" width="10.3" height="10.3"/><rect x="80" y="30" width="10.3" height="10.3"/><rect x="90" y="30" width="10.3" height="10.3"/><rect x="100" y="30" width="10.3" height="10.3"/><rect x="110" y="30" width="10.3" height="10.3"/><rect x="120" y="30" width="10.3" height="10.3"/><rect x="130" y="30" width="10.3" height="10.3"/><rect x="140" y="30" width="10.3" height="10.3"/><rect x="150" y="30" width="10.3" height="10.3"/><rect x="160" y="30" width="10.3" height="10.3"/></g><g fill="#ff6f91" class="" style="transition-delay:0ms"><rect x="70" y="40" width="10.3" height="10.3"/><rect x="80" y="40" width="10.3" height="10.3"/><rect x="90" y="40" width="10.3" height="10.3"/><rect x="100" y="40" width="10.3" height="10.3"/><rect x="110" y="40" width="10.3" height="10.3"/><rect x="120" y="40" width="10.3" height="10.3"/><rect x="130" y="40" width="10.3" height="10.3"/><rect x="140" y="40" width="10.3" height="10.3"/><rect x="150" y="40" width="10.3" height="10.3"/><rect x="160" y="40" width="10.3" height="10.3"/></g><g fill="#ff6f91" class="p" style="transition-delay:0ms"><rect x="70" y="50" width="10.3" height="10.3"/><rect x="80" y="50" width="10.3" height="10.3"/><rect x="100" y="50" width="10.3" height="10.3"/><rect x="110" y="50" width="10.3" height="10.3"/><rect x="120" y="50" width="10.3" height="10.3"/><rect x="130" y="50" width="10.3" height="10.3"/><rect x="150" y="50" width="10.3" height="10.3"/><rect x="160" y="50" width="10.3" height="10.3"/></g><g fill="#ff6f91" class="p" style="transition-delay:75ms"><rect x="70" y="60" width="10.3" height="10.3"/><rect x="80" y="60" width="10.3" height="10.3"/><rect x="100" y="60" width="10.3" height="10.3"/><rect x="110" y="60" width="10.3" height="10.3"/><rect x="120" y="60" width="10.3" height="10.3"/><rect x="130" y="60" width="10.3" height="10.3"/><rect x="150" y="60" width="10.3" height="10.3"/><rect x="160" y="60" width="10.3" height="10.3"/></g><g fill="#ff6f91" class="p" style="transition-delay:150ms"><rect x="70" y="70" width="10.3" height="10.3"/><rect x="80" y="70" width="10.3" height="10.3"/><rect x="90" y="70" width="10.3" height="10.3"/><rect x="100" y="70" width="10.3" height="10.3"/><rect x="130" y="70" width="10.3" height="10.3"/><rect x="140" y="70" width="10.3" height="10.3"/><rect x="150" y="70" width="10.3" height="10.3"/><rect x="160" y="70" width="10.3" height="10.3"/></g><g fill="#ff6f91" class="p" style="transition-delay:225ms"><rect x="70" y="80" width="10.3" height="10.3"/><rect x="80" y="80" width="10.3" height="10.3"/><rect x="90" y="80" width="10.3" height="10.3"/><rect x="100" y="80" width="10.3" height="10.3"/><rect x="110" y="80" width="10.3" height="10.3"/><rect x="120" y="80" width="10.3" height="10.3"/><rect x="130" y="80" width="10.3" height="10.3"/><rect x="140" y="80" width="10.3" height="10.3"/><rect x="150" y="80" width="10.3" height="10.3"/><rect x="160" y="80" width="10.3" height="10.3"/></g><g fill="#ff6f91" class="p" style="transition-delay:300ms"><rect x="80" y="90" width="10.3" height="10.3"/><rect x="90" y="90" width="10.3" height="10.3"/><rect x="100" y="90" width="10.3" height="10.3"/><rect x="130" y="90" width="10.3" height="10.3"/><rect x="140" y="90" width="10.3" height="10.3"/><rect x="150" y="90" width="10.3" height="10.3"/></g><g fill="#ff6f91" class="p" style="transition-delay:375ms"><rect x="90" y="100" width="10.3" height="10.3"/><rect x="100" y="100" width="10.3" height="10.3"/><rect x="110" y="100" width="10.3" height="10.3"/><rect x="120" y="100" width="10.3" height="10.3"/><rect x="130" y="100" width="10.3" height="10.3"/><rect x="140" y="100" width="10.3" height="10.3"/></g><g class="ro"><path d="M120 62V96" stroke="#dfe5ee" stroke-width="5"/><rect x="92" y="48" width="56" height="15" rx="6" fill="#ff6f91"/><rect x="92" y="48" width="56" height="5" rx="2.5" fill="#fff5"/></g></svg><span class="hg-t"><b>Gridpaint</b><span class="hg-live" id="hl-gp"></span><span class="hg-modes">Shared mural · Daily picture · Quick puzzles</span></span><span class="hg-go" aria-hidden="true">▶</span></button>
+      <button class="hub-game" id="hub-sk"><svg class="hg-art" viewBox="-10 0 290 120" preserveAspectRatio="xMaxYMax slice" aria-hidden="true"><path fill="#3d2a55" d="M-10 120V84h10V70h22V48h26v30h18V58h30v32h16V64h28v26h20V52h26v36h34v-24h26v18h34v38z"/><path fill="#2f7d80" d="M-10 104h290v16H-10z"/><path d="M212 104V34" stroke="#1b1626" stroke-width="9"/><rect x="194" y="8" width="9" height="50" rx="2" fill="#fbf7ee" stroke="#1b1626" stroke-width="3"/><path d="M152 47h42" stroke="#1b1626" stroke-width="8" stroke-linecap="round"/><path d="M152 47h42" stroke="#f2542d" stroke-width="4.5" stroke-linecap="round"/><g class="bl-x"><g class="bl-y"><g class="bl-r"><circle r="12" fill="#f08a3c" stroke="#1b1626" stroke-width="3"/><path d="M-12 0H12M0-12V12M-8-9Q-2 0-8 9M8-9Q2 0 8 9" fill="none" stroke="#7a3410" stroke-width="2"/></g></g></g><path class="nt" d="M154 49l5 26M166 49l-1 26M178 49l1 26M190 49l-5 26M155 57h34M158 67h28" stroke="#fffdf6" stroke-width="2.2" fill="none"/><path d="M152 47h38" stroke="#f2542d" stroke-width="4.5" stroke-linecap="round"/></svg><span class="hg-t"><b>Skyhook</b><span class="hg-live" id="hl-sk"></span><span class="hg-modes">Ranked 1v1 · Bots · Same computer · 2v2</span></span><span class="hg-go" aria-hidden="true">▶</span></button>
     </div>
     <section class="panel hub-side">
       <div class="hub-tabs" id="hub-tabs" role="tablist"></div>
@@ -1143,8 +1196,8 @@ body.lq #rush-glow{animation:none!important}
   <p><small>Squares: points equal to the number (min 1)<br>Open 25+ at once: +20 · 100+: +75<br>Correct flag: +5, x1.5 / x2 / x3 at a 5 / 10 / 25 streak<br>Every 10th flag: +25<br>Wrong flag −5 · Mine −25</small></p>
 </div></div>
 
-<script src="shared.js?b=5e82653c5db7"></script>
-<script src="lapse.js?b=5e82653c5db7"></script>
+<script src="shared.js?b=7c1368aacc42"></script>
+<script src="lapse.js?b=7c1368aacc42"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
@@ -4433,7 +4486,8 @@ function checkDaily() {
   dailySaved = true; // everyone who helped open squares gets credit
   if (ref) firebase.database().ref("board2/players/" + myId + "/daily").set(1).then(loadOthers).catch(() => {});
   else store("msDaily", 1);
-  pop(`Daily #${DAILY_N} complete!`, "#facc15");
+  megaCelebrate(`DAILY #${DAILY_N} DONE!`, "#facc15", 2); sound("tier"); NOVA_SHARE.party();
+  toast(`📅 Daily #${DAILY_N} is finished, and you helped`, "#facc15");
 }
 
 // ===== achievements (the latest one you earn is your title) =====
@@ -7082,6 +7136,8 @@ function arcCleared() {
   arc.over = arc.won = true; clearInterval(arcIv);
   const ms = arc.ms = Math.round(arcNow() - arc.t0), [label, , , , coins, xp] = ARC_MODES[arcMode];
   for (let i = 0; i < arc.w * arc.h; i++) if (arc.mine[i] && arc.st[i] === 0) { arc.st[i] = 2; arc.flags++; }
+  NOVA_SHARE.party({ n: 110 });
+  if (!REDUCE.matches) acv.animate([{ transform: "scale(1)" }, { transform: "scale(1.035)" }, { transform: "scale(1)" }], { duration: 280, easing: EASE });
   let line = `🎉 ${label.replace(/^\P{L}+/u, "")} cleared in ${(ms / 1000).toFixed(1)}s!`;
   if (arcMode === "d") { // only your first try of the day counts
     if (arc.counts) {
@@ -7494,8 +7550,33 @@ addEventListener("keydown", e => { if (e.key === "Escape" && !$("prof").hidden) 
 // ===== news =====
 // To post an update: add an entry at the TOP of NEWS for each game that changed, and change NEWS_VERSION to today's date.
 // g: which game it's about (nova, sv, bx, gp or sk; left out = Sweepverse). A day with several games gets a tab for each one.
-const NEWS_VERSION = "2026-12-24-b";
+const NEWS_VERSION = "2026-12-24-c";
+// Every update gets a real name (never "New moves" or "Fixes"): one per day, shown on its tab. Add a line here with each new date.
+const DAY_NAMES = { "Dec 24, 2026": "Full Court", "Dec 22, 2026": "Nova Rising" };
 const NEWS = [
+  { tab: "Full Court", g: "sk", date: "Dec 24, 2026", title: "Bigger court, quicker feet", items: [
+    "The court is a third wider and everyone on it is smaller, so there's room to actually play.",
+    "Players run now. They chase loose balls, dribble to the hoop and get back on defense by themselves. You decide when to jump, shoot, fake and steal, and you jump the way you're running.",
+    "The last basket gets a close-up, then the winners celebrate on the court.",
+    "On phones the camera follows the ball.",
+  ] },
+  { tab: "Full Court", g: "gp", date: "Dec 24, 2026", title: "Pictures of actual things", items: [
+    "New murals are real pictures now: a whale, a T-Rex, an octopus, a castle and 22 more. The name stays secret until the last square.",
+    "35 new quick puzzles, and you see all of them (and their mirror images) before one repeats.",
+    "Finish any picture and it gets framed and hung on the wall.",
+    "If the current mural was already half painted it keeps its old shape until it's done. Otherwise it's a picture right away.",
+  ] },
+  { tab: "Full Court", g: "bx", date: "Dec 24, 2026", title: "Gold stars", items: [
+    "Win and your boxes jump one by one, paper scraps fly, and your graded sheet gets up to three gold stars.",
+  ] },
+  { tab: "Full Court", g: "sv", date: "Dec 24, 2026", title: "Wins that feel like wins", items: [
+    "Duel wins come with a medal, and duels, dailies, Arcade boards and finished maps all get proper confetti.",
+  ] },
+  { tab: "Full Court", g: "nova", date: "Dec 24, 2026", title: "The front page plays along", items: [
+    "Every game's card looks like its game. Point at one and it makes a move.",
+    "The star spins. Point at it to stop it.",
+    "Fixed the hard line across the page on Aurora, Lagoon and Jade.",
+  ] },
   { tab: "New moves", g: "sk", date: "Dec 24, 2026", title: "Steals, fakes and step-backs", items: [
     "STEAL: press when you're right next to whoever has the ball. The reach is bigger and it works from the body too, not just the hand.",
     "PUMP FAKE: tap the button quickly instead of holding it. You keep the ball, and nobody can steal it during the fake. Bots fall for it, and the better ones do it to you.",
@@ -7707,7 +7788,7 @@ function renderNews() {
   tabs.className = "ntabs"; tabs.setAttribute("role", "tablist"); tabs.setAttribute("aria-label", "Updates");
   NEWS_DAYS.forEach((d, i) => {
     const b = document.createElement("button");
-    b.textContent = [...new Set(d.map(n => n.tab))].join(" · "); // tabs keep the update names, even when a day has several
+    b.textContent = DAY_NAMES[d[0].date] || [...new Set(d.map(n => n.tab))].join(" · "); // the update's name
     b.setAttribute("role", "tab"); b.setAttribute("aria-selected", i === newsSel);
     b.className = (i === newsSel ? "on " : "") + (i === 0 ? "new" : "");
     b.onclick = () => { newsSel = i; newsGame = ""; renderNews(); };
@@ -7977,7 +8058,7 @@ function overScreen(title, sub, next, big) { // the full-screen "map complete" c
   $("cy-over-t").textContent = title; $("cy-over-s").textContent = sub; $("cy-over-n").textContent = next;
   el.hidden = false;
   if (!REDUCE.matches) { for (let i = 0; i < 6; i++) setTimeout(() => fxFirework(innerWidth * (.15 + Math.random() * .7), innerHeight * (.15 + Math.random() * .5)), i * 420); }
-  megaCelebrate(big, "#fb923c", 3); sound("tier");
+  megaCelebrate(big, "#fb923c", 3); sound("tier"); NOVA_SHARE.party({ n: 220 });
   let left = 9; const t = setInterval(() => { left--; $("cy-over-c").textContent = left > 0 ? `Loading the new map in ${left}…` : "Loading…"; if (left <= 0) { clearInterval(t); location.reload(); } }, 1000);
   $("cy-over-c").textContent = `Loading the new map in ${left}…`;
 }
@@ -8340,6 +8421,8 @@ async function duelFinish() {
   }
   $("dr-title").textContent = title; $("dr-score").textContent = line;
   $("dr-reward").textContent = !DU.part ? "" : valid ? "Saving your result…" : "No prizes: players need to dig and the leader needs 40+ points.";
+  const won = DU.part && r === "w"; $("duel-result").classList.toggle("won", won); $("dr-medal").hidden = !won;
+  if (won) { sound("tier"); megaCelebrate("VICTORY!", "#facc15", 2); NOVA_SHARE.party({ n: 200, cols: ["#facc15", "#fff", "#f59e0b", "#4f46e5"] }); }
   $("duel-result").hidden = false; $("duel-count").hidden = true; $("duel-hud").hidden = true;
   if (!(valid && ref)) return;
   try {

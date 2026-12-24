@@ -171,9 +171,33 @@ window.novaKit = function (gameTitle) {
   function celebrate(text, col = "#facc15") {
     if (performance.now() - bigAt < 900) return;
     bigAt = performance.now();
-    const b = el("div", "nv-big"), w = el("b", "", text);
+    const b = el("div", "nv-big"), w = el("b");
+    [...text].forEach((ch, i) => { const s = el("span", "", ch === " " ? "\u00a0" : ch); s.style.animationDelay = i * 32 + "ms"; w.append(s); }); // letter by letter
+    w.setAttribute("aria-label", text); b.setAttribute("role", "status");
     b.style.setProperty("--c", col); b.append(w); document.body.append(b);
-    setTimeout(() => b.remove(), 1200);
+    NOVA_SHARE.party(fest);
+    setTimeout(() => b.classList.add("off"), 1500 + text.length * 32); setTimeout(() => b.remove(), 1750 + text.length * 32);
+  }
+  let fest = {}; // each game sets its own confetti: N.fest({ cols, kind })
+  // what a game earned you, for the result card: the Nova bar fills from where it was when the game began
+  let markXp = 0;
+  const xpMark = () => { markXp = NV ? NV.xp : 0; };
+  function xpBar() {
+    const gain = NV ? NV.xp - markXp : 0, box = el("div", "nv-prize"); if (!(gain > 0)) { box.hidden = true; return box; }
+    const a = info(markXp), b = info(NV.xp), bar = el("div", "nv-bar"), i = el("i"), n = el("b"), from = a.lv === b.lv ? a.into / a.need : 0, to = b.into / b.need;
+    i.style.transform = `scaleX(${to})`; bar.append(i);
+    if (!REDUCE.matches) i.animate([{ transform: `scaleX(${from})` }, { transform: `scaleX(${to})` }], { duration: 900, delay: 250, easing: "cubic-bezier(.23,1,.32,1)", fill: "backwards" });
+    roll(n, 0, gain, v => `+${v} ✦ Nova XP`);
+    box.append(n, bar, el("small", "", (b.lv > a.lv ? `Level up! You're level ${b.lv}` : `Level ${b.lv}`) + ` · ${b.need - b.into} to the next one`)); xpMark();
+    return box;
+  }
+  function roll(node, from, to, text = v => v) { // a number that counts up
+    if (REDUCE.matches || from === to) { node.textContent = text(to); return; }
+    const t0 = performance.now(); (function step(t) { const k = Math.min(1, Math.max(0, (t - t0) / 800)), e = 1 - Math.pow(1 - k, 4); node.textContent = text(Math.round(from + (to - from) * e)); if (k < 1) requestAnimationFrame(step); })(t0);
+  }
+  function ratingLine(node, line) { // "Rating +16 → 1016": the last number counts
+    const m = /([+-]\d+) → (\d+)$/.exec(line); if (!m) { node.textContent = line; return; }
+    roll(node, m[2] - m[1], +m[2], v => line.slice(0, line.length - m[2].length) + v);
   }
 
   // ===== sounds (off when you muted Sweepverse) =====
@@ -292,6 +316,6 @@ window.novaKit = function (gameTitle) {
     status, player2,
     db, auth, TS, now, today, load, store, el, $, REDUCE, dark,
     user: () => user, uid: () => (user ? user.uid : ""), name: () => name, online: () => !!(db && user && !banned),
-    onUser, xp, level, iconOf, myIcon, toast, celebrate, beep, synth,
+    onUser, xp, level, iconOf, myIcon, toast, celebrate, fest: f => { fest = f; }, xpMark, xpBar, roll, ratingLine, beep, synth,
   };
 };

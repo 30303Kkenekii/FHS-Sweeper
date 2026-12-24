@@ -8,6 +8,7 @@ Handoff notes for a new Claude session. No secrets are in this file. The Firebas
 - **Never remove `const FIREBASE_CONFIG` from `index.html`.** Check that it still appears exactly once before delivering.
 - He is not comfortable with the terminal. Any instructions must be copy-paste simple and in plain words.
 - Delivered motion and UI follow the `/animate` rules: ease-out `cubic-bezier(.23,1,.32,1)`, transform/opacity only, `prefers-reduced-motion` gating, hover gating (`@media (hover:hover) and (pointer:fine)`), UI motion under 300 ms.
+- **Every update gets one good name in the news** (Fisher asked, 2026-12-24): add the date to `DAY_NAMES` in `index.html` ("Full Court", "Nova Rising"), never "New moves" or "Fixes". All entries of one day share it.
 - The `design-taste-frontend` skill is for company websites, not this game or its admin tools. Say its gate did not run in final reports.
 - Final reports: short, plain language, say what was and wasn't tested.
 
@@ -132,6 +133,12 @@ Each board node has `cells`, `players`, `owners` (who opened a cell, for territo
   - The home page and the mural listen to the same Firebase path, so only ever call `off` with the exact callback there.
   - **Boxed In look**: always a paper notebook (theme = the desk around it), fonts Gochi Hand + Patrick Hand, `makeBoard`/`drawBoard` draw both the match and the cover game, a pen draws the opponent's lines, tally marks, a grade at the end.
   - Test localStorage behavior over http, not file://: Chromium sometimes loses recent writes on file:// reloads.
+- **"Full Court" (2026-12-24, third update)**. Where it differs from older entries, this is right:
+  - **Skyhook engine VER 4**: the court is `SKY.W` x `SKY.H` = 1280 x 720 (floor `SKY.FLOOR`), players are drawn at `SKY.MAN` (.86). Players run by themselves (`goTo`), a press jumps the way they run, the ball is dribbled (`DRB`). Backgrounds and the big words are still painted at 960 x 540 and scaled. Screens under 640 px get a closer camera that follows the ball (`v.cam`). After the end the loop keeps running and `v.win` makes the winners jump behind the result card.
+  - **Gridpaint pictures**: `PICS` (26 murals) and `MINIS` (35 quick ones) are bit-packed. Mural n = `picOf(n)`. `muralKind(n)` must finish before a mural is drawn: a mural at least half painted before `PIC_FROM` keeps its old random shape, all others are pictures. **Don't reorder or resize `PICS`**: it would change murals in progress. `hang()` shows the finished picture in a frame.
+  - **Wins**: `NOVA_SHARE.party({cols, kind: strip|paper|drop, n})` in shared.js is the confetti for every page. In nova.js: `N.celebrate` (letters plus confetti, `N.fest` sets the game's colors), `N.xpMark()` at the start of a game and `N.xpBar()` on the result card, `N.ratingLine` counts the rating up. All respect reduced motion; Low quality throws less.
+  - **Nova page**: each `.hub-game` card wears its game's own colors and font with inline SVG art (`.hg-art`) that plays a short move on hover. Theme rules must not reach inside the cards.
+  - The hard line on Aurora, Lagoon and Jade was `#tfx::before` ending at 45% height; it now fades out with a mask.
 - **(History: automatic now)** Fisher must paste the new `database-rules.json` (adds `bx` and `gp`) or ranked Boxed In, the mural and daily times won't save. Rules tested on the emulator: 52 checks for the games, plus the older 38 and the 16 for `acct`. A two-player browser test (real Firebase SDK against the emulator, pretend logins) played a full ranked match, a resignation and a shared mural to completion.
 - Syntax check: the main game is inside `<script type="text/plain" id="main-src">`; check every non-src script block (the GitHub workflow does this).
 - Patches 22 to 30 are in the Firebase build (`out22i.html`).

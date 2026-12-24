@@ -32,6 +32,31 @@ function isBad(text, extraWords) {
     strong.test(parts.join("")) || extraWords.some(x => parts.join("").includes(x) && x.length > 3);
 }
 
+// ===== the win moment: two bursts from the bottom corners, then it rains down. kind: strip (confetti), paper (torn notebook scraps), drop (paint) =====
+function party({ cols = ["#facc15", "#22c55e", "#3b82f6", "#ef4444", "#fff"], kind = "strip", n = 170 } = {}) {
+  if (matchMedia("(prefers-reduced-motion:reduce)").matches || document.hidden) return;
+  try { if (JSON.parse(localStorage.getItem("msLQ"))) n = Math.round(n * .35); } catch (e) {}
+  const cv = document.createElement("canvas"), c = cv.getContext("2d"), z = Math.min(1.5, devicePixelRatio || 1), W = innerWidth, H = innerHeight, bits = [], R = Math.random;
+  cv.width = W * z; cv.height = H * z; cv.setAttribute("aria-hidden", "true"); cv.style.cssText = "position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:45"; document.body.append(cv);
+  const push = Math.sqrt(H * 1.15) * 1.02;
+  for (let i = 0; i < n; i++) { const L = i % 2, rain = i > n * .72, a = (52 + R() * 34) * Math.PI / 180, v = push * (.55 + R() * .5);
+    bits.push({ x: rain ? R() * W : L ? -10 : W + 10, y: rain ? -20 - R() * H * .5 : H + 10, vx: rain ? 0 : Math.cos(a) * v * (L ? 1 : -1) * Math.min(1.1, W / 1100 + .35), vy: rain ? 2 : -Math.sin(a) * v, at: rain ? 18 : R() * 9, s: 6 + R() * 7, r: R() * 6.3, w: (R() - .5) * .3, p: R() * 6.3, c: cols[i % cols.length] }); }
+  let last = performance.now(), f = 0;
+  (function loop(t) {
+    const d = Math.min(3, (t - last) / 16.7); last = t; f += d; c.setTransform(z, 0, 0, z, 0, 0); c.clearRect(0, 0, W, H); let live = 0;
+    for (const b of bits) {
+      if (f < b.at) { live++; continue; }
+      b.vy += .55 * d; const slow = Math.pow(kind === "drop" ? .985 : .955, d); b.vx *= slow; b.vy = b.vy > 0 && kind !== "drop" ? Math.min(b.vy, 3.4 + b.s * .1) : b.vy; b.x += (b.vx + (kind === "drop" ? 0 : Math.sin(f * .07 + b.p) * 1.1)) * d; b.y += b.vy * d; b.r += b.w * d;
+      if (b.y > H + 30 && b.vy > 0) continue; live++;
+      c.save(); c.globalAlpha = Math.max(0, Math.min(1, (210 - f) / 35)); c.translate(b.x, b.y); c.fillStyle = b.c;
+      if (kind === "drop") { c.rotate(Math.atan2(b.vy, b.vx)); const l = Math.min(2.2, 1 + Math.hypot(b.vx, b.vy) * .05); c.beginPath(); c.ellipse(0, 0, b.s * .62 * l, b.s * .62 / Math.sqrt(l), 0, 0, 7); c.fill(); }
+      else { c.rotate(b.r); c.scale(1, Math.cos(f * .13 + b.p)); if (kind === "paper") { const q = b.s * .9; c.beginPath(); c.moveTo(-q, -q * .8); c.lineTo(q * .8, -q); c.lineTo(q, q * .7); c.lineTo(-q * .7, q); c.fill(); c.fillStyle = "#0000001f"; c.fillRect(-q * .7, -1, q * 1.4, 1.6); } else c.fillRect(-b.s * .7, -b.s * .38, b.s * 1.4, b.s * .76); }
+      c.restore();
+    }
+    if (live && f < 210) requestAnimationFrame(loop); else cv.remove();
+  })(last);
+}
+
 // ===== updates: when a new version goes live, every open page moves to it =====
 // tools/stamp.py writes the build id into each page (<meta name="nova-build">) and into version.json.
 // Pages check version.json on load, every 2 minutes and when you come back to the tab.
@@ -96,7 +121,7 @@ function bevel(panel, edge, shade, text) {
   return [contrast(E, P) < 1.6 && contrast(D, P) < 1.6 ? fix(E, 2.4) : contrast(E, P) < 1.25 ? fix(E, 1.6) : edge, contrast(D, P) < 1.45 ? fix(D, 1.7) : shade];
 }
 
-window.NOVA_SHARE = {
+window.NOVA_SHARE = { party,
   bevel,
   // a game calls hold(true) during a ranked match or a timed try, so an update waits for it (10 minutes at most)
   hold: on => { holdUntil = on ? Date.now() + 600000 : 0; },
