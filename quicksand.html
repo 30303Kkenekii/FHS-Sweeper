@@ -2,12 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="nova-build" content="0751bad555b6">
+<meta name="nova-build" content="e72d5a789b07">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Quicksand · Nova</title>
 <meta name="description" content="Quicksand: falling blocks that crumble into sand, on Nova.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E⏳%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="nova.css?b=0751bad555b6">
+<link rel="stylesheet" href="nova.css?b=e72d5a789b07">
 <style>
 @font-face{font-family:"Caprasimo";font-display:swap;src:url(fonts/caprasimo-latin-400-normal.woff2) format("woff2")}
 @font-face{font-family:"Figtree";font-weight:300 900;font-display:swap;src:url(fonts/figtree-latin-wght-normal.woff2) format("woff2")}
@@ -125,7 +125,7 @@ kbd{display:inline-block;min-width:26px;padding:2px 8px;text-align:center;font:7
     <div class="panel">
       <div id="t-lb"><div class="tabs lbs" id="lbs"><button data-v="pl">Ranked</button><button data-v="endless">Endless</button><button data-v="rush">Two minutes</button><button data-v="storm">Sandstorm</button><button data-v="dig">Buried</button></div><div id="lb" class="rows"></div></div>
       <div id="t-how" hidden>
-        <p><b>Blocks fall as one solid piece and turn to sand when they land.</b> The sand spreads out until it's nearly flat. <b>Blocks with a stud in the middle are solid:</b> they never turn to sand, but they sink when the sand under them goes away, and they count as their color. When sand of one color touches both the left and the right wall, all of it that's connected disappears. Diagonals count.</p>
+        <p><b>Blocks fall as one solid piece and turn to sand when they land.</b> The sand spreads out until it's nearly flat. <b>Dark blocks with a bolt in the middle are solid:</b> they never turn to sand. They settle onto whatever is under them, sink when it goes away, and count as their color. They're rare. When sand of one color touches both the left and the right wall, all of it that's connected disappears. Diagonals count.</p>
         <p>Fresh sand slides a little and then holds. Drop a block next to its own color and it joins up. Drop everything in the middle and you get a tower.</p>
         <p><b>Chains:</b> clear again with your very next block and it's worth more. Two colors in the same moment is a bonus too.</p>
         <p><b>Buried:</b> a solo mode. Gold relics lie in ash at the bottom of the well. Clear right above them to blow the ash away and free them. Free them all and you drop to the next, deeper layer.</p>
@@ -152,10 +152,10 @@ kbd{display:inline-block;min-width:26px;padding:2px 8px;text-align:center;font:7
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
-<script src="shared.js?b=0751bad555b6"></script>
-<script src="nova.js?b=0751bad555b6"></script>
-<script src="party.js?b=0751bad555b6"></script>
-<script src="quicksand.js?b=0751bad555b6"></script>
+<script src="shared.js?b=e72d5a789b07"></script>
+<script src="nova.js?b=e72d5a789b07"></script>
+<script src="party.js?b=e72d5a789b07"></script>
+<script src="quicksand.js?b=e72d5a789b07"></script>
 <script>
 (function () {
 "use strict";
@@ -204,12 +204,16 @@ function table(i) {
   if (pixels.has(i)) return pixels.get(i);
   const t = new Uint32Array(64), cols = [...SANDS[i][1], "#8d8580"];
   cols.forEach((h, c) => [.76, .9, 1, 1.16].forEach((f, s) => { const [r, g, b] = hex(h).map(v => Math.min(255, Math.round(v * f))); t[c + 1 + s * 8] = 255 << 24 | b << 16 | g << 8 | r; }));
-  cols.forEach((h, c) => [.55, 1, .86, 1.32].forEach((f, s) => { const [r, g, b] = hex(c === 6 ? "#ffc93c" : h).map(v => Math.min(255, Math.round(v * f + (s === 3 ? 26 : 0)))); t[c + 33 + s * 8] = 255 << 24 | b << 16 | g << 8 | r; })); // solid blocks: crisp edges. Solid ash is a gold relic (Buried)
+  cols.forEach((h, c) => [.3, 1, .7, 1.25].forEach((f, s) => { const [r, g, b] = hex(c === 6 ? "#ffc93c" : h).map(v => Math.min(255, Math.round(v * f + (s === 3 ? 26 : 0)))); t[c + 33 + s * 8] = 255 << 24 | b << 16 | g << 8 | r; })); // solid blocks: crisp edges. Solid ash is a gold relic (Buried)
   pixels.set(i, t); return t;
 }
-const bricks = new Map(); // one block of a piece while it falls: always one clean, solid block. The kind that never turns to sand (h) has a stud in the middle
-function brick(sand, c, h, px) { const key = [sand, c, h, px].join(); let o = bricks.get(key); if (o) return o; if (bricks.size > 120) bricks.clear(); o = document.createElement("canvas"); o.width = o.height = px; const x = o.getContext("2d"), col = [...SANDS[sand][1], "#8d8580"][c - 1], e = Math.max(1, Math.round(px / 8)), tone = f => `rgb(${hex(col).map(v => Math.min(255, Math.round(v * f))).join()})`;
-  x.fillStyle = col; x.fillRect(0, 0, px, px); x.fillStyle = tone(1.35); x.fillRect(0, 0, px, e); x.fillRect(0, 0, e, px); x.fillStyle = tone(.6); x.fillRect(0, px - e, px, e); x.fillRect(px - e, 0, e, px); if (h) { x.fillStyle = tone(.72); x.fillRect(e * 2, e * 2, px - e * 4, px - e * 4); x.fillStyle = tone(1.25); x.fillRect(e * 3, e * 3, px - e * 6, px - e * 6); } else { x.fillStyle = tone(1.1); x.fillRect(e * 2, e * 2, px - e * 4, px - e * 4); } bricks.set(key, o); return o; }
+const bricks = new Map(); // one block of a piece while it falls, painted grain by grain with the same pixels it has in the well: speckled sand, or a metal plate for the solid kind (h)
+function brick(sand, c, h, px) {
+  const key = [sand, c, h, px].join(); let o = bricks.get(key); if (o) return o; if (bricks.size > 120) bricks.clear();
+  o = document.createElement("canvas"); o.width = o.height = px; const x = o.getContext("2d"), T = table(sand), at = i => Math.round(i * px / B);
+  for (let j = 0; j < B; j++) for (let i = 0; i < B; i++) { const v = T[c | (h ? QS.solidShade(i, j) << 3 | QS.HARD : QS.shadeOf(i, j, 1, 2) << 3)]; x.fillStyle = `rgb(${v & 255},${v >> 8 & 255},${v >> 16 & 255})`; x.fillRect(at(i), at(j), at(i + 1) - at(i), at(j + 1) - at(j)); }
+  bricks.set(key, o); return o;
+}
 const colOf = (sand, c) => (c === ASH ? "#8d8580" : SANDS[sand][1][c - 1]);
 
 // ===== screens =====

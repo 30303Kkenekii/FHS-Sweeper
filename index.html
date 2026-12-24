@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="nova-build" content="0751bad555b6">
+<meta name="nova-build" content="e72d5a789b07">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <title>Sweepverse</title>
 <meta name="description" content="Nova: one account for every game, starting with Sweepverse, the giant Minesweeper board that everyone digs together.">
@@ -1294,9 +1294,9 @@ body.lq #rush-glow{animation:none!important}
   <p><small>Squares: points equal to the number (min 1)<br>Open 25+ at once: +20 · 100+: +75<br>Correct flag: +5, x1.5 / x2 / x3 at a 5 / 10 / 25 streak<br>Every 10th flag: +25<br>Wrong flag −5 · Mine −25</small></p>
 </div></div>
 
-<script src="shared.js?b=0751bad555b6"></script>
-<script src="skylook.js?b=0751bad555b6"></script>
-<script src="lapse.js?b=0751bad555b6"></script>
+<script src="shared.js?b=e72d5a789b07"></script>
+<script src="skylook.js?b=e72d5a789b07"></script>
+<script src="lapse.js?b=e72d5a789b07"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
@@ -7934,7 +7934,7 @@ addEventListener("keydown", e => { if (e.key === "Escape" && !$("prof").hidden) 
 // ===== news =====
 // To post an update: add an entry at the TOP of NEWS for each game that changed, and change NEWS_VERSION to today's date.
 // g: which game it's about (nova, sv, bx, gp, sk, qs or fa; left out = Sweepverse). A day with several games gets a tab for each one.
-const NEWS_VERSION = "2026-12-24-n";
+const NEWS_VERSION = "2026-12-24-o";
 // Every update gets a real name (never "New moves" or "Fixes"): one per day, shown on its tab. Add a line here with each new date.
 const DAY_NAMES = { "Dec 24, 2026": "Sand and Swarm", "Dec 22, 2026": "Nova Rising" };
 const NEWS = [
@@ -7958,9 +7958,10 @@ const NEWS = [
     "Dive with up to 4 people online, or in SPLIT SCREEN on one computer. Player 2 can be a guest, or log in and keep their own progress.",
   ] },
   { tab: "Sand and Swarm", g: "qs", date: "Dec 24, 2026", title: "New game: Quicksand", items: [
+    "SMOOTHER SAND: after a clear, the sand above comes down in one piece, and colors don't weave into each other anymore. Stray grains find their way back to their own color.",
     "NEW SOLO MODE, BURIED: gold relics lie under ash. Every clear blows the ash around it away. Free all the relics and you drop to a deeper layer. It has its own leaderboard.",
     "Solid blocks fall, land, and fall apart into sand that spreads out until it's nearly flat. Connect one color from wall to wall and all of it disappears.",
-    "Blocks with a stud in the middle are SOLID: they never turn to sand, and they sink when the sand under them goes away.",
+    "SOLID blocks are much rarer and look like metal plates now, so you can tell them from sand right away. They bend to fit what's under them and never spill.",
     "In Endless and Sandstorm a new color joins in every 5 levels.",
     "Alone: Endless, Two minutes, Sandstorm and Zen, with four speeds and 3 to 6 colors. Harder settings score more.",
     "Against someone: first to 20,000 grains. Your clears dump ash into the other well, and overflowing costs you 3,000.",

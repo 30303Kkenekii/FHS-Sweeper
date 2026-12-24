@@ -2,7 +2,7 @@
 // Blocks fall, land and crumble into sand. Sand of one color that touches BOTH walls disappears.
 // The well is W x H grains. A grain is one byte: color (1-6, 7 = ash, 0 = empty) + shade * 8.
 // A block falls as one solid piece and turns to sand the moment it lands. Sand spreads out like water almost: it keeps running until a slope drops less than 1 in REACH.
-// About one block in six is SOLID (h): it never turns to sand. It keeps its shape, sinks when the sand under it goes away, and still counts as its color. Its grains have bit 32 set.
+// About one block in sixteen is SOLID (h): it never turns to sand. It bends to fit what it lands on but doesn't run, sinks when the sand under it goes away, and still counts as its color. Its grains have bit 32 set.
 (function (root) {
 "use strict";
 const W = 80, H = 160, B = 8, ASH = 7, HARD = 32, REACH = 3; // B = grains along one side of a block
@@ -17,13 +17,16 @@ const SPEEDS = [["Slow", .17, 1], ["Normal", .29, 1.3], ["Fast", .52, 1.8], ["Bl
 const COLOR_MULT = { 3: 1, 4: 1.5, 5: 2.4, 6: 3.6 };
 const MODES = { endless: "Endless", rush: "Two minutes", storm: "Sandstorm", zen: "Zen", vs: "Versus", dig: "Buried" };
 const RUSH = 120 * TICK, STORM = 16 * TICK, FLASH = 26, GOAL = 20000, SPILL = 3000, // a match: first to GOAL grains; overflowing empties your well and costs SPILL
-  LOCK = 3, RAMP = .17, GROW = 5, RELIC = 1500, DEEPER = 2500, REACH_DIG = 9; // ticks a block rests before it turns to sand; how much faster each level is
+  LOCK = 3, RAMP = .17, GROW = 5, RELIC = 1500, DEEPER = 2500, REACH_DIG = 9, SOLID = .06, BEND = 3; // ticks a block rests before it turns to sand; how much faster each level is
 
 const rng = seed => { let a = seed >>> 0; return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; };
 
 // one step of falling: down, else down to a side. Returns true if anything moved
+const roof = new Uint8Array(W * H);
 function fall(g, odd) {
   let moved = false;
+  // roof: a gap with a body of sand above it that's about to come down. Nothing runs into it from the side, so after a clear the sand above moves down in one piece
+  for (let x = 0; x < W; x++) { let n = 0; for (let i = x; i < W * H; i += W) { const v = g[i]; if (!v) roof[i] = n > 2 ? 1 : 0; else { n = v >= HARD ? 0 : i >= W && !g[i - W] && n < 3 ? 1 : n + 1; roof[i] = 0; } } }
   for (let y = H - 2; y >= 0; y--) {
     const row = y * W, L = (odd + y) & 1;
     for (let k = 0; k < W; k++) {
@@ -32,15 +35,32 @@ function fall(g, odd) {
       const d = i + W;
       if (!g[d]) { g[d] = v; g[i] = 0; moved = true; continue; }
       for (let q = 0, s = (i + odd) & 2 ? 1 : -1; q < 2; q++, s = -s) {
-        const xx = x + s, j = d + s; if (xx < 0 || xx >= W || g[j] || g[i + s]) continue;
+        const xx = x + s, j = d + s; if (xx < 0 || xx >= W || g[j] || g[i + s] || roof[j]) continue;
         g[j] = v; g[i] = 0; moved = true; break;
       }
       if (g[i] !== v) continue;
       for (let q = 0, s = (i * 7 + odd) & 2 ? 1 : -1; q < 2 && g[i] === v; q++, s = -s) for (let n = 2; n <= REACH; n++) { // it slides over the top of a flat heap too
-        const xx = x + s * n; if (xx < 0 || xx >= W || g[i + s] || g[i + s * (n - 1)]) break; if (g[d + s * n]) continue;
+        const xx = x + s * n; if (xx < 0 || xx >= W || g[i + s] || g[i + s * (n - 1)]) break; if (g[d + s * n] || roof[d + s * n]) continue;
         g[d + s * n] = v; g[i] = 0; moved = true; break;
       }
     }
+  }
+  return moved;
+}
+// Grains that got mixed into another color trade places with one nearby until they're back with their own, like oil and water.
+// Every trade leaves more grains among their own color, so it always comes to rest, and no color gains or loses a grain
+const sortable = v => v && v < HARD;
+// how many grains of color c are within two steps of a spot
+function like(g, x, y, c) { let n = 0; const x0 = x > 1 ? x - 2 : 0, x1 = x < W - 2 ? x + 2 : W - 1, y0 = y > 1 ? y - 2 : 0, y1 = y < H - 2 ? y + 2 : H - 1; for (let yy = y0; yy <= y1; yy++) for (let q = yy * W + x0, e = yy * W + x1; q <= e; q++) if ((g[q] & 7) === c && g[q] < HARD) n++; return n; }
+const NEAR = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1], [2, 0], [-2, 0], [0, 2], [0, -2], [3, 0], [-3, 0]];
+function unmix(g, t) {
+  let moved = false;
+  for (let y = 1; y < H; y++) for (let x = (y + t) % 3; x < W; x += 3) {
+    const i = y * W + x, v = g[i]; if (!sortable(v)) continue; const c = v & 7;
+    let odd = 0; if (x && sortable(g[i - 1]) && (g[i - 1] & 7) !== c) odd++; if (x < W - 1 && sortable(g[i + 1]) && (g[i + 1] & 7) !== c) odd++; if (sortable(g[i - W]) && (g[i - W] & 7) !== c) odd++; if (y < H - 1 && sortable(g[i + W]) && (g[i + W] & 7) !== c) odd++;
+    if (odd < 2) continue; const at = like(g, x, y, c); let best = 2, to = -1;
+    for (const [dx, dy] of NEAR) { const xx = x + dx, yy = y + dy; if (xx < 0 || xx >= W || yy < 1 || yy >= H) continue; const j = yy * W + xx, u = g[j], e = u & 7; if (!sortable(u) || e === c) continue; const k = like(g, xx, yy, c) - 1 + like(g, x, y, e) - 1 - (at - 1) - (like(g, xx, yy, e) - 1); if (k > best) { best = k; to = j; } }
+    if (to >= 0) { g[i] = g[to]; g[to] = v; moved = true; }
   }
   return moved;
 }
@@ -65,7 +85,7 @@ function bridges(g) { // every patch that reaches from wall to wall
 // how bright a grain of a block is: light on top and left, dark below and right, speckled everywhere
 const shadeOf = (i, j, bx, by) => { const n = Math.imul(i * 73 + j * 179 + bx * 283 + by * 419 + 7, 2654435761) >>> 24, e = i === 0 || j === 0 ? 3 : i === B - 1 || j === B - 1 ? 0 : 1 + (n & 1); return n > 214 ? (e + 1 + (n & 1)) & 3 : e; };
 
-const solidShade = (i, j) => (i === 0 || j === 0 ? 3 : i === B - 1 || j === B - 1 ? 0 : i > 1 && i < B - 2 && j > 1 && j < B - 2 ? 1 : 2); // clean edges, no speckles
+const solidShade = (i, j) => { const e = Math.min(i, j, B - 1 - i, B - 1 - j); return e === 0 || e === 3 ? 0 : j === 1 ? 3 : j === B - 2 ? 2 : 1; }; // a metal plate: dark outline, lit along the top, a dark bolt hole in the middle. No speckles, and it still reads when the piece bends
 
 class Game {
   constructor(o = {}) {
@@ -94,7 +114,7 @@ class Game {
   draw() {
     if (!this.bag.length) this.bag = this.shuffle([0, 1, 2, 3, 4, 5, 6], this.R);
     if (!this.cbag.length) this.cbag = this.shuffle(Array.from({ length: this.colors * 2 }, (_, i) => 1 + i % this.colors), this.R);
-    return { s: this.bag.pop(), c: this.cbag.pop(), h: this.R() < .17 ? 1 : 0 };
+    return { s: this.bag.pop(), c: this.cbag.pop(), h: this.R() < SOLID ? 1 : 0 };
   }
   spawn(p) {
     p = p || (this.next.push(this.draw()), this.next.shift());
@@ -137,11 +157,19 @@ class Game {
     if (p.h) this.solids.push(new Set(body));
     this.pieces++; this.dirty = true; this.held = false; this.ev.push({ k: "land", h: p.h, c: p.c, x: p.x, y }); this.spawn();
   }
-  sink() { // solid blocks go down when nothing is under them
+  // solid pieces go down as far as they can. They bend to fit what's under them (each column of grains drops by itself, but no steeper than 1 in BEND, the slope sand rests at) and never spread out sideways. Relics stay stiff
+  sink() {
     let moved = false; const g = this.g;
-    for (let k = this.solids.length - 1; k >= 0; k--) { let s = this.solids[k], ok = true; for (const i of s) if (g[i] < HARD) s.delete(i); if (!s.size) { this.solids.splice(k, 1); continue; }
-      for (const i of s) if (i + W >= W * H || (g[i + W] && !s.has(i + W))) { ok = false; break; } if (!ok) continue;
-      const list = [...s].sort((a, b) => b - a), next = new Set(); next.relic = s.relic; for (const i of list) { g[i + W] = g[i]; g[i] = 0; next.add(i + W); } this.solids[k] = next; moved = true; }
+    for (let k = this.solids.length - 1; k >= 0; k--) {
+      const s = this.solids[k]; for (const i of s) if (g[i] < HARD) s.delete(i); if (!s.size) { this.solids.splice(k, 1); continue; }
+      const low = new Map(); for (const i of s) { const x = i % W; if (!(low.get(x) > i)) low.set(x, i); }
+      const go = new Map(), off = s.off || (s.off = new Map()), at = x => off.get(x) || 0; for (const [x, i] of low) go.set(x, i + W < W * H && !g[i + W]);
+      if (s.relic) { if ([...go.values()].includes(false)) continue; }
+      else for (let again = true; again;) { again = false; for (const [x, f] of go) if (f) for (let n = x - BEND; n <= x + BEND; n++) if (go.has(n) && at(x) + 1 - at(n) - (go.get(n) ? 1 : 0) > 1) { go.set(x, false); again = true; break; } }
+      const list = [...s].filter(i => go.get(i % W)).sort((a, b) => b - a); if (!list.length) continue;
+      for (const i of list) { g[i + W] = g[i]; g[i] = 0; s.delete(i); } for (const i of list) s.add(i + W);
+      for (const [x, f] of go) if (f) off.set(x, at(x) + 1); moved = true;
+    }
     return moved;
   }
   rate() { return Math.min(2.8, SPEEDS[this.speed][1] * (1 + (this.level - 1) * RAMP)); }
@@ -164,7 +192,7 @@ class Game {
     if (this.pend > 0 && this.pour <= 0 && ++this.warn > 110) { this.pour = Math.min(this.pend, 700); this.pend -= this.pour; this.warn = 0; this.ev.push({ k: "ash", n: this.pour }); }
     if (!(this.pend > 0)) this.warn = 0;
     if (this.pour > 0) for (let i = 0; i < 9 && this.pour > 0; i++) { const x = Math.floor(this.N() * W); if (!this.g[x]) { this.g[x] = ASH | Math.floor(this.N() * 4) << 3; this.dirty = true; } this.pour--; }
-    let moved = fall(this.g, this.t); moved = fall(this.g, this.t + 1) || moved; if (this.solids.length) moved = this.sink() || moved; if (moved) this.dirty = true;
+    let moved = fall(this.g, this.t); moved = fall(this.g, this.t + 1) || moved; if (this.solids.length) { moved = this.sink() || moved; moved = this.sink() || moved; } moved = unmix(this.g, this.t) || moved; if (moved) this.dirty = true;
     if (this.late) { const q = this.late; this.jam++; if (!this.hits(q.x, q.y, 0, q)) { this.p = q; this.late = null; this.jam = 0; } else if (this.jam >= 75) { this.late = null; this.spawn(q); this.jam = 0; } }
     if (this.dirty && this.t % 4 === 0) { this.dirty = moved; this.check(); }
     if (!this.p) return;
@@ -248,5 +276,5 @@ class Bot {
     G.drop();
   }
 }
-root.QS = { W, H, B, ASH, TICK, SHAPES, SPEEDS, COLOR_MULT, MODES, RUSH, STORM, FLASH, GOAL, SPILL, VER: 3, HARD, shadeOf, solidShade, Game, Bot, unpack, bridges, fall };
+root.QS = { W, H, B, ASH, TICK, SHAPES, SPEEDS, COLOR_MULT, MODES, RUSH, STORM, FLASH, GOAL, SPILL, VER: 4, HARD, shadeOf, solidShade, Game, Bot, unpack, bridges, fall };
 })(typeof window !== "undefined" ? window : globalThis);
