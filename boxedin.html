@@ -2,12 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="nova-build" content="b834e8372087">
+<meta name="nova-build" content="ca5b140c9d82">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Boxed In · Nova</title>
 <meta name="description" content="Boxed In: quick 1v1 dots-and-boxes duels on Nova.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🔲%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="nova.css?b=b834e8372087">
+<link rel="stylesheet" href="nova.css?b=ca5b140c9d82">
 <style>
 @font-face{font-family:"Gochi Hand";font-display:swap;src:url(fonts/gochi-hand-latin-400-normal.woff2) format("woff2")}
 @font-face{font-family:"Patrick Hand";font-display:swap;src:url(fonts/patrick-hand-latin-400-normal.woff2) format("woff2")}
@@ -204,9 +204,9 @@ main .pc.turn{border-color:var(--pc);background:color-mix(in srgb,var(--pc) 9%,#
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
-<script src="shared.js?b=b834e8372087"></script>
-<script src="nova.js?b=b834e8372087"></script>
-<script src="boxeval.js?b=b834e8372087"></script>
+<script src="shared.js?b=ca5b140c9d82"></script>
+<script src="nova.js?b=ca5b140c9d82"></script>
+<script src="boxeval.js?b=ca5b140c9d82"></script>
 <script>
 (function () {
 "use strict";
@@ -347,7 +347,7 @@ function botMove(g, lv) {
 }
 
 // ===== drawing the board: everything is a little wobbly, like a real pen =====
-const SZ = 60, M = 26;
+const SZ = 60, M = 26, DRAW = 520, PEN = "cubic-bezier(.45,.05,.3,1)"; // DRAW: how long a pen takes for one line (ms). The line and the pen tip share it, so they stay together
 let G = null, B = null;
 const penCol = i => (PENS[i] || PENS[0])[1];
 const jit = (seed, k) => { const x = Math.sin(seed * 127.1 + k * 311.7) * 43758.5453; return (x - Math.floor(x)) * 2 - 1; }; // the same line always wobbles the same way
@@ -390,8 +390,8 @@ function drawBoard(o, g, pens, names, showPen) { // showPen(player): does a pen 
     e.classList.toggle("p", p >= 0); e.classList.toggle("last", l === g.last);
     v.style.stroke = p >= 0 ? penCol(pens[p]) : "";
     if (p >= 0 && was && was.lines[l] < 0 && !N.REDUCE.matches) {
-      v.animate([{ transform: l < g.H ? "scaleX(.02)" : "scaleY(.02)" }, { transform: "none" }], { duration: 220, easing: EASE });
-      if (showPen(p)) { const [x1, y1, x2, y2] = ends(o.n, o.H, l); penArt(o.pen, penCol(pens[p])); o.pen.animate([{ transform: `translate(${x1}px,${y1}px)`, opacity: 1 }, { transform: `translate(${x2}px,${y2}px)`, opacity: 1, offset: .5, easing: EASE }, { transform: `translate(${x2 + 16}px,${y2 - 18}px)`, opacity: 0 }], { duration: 460, easing: EASE }); }
+      v.animate([{ transform: l < g.H ? "scaleX(.02)" : "scaleY(.02)" }, { transform: "none" }], { duration: DRAW, easing: PEN });
+      if (showPen(p)) { const [x1, y1, x2, y2] = ends(o.n, o.H, l); penArt(o.pen, penCol(pens[p])); o.pen.animate([{ transform: `translate(${x1}px,${y1}px)`, opacity: 1, easing: PEN }, { transform: `translate(${x2}px,${y2}px)`, opacity: 1, offset: .65, easing: EASE }, { transform: `translate(${x2 + 16}px,${y2 - 18}px)`, opacity: 0 }], { duration: DRAW / .65 }); }
     }
   }
   for (let b = 0; b < g.n * g.n; b++) {
@@ -487,7 +487,7 @@ function localMove(l, p) {
   sound(made);
   render();
   if (G.over) return finish();
-  if (G.turn !== G.me) setTimeout(botTurn, 420 + Math.random() * 300);
+  if (G.turn !== G.me) setTimeout(botTurn, 760 + Math.random() * 300);
 }
 function botTurn() {
   if (!G || G.over || G.online || G.turn === G.me) return;
@@ -511,7 +511,7 @@ function startPractice() {
   G = newGame(pSz, { me, names, pens, icons, online: false, bot: pLv });
   shown = null; buildBoard(); render(); show("game");
   $("resign").textContent = "Quit";
-  if (G.turn !== me) setTimeout(botTurn, 600);
+  if (G.turn !== me) setTimeout(botTurn, 800);
 }
 $("p-go").onclick = startPractice;
 

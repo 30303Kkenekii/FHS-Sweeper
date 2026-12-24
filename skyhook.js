@@ -58,9 +58,10 @@ const cB = 0, cT = 1, cW = 2, cN = 3, cH = 4;
 const X = 0, Y = 1, VX = 2, VY = 3, A = 4, AV = 5, AR = 7, D = 8, G = 9, J = 10, TH = 11, SQ = 12, AIR = 13, DJ = 14, FK = 17; // AV: how fast they're tipping over
 const TAP = 9, FAKE = 16, SAFE = 30; // frames: a press shorter than this keeps the ball (a hop, or a pump fake), how long that protects it, how long a new owner can't be robbed
 // Bodies are wobbly toys with heavy feet: on the ground they rock back and forth forever, in the air they keep turning, and a bad landing lays them flat until they rock back up.
-const ROCK = .0032, PUMP = .012, SWING = .56, JUMP = 10.6, FALL = .34, MID = 50; // how hard the feet pull them upright, what keeps them rocking, how far they rock (radians), jump speed, gravity, where they turn around in the air
-const LEAP = 4.6; // how fast a jump from a full lean carries you. With the ball you go straight up: no travelling
-const GETUP = .085; // how fast somebody lying down gets back on their feet (radians a frame)
+const ROCK = .0046, PUMP = .02, KICK = .03, SWING = .56, JUMP = 12.6, FALL = .42, MID = 50; // how hard the feet pull them upright, what keeps them rocking, the push that starts the rocking again right after a landing, how far they rock (radians), jump speed, gravity, where they turn around in the air
+const LEAP = 5.3; // how fast a jump from a full lean carries you. With the ball you go straight up: no travelling
+const TIP = 480; // where the ball waits before a tip-off: over the middle, below the modifier banners
+const GETUP = .115; // how fast somebody lying down gets back on their feet (radians a frame)
 const SIZE = P + 4 * PN;
 
 function rnd(s) { // mulberry32, kept in the state
@@ -93,7 +94,7 @@ function tipoff(s, setup, first) {
   const own = card(s).sc; let sc = Math.floor(rnd(s) * SCENES); if (sc === s[SCENE]) sc = (sc + 1) % SCENES;
   s[SCENE] = own === undefined ? sc : own; s[CLEAN] = 0; s[FADE] = 0;
   s[WIND] = card(s).wind ? (rnd(s) < .5 ? -1 : 1) * card(s).wind : 0;
-  s[DRB] = 0; s[BX] = W / 2; s[BY] = 250; s[BVX] = (rnd(s) - .5) * 1.6; s[BVY] = -5; s[HOLD] = -1; s[HELD] = 0; s[THR] = -1; s[THRT] = 0; s[LOOSE] = 0;
+  s[DRB] = 0; s[BX] = W / 2; s[BY] = TIP; s[BVX] = 0; s[BVY] = 0; s[HOLD] = -1; s[HELD] = 0; s[THR] = -1; s[THRT] = 0; s[LOOSE] = 0;
   const spots = [430, 230, W - 430, W - 230], flip = rnd(s) < .5 ? 1 : 0, r0 = rnd(s) * TAU, r1 = rnd(s) * TAU, w = Math.sqrt(ROCK);
   for (let i = 0; i < 4; i++) {
     const p = P + i * PN, t = team(i);
@@ -122,7 +123,7 @@ const Q = [{}, {}, {}, {}], TV = [0, 0, 0];
 function throwV(s, i, q) {
   const p = P + i * PN, c = card(s), g = ballG(s), sp = rimSpan(s, team(i) ? 0 : 1), dx = (sp[0] + sp[1]) / 2 - q.gx, dist = Math.abs(dx), ar = s[p + AR];
   let off = ar < .78 ? (ar / .78 - 1) * .6 : 0;
-  off += s[p + A] * (dx > 0 ? 1 : -1) * .15 + (s[p + G] ? -.16 : s[p + VY] * .03); // a set shot is short: fine right under the hoop, not from anywhere else
+  off += s[p + A] * (dx > 0 ? 1 : -1) * .15 + (s[p + G] ? -.16 : s[p + VY] * .026); // a set shot is short: fine right under the hoop, not from anywhere else
   let ry = rimY(s), t = 0, vy = 0;
   for (let k = 0; k < (c.mv ? 3 : 1); k++) { // a moving hoop: aim at where it will be
     const peak = Math.min(q.gy, ry) - 26 - dist * .08;
@@ -264,7 +265,7 @@ function step(s, setup, inp) {
     held[k] = s[q + cT]; s[q + cB] = b; s[q + cT] = b && was ? s[q + cT] + 1 : 0;
     edge[k] = b && !was ? 1 : !b && was ? -1 : 0;
   }
-  if (s[PH] === 0) { if (--s[T] <= 0) s[PH] = 1; }
+  if (s[PH] === 0) { if (--s[T] <= 0) { s[PH] = 1; s[BVY] = -Math.sqrt(2 * g * (TIP - 230)); } } // the tip-off: straight up from the middle
   else if (s[PH] === 2) { if (--s[T] <= 0) { if (s[WINNER] >= 0) { s[PH] = 3; return s; } tipoff(s, setup, false); return s; } }
   else {
     s[PLAY]++;
@@ -289,7 +290,7 @@ function step(s, setup, inp) {
       const m = s[p + A] < 0 ? -1 : 1, down = s[p + A] * m > .75; // down on the floor: pushes off and stands up, then swings on as usual
       if (down) s[p + AV] += (-GETUP * m - s[p + AV]) * .25;
       s[p + A] += s[p + AV];
-      if (down && s[p + A] * m <= .75) s[p + AV] = -.03 * m;
+      if (down && s[p + A] * m <= .75) s[p + AV] = -.04 * m;
       if (s[p + A] > 1.5) { s[p + A] = 1.5; s[p + AV] *= -.2; } else if (s[p + A] < -1.5) { s[p + A] = -1.5; s[p + AV] *= -.2; } // flat on the floor
       if (s[p + J] > 0 && live) {
         s[p + VX] = leap(s, i) + (c.ice ? s[p + VX] * .4 : 0); s[p + VY] = -HOP * Math.max(.55, Math.min(1, cs(s[p + A]) * 1.15)); s[p + AV] = s[p + AV] * .6 + sn(s[p + A]) * .012; // lying down you only get a small hop
@@ -307,7 +308,7 @@ function step(s, setup, inp) {
     const low = s[p + Y] - cs(s[p + A]) * 100 * Z + 14 * Z - FLOOR; // the head comes down first: it stays above the floor and the feet swing down after it
     if (!s[p + G] && low > 0) { s[p + Y] -= low; if (s[p + VY] > 0) s[p + VY] *= -.2; s[p + VX] *= .9; s[p + AV] += (s[p + A] > 0 ? -1 : 1) * .008; }
     if (s[p + Y] >= FLOOR && !s[p + G]) { s[p + Y] = FLOOR; s[p + SQ] = Math.min(1, s[p + VY] / 13);
-      if (c.tr && s[p + VY] > 5) { s[p + VY] *= -.66; s[p + AIR] = 0; s[p + DJ] = 0; } else { s[p + VY] = 0; s[p + G] = 1; s[p + AV] = s[p + AV] * .7 + s[p + VX] * .003; if (mine && s[p + TH] && !(s[p + J] > 0)) s[p + TH] = 0; } } // came down still holding it: no throw, you keep the ball
+      if (c.tr && s[p + VY] > 5) { s[p + VY] *= -.66; s[p + AIR] = 0; s[p + DJ] = 0; } else { s[p + VY] = 0; s[p + G] = 1; s[p + AV] = s[p + AV] * .7 + s[p + VX] * .003; if (s[p + A] < .75 && s[p + A] > -.75 && s[p + AV] < KICK && s[p + AV] > -KICK) s[p + AV] = s[p + AV] < 0 || (s[p + AV] === 0 && s[p + A] > 0) ? -KICK : KICK; if (mine && s[p + TH] && !(s[p + J] > 0)) s[p + TH] = 0; } } // came down still holding it: no throw, you keep the ball
     if (s[p + X] < 34) { s[p + X] = 34; s[p + VX] = Math.abs(s[p + VX]) * .5; } else if (s[p + X] > W - 34) { s[p + X] = W - 34; s[p + VX] = -Math.abs(s[p + VX]) * .5; }
     parts(s, i, Q[i]); if (Q[i].hx < 16) s[p + X] += 16 - Q[i].hx; else if (Q[i].hx > W - 16) s[p + X] -= Q[i].hx - W + 16;
     parts(s, i, Q[i]);
@@ -346,7 +347,8 @@ function step(s, setup, inp) {
         else if ((h === i && edge[k] < 0 && s[P + h * PN + TH]) || s[HELD] > (c.hot || 420)) letGo(s, h); // let go of the button = throw (too long with the ball: it slips out)
       }
     }
-  } else {
+  } else if (s[PH] === 0) s[BY] = TIP + 7 * sn(s[T] * .09); // waits over the middle while the modifiers are announced
+  else {
     for (let sub = 0; sub < 2; sub++) {
       const side = fly(s, c, br, g, ry);
       if (side >= 0 && live && s[PH] === 1) {
@@ -409,7 +411,7 @@ class Match {
 }
 // ranked online: turns the raw presses into the same list on every screen. A press counts at the frame it was made, but never more
 // than LATE frames before the server got it, so nobody can rewrite the past.
-const LATE = 60, VER = 9; // VER goes up whenever the rules of the game change: two people on different versions can't play each other
+const LATE = 60, VER = 10; // VER goes up whenever the rules of the game change: two people on different versions can't play each other
 function clean(list, t0) { // list: [{f, d, t}] in the order they were sent
   const out = []; let last = -1, was = 0;
   for (const m of list) {
