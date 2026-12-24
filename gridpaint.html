@@ -2,12 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="nova-build" content="6ef9465ce55a">
+<meta name="nova-build" content="a89db523b41c">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Gridpaint · Nova</title>
 <meta name="description" content="Gridpaint: picture logic puzzles on Nova. Paint a giant mural together, race the daily picture, or solve quick ones.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🎨%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="nova.css?b=6ef9465ce55a">
+<link rel="stylesheet" href="nova.css?b=a89db523b41c">
 <style>
 @font-face{font-family:"Bagel Fat One";font-display:swap;src:url(fonts/bagel-fat-one-latin-400-normal.woff2) format("woff2")}
 @font-face{font-family:"Rubik";font-weight:600;font-display:swap;src:url(fonts/rubik-latin-600-normal.woff2) format("woff2")}
@@ -64,7 +64,14 @@
 .pz .c.f::after{content:"";position:absolute;inset:0;border-radius:var(--rr,0);background:repeating-linear-gradient(94deg,#0000 0 5px,#0000000f 5px 7px,#ffffff12 7px 9px) var(--ink)}
 .pz .c.x::after{content:"";position:absolute;inset:31%;background:linear-gradient(45deg,#0000 42%,#93a0b8 42% 58%,#0000 58%),linear-gradient(-45deg,#0000 42%,#93a0b8 42% 58%,#0000 58%)}
 .pz .c.x.bad::after{inset:22%;background:linear-gradient(45deg,#0000 40%,#d92c5a 40% 60%,#0000 60%),linear-gradient(-45deg,#0000 40%,#d92c5a 40% 60%,#0000 60%)}
-.pz .hl{background-color:#ffffff24}
+/* a board that doesn't fit: it scrolls inside its frame and the numbers stay in view */
+#pz-wrap.big{max-height:min(68vh,640px);padding:0;overscroll-behavior:contain;touch-action:none}
+.pz.big{margin:0}
+.pz.big>div:first-child,.pz.big .cc,.pz.big .rc{position:sticky;background:var(--wall);z-index:3}
+.pz.big .cc{top:0;border-radius:0}.pz.big .rc{left:0;padding-left:6px;border-radius:0}.pz.big>div:first-child{top:0;left:0;z-index:4}
+.pz.big .done{opacity:1;color:#ffffff70}
+#pz-wrap.move,#pz-wrap.move .pz .c{cursor:grab}
+.pz .hl{background-color:#ffffff24}.pz.big .cc.hl,.pz.big .rc.hl{background:color-mix(in srgb,var(--wall) 82%,#fff)}
 .pz .c.hl{background-color:#fff0c2}
 .pz.solved .hl{background-color:transparent}
 .pz.solved .c{box-shadow:none;background-color:#f3f5f8;cursor:default}
@@ -113,7 +120,7 @@
       <div id="t-gal" hidden><small>Every finished mural. Tap one to see who painted the most, and to watch it being painted.</small><div id="gal" style="margin-top:8px"></div><p id="gal-who"></p><button id="gal-lapse" hidden></button></div>
       <div id="t-how" hidden>
         <p>Each picture is hidden in a grid. The <b>numbers</b> by each row and column tell you the runs of painted squares in that line, in order. "3 1" means a run of 3, then at least one gap, then a run of 1.</p>
-        <p>Use logic to work out which squares to <b>paint</b>. Mark squares you know are empty with <b>✕</b> (switch to Mark, or right-click). Drag to paint several in a row.</p>
+        <p>Use logic to work out which squares to <b>paint</b>. Mark squares you know are empty with <b>✕</b> (switch to Mark, or right-click). Drag to paint several in a row. If the mural is bigger than your screen, use <b>Move</b> or two fingers to look around.</p>
         <p>Once a square is known to be right, it's locked: paint can't be removed, and neither can the ✕ marks on a finished line. You can still take back your own ✕ on a line you haven't finished.</p>
         <p>Your progress is saved as you go. Refresh or leave, and you carry on where you were. The clock keeps running on timed puzzles.</p>
         <p>Every picture can be solved with logic alone, no guessing. A few squares start filled in to make sure of that.</p>
@@ -126,7 +133,7 @@
     <div id="p-head">
       <div id="p-title"></div>
       <span id="p-stat"></span>
-      <div id="tool"><button id="t-fill" class="on" title="Paint squares"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="14" height="6" rx="2" fill="currentColor"/><path d="M17 6h4v5h-9v3"/><path d="M12 15v6" stroke-width="4"/></svg>Paint</button><button id="t-mark" title="Mark empty squares (or right-click)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>Mark</button></div>
+      <div id="tool"><button id="t-fill" class="on" title="Paint squares"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="14" height="6" rx="2" fill="currentColor"/><path d="M17 6h4v5h-9v3"/><path d="M12 15v6" stroke-width="4"/></svg>Paint</button><button id="t-mark" title="Mark empty squares (or right-click)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>Mark</button><button id="t-move" hidden title="Drag the picture around (or use two fingers)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></svg>Move</button></div>
     </div>
     <p id="p-sub"><small></small></p>
     <div id="pz-wrap"><div class="pz" id="pz"></div></div>
@@ -144,9 +151,9 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
-<script src="shared.js?b=6ef9465ce55a"></script>
-<script src="lapse.js?b=6ef9465ce55a"></script>
-<script src="nova.js?b=6ef9465ce55a"></script>
+<script src="shared.js?b=a89db523b41c"></script>
+<script src="lapse.js?b=a89db523b41c"></script>
+<script src="nova.js?b=a89db523b41c"></script>
 <script>
 (function () {
 "use strict";
@@ -274,6 +281,59 @@ const MINIS = [
   ["Hat","#0f172a","Pw/D8Pw/CEPz///AAA"],
   ["Spider","#0f172a","kmSV6Pz/y0f6ea1IQA"],
 ]; // 10 x 10, for quick puzzles
+// the big murals: [name, color, size, squares]. Mural n is always the same entry, so never reorder or resize these; add new ones at the end only together with a new start time (see muralKind)
+const BIGS = [
+  ["Pumpkin", "#c2410c", 40, "AAAAAAAAAAAAAAAAAQAAAAADgAAAAA/AAAAAH4AAAAAfAAAAAB4AAAAAHAAAAAA8AAAAAD4AAAAH/+AAAB//+AAAf//+AAH///+AA////8AH8//P4Afj/8fwD+H/g/Afwf+D+B+A/wH4H4D/Afg//////D/////8P//n//w//+f//B//w//4H/////geP/58eA8J/BDwD4AAAfAHwAAD4APgA4fAAfADj4AAeAOOAAA///wAAAf/4AAAAH8AAAAAAAAAAAAAAAA"],
+  ["Snowman", "#1d4ed8", 30, "AAAAAAAAAAAB/gAAD/wAAD/wAAD/wAAf/+AAf/+AAD/wAAHO4AAHM4AAH/4AAH4AAAD/wAID/wEMB/gMeH/4eTP/8yA/z/AAfz+AAf/+AA///AA/z/AA///AAf/+AAfz+AAP/8AAH/4AAD/wAAAeAAA"],
+  ["Burger", "#b45309", 35, "AAAAAAAAAAAAAA/wAAAf/8AAD//+AAf/f/AB/8f/AH////Afz/5/A////+D/54/+H/z//8P////4AAAAAAAAAAAD/////n/////H////+AH8/P4ADw8PAACAwEAAAAAAD////+H////8P////4f////wAAAAAAAAAAAB////8B////4D////gH////AH///8AAAAAAAAAAAAAA"],
+  ["Pirate Ship", "#0f172a", 40, "AAAAAAAAA4AAAAAD8AAAAAfAAAAABgAAAAAEACAAAAXgIAAAFfwgAAAV/y4AADX/L4AANf8v4AB1/y/4AHX/L/gA9P8v+AD0AC/4AfX/L/gB9f8v+AP1/y/4A/X/L/gH9f8v+Af1/y/4D/X/L/gH5f8n8AAE/yAAAAQAIAAADgBwAD/////8H/////wf////+A/39+/4D+PDx/AH48PH8AP39+/wA////+AB////4AH////AAP///8AAAAAAAP////////////8"],
+  ["Shark", "#334155", 30, "AAAAAAAAAAAACAAAAGAAAAGAAAAOAAAAPAAAAfACAAfACAD/AGA//gOD//4eG/f+ee/X/+//X/+f/X/+DX//+Cf//+B//8+A//weAB+AOAB8AGAB4ACABwAAADgAAADAAAAAAAAAAAAAAAAAAAAAAAA"],
+  ["Frog", "#047857", 35, "AAAAAAAAAAAAAAAAAADgADgAfwAfwB/wB/wHBwHBwMbgOxgZ7fbzAz3/3mBjf/2MDg//g4D////gD///+AP///+A//d/+B/85/8H////8Pz//n4f3//fw/z/5/h/z/n/B/w4f8D/4D/4D////gH////AH///8AH///wB////8P////+f////8//AH/4/8AH/gfgAD8AAAAAAAA"],
+  ["Bear", "#7c4a1e", 40, "AAAAAAAAAAAAAA+AAAHwP8AAA/x/4AAH/n/wAA/++HP/zh/4P//8H/A///wP8D///A94f//+Hn/////+P/////wP////8Af////gD/////AP8f+P8A/h/4fwD+H/h/Af4f+H+B/z/8/4H/+B//gf/hh/+B/8fj/4H/h+H/gP+H4f8A/wPA/wD/AYD/AH8BgP4Af5vZ/gA/jnH8AB/AA/gAD/AP8AAH/D/gAAP//8AAAf//gAAAP/wAAAAH4AAAAAAAAAAAAAAAA"],
+  ["Panda", "#0f172a", 30, "AAAAAPgAB8fwAD+f4eH+//////+Af//4AH/fgAB+fAAA+OAAAcGGAYYEfA+IMfh+MI5hnEI4hHEI9hvEI/h/EIfA+EIOMcEMAeAMEAeAIEAMAICAtAQDAzAwBgABgAwADAAcAOAAHh4AAB/gAAAAAAA"],
+  ["Lion", "#b45309", 35, "AAAAAAAB98AAAP7+AAB/3/AAH/v/AAP//+ABP//5AHPgPnAfcOHfA/z/n+D/P/n+H8//n8fz//n8/vf3v5+cfHPz9w+Hfn7x8e/A3//9gfv//78/f//35+/g/vz9/j/fn5/v8/H7/f78Pz+/n4PziOfgfT/5fAcx/GcAT4A+QAP//+AAf338AAfPnwAAO/uAAAF/QAAAAAAAAA"],
+  ["Trophy", "#b45309", 40, "AAAAAAAAAAAAAAAAAAAAAD///AAB////gAf////gD/////AcP+f8ODg/5/wcOD/D/BwwP8P8DDA8ADwMMD4AfAw4HwD4HBwfgfg4Hh+B+HgP/xj/8AP/PP/AAB//+AAAH//4AAAP//AAAAf/4AAAA//AAAAB/4AAAAD/AAAAADwAAAAAPAAAAAA8AAAAADwAAAAAPAAAAAP/wAAAA//AAAAf//gAAD///AAAP//8AAA+AHwAAD///AAAP//8AAAAAAAAAAAAAAA"],
+  ["Guitar", "#be123c", 30, "AAAAAAAAAMAAAA+AAAA/AAAA+AAABcAAACgAAAFAAAAKAAAeUAAB/oAAD/QAAH+wAA/94AD/74AH+X4AH8P4AP4HwAP4HwAf8PgAf+fAAff+AAfv+AAP3+AAP/8AAH/8AAH/4AAB/wAAAfAAAAAAAAA"],
+  ["Train", "#0f766e", 35, "AgAAAAHgAAABvAAAADkAAAACAAP/8Afwf/4A/gP/gA+Af/AB4AwOADwBgcAHgDA4APHGBwAefMDgA8+YHAP///+Af///8A////4AAAP/wB////gH////AP///+Af///8B////4D////wP////gf+f3/B/d7+PD8fj8eH4/H48B7vd/wB/P5/gB8Ph+AAAAAgH///////////gA"],
+  ["UFO", "#4338ca", 40, "AAAAAAAAAAAAAAAAfgAAAAH/gAAAA4HAAAAHAOAAAA4AcAAADAAwAAAcPDgAABh+GAAAGH4YAAD4fh8AB/x+P+Af/H4/+D/////8f/8A//5+P4H8fnw///w+fn48fn4//Dw//A/+fn/wA////8AAP//8AAAA/wAAAAAAAAAAB//gAAAP//AAAA//8AAAG//YAAAb59gAADvn3AAAM8PMAAA3w+wAAHfn7gAAd+fuAADn5+cAAO/n9wAA7//3AAH///+AAf///4A"],
+  ["Astronaut", "#334155", 30, "AAAAAAB/gAAD/wAAP/8AAPA8AAeAeAA8QPAD5wHwD5gHwD5gHwD4AHwD4AHgAcAOAAeAeAAPh8AAH/4AAD/wAAP/8AA///AB+AfgD+SfwH+Sf4HuAd4HP/84DP/8QAP/8AAPz8AAPz8AAPz8AAPz8AA"],
+  ["Plane", "#1d4ed8", 35, "AAAAAAAACAAAAAOAAAAAcAAAAA4AAAACIAAAAHwAAAAPgAAAAfAAAAA+AAAAB8AAAAD4AAAAHwAAAAfwAAAD/4AAA//+AAD//+AAP//+AB////AH////A/////j/////v/B8H//wD4B/4AHwAOAAPgAAAAfAAAAA+AAAAB8AAAAP+AAAA/+AAAH//AAAPx+AAAYAMAAAAAAAAA"],
+  ["Helicopter", "#be123c", 40, "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP///8AA////wAAADAAAAAAMAAAAAAwAAAAADAAAAAD/wADwA//wAZgPH/wDDBwf/gMMOB///+w4HD///HAcP//4cBw///BgHD//4H////+Af////gB////wAH///8AAP///AAAf//4AAA///gAAB//4AAAD//AAAAH/4AAAAYBgAAADADAAAAMAMAAAP///gAB////AAH///8AAAAAAAAAAAAAAAAAAAAAA"],
+  ["Spider", "#0f172a", 30, "AAMAAAAMAAAIMEAAIMEAAIMEAAYMGAAYMGAAYeGAAM/MAADtwAABtgABB/ggDg/BwGx/jYEb/2IAP/8AAHh4AAHz4AD///wG///YMHz4MIDzwEYH/4GAN/sAAw/DABgABgBgABgBAAAgBAAAgBAAAgA"],
+  ["Crab", "#c2410c", 35, "AAAAAAAAAAAAAAAAAAAAAAADGAADGOOAAOOe+4O+999wd9///g////3B3/3/kBP/P+MGP+P4YMP4HA/4HAMH/8GAY//+MA////4A////gAfHx8AA+Pj4AD///4AD///gAH85/AAP8H+AD////geP//jww///hhDj/jhGMAABjMwAABmBAAABACAAACAEAAAEAIAAAIAAAAAAAA"],
+  ["Jellyfish", "#a21caf", 40, "AAB+AAAAA//AAAAP//AAAD///AAAf//+AAD///8AAf///4AB////gAP////AA////8AH+P8f4Af4/x/gB/j/H+AH+P8f4Af////gB////+AH////4Af////gB////+AH////4AP35+/AAcPDw4ABgwDBgAGDAMGAAwMAwMADBgBgwAMGAGDAAwYAYMADBgBgwAGDAMGAAYMAwYAAwYGDAADBgYMAAMHDgwAAwYGDAADBgYMAAYGBgYABgwDBgAMDAMDAAAMAwAA"],
+  ["Ice Cream", "#be185d", 30, "AAAAAAA/AAAB/gAADnwAAH/4AAH/4AAH/4AAP/8AA///AB///gBn//gDP//wD///wD///wD///wB///gAAAAAA5znAA9tvAAeeeAAOecAAFtoAAHz4AADzwAABtgAAAeAAAA/AAAAeAAAAMAAAAEAAA"],
+  ["Cupcake", "#be185d", 35, "AADgAAAAPgAAAAfAAAAA+AAAAA4AAAAH8AAAA/+AAAB/8AAAGf8AAAP/4AAAf/wAAD//4AAP/z4AA///4AB///wAB///AAf///wB////wH/f+/wP//9/gP///+AH///wAAf/wAAf///AA++++AB8998AB57z4AD73vgAH3vfAAHve+AAPe94AAe97wAA973gAA53uAAB7ucAAA"],
+  ["Pizza", "#c2410c", 40, "AAAAAAAAAAAAAAAAPAAAAD///AAD////wA/////wP/////x//////n/////+f/////4//////A/////wCAAAADAH////4Af////gA/j//8AB8H8/wAHnfh+AAOd8zwAA8n3vAABw/M4AAH/+HgAAP/88AAAf//wAAB//+AAAD+/wAAAPg/AAAAe74AAAB7vgAAADg8AAAAHHwAAAAf+AAAAA/wAAAAD/AAAAAH4AAAAAfgAAAAA8AAAAADwAAAAAGAAAAAAAAAA"],
+  ["Camera", "#334155", 30, "AAAAAAAAAAAAAAAAAAAAAB/gADx/wADz/wAf///+f///+f///+Y/A+Of8/OOf5/n+f7z3+f3h7+f3M7+f3e7+f3M7+f3A7+fzhz+f7/3+f9/n+f+eP+f/A/+f///+f///+AAAAAAAAAAAAAAAAAAAAA"],
+  ["Controller", "#4338ca", 35, "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD///gAf///wD////4P///H4fnyePx/P/+/z4D/nHnwH+OPP5/+++/z//H+/n/+P5/////z/////n//v//P/+P/+f/4P/8//gP/5/+AP/z/AAB/n8AAB/PwAAB+fgAAB8OAAADgAAAAAAAAAAAAAAAAAAA"],
+  ["Whale", "#1d4ed8", 30, "AAAAAAAAAAAAAAAAccAAA20AAADgAAABAEAABAHhABADzABAD/AD8B+Af/h+B//4+D//9+H///8P///4Of//4ef//4f///4f///wf///wP///wH///wAAAAAAzf8AAzfgAADeAAAAAAAAAAAAAAAAAA"],
+  ["Cat", "#7e22ce", 35, "AAAAAAAAAAAAAAAAAAYAAAMA4AAA4B8AAHwD8AAfgH8AB/AP///+Af///8A////4B////wD////gH////AP5/z+Afh/D8A+Z8z4B8z5nwD5nzPgP7f2/gP5/z+Hf///9w//H/4B/+P/wB/+//Bz/9/+fD+KP4YD+A/gAD//+AAB//wAAA/+AAAAHAAAAAAAAAAAAAAAAAAAAAA"],
+  ["Rocket", "#be123c", 40, "AAA8AAAAAH4AAAAA/wAAAAH/gAAAAf+AAAAD/8AAAAP/wAAAB//gAAAH/+AAAAf/4AAAB8PgAAAHgeAAAAcA4AAABwDgAAAHAOAAAAeB4AAAB8PgAAAH/+AAAAf/4AAAB//gAAAP//AAAB//+AAAOAAcAAB4AB4AAP///wAA////AAH///+AA////8AH////4AfwAA/gB8H/g+AHgf+B4AYA5wBgAADnAAAAAGYAAAAAZgAAAAAkAAAAADwAAAAAGAAAAAAAAAA"],
+  ["Owl", "#b45309", 30, "AAAAAAAAAABgABgBwADgB4AHgB+AfgB///gB5/ngBgeBgBiMRgBPM8gBPM8gAHM4ABgMBgBweDgB///gB///gB///gB///gB///gB+/fgB+/fgA///AA9evAAfz+AAP/8AAH/4AAD/wAAD/wAADhwAA"],
+  ["Cactus", "#047857", 35, "AAAAAAAACAAAAAfAAAAB/AAAAD+AAAAH8A4AAP4DwAATwHgeAngPA8BPAeB4CeA8DwH8B4HgP4DwPAef/geA8//A//5/+B//3/4D//8AAH//4AAH//wAAAAngAAABPAAAACeAAAAG8AAAAP4AAAAfwAAAA/gAAD///gAH///AAH//8AAH//wAAP//gAAP//AAAf/8AAA//4AAA"],
+  ["Teapot", "#0e7490", 40, "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA8AAAAADwAAAAAfgAAAAB+AAAAADwAAAAH/+AAMAf/4AD4Af/AAHwH/+AAPA//8AAeAAABgA4AAAHwB3////gD////PAP///8cAf///44B/8P/jgH/gf+OAf8A/44B/wD/jAD/gf+cAP/D//gA////8AB////gAD///gAAP//8AAA///wAAD///AAAP//8AAA///wAAD///AAAAAAAAAAAAAAAAAAAAAA"],
+  ["T-Rex", "#047857", 30, "AAAAAAAH/4AAP/8AAP/8AAOf8AAOf8AAP/8AAP/8AAP8AAAP8A4AP/AYD//AcH/4AcH/4AMP//AO///AP//5AH//5AH//4AH//4AD//wAB//gAA//AAAf/AAAcPAAAcPAAAcPAAAePAAAfvwAAfvwAA"],
+  ["Butterfly", "#a21caf", 35, "AAAAAAAAAAAAB5gzwAP/B/4B/+D/8D/+P/4P38f34+D/+D58H/8HzwP/4Hnge7wPPg93g+fD7vh8//3f/4//u//h//d//B/+7/8B/93/wA/7v+AB/3f8AH/u/8AP/d/4A/+7/4B+93vwD47uPgHg3YPAPBuweAfHdx8Af+7/wA/93/gA/7v+AA/gP4AAIACAAAAAAAAAAAAAAA"],
+  ["Castle", "#4338ca", 40, "AAAAAAAAAAAAAAAAAAAAAAAf+AAAAB/4AAAAH+AAAAAf8AAAAB/4AAAAGAAAAAAYAAAjGBgYxCMYGBjEIxgYGMQ/+Bgf/D/4GB/8P/gYH/w/+Bgf/D/4GB/8PPsY3zw8+xjfPDz7GN88PP///zw8////PDz///88P/////w//////D//w//8P/+B//w//wD//D//AP/8P/8A//w//wD//D//AP/8P/8A//w//wD//D//AP/8P/8A//w//wD//P////////////8"],
+  ["Snail", "#b45309", 30, "AAAAAAAAAAAAAAAAAAAAAAAAAAAP4AQY/+A4Z8fAYTgHgI3P/wIuf/4Ou+e4Ps4GYP9z3cP93zcH93zcH93/cH8z+YHu4O4Huf94HnPxwHngHgH///gP///4f///8P///8P///+P////AAAAAAAAAAA"],
+  ["Robot", "#1d4ed8", 35, "AABAAAAAHAAAAAOAAAAAcAAAAAQAAAAAgAAAABAAAA///4AB///wAD///gA3h8PYBvL6ewDeX09gG8Ph7AN///2AD///gAH///AAPwB+AAf//8AA///4AAAAAAAef/88A8//54B5//zwDjhzjgHHD/HAOOH+OAccOccA4//44AB//wAAD//gAADweAAAHg8AAAPB4AAAeDwAAA"],
+  ["Duck", "#b45309", 40, "AAAAAAAAAAAAAAAAAAAAAB4AAAAA/4AAAAH/wAAAA//gAAAD//AAAAfH8AAAB8f4AAAHz/gAAP//+AAA///4AAD///gAAAf/8AAAA//wAAEB//AAAwD//+APAH///B8AP///PwA/////AD////4Af////gD////+AP////4B/9///gH/j//+Af/H//4B/+PD/AD/8Af4AP/4f/gAf///8AA////gAB///8AAD///gAAD//4AAAD/8AAAAA+AAD/////8P/////w"],
+  ["Penguin", "#0f172a", 30, "AAAAAAAAAAAAMAAAB/gAAD/wAAH/4AAH/4AAMeMAAYMGAAZtmAActOAA8APAA+efAA+MfAA8APAB8APgB8APgD4AHwD4AHwH4AH4H4AH4PYAG8IcAOEAMAMAAMAMAAGAYAADAwAAPz8AAf/+AAfz+AA"],
+  ["Lighthouse", "#be123c", 35, "AABAAAAAPgADgA/gA/wH/wH/4P/g//8P+H//wYMH//AwYH/4B/wD/AH/wB4Af/wAgA//gAAB//AAAD/+AAAH/8AAAMcYAAAYQwAAAwhgAABhDAAAHHHAAAP/+AAAf/8AAA//4AAB//wAACBAgAAECBAAAYEDAAAwIGAAB//8AAD//4AAH//wAAP//gAP///+Af///8A////4AA"],
+  ["Anchor", "#0f766e", 40, "AAAAAAAAAH4AAAAA/wAAAADnAAAAAcOAAAABw4AAAADDAAAAAP8AAAAAfgAAAAA8AAAAADwAAAAAPAAAAAB+AAAAP//8AAA///wAAD///AAAADwAAAAAPAAACAA8ABAMADwAMB4APAB4HgA8AHg/ADwA/D8APAD8f4A8Af5/wDwD/v/APAP/B8A8A+AHwDwD4APAPAPAA+A8B8AB8DwPgAD8PD8AAP88/wAAf//+AAAf//gAAA//8AAAA//AAAAAGAAAAAAAAAA"],
+  ["Skull", "#7e22ce", 30, "AAAAAAA/AAAH/4AAP/8AAf/+AA///AB///gD///wD///wH///4Hx/j4Hg/B4HAeA4HAeA4HAeA4HgeB4Dg/BwD///wB/z/gB/h/gA/h/AAf/+AAP/8AAP/8AAP/8AAO/cAAOzcAAOzcAAGzYAAAAAAA"],
+  ["Turtle", "#047857", 35, "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGAAAAA/gAAAB/IAAAT+YAADn84eAHP55/AeAD/2A8/3/8B7/v/4D3/P/wPP+f/AAAAA8D////wH////gf+A/gBj4A+AAHwB8AAPgD4AAfAHwAA+APgAAAAAAAAAAAAAAAAAAAAAAAAAA"],
+  ["Balloon", "#a21caf", 40, "AAD/AAAAA73AAAAPfvAAAB5+eAAAPP88AAB4/x4AAPj/HwAB8P8PgAHx/4+AA/H/j8AD8f+PwAPx/4/AA+H/h8AD4f+HwAPh/4fAA+H/h8AD4f+HwAPx/4/AA/H/j8AD8f+PwAHx/4+AAfj/H4AA+P8fAAB8/z4AADz/PAAAHv94AAAP//AAAAf/4AAAA//AAAAB/4AAAAD/AAAAAMMAAAAAwwAAAADDAAAAAP8AAAAA/wAAAAD/AAAAAP8AAAAA/wAAAAD/AAA"],
+  ["Fox", "#c2410c", 30, "AAAAAAAAAAYAAAGcAAAOfAAA+PgAB8NwADsO8APcOf/+cOP/8cOf/+cO///cP///8P5/n8Px/j8P7/38P///8H///4CP/8QBB/ggAg/BAAQeCAAIeEAAEMIAACeQAAB/gAAASAAAAMAAAAAAAAAAAAA"],
+  ["Ghost", "#4338ca", 35, "AAAAAAAAHAAAAB/wAAAP/4AAA//4AAD//4AAP//4AA///4AB///wAH///wAPj+PgAeD4PAA8HweAB4Pg+ADwfB8AHg+DwAPj+PgAf///AA///+AB/4/8AD/g/4AH/B/wAP+D/gAf+P/AA///+AB///8AD///4AH///wAP///gAf///AA///+AB9998ABxxxwADjjhgACCCCAAA"],
+  ["Pineapple", "#b45309", 40, "AAAAAAAAAAAAAAAgGAAAADAYBAAAGBgIAAAcPBgAAA48MAAADzxwAAAHvPAAAMf/4wAAc//uAAA///wAAA//8AAAB//gAAAD/8AAAAP/wAAAA//AAAAJ/5AAAB7/eAAAHzz4AAA/mfwAAD/D/AAAH+f4AAAPw/AAAGeZ5gAAczzOAAB4fh4AAHz/PgAAcH4eAAAnPOwAAA+Z8AAAH8P4AAAf5/gAAB/D+AAAD5nwAAAPPPAAAAZ+YAAAAP8AAAAA/wAAAAA8AAA"],
+  ["Car", "#1d4ed8", 30, "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/4AAH/4AAOMMAAMMOAAcMGAAYMHAA4MDgP///8f///+H///4D///weD/wec9/vOd+/fuLm/Z0DmAZwB+AfgB8APgAYAGA//////////AAAAAAAAAAA"],
+  ["Elephant", "#0e7490", 35, "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/gAAAD/h8AAP/v/gA//H/wD//n/wHn/v/wPP/P/wf/+f/w//8//h//7//j//n//D/+f/+P/h//+f////8/////55////Th///+nD///5uD///zeD///g8D///B4H//+DwPwD8H4fgH4Hw/APwPh+AfgHD8A/AAH4B+AAHgB4AAAAAAAA"],
+  ["Octopus", "#be123c", 40, "AAAAAAAAAP8AAAAD/8AAAAf/4AAAD//wAAAf//gAAD///AAAP//8AAA///wAAH///gAAf//+AAB+/34AAHw8PgAAeDweAAB5PJ4AAHm9ngAAfDw+AAA///wAAD///AAAP//8AAA///wAAD///AAAP//8AAA///wAcDv/3A5we//eDnBz/84OcPP/zw5/4//H/n/j/8f+H+P/x/gBx//jgAAHfuAAAAd+4AAAD37wAAB/fv4AAP5+fwAA+H4fAADAfgMAAAAAAAA"],
+  ["Crown", "#b45309", 30, "AAAAAAAeAAAAeAAAAeAAAAMAA8AMAP8AMAP4AeAHQAeACIA/AEMA/AMMB/gMOB/gcPD/w8Pj/x8Pn/58H/z/4H/h/4Hnh54Hnh54Hnz54H///4H///4D///wAAAAAD///wD///wD///wD///wAAAAAA"],
+  ["Mushroom", "#be123c", 35, "AAAAAAAAAAAAAA/gAAAf/8AAD//+AAP/f+AA/4P+AD/gP+AP/Af+A/+A/+B/+D/8H////8PH//x4cH//Bx4P/+Dzwf/8Hnw//4fH////8P////4f////wf////AAP/4AAAf/wAAA//gAAB33AAADvuAAAHfcAAAP/4AAAf/wAAA//gAAD//gAAH//AAAH/8AAAH/wAAAAQAAAA"],
+];
 function picGrid(p, w, flip) {
   const s = atob(p[2]), a = new Uint8Array(w * w);
   for (let i = 0; i < a.length; i++) if (s.charCodeAt(i >> 3) >> (7 - i % 8) & 1) a[flip ? i - i % w + w - 1 - i % w : i] = 1;
@@ -423,8 +483,7 @@ const at = v => { try { if (v === undefined) return sessionStorage.getItem("gpAt
 // ===== the puzzle on screen =====
 let P = null; // { pz, mode, state: Uint8Array (0, 1 painted, 2 marked), cellEls, start, pen, bad, solved, ... }
 let tool = "fill";
-$("t-fill").onclick = () => { tool = "fill"; $("t-fill").classList.add("on"); $("t-mark").classList.remove("on"); };
-$("t-mark").onclick = () => { tool = "mark"; $("t-mark").classList.add("on"); $("t-fill").classList.remove("on"); };
+for (const k of ["fill", "mark", "move"]) $("t-" + k).onclick = () => { tool = k; for (const b of $("tool").children) b.classList.toggle("on", b.id === "t-" + k); $("pz-wrap").classList.toggle("move", k === "move"); };
 function inkFor(i) {
   const ink = P.ink;
   if (ink !== "rainbow") return ink;
@@ -434,10 +493,11 @@ function build(pz, opts) {
   const { w, h } = pz, box = $("pz");
   const longRow = Math.max(1, ...pz.rows.map(r => r.length)), longCol = Math.max(1, ...pz.cols.map(c => c.length));
   const small = innerWidth <= 620, avail = Math.min(innerWidth - (small ? 28 : 48), 812) - (longRow * (small ? 13 : 14) + 10); // 812: the wall's width inside .wrap
-  const cs = Math.max(13, Math.min(34, Math.floor(avail / w)));
+  const fit = Math.floor(avail / w), big = fit < 15, cs = big ? 24 : Math.min(34, fit); // too many squares for this screen: bigger squares, and you move the picture around
   box.style.setProperty("--cs", cs + "px");
   box.style.gridTemplateColumns = `auto repeat(${w}, ${cs}px)`;
-  box.className = "pz";
+  box.className = "pz" + (big ? " big" : ""); $("t-move").hidden = !big; if (!big && tool === "move") $("t-fill").click();
+  const wrap = $("pz-wrap"); wrap.classList.toggle("big", big); wrap.scrollTop = wrap.scrollLeft = 0;
   P = Object.assign({ pz, state: new Uint8Array(w * h), lock: new Uint8Array(w * h), wrong: new Uint8Array(w * h), cellEls: [], rowEls: [], colEls: [], bad: 0, solved: false, start: 0, lockUntil: 0 }, opts);
   if (P.ink !== "rainbow") box.style.setProperty("--ink", P.ink);
   const kids = [el("div")];
@@ -505,24 +565,35 @@ const doneSound = () => N.synth(({ tone, air }) => { [392, 523, 659, 784, 1047].
 function painted() { let n = 0; for (let i = 0; i < P.state.length; i++) if (P.state[i] === 1) n++; return n; }
 const totalInk = pz => pz.sol.reduce((s, v) => s + v, 0);
 
+// ===== moving a board that doesn't fit: the Move tool, or two fingers with any tool =====
+{ const wrap = $("pz-wrap"), pts = new Map(); let last = null;
+  const mid = () => { let x = 0, y = 0; for (const p of pts.values()) { x += p[0]; y += p[1]; } return [x / pts.size, y / pts.size]; };
+  const on = () => P && wrap.classList.contains("big") && (pts.size > 1 || tool === "move");
+  wrap.addEventListener("pointerdown", e => { if (e.pointerType === "mouse" && e.button) return; pts.set(e.pointerId, [e.clientX, e.clientY]); if (on()) { if (stroke) endStroke(); last = mid(); if (tool === "move") { e.preventDefault(); wrap.setPointerCapture(e.pointerId); } } }, true);
+  wrap.addEventListener("pointermove", e => { if (!pts.has(e.pointerId)) return; pts.set(e.pointerId, [e.clientX, e.clientY]); if (!on() || !last) return; const m = mid(); wrap.scrollLeft -= m[0] - last[0]; wrap.scrollTop -= m[1] - last[1]; last = m; });
+  const up = e => { pts.delete(e.pointerId); last = pts.size ? mid() : null; }; for (const k of ["pointerup", "pointercancel"]) addEventListener(k, up);
+}
 // ===== painting with the mouse or a finger =====
 let stroke = null;
+const begin = s => { if (stroke === s && s.wait) { clearTimeout(s.wait); s.wait = 0; apply(s.first); } };
 $("pz").addEventListener("contextmenu", e => e.preventDefault());
 $("pz").addEventListener("pointerdown", e => {
   const c = e.target.closest(".c");
-  if (!c || !P || P.solved) return;
+  if (!c || !P || P.solved || (stroke && e.pointerId !== stroke.id) || (e.pointerType === "touch" && !e.isPrimary)) return;
   e.preventDefault();
+  if (tool === "move") return;
   const i = +c.dataset.i, mark = tool === "mark" || e.button === 2;
   const act = mark ? (P.state[i] === 2 && !P.lock[i] ? "unmark" : "mark") : "fill";
   stroke = { act, first: i, axis: "", id: e.pointerId, n: 0 };
   $("pz").setPointerCapture(e.pointerId);
-  apply(i);
+  if (e.pointerType === "touch" && $("pz-wrap").classList.contains("big")) { const s = stroke; s.wait = setTimeout(() => begin(s), 90); } // a second finger may be on its way
+  else apply(i);
 });
 $("pz").addEventListener("pointermove", e => {
   if (!stroke || e.pointerId !== stroke.id) return;
   const t = document.elementFromPoint(e.clientX, e.clientY), c = t && t.closest && t.closest(".pz .c");
   if (!c) return;
-  const { w } = P.pz, i = +c.dataset.i, f = stroke.first;
+  const { w } = P.pz, i = +c.dataset.i, f = stroke.first; if (i === f && stroke.wait) return; begin(stroke);
   hlAt(i);
   if (!stroke.axis && i !== f) stroke.axis = Math.floor(i / w) === Math.floor(f / w) ? "r" : i % w === f % w ? "c" : "";
   if (stroke.axis === "r" && Math.floor(i / w) !== Math.floor(f / w)) return; // stay on the line you started
@@ -542,7 +613,7 @@ function hlAt(i) { // highlight the row and column clues (and squares) you're on
 }
 $("pz").addEventListener("pointerover", e => { if (stroke) return; const c = e.target.closest(".c"); hlAt(c ? +c.dataset.i : -1); });
 $("pz").addEventListener("pointerleave", () => hlAt(-1));
-$("pz").addEventListener("pointerup", endStroke);
+$("pz").addEventListener("pointerup", () => { if (stroke) begin(stroke); endStroke(); });
 $("pz").addEventListener("pointercancel", endStroke);
 function apply(i) {
   if (!P || P.solved) return;
@@ -690,20 +761,23 @@ function quickDone(ms) {
 
 // ===== the shared mural =====
 let muralN = 1, muralPct = 0, painters = 0, mRefs = [], mDone = false, mTimer = 0, mLoaded = false;
-const PIC_FROM = Date.UTC(2026, 11, 24, 11, 0), oldPic = n => emblem(MURAL, MURAL, 424242 + n * 7919), wasOld = load("gpOld", {}); // murals used to be random shapes. One that was at least half painted before pictures came keeps its shape, all others are pictures
-async function muralKind(n) { // has to be known before a mural is drawn; it never changes, so it's remembered
-  if (n in wasOld || !N.db) return;
-  try {
-    const c = (await N.db.ref(`gp/mu/${n}/c`).get()).val() || {}, old = oldPic(n); let got = 0, all = 0;
-    old.forEach((v, i) => { if (v) { all++; if (c[i] && c[i] < PIC_FROM) got++; } });
-    wasOld[n] = got >= all / 2 ? 1 : 0; store("gpOld", wasOld);
-  } catch (e) { console.error(e); }
+const BIG_FROM = Date.UTC(2026, 11, 24, 11, 55); // murals first touched after this are the big ones
+const PIC_FROM = Date.UTC(2026, 11, 24, 11, 0), oldPic = n => emblem(MURAL, MURAL, 424242 + n * 7919), kinds = load("gpKind", {}); // murals used to be random shapes. One that was at least half painted before pictures came keeps its shape, all others are pictures
+async function muralKind(n) { // 2 big picture, 1 old random shape, 0 small (25 x 25) picture. Has to be known before a mural is drawn; it never changes once somebody has painted there, so it's remembered
+  if (n in kinds || !N.db) return;
+  for (let t = 0; t < 3; t++) try {
+    const c = (await N.db.ref(`gp/mu/${n}/c`).get()).val() || {}, when = Object.values(c);
+    if (when.some(v => v < BIG_FROM)) { const old = oldPic(n); let got = 0, all = 0; old.forEach((v, i) => { if (v) { all++; if (c[i] && c[i] < PIC_FROM) got++; } }); kinds[n] = got >= all / 2 ? 1 : 0; }
+    else if (when.length || N.now() > BIG_FROM) kinds[n] = 2; else { kinds[n] = 0; return; }
+    return store("gpKind", kinds);
+  } catch (e) { console.error(e); await new Promise(ok => setTimeout(ok, 1200)); }
 }
-const picOf = n => PICS[(n - 1) * 7 % PICS.length], muralSol = n => (wasOld[n] ? oldPic(n) : picGrid(picOf(n), MURAL, Math.floor((n - 1) / PICS.length) % 2));
-const tintOf = n => (wasOld[n] ? MURAL_TINTS[(n - 1) % MURAL_TINTS.length] : picOf(n)[1]), nameOf = n => (wasOld[n] ? "" : picOf(n)[0]);
-const muralPz = n => makePuzzle(muralSol(n), MURAL, MURAL, 900 + n);
+const kindOf = n => kinds[n] ?? 2, bigOf = n => BIGS[(n - 1) % BIGS.length], picOf = n => PICS[(n - 1) * 7 % PICS.length], sizeOf = n => (kindOf(n) === 2 ? bigOf(n)[2] : MURAL);
+const muralSol = n => (kindOf(n) === 2 ? picGrid([0, 0, bigOf(n)[3]], bigOf(n)[2], Math.floor((n - 1) / BIGS.length) % 2) : kindOf(n) ? oldPic(n) : picGrid(picOf(n), MURAL, Math.floor((n - 1) / PICS.length) % 2));
+const tintOf = n => (kindOf(n) === 2 ? bigOf(n)[1] : kindOf(n) ? MURAL_TINTS[(n - 1) % MURAL_TINTS.length] : picOf(n)[1]), nameOf = n => (kindOf(n) === 2 ? bigOf(n)[0] : kindOf(n) ? "" : picOf(n)[0]);
+const muralPz = n => makePuzzle(muralSol(n), sizeOf(n), sizeOf(n), 900 + n);
 let muralCache = {};
-const getMural = n => muralCache[n] || (muralCache = { [n]: muralPz(n) })[n];
+const getMural = n => { const k = n + "/" + kindOf(n); return muralCache[k] || (muralCache = { [k]: muralPz(n) })[k]; };
 if (N.db) {
   N.db.ref("gp/mn").on("value", s => {
     const v = Number(s.val()) || 1;
@@ -721,12 +795,12 @@ function startMural() {
   openPlay(pz, { mode: "mural", ink: tint, n }, `Mural #${n}`, "Squares anyone paints show up for everyone, live.");
   mDone = false; mLoaded = false;
   const db = N.db, cells = db.ref(`gp/mu/${n}/c`), done = db.ref(`gp/mu/${n}/d`);
-  const q = qLoad(); if (q.n === n) for (const k of Object.keys(q.c)) { const i = +k; if (pz.sol[i]) { P.state[i] = 1; P.lock[i] = 1; paintEl(i); lineCheck(Math.floor(i / MURAL), -1); lineCheck(-1, i % MURAL); } } // yours that are still being sent
+  const q = qLoad(); if (q.n === n) for (const k of Object.keys(q.c)) { const i = +k; if (pz.sol[i]) { P.state[i] = 1; P.lock[i] = 1; paintEl(i); lineCheck(Math.floor(i / pz.w), -1); lineCheck(-1, i % pz.w); } } // yours that are still being sent
   at("mural");
   const onCell = s => { // squares painted by anyone (junk that isn't in the picture is ignored)
     const i = Number(s.key);
     if (!P || P.mode !== "mural" || P.n !== n || !(i >= 0 && i < pz.sol.length) || !pz.sol[i] || P.state[i] === 1) return;
-    P.state[i] = 1; P.lock[i] = 1; P.wrong[i] = 0; P.cellEls[i].classList.remove("bad"); paintEl(i, mLoaded); lineCheck(Math.floor(i / MURAL), -1); lineCheck(-1, i % MURAL);
+    P.state[i] = 1; P.lock[i] = 1; P.wrong[i] = 0; P.cellEls[i].classList.remove("bad"); paintEl(i, mLoaded); lineCheck(Math.floor(i / pz.w), -1); lineCheck(-1, i % pz.w);
     muralCount();
   };
   const onDone = s => { if (s.val() && P && P.mode === "mural" && P.n === n) muralFinished(s.val()); };
@@ -814,11 +888,11 @@ async function muralLapse(n) { // plays a mural back in the order it was painted
   const b = [$("gal-lapse"), $("p-lapse")]; b.forEach(x => { x.disabled = true; });
   try {
     flush(); await muralKind(n);
-    const v = (await N.db.ref(`gp/mu/${n}/c`).get()).val() || {}, pz = getMural(n), tint = tintOf(n), T = new Float64Array(MURAL * MURAL), old = new Uint8Array(MURAL * MURAL), timed = [];
+    const v = (await N.db.ref(`gp/mu/${n}/c`).get()).val() || {}, pz = getMural(n), tint = tintOf(n), M = pz.w, T = new Float64Array(M * M), old = new Uint8Array(M * M), timed = [];
     for (const k of Object.keys(v)) { const i = Number(k); if (!(i >= 0 && i < T.length) || !pz.sol[i] || pz.given[i] === 1) continue; if (v[k] > 1e12) { T[i] = v[k]; timed.push(i); } else old[i] = 1; }
-    const order = [...NOVA_SHARE.spread(MURAL, MURAL, old, MURAL >> 1, MURAL >> 1), ...timed.sort((a, b) => T[a] - T[b] || a - b)], start = [];
+    const order = [...NOVA_SHARE.spread(M, M, old, M >> 1, M >> 1), ...timed.sort((a, b) => T[a] - T[b] || a - b)], start = [];
     pz.given.forEach((g, i) => { if (g === 1) start.push([i, tint]); });
-    NOVA_SHARE.lapse({ title: `Mural #${n}`, w: MURAL, h: MURAL, back: "#f4f1e8", start, cells: order, color: () => tint, time: k => T[order[k]],
+    NOVA_SHARE.lapse({ title: `Mural #${n}`, w: M, h: M, back: "#f4f1e8", start, cells: order, color: () => tint, time: k => T[order[k]],
       note: timed.length === order.length ? "" : "Painting times have only been recorded since Dec 24, 2026. The order of older squares is a guess." });
   } catch (e) { console.error(e); N.toast("Couldn't load the timelapse.", "#ef4444"); }
   b.forEach(x => { x.disabled = false; });
@@ -830,10 +904,10 @@ async function galDraw() {
   const list = [];
   await Promise.all(Array.from({ length: Math.min(12, muralN - 1) }, (_, i) => muralKind(muralN - 1 - i)));
   for (let n = muralN - 1; n >= Math.max(1, muralN - 12); n--) {
-    const f = el("figure"), cv = el("canvas"), sol = muralSol(n), x = cv.getContext("2d");
-    cv.width = cv.height = MURAL;
+    const f = el("figure"), cv = el("canvas"), sol = muralSol(n), M = sizeOf(n), x = cv.getContext("2d");
+    cv.width = cv.height = M;
     x.fillStyle = tintOf(n);
-    for (let i = 0; i < sol.length; i++) if (sol[i]) x.fillRect(i % MURAL, Math.floor(i / MURAL), 1, 1);
+    for (let i = 0; i < sol.length; i++) if (sol[i]) x.fillRect(i % M, Math.floor(i / M), 1, 1);
     f.append(cv, el("figcaption", "", `Mural #${n}${nameOf(n) ? ": " + nameOf(n) : ""}`));
     f.onclick = async () => {
       $("gal-lapse").hidden = false; $("gal-lapse").textContent = `Timelapse of Mural #${n}`; $("gal-lapse").onclick = () => muralLapse(n);
@@ -851,12 +925,12 @@ async function galDraw() {
 
 // ===== the wall on the home page: the real mural, live, being painted =====
 const QUICK_ART = picGrid(MINIS[1], QUICK, 0);
-let wallN = 0, wallOff = null, wallOn = new Uint8Array(MURAL * MURAL), wallPop = new Map(), wallRun = false, wallBg = null;
+let wallN = 0, wallW = MURAL, wallOff = null, wallOn = new Uint8Array(MURAL * MURAL), wallPop = new Map(), wallRun = false, wallBg = null;
 function wallWatch() { // follows the squares of the current mural
   if (!N.db || wallN === muralN) return;
   if (wallOff) wallOff();
   const n = wallN = muralN, ref = N.db.ref(`gp/mu/${n}/c`), pz = getMural(n), tot = totalInk(pz); let ready = false, got = 0, wait = 0;
-  wallOn = new Uint8Array(MURAL * MURAL); wallPop.clear(); pz.given.forEach((g, i) => { if (g === 1) { wallOn[i] = 1; got++; } });
+  wallW = pz.w; wallOn = new Uint8Array(pz.w * pz.h); wallPop.clear(); pz.given.forEach((g, i) => { if (g === 1) { wallOn[i] = 1; got++; } });
   const tell = () => { wait = 0; if (n !== muralN) return; muralPct = Math.floor(got / tot * 100); if (S && !P) homeDraw(); wallStart(); };
   const cb = s => { const i = +s.key; if (!(i >= 0 && i < pz.sol.length) || !pz.sol[i] || wallOn[i]) return; wallOn[i] = 1; got++; if (ready) wallPop.set(i, performance.now()); if (!wait) wait = setTimeout(tell, 60); };
   ref.on("child_added", cb, () => {}); ref.once("value", () => { ready = true; tell(); }, () => {});
@@ -891,8 +965,8 @@ function wallPainter(c, x, y, shirt, hat, skin, t, reach) { // seen from behind,
 function wallFrame(t) {
   const cv = $("wall"), c = cv.getContext("2d"), n = wallN || muralN, tint = tintOf(n), calm = N.REDUCE.matches;
   c.setTransform(1, 0, 0, 1, 0, 0); if (!wallBg) wallBg = wallStill(); c.drawImage(wallBg, 0, 0); c.scale(2, 2);
-  c.fillStyle = tint;
-  for (let i = 0; i < wallOn.length; i++) if (wallOn[i]) { let z = 12, at = wallPop.get(i); if (at) { const k = Math.min(1, (t - at) / 260); if (k >= 1) wallPop.delete(i); else z = 12 * (1 + .9 * Math.pow(1 - k, 3)); } c.fillRect(602 + i % MURAL * 12 + 6 - z / 2, 32 + Math.floor(i / MURAL) * 12 + 6 - z / 2, z + .3, z + .3); }
+  const q = 300 / wallW; c.fillStyle = tint;
+  for (let i = 0; i < wallOn.length; i++) if (wallOn[i]) { let z = q, at = wallPop.get(i); if (at) { const k = Math.min(1, (t - at) / 260); if (k >= 1) wallPop.delete(i); else z = q * (1 + .9 * Math.pow(1 - k, 3)); } c.fillRect(602 + (i % wallW + .5) * q - z / 2, 32 + (Math.floor(i / wallW) + .5) * q - z / 2, z + .3, z + .3); }
   const s = calm ? 0 : t / 1000;
   c.strokeStyle = "#c3ccda"; c.lineWidth = 6; c.beginPath(); for (const x of [580, 924]) { c.moveTo(x, 8); c.lineTo(x, 356); } c.stroke(); c.lineWidth = 3; c.beginPath(); c.moveTo(580, 232); c.lineTo(924, 352); c.stroke(); // scaffold
   const roll = ([x, y]) => { box(c, "#dfe5ee", x - 2, y - 2, 4, 8, 1); box(c, tint, x - 15, y - 12, 30, 12, 5); box(c, "#ffffff40", x - 15, y - 12, 30, 4, 4); };

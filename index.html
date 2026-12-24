@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="nova-build" content="6ef9465ce55a">
+<meta name="nova-build" content="a89db523b41c">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <title>Sweepverse</title>
 <meta name="description" content="Nova: one account for every game, starting with Sweepverse, the giant Minesweeper board that everyone digs together.">
@@ -147,6 +147,45 @@ body[data-custom] .page{background:var(--bg)}
 #flag{display:none!important} /* the big DIG / FLAG button does the same thing */
 #more-btn.fresh::before,#more .fresh::before{content:"";position:absolute;top:3px;right:6px;width:9px;height:9px;background:#ef4444;border:1px solid #fff}
 @media (prefers-reduced-motion:reduce){#more{transform:none!important}}
+/* ===== Nova's own look: night sky, round shapes, a gold star. Only the Nova page, the Locker and what opens from them; Sweepverse keeps its old-computer look.
+   An unlocked theme changes these colors, never the shapes. The game cards wear their own games. */
+@font-face{font-family:"Unbounded";font-weight:700;font-display:swap;src:url(fonts/unbounded-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Onest";font-weight:100 900;font-display:swap;src:url(fonts/onest-latin-wght-normal.woff2) format("woff2")}
+body{--ease-io:cubic-bezier(.77,0,.175,1);--n-bg:#10142e;--n-panel:#1a2047;--n-btn:#2a3268;--n-text:#eef0ff;--n-dim:#a9b0dc;--n-line:#343d7a;--n-in:#0c1026;--n-acc:#ffc53d;--n-on:#1a1300;--n-star:#c9d0ff}
+body[data-theme=dark]{--n-bg:#17181b;--n-panel:#232529;--n-btn:#34373e;--n-text:#f1f1f1;--n-dim:#b0b3ba;--n-line:#42464e;--n-in:#121315;--n-acc:#8ab8ff;--n-on:#0b1526;--n-star:#777}
+body[data-theme=future]{--n-bg:#0f172a;--n-panel:#1e293b;--n-btn:#33425a;--n-text:#e8eef6;--n-dim:#a5b4c8;--n-line:#40506a;--n-in:#0a1120;--n-acc:#38bdf8;--n-on:#04202e;--n-star:#8fb4d8}
+body[data-custom]{--n-bg:var(--bg);--n-panel:color-mix(in srgb,var(--text) 7%,var(--panel));--n-btn:color-mix(in srgb,var(--text) 19%,var(--panel));--n-text:var(--text);--n-dim:color-mix(in srgb,var(--text) 76%,var(--panel));--n-line:color-mix(in srgb,var(--text) 26%,var(--panel));--n-in:color-mix(in srgb,var(--bg) 88%,#000);--n-acc:var(--text);--n-on:var(--panel);--n-star:var(--text)}
+:is(#hub,#lk-page,.at-nova #bug){color:var(--n-text);font-family:Onest,system-ui,sans-serif;background:
+  radial-gradient(circle at 34px 52px,var(--n-star) 1px,#0000 1.6px) 0 0/310px 290px,radial-gradient(circle at 210px 180px,color-mix(in srgb,var(--n-star) 60%,#0000) 1px,#0000 1.5px) 0 0/310px 290px,radial-gradient(circle at 120px 90px,color-mix(in srgb,var(--n-star) 45%,#0000) 1px,#0000 1.5px) 0 0/230px 370px,var(--n-bg)!important}
+:is(#hub,#lk-page,.at-nova #bug,.at-nova #prof) :is(.panel,.entry){background:var(--n-panel);color:var(--n-text);border:0;border-radius:20px}
+:is(#hub,#lk-page,.at-nova #bug,.at-nova #prof) small{color:var(--n-dim)}
+:is(#hub,#lk-page,.at-nova #bug,.at-nova #prof) button:not(.hub-game){font-family:inherit;font-weight:600;background:var(--n-btn);color:var(--n-text);border:0;border-radius:12px;transition:background-color 150ms ease,transform 140ms var(--ease-out)}
+:is(#hub,#lk-page,.at-nova #bug,.at-nova #prof) button:not(.hub-game):not(:disabled):active{transform:scale(.97)}
+:is(#hub,#lk-page,.at-nova #bug,.at-nova #prof) button:not(.hub-game,.ngames *):is(.on,[aria-checked=true],[aria-selected=true]),#hub-go,#hub button.hub-lk.go,.at-nova #bug #bug-send{background:var(--n-acc)!important;color:var(--n-on)!important}
+:is(#hub,#lk-page,.at-nova #bug,.at-nova #prof) button:not(.hub-game):is(.on,[aria-checked=true],[aria-selected=true]) small{color:inherit}
+:is(#hub,#lk-page,.at-nova #bug,.at-nova #prof) button:focus-visible{outline:3px solid var(--n-acc);outline-offset:2px}
+:is(#hub,#lk-page,.at-nova #bug) :is(input,textarea){font-family:inherit;background:var(--n-in);color:var(--n-text);border:2px solid var(--n-line);border-radius:12px;padding:10px 12px}
+:is(#hub,#lk-page,.at-nova #bug) :is(input,textarea):focus{outline:0;border-color:var(--n-acc)}
+:is(#hub,#lk-page,.at-nova #bug,.at-nova #prof) ::placeholder{color:var(--n-dim)}
+:is(#lk-page,.at-nova #bug,.at-nova #prof) :is(h2,#prof-name){font-family:Unbounded,Onest,sans-serif;font-weight:700;letter-spacing:-.01em}
+:is(#hub,#lk-page) h3{font-weight:700}
+@media (hover:hover) and (pointer:fine){:is(#hub,#lk-page,.at-nova #bug,.at-nova #prof) button:not(.hub-game):not(:disabled):not(.on):hover{background:color-mix(in srgb,var(--n-text) 14%,var(--n-btn))}}
+@media (prefers-reduced-motion:reduce){:is(#hub,#lk-page,.at-nova #bug,.at-nova #prof) button:not(.hub-game):active{transform:none!important}}
+#hub .hub-logo{font:700 clamp(32px,6.4vw,54px)/1 Unbounded,Onest,sans-serif;letter-spacing:.02em;text-shadow:none;gap:10px}#hub .hub-logo svg{fill:var(--n-acc)}
+#hub .nv-bar{border:0;border-radius:9px;background:var(--n-in);height:10px}#hub .nv-fill{background:var(--n-acc);border-radius:9px}
+#hub .hub-box{padding:14px 16px!important}#hub-err{color:color-mix(in srgb,#ff5a6e 55%,var(--n-text))!important}
+#hub .hub-side{overflow:hidden}#hub .hub-tabs{gap:4px;padding:8px;border:0;background:var(--n-in)}
+#hub .hub-tabs button{padding:9px 4px}#hub .hub-tabs button:not([aria-selected=true]){background:none}#hub .hub-tabs button[aria-selected=true]{box-shadow:none}
+#hub :is(.dot::after,.fresh::before),#hub .ntabs button.new:not(.on)::after{border:0;border-radius:50%;background:#ff5a6e}
+#hub .crew-h{font:700 12px Onest,sans-serif;letter-spacing:0;opacity:1;color:var(--n-dim)}
+#hub button.crew{background:none;border-radius:12px;padding:8px}#hub .crew :is(span,i){opacity:1;color:var(--n-dim)}
+#hub .ntabs{justify-content:flex-start;gap:6px}#hub .ntabs button{padding:6px 11px;font-size:13px}
+#hub .ngames{border-color:var(--n-line);justify-content:flex-start}#hub #news-list .ngames button{background:none!important;color:var(--n-dim)!important;border-radius:0;border-bottom:3px solid #0000;opacity:1}#hub #news-list .ngames button.on{color:var(--n-text)!important;border-color:var(--n-acc)}
+#hub .entry{background:color-mix(in srgb,var(--n-text) 6%,var(--n-panel));border-radius:16px;padding:14px 16px}#hub .entry li{line-height:1.5;margin:6px 0}#hub .entry .tag{font:700 11px Onest,sans-serif;border-radius:6px;padding:2px 7px}
+#hub #chat.in-hub{color:inherit;border-radius:0}#hub #chat.in-hub #msgs{background:var(--n-in);color:var(--n-text);border:0;border-radius:14px;padding:10px 12px;font-size:14px}
+.at-nova #prof .panel{font-family:Onest,system-ui,sans-serif;padding:18px}.at-nova #prof-body>div>*{border:0;border-radius:12px;background:var(--n-in);font-family:inherit}
+#lk-page .lk-sw{border-color:var(--n-text);border-radius:8px}#lk-page .lk-sw.round{border-radius:50%}#lk-page .lk-note{color:var(--n-acc)}#lk-page .lk-nav{gap:6px}
+#lk-page #colors button.on{background:revert-layer;box-shadow:0 0 0 3px var(--n-panel),0 0 0 6px var(--n-acc)}
 #hub{z-index:6;display:flex}
 #hub[hidden]{display:none}
 .hub-in{width:100%;max-width:1040px;margin:0 auto;box-sizing:border-box;padding:8px 4px 24px}
@@ -204,28 +243,50 @@ body.lq .hub-logo svg{animation:none}
 #hub-sk .hg-t b{font:italic 800 42px/.85 "Barlow Condensed","Arial Narrow",sans-serif;text-transform:uppercase}#hub-sk .hg-live,#hub-sk .hg-modes{font-weight:700;font-size:16px;line-height:1.15;text-shadow:0 1px 3px #2a2352}#hub-sk .hg-art{right:0;width:56%;-webkit-mask-image:linear-gradient(90deg,#0000,#000 34%);mask-image:linear-gradient(90deg,#0000,#000 34%)}#hub-sk .hg-go{background:#f2542d;border-radius:5px}
 #hub .hg-modes{opacity:.88}
 .hub-game:focus-visible{outline:3px solid #f59e0b;outline-offset:3px}
-/* point at a card and its game plays a move. Transitions wherever it can be undone halfway, one keyframe run for the shot */
-.hg-art .t,.hg-art .f,.hg-art .ln,.hg-art .sc,.hg-art .yo,.hg-art .p,.hg-art .ro,.hg-art .pn{transform-box:fill-box;transform-origin:center;transition:transform 260ms var(--ease-out),opacity 200ms var(--ease-out)}
-.hg-art .f{opacity:0;transform:translateY(-14px) scale(.9);transform-origin:50% 100%}
-.hg-art .ln{opacity:0;transform:scaleY(.05);transform-origin:50% 0}
-.hg-art .sc,.hg-art .yo{opacity:0;transform:scale(.8)}
-.hg-art .p{opacity:0;transform:translateY(-6px)}
+/* Every card is alive. Idle: one slow, small loop that never stops. Pointing at it (.play, set by the script at "pointing at a card"): the game plays its move
+   over and over. Both start and end every loop in the resting pose, and the script lets the last loop finish, so nothing ever jumps. */
+.hg-art .t,.hg-art .f,.hg-art .f-i,.hg-art .ln,.hg-art .sc,.hg-art .yo,.hg-art .p,.hg-art .ro-i,.hg-art .bl-i,.hg-art .nt{transform-box:fill-box;transform-origin:center}
+.hg-art .f,.hg-art .f-i,.hg-art .bl-i{transform-origin:50% 100%}.hg-art .ln,.hg-art .nt{transform-origin:50% 0}
+.hg-art .ln,.hg-art .sc,.hg-art .yo,.hg-art .p{opacity:0}
 .hg-art .pn{transform-box:view-box;transform-origin:0 0;transform:translate(118px,26px) rotate(38deg)}
 .hg-art .bl-x{transform:translateX(62px)}.hg-art .bl-y{transform:translateY(91px)}
-@media (hover:hover) and (pointer:fine){
-  .hub-game:hover{transform:translateY(-2px)}
-  .hub-game:hover .t{opacity:0;transform:scale(.7)}
-  .hub-game:hover .f{opacity:1;transform:none;transition-delay:420ms}
-  .hub-game:hover .ln{opacity:1;transform:none;transition-delay:60ms}.hub-game:hover .pn{transform:translate(101px,88px) rotate(38deg);transition-delay:60ms}
-  .hub-game:hover .sc{opacity:1;transform:none;transition-delay:260ms}.hub-game:hover .yo{opacity:1;transform:none;transition-delay:380ms}
-  .hub-game:hover .p{opacity:1;transform:none}.hub-game:hover .ro{transform:translateY(46px);transition-duration:620ms}
-  .hub-game:hover .bl-x{animation:sk-x 1150ms linear both}.hub-game:hover .bl-y{animation:sk-y 1150ms both}.hub-game:hover .bl-r{animation:star-spin 1150ms linear}.hub-game:hover .nt{animation:sk-net 420ms var(--ease-out) 640ms}
-}
-@keyframes sk-x{0%{transform:translateX(62px)}56%,100%{transform:translateX(172px)}}
-@keyframes sk-y{0%{transform:translateY(91px);animation-timing-function:cubic-bezier(.2,.6,.4,1)}30%{transform:translateY(12px);animation-timing-function:cubic-bezier(.6,0,.8,.4)}78%{transform:translateY(92px);animation-timing-function:cubic-bezier(.2,.6,.4,1)}89%{transform:translateY(76px);animation-timing-function:cubic-bezier(.6,0,.8,.4)}100%{transform:translateY(92px)}}
-.hg-art .nt{transform-box:fill-box;transform-origin:50% 0}
-@keyframes sk-net{40%{transform:scaleY(1.22) skewX(5deg)}}
-@media (prefers-reduced-motion:reduce){.hg-art *{animation:none!important;transition-property:opacity!important;transition-delay:0ms!important}.hub-game:hover .ro,.hub-game:hover .t{transform:none}}
+.hg-art .t{animation:i-tile 7s var(--ease-io) calc(var(--d) * 6) infinite}
+.hg-art .f-i{animation:i-flag 3.6s ease-in-out infinite alternate}
+.hg-art .pn-i{animation:i-pen 4.2s ease-in-out infinite alternate}
+.hg-art .ro-i{animation:i-roll 5s ease-in-out infinite alternate}
+.hg-art .bl-r{transform-box:view-box;transform-origin:0 0}
+.hg-art .bl-i{animation:i-ball 3.4s ease-in-out infinite}
+.hg-art .cl{animation:i-cloud 26s linear infinite alternate}
+@keyframes i-tile{0%,78%,100%{transform:none}88%{transform:scale(.86)}}
+@keyframes i-flag{from{transform:skewY(-5deg) rotate(-3deg)}to{transform:skewY(5deg) rotate(5deg)}}
+@keyframes i-pen{from{transform:translate(-3px,-3px) rotate(-3deg)}to{transform:translate(4px,5px) rotate(4deg)}}
+@keyframes i-roll{from{transform:translateY(-3px)}to{transform:translateY(9px)}}
+@keyframes i-ball{0%,58%,100%{transform:none}64%{transform:scale(1.08,.9)}78%{transform:translateY(-13px);animation-timing-function:cubic-bezier(.6,0,.8,.4)}92%{transform:scale(1.06,.93)}}
+@keyframes i-cloud{from{transform:translateX(-24px)}to{transform:translateX(74px)}}
+/* active: dig and flag, draw a box, paint the picture, shoot */
+.play .t{animation:a-tile 3.2s var(--ease-out) var(--d) infinite}
+.play .f{animation:a-flag 3.2s var(--ease-out) infinite}
+.play .ln{animation:a-line 3.6s var(--ease-io) infinite}.play .pn{animation:a-pen 3.6s var(--ease-io) infinite}
+.play .sc{animation:a-pop 3.6s var(--ease-out) infinite}.play .yo{animation:a-pop2 3.6s var(--ease-out) infinite}
+.play .p{animation:a-paint 3.2s var(--ease-out) var(--d) infinite}.play .ro{animation:a-roll 3.2s var(--ease-io) infinite}
+.play .bl-x{animation:a-x 2.4s linear infinite}.play .bl-y{animation:a-y 2.4s linear infinite}.play .bl-r{animation:a-spin 2.4s linear infinite}.play .nt{animation:a-net 2.4s var(--ease-out) infinite}
+.play .bl-i{animation-play-state:paused}
+@keyframes a-tile{0%,10%{opacity:1;transform:none}20%,70%{opacity:0;transform:scale(.7)}80%,100%{opacity:1;transform:none}}
+@keyframes a-flag{0%,24%{opacity:1;transform:none}30%,38%{opacity:0;transform:translateY(-16px) scale(.9)}46%{opacity:1;transform:translateY(2px) scale(1.04)}52%,100%{opacity:1;transform:none}}
+@keyframes a-line{0%,14%{opacity:0;transform:scaleY(.05)}15%{opacity:1;transform:scaleY(.05)}30%,86%{opacity:1;transform:none}94%,100%{opacity:0;transform:none}}
+@keyframes a-pen{0%,6%{transform:translate(118px,26px) rotate(38deg)}14%{transform:translate(101px,32px) rotate(38deg)}30%{transform:translate(101px,88px) rotate(38deg)}33%{transform:translate(52px,48px) rotate(30deg)}37%{transform:translate(90px,52px) rotate(44deg)}41%{transform:translate(52px,62px) rotate(30deg)}45%{transform:translate(90px,68px) rotate(44deg)}49%{transform:translate(52px,82px) rotate(30deg)}66%,100%{transform:translate(118px,26px) rotate(38deg)}}
+@keyframes a-pop{0%,32%{opacity:0;transform:scale(.8)}46%,86%{opacity:1;transform:none}94%,100%{opacity:0;transform:none}}
+@keyframes a-pop2{0%,48%{opacity:0;transform:scale(.7)}55%{opacity:1;transform:scale(1.12)}60%,86%{opacity:1;transform:none}94%,100%{opacity:0;transform:none}}
+@keyframes a-paint{0%,13%{opacity:0;transform:translateY(-6px)}23%,74%{opacity:1;transform:none}86%,100%{opacity:0;transform:none}}
+@keyframes a-roll{0%,12%{transform:none}37%,58%{transform:translateY(46px)}84%,100%{transform:none}}
+@keyframes a-x{0%,6%{transform:translateX(62px)}34%,58%{transform:translateX(172px)}96%,100%{transform:translateX(62px)}}
+@keyframes a-y{0%,6%{transform:translateY(91px);animation-timing-function:cubic-bezier(.2,.6,.4,1)}20%{transform:translateY(12px);animation-timing-function:cubic-bezier(.6,0,.8,.4)}43%{transform:translateY(91px);animation-timing-function:cubic-bezier(.2,.6,.4,1)}49%{transform:translateY(74px);animation-timing-function:cubic-bezier(.6,0,.8,.4)}55%,100%{transform:translateY(91px)}}
+@keyframes a-spin{0%,6%{transform:none}34%,58%{transform:rotate(-300deg)}96%,100%{transform:rotate(-360deg)}}
+@keyframes a-net{0%,30%{transform:none}37%{transform:scaleY(1.24) skewX(5deg)}44%{transform:scaleY(.95) skewX(-3deg)}52%,100%{transform:none}}
+@media (hover:hover) and (pointer:fine){.hub-game:hover{transform:translateY(-2px)}}
+@media (prefers-reduced-motion:reduce){.hg-art *{animation:none!important}}
+body.lq .hg-art *{animation:none!important}
+@media (max-width:480px){#hub-ms .hg-t b{font-size:22px;letter-spacing:-1px}}
 @media (max-width:420px){#hub-gp .hg-modes,#hub-ms .hg-modes{font-size:11px}}
 .hg-t{display:flex;flex-direction:column;gap:3px;flex:1;min-width:0}
 .hg-t b{font-size:20px}
@@ -288,7 +349,7 @@ body.lq .hub-logo svg{animation:none}
 @media (max-width:600px){.lk-nav{grid-template-columns:1fr 1fr}#lk-body #flags{grid-template-columns:repeat(3,1fr)}#lk-body #achievements{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){#lk-page:not([hidden]) .lk-in{animation-name:hub-fade}}
 #hub #chat.in-hub{position:static!important;display:flex!important;flex-direction:column;height:100%;width:auto;max-width:none;box-shadow:none;border:0;padding:0;background:transparent}
-#hub #chat.in-hub #msgs{flex:1;height:auto;min-height:0;background:#fff;color:#111;border:2px solid;border-color:#808080 #fff #fff #808080;padding:4px 6px}
+#hub #chat.in-hub #msgs{flex:1;height:auto;min-height:0}
 #hub #chat.in-hub>div:first-child{display:none}
 @media (max-width:760px){.hub-main{grid-template-columns:1fr}.hub-side{height:auto;min-height:0}.hub-pane{max-height:none}.hub-head{justify-content:center}.hub-box{width:100%}}
 .hub-in>*{animation:hub-in 260ms var(--ease-out) both}
@@ -1167,10 +1228,10 @@ body.lq #rush-glow{animation:none!important}
   </header>
   <div class="hub-main">
     <div id="hub-games">
-      <button class="hub-game" id="hub-ms"><svg class="hg-art" viewBox="0 0 210 120" preserveAspectRatio="xMaxYMid slice" aria-hidden="true"><rect width="210" height="120" fill="#bdbdbd"/><path d="M0 30H210M0 60H210M0 90H210M30 0V120M60 0V120M90 0V120M120 0V120M150 0V120M180 0V120" stroke="#8c8c8c" stroke-width="1.5"/><text x="45" y="23" fill="#0000ff">1</text><text x="105" y="23" fill="#0000ff">1</text><text x="195" y="23" fill="#0000ff">1</text><text x="15" y="53" fill="#0000ff">1</text><text x="45" y="53" fill="#007b00">2</text><text x="75" y="53" fill="#0000ff">1</text><text x="105" y="53" fill="#0000ff">1</text><text x="165" y="53" fill="#0000ff">1</text><text x="195" y="53" fill="#007b00">2</text><text x="45" y="83" fill="#0000ff">1</text><text x="165" y="83" fill="#0000ff">1</text><text x="15" y="113" fill="#0000ff">1</text><text x="45" y="113" fill="#0000ff">1</text><text x="165" y="113" fill="#0000ff">1</text><text x="195" y="113" fill="#0000ff">1</text><path fill="#fff" d="M0 60h30l-4 4h-22v22l-4 4z"/><path fill="#808080" d="M30 60v30h-30l4-4h22v-22z"/><path fill="#c6c6c6" d="M4 64h22v22h-22z"/><path fill="#fff" d="M60 0h30l-4 4h-22v22l-4 4z"/><path fill="#808080" d="M90 0v30h-30l4-4h22v-22z"/><path fill="#c6c6c6" d="M64 4h22v22h-22z"/><g class="t" style="transition-delay:90ms"><path fill="#fff" d="M90 0h30l-4 4h-22v22l-4 4z"/><path fill="#808080" d="M120 0v30h-30l4-4h22v-22z"/><path fill="#c6c6c6" d="M94 4h22v22h-22z"/></g><g class="t" style="transition-delay:45ms"><path fill="#fff" d="M90 30h30l-4 4h-22v22l-4 4z"/><path fill="#808080" d="M120 30v30h-30l4-4h22v-22z"/><path fill="#c6c6c6" d="M94 34h22v22h-22z"/></g><g class="t" style="transition-delay:0ms"><path fill="#fff" d="M90 60h30l-4 4h-22v22l-4 4z"/><path fill="#808080" d="M120 60v30h-30l4-4h22v-22z"/><path fill="#c6c6c6" d="M94 64h22v22h-22z"/></g><g class="t" style="transition-delay:135ms"><path fill="#fff" d="M120 0h30l-4 4h-22v22l-4 4z"/><path fill="#808080" d="M150 0v30h-30l4-4h22v-22z"/><path fill="#c6c6c6" d="M124 4h22v22h-22z"/></g><g class="t" style="transition-delay:90ms"><path fill="#fff" d="M120 30h30l-4 4h-22v22l-4 4z"/><path fill="#808080" d="M150 30v30h-30l4-4h22v-22z"/><path fill="#c6c6c6" d="M124 34h22v22h-22z"/></g><g class="t" style="transition-delay:45ms"><path fill="#fff" d="M120 60h30l-4 4h-22v22l-4 4z"/><path fill="#808080" d="M150 60v30h-30l4-4h22v-22z"/><path fill="#c6c6c6" d="M124 64h22v22h-22z"/></g><g class="t" style="transition-delay:180ms"><path fill="#fff" d="M150 0h30l-4 4h-22v22l-4 4z"/><path fill="#808080" d="M180 0v30h-30l4-4h22v-22z"/><path fill="#c6c6c6" d="M154 4h22v22h-22z"/></g><g class="t" style="transition-delay:135ms"><path fill="#fff" d="M150 30h30l-4 4h-22v22l-4 4z"/><path fill="#808080" d="M180 30v30h-30l4-4h22v-22z"/><path fill="#c6c6c6" d="M154 34h22v22h-22z"/></g><g class="t" style="transition-delay:90ms"><path fill="#fff" d="M150 60h30l-4 4h-22v22l-4 4z"/><path fill="#808080" d="M180 60v30h-30l4-4h22v-22z"/><path fill="#c6c6c6" d="M154 64h22v22h-22z"/></g><g class="t" style="transition-delay:225ms"><path fill="#fff" d="M180 0h30l-4 4h-22v22l-4 4z"/><path fill="#808080" d="M210 0v30h-30l4-4h22v-22z"/><path fill="#c6c6c6" d="M184 4h22v22h-22z"/></g><g class="t" style="transition-delay:180ms"><path fill="#fff" d="M180 30h30l-4 4h-22v22l-4 4z"/><path fill="#808080" d="M210 30v30h-30l4-4h22v-22z"/><path fill="#c6c6c6" d="M184 34h22v22h-22z"/></g><path fill="#fff" d="M180 60h30l-4 4h-22v22l-4 4z"/><path fill="#808080" d="M210 60v30h-30l4-4h22v-22z"/><path fill="#c6c6c6" d="M184 64h22v22h-22z"/><path fill="#111" d="M68 22h14v3h-14zM74 6h2.4v17h-2.4z"/><path fill="#e11d1d" d="M76 5v10l-10-5z"/><path fill="#111" d="M8 82h14v3h-14zM14 66h2.4v17h-2.4z"/><path fill="#e11d1d" d="M16 65v10l-10-5z"/><g class="f"><path fill="#111" d="M188 82h14v3h-14zM194 66h2.4v17h-2.4z"/><path fill="#e11d1d" d="M196 65v10l-10-5z"/></g></svg><span class="hg-t"><b>Sweepverse</b><span class="hg-live" id="hl-ms"></span><span class="hg-modes">Easy · Medium · Hard · Daily · Ability · Duels · Arcade</span></span><span class="hg-go" aria-hidden="true">▶</span></button>
-      <button class="hub-game" id="hub-bx"><svg class="hg-art" viewBox="0 0 200 120" preserveAspectRatio="xMaxYMid meet" aria-hidden="true"><g fill="none" stroke-width="6" stroke-linecap="round"><path stroke="#2563eb" d="M42 31C60 29 80 32 98 30M40 32C42 50 39 70 41 88M102 91C120 89 140 92 158 90"/><path stroke="#dc2626" d="M42 90C60 92 80 88 98 90M160 32C158 50 161 70 159 88"/><path class="ln" stroke="#2563eb" d="M100 32C102 50 98 70 100 88"/></g><g class="sc" fill="none" stroke="#2563eb" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path opacity=".5" d="M50 46L88 40L51 57L89 51L50 68L90 62L51 80L89 74"/></g><text class="yo" x="70" y="74">N</text><g fill="#22304a"><circle cx="40" cy="30" r="5.5"/><circle cx="100" cy="30" r="5.5"/><circle cx="160" cy="30" r="5.5"/><circle cx="40" cy="90" r="5.5"/><circle cx="100" cy="90" r="5.5"/><circle cx="160" cy="90" r="5.5"/></g><g class="pn"><path d="M0 0L-4-9H4Z" fill="#22304a"/><path d="M-4-9L-7-19H7L4-9Z" fill="#e8edf5" stroke="#22304a" stroke-width="1.6"/><rect x="-7" y="-52" width="14" height="33" rx="2" fill="#2563eb" stroke="#22304a" stroke-width="1.6"/></g></svg><span class="hg-t"><b>Boxed In</b><span class="hg-live" id="hl-bx"></span><span class="hg-modes">Ranked 1v1 · Bots · Bronze to Nova</span></span><span class="hg-go" aria-hidden="true">▶</span></button>
-      <button class="hub-game" id="hub-gp"><svg class="hg-art" viewBox="0 0 190 120" preserveAspectRatio="xMaxYMid meet" aria-hidden="true"><rect x="66" y="6" width="108" height="108" fill="#f3f5f8"/><path d="M70 10V110M70 10H170M80 10V110M70 20H170M90 10V110M70 30H170M100 10V110M70 40H170M110 10V110M70 50H170M120 10V110M70 60H170M130 10V110M70 70H170M140 10V110M70 80H170M150 10V110M70 90H170M160 10V110M70 100H170M170 10V110M70 110H170" stroke="#c9d3e2" stroke-width=".8"/><g fill="#ff6f91" class="" style="transition-delay:0ms"><rect x="70" y="10" width="10.3" height="10.3"/><rect x="160" y="10" width="10.3" height="10.3"/></g><g fill="#ff6f91" class="" style="transition-delay:0ms"><rect x="70" y="20" width="10.3" height="10.3"/><rect x="80" y="20" width="10.3" height="10.3"/><rect x="150" y="20" width="10.3" height="10.3"/><rect x="160" y="20" width="10.3" height="10.3"/></g><g fill="#ff6f91" class="" style="transition-delay:0ms"><rect x="70" y="30" width="10.3" height="10.3"/><rect x="80" y="30" width="10.3" height="10.3"/><rect x="90" y="30" width="10.3" height="10.3"/><rect x="100" y="30" width="10.3" height="10.3"/><rect x="110" y="30" width="10.3" height="10.3"/><rect x="120" y="30" width="10.3" height="10.3"/><rect x="130" y="30" width="10.3" height="10.3"/><rect x="140" y="30" width="10.3" height="10.3"/><rect x="150" y="30" width="10.3" height="10.3"/><rect x="160" y="30" width="10.3" height="10.3"/></g><g fill="#ff6f91" class="" style="transition-delay:0ms"><rect x="70" y="40" width="10.3" height="10.3"/><rect x="80" y="40" width="10.3" height="10.3"/><rect x="90" y="40" width="10.3" height="10.3"/><rect x="100" y="40" width="10.3" height="10.3"/><rect x="110" y="40" width="10.3" height="10.3"/><rect x="120" y="40" width="10.3" height="10.3"/><rect x="130" y="40" width="10.3" height="10.3"/><rect x="140" y="40" width="10.3" height="10.3"/><rect x="150" y="40" width="10.3" height="10.3"/><rect x="160" y="40" width="10.3" height="10.3"/></g><g fill="#ff6f91" class="p" style="transition-delay:0ms"><rect x="70" y="50" width="10.3" height="10.3"/><rect x="80" y="50" width="10.3" height="10.3"/><rect x="100" y="50" width="10.3" height="10.3"/><rect x="110" y="50" width="10.3" height="10.3"/><rect x="120" y="50" width="10.3" height="10.3"/><rect x="130" y="50" width="10.3" height="10.3"/><rect x="150" y="50" width="10.3" height="10.3"/><rect x="160" y="50" width="10.3" height="10.3"/></g><g fill="#ff6f91" class="p" style="transition-delay:75ms"><rect x="70" y="60" width="10.3" height="10.3"/><rect x="80" y="60" width="10.3" height="10.3"/><rect x="100" y="60" width="10.3" height="10.3"/><rect x="110" y="60" width="10.3" height="10.3"/><rect x="120" y="60" width="10.3" height="10.3"/><rect x="130" y="60" width="10.3" height="10.3"/><rect x="150" y="60" width="10.3" height="10.3"/><rect x="160" y="60" width="10.3" height="10.3"/></g><g fill="#ff6f91" class="p" style="transition-delay:150ms"><rect x="70" y="70" width="10.3" height="10.3"/><rect x="80" y="70" width="10.3" height="10.3"/><rect x="90" y="70" width="10.3" height="10.3"/><rect x="100" y="70" width="10.3" height="10.3"/><rect x="130" y="70" width="10.3" height="10.3"/><rect x="140" y="70" width="10.3" height="10.3"/><rect x="150" y="70" width="10.3" height="10.3"/><rect x="160" y="70" width="10.3" height="10.3"/></g><g fill="#ff6f91" class="p" style="transition-delay:225ms"><rect x="70" y="80" width="10.3" height="10.3"/><rect x="80" y="80" width="10.3" height="10.3"/><rect x="90" y="80" width="10.3" height="10.3"/><rect x="100" y="80" width="10.3" height="10.3"/><rect x="110" y="80" width="10.3" height="10.3"/><rect x="120" y="80" width="10.3" height="10.3"/><rect x="130" y="80" width="10.3" height="10.3"/><rect x="140" y="80" width="10.3" height="10.3"/><rect x="150" y="80" width="10.3" height="10.3"/><rect x="160" y="80" width="10.3" height="10.3"/></g><g fill="#ff6f91" class="p" style="transition-delay:300ms"><rect x="80" y="90" width="10.3" height="10.3"/><rect x="90" y="90" width="10.3" height="10.3"/><rect x="100" y="90" width="10.3" height="10.3"/><rect x="130" y="90" width="10.3" height="10.3"/><rect x="140" y="90" width="10.3" height="10.3"/><rect x="150" y="90" width="10.3" height="10.3"/></g><g fill="#ff6f91" class="p" style="transition-delay:375ms"><rect x="90" y="100" width="10.3" height="10.3"/><rect x="100" y="100" width="10.3" height="10.3"/><rect x="110" y="100" width="10.3" height="10.3"/><rect x="120" y="100" width="10.3" height="10.3"/><rect x="130" y="100" width="10.3" height="10.3"/><rect x="140" y="100" width="10.3" height="10.3"/></g><g class="ro"><path d="M120 62V96" stroke="#dfe5ee" stroke-width="5"/><rect x="92" y="48" width="56" height="15" rx="6" fill="#ff6f91"/><rect x="92" y="48" width="56" height="5" rx="2.5" fill="#fff5"/></g></svg><span class="hg-t"><b>Gridpaint</b><span class="hg-live" id="hl-gp"></span><span class="hg-modes">Shared mural · Daily picture · Quick puzzles</span></span><span class="hg-go" aria-hidden="true">▶</span></button>
-      <button class="hub-game" id="hub-sk"><svg class="hg-art" viewBox="-10 0 290 120" preserveAspectRatio="xMaxYMax slice" aria-hidden="true"><path fill="#3d2a55" d="M-10 120V84h10V70h22V48h26v30h18V58h30v32h16V64h28v26h20V52h26v36h34v-24h26v18h34v38z"/><path fill="#2f7d80" d="M-10 104h290v16H-10z"/><path d="M212 104V34" stroke="#1b1626" stroke-width="9"/><rect x="194" y="8" width="9" height="50" rx="2" fill="#fbf7ee" stroke="#1b1626" stroke-width="3"/><path d="M152 47h42" stroke="#1b1626" stroke-width="8" stroke-linecap="round"/><path d="M152 47h42" stroke="#f2542d" stroke-width="4.5" stroke-linecap="round"/><g class="bl-x"><g class="bl-y"><g class="bl-r"><circle r="12" fill="#f08a3c" stroke="#1b1626" stroke-width="3"/><path d="M-12 0H12M0-12V12M-8-9Q-2 0-8 9M8-9Q2 0 8 9" fill="none" stroke="#7a3410" stroke-width="2"/></g></g></g><path class="nt" d="M154 49l5 26M166 49l-1 26M178 49l1 26M190 49l-5 26M155 57h34M158 67h28" stroke="#fffdf6" stroke-width="2.2" fill="none"/><path d="M152 47h38" stroke="#f2542d" stroke-width="4.5" stroke-linecap="round"/></svg><span class="hg-t"><b>Skyhook</b><span class="hg-live" id="hl-sk"></span><span class="hg-modes">Ranked 1v1 · Bots · Same computer · 2v2</span></span><span class="hg-go" aria-hidden="true">▶</span></button>
+      <button class="hub-game" id="hub-ms"><svg class="hg-art" viewBox="0 0 210 120" preserveAspectRatio="xMaxYMid slice" aria-hidden="true"><rect width="210" height="120" fill="#bdbdbd"/><path d="M0 30H210M0 60H210M0 90H210M30 0V120M60 0V120M90 0V120M120 0V120M150 0V120M180 0V120" stroke="#8c8c8c" stroke-width="1.5"/><text x="45" y="23" fill="#0000ff">1</text><text x="105" y="23" fill="#0000ff">1</text><text x="195" y="23" fill="#0000ff">1</text><text x="15" y="53" fill="#0000ff">1</text><text x="45" y="53" fill="#007b00">2</text><text x="75" y="53" fill="#0000ff">1</text><text x="105" y="53" fill="#0000ff">1</text><text x="165" y="53" fill="#0000ff">1</text><text x="195" y="53" fill="#007b00">2</text><text x="45" y="83" fill="#0000ff">1</text><text x="165" y="83" fill="#0000ff">1</text><text x="15" y="113" fill="#0000ff">1</text><text x="45" y="113" fill="#0000ff">1</text><text x="165" y="113" fill="#0000ff">1</text><text x="195" y="113" fill="#0000ff">1</text><path fill="#fff" d="M0 60h30l-4 4h-22v22l-4 4z"/><path fill="#808080" d="M30 60v30h-30l4-4h22v-22z"/><path fill="#c6c6c6" d="M4 64h22v22h-22z"/><path fill="#fff" d="M60 0h30l-4 4h-22v22l-4 4z"/><path fill="#808080" d="M90 0v30h-30l4-4h22v-22z"/><path fill="#c6c6c6" d="M64 4h22v22h-22z"/><g class="t" style="--d:90ms"><path fill="#fff" d="M90 0h30l-4 4h-22v22l-4 4z"/><path fill="#808080" d="M120 0v30h-30l4-4h22v-22z"/><path fill="#c6c6c6" d="M94 4h22v22h-22z"/></g><g class="t" style="--d:45ms"><path fill="#fff" d="M90 30h30l-4 4h-22v22l-4 4z"/><path fill="#808080" d="M120 30v30h-30l4-4h22v-22z"/><path fill="#c6c6c6" d="M94 34h22v22h-22z"/></g><g class="t" style="--d:0ms"><path fill="#fff" d="M90 60h30l-4 4h-22v22l-4 4z"/><path fill="#808080" d="M120 60v30h-30l4-4h22v-22z"/><path fill="#c6c6c6" d="M94 64h22v22h-22z"/></g><g class="t" style="--d:135ms"><path fill="#fff" d="M120 0h30l-4 4h-22v22l-4 4z"/><path fill="#808080" d="M150 0v30h-30l4-4h22v-22z"/><path fill="#c6c6c6" d="M124 4h22v22h-22z"/></g><g class="t" style="--d:90ms"><path fill="#fff" d="M120 30h30l-4 4h-22v22l-4 4z"/><path fill="#808080" d="M150 30v30h-30l4-4h22v-22z"/><path fill="#c6c6c6" d="M124 34h22v22h-22z"/></g><g class="t" style="--d:45ms"><path fill="#fff" d="M120 60h30l-4 4h-22v22l-4 4z"/><path fill="#808080" d="M150 60v30h-30l4-4h22v-22z"/><path fill="#c6c6c6" d="M124 64h22v22h-22z"/></g><g class="t" style="--d:180ms"><path fill="#fff" d="M150 0h30l-4 4h-22v22l-4 4z"/><path fill="#808080" d="M180 0v30h-30l4-4h22v-22z"/><path fill="#c6c6c6" d="M154 4h22v22h-22z"/></g><g class="t" style="--d:135ms"><path fill="#fff" d="M150 30h30l-4 4h-22v22l-4 4z"/><path fill="#808080" d="M180 30v30h-30l4-4h22v-22z"/><path fill="#c6c6c6" d="M154 34h22v22h-22z"/></g><g class="t" style="--d:90ms"><path fill="#fff" d="M150 60h30l-4 4h-22v22l-4 4z"/><path fill="#808080" d="M180 60v30h-30l4-4h22v-22z"/><path fill="#c6c6c6" d="M154 64h22v22h-22z"/></g><g class="t" style="--d:225ms"><path fill="#fff" d="M180 0h30l-4 4h-22v22l-4 4z"/><path fill="#808080" d="M210 0v30h-30l4-4h22v-22z"/><path fill="#c6c6c6" d="M184 4h22v22h-22z"/></g><g class="t" style="--d:180ms"><path fill="#fff" d="M180 30h30l-4 4h-22v22l-4 4z"/><path fill="#808080" d="M210 30v30h-30l4-4h22v-22z"/><path fill="#c6c6c6" d="M184 34h22v22h-22z"/></g><path fill="#fff" d="M180 60h30l-4 4h-22v22l-4 4z"/><path fill="#808080" d="M210 60v30h-30l4-4h22v-22z"/><path fill="#c6c6c6" d="M184 64h22v22h-22z"/><path fill="#111" d="M68 22h14v3h-14zM74 6h2.4v17h-2.4z"/><path fill="#e11d1d" d="M76 5v10l-10-5z"/><path fill="#111" d="M8 82h14v3h-14zM14 66h2.4v17h-2.4z"/><path fill="#e11d1d" d="M16 65v10l-10-5z"/><g class="f"><g class="f-i"><path fill="#111" d="M188 82h14v3h-14zM194 66h2.4v17h-2.4z"/><path fill="#e11d1d" d="M196 65v10l-10-5z"/></g></g></svg><span class="hg-t"><b>Sweepverse</b><span class="hg-live" id="hl-ms"></span><span class="hg-modes">Easy · Medium · Hard · Daily · Ability · Duels · Arcade</span></span><span class="hg-go" aria-hidden="true">▶</span></button>
+      <button class="hub-game" id="hub-bx"><svg class="hg-art" viewBox="0 0 200 120" preserveAspectRatio="xMaxYMid meet" aria-hidden="true"><g fill="none" stroke-width="6" stroke-linecap="round"><path stroke="#2563eb" d="M42 31C60 29 80 32 98 30M40 32C42 50 39 70 41 88M102 91C120 89 140 92 158 90"/><path stroke="#dc2626" d="M42 90C60 92 80 88 98 90M160 32C158 50 161 70 159 88"/><path class="ln" stroke="#2563eb" d="M100 32C102 50 98 70 100 88"/></g><g class="sc" fill="none" stroke="#2563eb" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path opacity=".5" d="M50 46L88 40L51 57L89 51L50 68L90 62L51 80L89 74"/></g><text class="yo" x="70" y="74">N</text><g fill="#22304a"><circle cx="40" cy="30" r="5.5"/><circle cx="100" cy="30" r="5.5"/><circle cx="160" cy="30" r="5.5"/><circle cx="40" cy="90" r="5.5"/><circle cx="100" cy="90" r="5.5"/><circle cx="160" cy="90" r="5.5"/></g><g class="pn"><g class="pn-i"><path d="M0 0L-4-9H4Z" fill="#22304a"/><path d="M-4-9L-7-19H7L4-9Z" fill="#e8edf5" stroke="#22304a" stroke-width="1.6"/><rect x="-7" y="-52" width="14" height="33" rx="2" fill="#2563eb" stroke="#22304a" stroke-width="1.6"/></g></g></svg><span class="hg-t"><b>Boxed In</b><span class="hg-live" id="hl-bx"></span><span class="hg-modes">Ranked 1v1 · Bots · Bronze to Nova</span></span><span class="hg-go" aria-hidden="true">▶</span></button>
+      <button class="hub-game" id="hub-gp"><svg class="hg-art" viewBox="0 0 190 120" preserveAspectRatio="xMaxYMid meet" aria-hidden="true"><rect x="66" y="6" width="108" height="108" fill="#f3f5f8"/><path d="M70 10V110M70 10H170M80 10V110M70 20H170M90 10V110M70 30H170M100 10V110M70 40H170M110 10V110M70 50H170M120 10V110M70 60H170M130 10V110M70 70H170M140 10V110M70 80H170M150 10V110M70 90H170M160 10V110M70 100H170M170 10V110M70 110H170" stroke="#c9d3e2" stroke-width=".8"/><g fill="#ff6f91"><rect x="70" y="10" width="10.3" height="10.3"/><rect x="160" y="10" width="10.3" height="10.3"/></g><g fill="#ff6f91"><rect x="70" y="20" width="10.3" height="10.3"/><rect x="80" y="20" width="10.3" height="10.3"/><rect x="150" y="20" width="10.3" height="10.3"/><rect x="160" y="20" width="10.3" height="10.3"/></g><g fill="#ff6f91"><rect x="70" y="30" width="10.3" height="10.3"/><rect x="80" y="30" width="10.3" height="10.3"/><rect x="90" y="30" width="10.3" height="10.3"/><rect x="100" y="30" width="10.3" height="10.3"/><rect x="110" y="30" width="10.3" height="10.3"/><rect x="120" y="30" width="10.3" height="10.3"/><rect x="130" y="30" width="10.3" height="10.3"/><rect x="140" y="30" width="10.3" height="10.3"/><rect x="150" y="30" width="10.3" height="10.3"/><rect x="160" y="30" width="10.3" height="10.3"/></g><g fill="#ff6f91"><rect x="70" y="40" width="10.3" height="10.3"/><rect x="80" y="40" width="10.3" height="10.3"/><rect x="90" y="40" width="10.3" height="10.3"/><rect x="100" y="40" width="10.3" height="10.3"/><rect x="110" y="40" width="10.3" height="10.3"/><rect x="120" y="40" width="10.3" height="10.3"/><rect x="130" y="40" width="10.3" height="10.3"/><rect x="140" y="40" width="10.3" height="10.3"/><rect x="150" y="40" width="10.3" height="10.3"/><rect x="160" y="40" width="10.3" height="10.3"/></g><g fill="#ff6f91" class="p" style="--d:0ms"><rect x="70" y="50" width="10.3" height="10.3"/><rect x="80" y="50" width="10.3" height="10.3"/><rect x="100" y="50" width="10.3" height="10.3"/><rect x="110" y="50" width="10.3" height="10.3"/><rect x="120" y="50" width="10.3" height="10.3"/><rect x="130" y="50" width="10.3" height="10.3"/><rect x="150" y="50" width="10.3" height="10.3"/><rect x="160" y="50" width="10.3" height="10.3"/></g><g fill="#ff6f91" class="p" style="--d:75ms"><rect x="70" y="60" width="10.3" height="10.3"/><rect x="80" y="60" width="10.3" height="10.3"/><rect x="100" y="60" width="10.3" height="10.3"/><rect x="110" y="60" width="10.3" height="10.3"/><rect x="120" y="60" width="10.3" height="10.3"/><rect x="130" y="60" width="10.3" height="10.3"/><rect x="150" y="60" width="10.3" height="10.3"/><rect x="160" y="60" width="10.3" height="10.3"/></g><g fill="#ff6f91" class="p" style="--d:150ms"><rect x="70" y="70" width="10.3" height="10.3"/><rect x="80" y="70" width="10.3" height="10.3"/><rect x="90" y="70" width="10.3" height="10.3"/><rect x="100" y="70" width="10.3" height="10.3"/><rect x="130" y="70" width="10.3" height="10.3"/><rect x="140" y="70" width="10.3" height="10.3"/><rect x="150" y="70" width="10.3" height="10.3"/><rect x="160" y="70" width="10.3" height="10.3"/></g><g fill="#ff6f91" class="p" style="--d:225ms"><rect x="70" y="80" width="10.3" height="10.3"/><rect x="80" y="80" width="10.3" height="10.3"/><rect x="90" y="80" width="10.3" height="10.3"/><rect x="100" y="80" width="10.3" height="10.3"/><rect x="110" y="80" width="10.3" height="10.3"/><rect x="120" y="80" width="10.3" height="10.3"/><rect x="130" y="80" width="10.3" height="10.3"/><rect x="140" y="80" width="10.3" height="10.3"/><rect x="150" y="80" width="10.3" height="10.3"/><rect x="160" y="80" width="10.3" height="10.3"/></g><g fill="#ff6f91" class="p" style="--d:300ms"><rect x="80" y="90" width="10.3" height="10.3"/><rect x="90" y="90" width="10.3" height="10.3"/><rect x="100" y="90" width="10.3" height="10.3"/><rect x="130" y="90" width="10.3" height="10.3"/><rect x="140" y="90" width="10.3" height="10.3"/><rect x="150" y="90" width="10.3" height="10.3"/></g><g fill="#ff6f91" class="p" style="--d:375ms"><rect x="90" y="100" width="10.3" height="10.3"/><rect x="100" y="100" width="10.3" height="10.3"/><rect x="110" y="100" width="10.3" height="10.3"/><rect x="120" y="100" width="10.3" height="10.3"/><rect x="130" y="100" width="10.3" height="10.3"/><rect x="140" y="100" width="10.3" height="10.3"/></g><g class="ro"><g class="ro-i"><path d="M120 62V96" stroke="#dfe5ee" stroke-width="5"/><rect x="92" y="48" width="56" height="15" rx="6" fill="#ff6f91"/><rect x="92" y="48" width="56" height="5" rx="2.5" fill="#fff5"/></g></g></svg><span class="hg-t"><b>Gridpaint</b><span class="hg-live" id="hl-gp"></span><span class="hg-modes">Shared mural · Daily picture · Quick puzzles</span></span><span class="hg-go" aria-hidden="true">▶</span></button>
+      <button class="hub-game" id="hub-sk"><svg class="hg-art" viewBox="-10 0 290 120" preserveAspectRatio="xMaxYMax slice" aria-hidden="true"><g class="cl" fill="#ffd9b8" opacity=".5"><path d="M30 30h54a7 7 0 0 0 0-14H70a12 12 0 0 0-23-3 9 9 0 0 0-14 6 6 6 0 0 0-3 11z"/><path d="M130 20h36a5 5 0 0 0 0-10h-8a9 9 0 0 0-17-2 7 7 0 0 0-10 5 4 4 0 0 0-1 7z" opacity=".7"/></g><path fill="#3d2a55" d="M-10 120V84h10V70h22V48h26v30h18V58h30v32h16V64h28v26h20V52h26v36h34v-24h26v18h34v38z"/><path fill="#2f7d80" d="M-10 104h290v16H-10z"/><path d="M212 104V34" stroke="#1b1626" stroke-width="9"/><rect x="194" y="8" width="9" height="50" rx="2" fill="#fbf7ee" stroke="#1b1626" stroke-width="3"/><path d="M152 47h42" stroke="#1b1626" stroke-width="8" stroke-linecap="round"/><path d="M152 47h42" stroke="#f2542d" stroke-width="4.5" stroke-linecap="round"/><g class="bl-x"><g class="bl-y"><g class="bl-i"><g class="bl-r"><circle r="12" fill="#f08a3c" stroke="#1b1626" stroke-width="3"/><path d="M-12 0H12M0-12V12M-8-9Q-2 0-8 9M8-9Q2 0 8 9" fill="none" stroke="#7a3410" stroke-width="2"/></g></g></g></g><path class="nt" d="M154 49l5 26M166 49l-1 26M178 49l1 26M190 49l-5 26M155 57h34M158 67h28" stroke="#fffdf6" stroke-width="2.2" fill="none"/><path d="M152 47h38" stroke="#f2542d" stroke-width="4.5" stroke-linecap="round"/></svg><span class="hg-t"><b>Skyhook</b><span class="hg-live" id="hl-sk"></span><span class="hg-modes">Ranked 1v1 · Bots · Same computer · 2v2</span></span><span class="hg-go" aria-hidden="true">▶</span></button>
     </div>
     <section class="panel hub-side">
       <div class="hub-tabs" id="hub-tabs" role="tablist"></div>
@@ -1196,8 +1257,8 @@ body.lq #rush-glow{animation:none!important}
   <p><small>Squares: points equal to the number (min 1)<br>Open 25+ at once: +20 · 100+: +75<br>Correct flag: +5, x1.5 / x2 / x3 at a 5 / 10 / 25 streak<br>Every 10th flag: +25<br>Wrong flag −5 · Mine −25</small></p>
 </div></div>
 
-<script src="shared.js?b=6ef9465ce55a"></script>
-<script src="lapse.js?b=6ef9465ce55a"></script>
+<script src="shared.js?b=a89db523b41c"></script>
+<script src="lapse.js?b=a89db523b41c"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
@@ -6289,6 +6350,7 @@ function hubAcct() {
 
 // ===== the tabs beside the games: Crew, Chat, News, Locker =====
 var hubTab = "", hubMural = 0;
+var newsBox = $("news-list"); // kept, because it leaves the page while another tab is open
 const HUB_TABS = [["crew", "🟢 Online"], ["chat", "💬 Chat"], ["news", "📰 News"]];
 function hubTabsDraw() {
   $("hub-tabs").replaceChildren(...HUB_TABS.map(([k, label]) => {
@@ -6318,7 +6380,7 @@ function hubTabSet(k) {
     const bug = abEl("button", "", "💬 Feedback: bugs, ideas, concerns");
     bug.id = "news-bug"; bug.onclick = () => openBug(); bug.style.margin = "0 0 6px";
     newsSel = 0; renderNews();
-    pane.replaceChildren(bug, $("news-list"));
+    pane.replaceChildren(bug, newsBox);
     store("msNews", NEWS_VERSION); $("nova-btn").classList.remove("fresh");
   } else hubCrew();
   hubTabsDraw();
@@ -6497,7 +6559,7 @@ $("lk-body").addEventListener("click", e => {
   setTimeout(() => { store("msMe", me); if (joined) save({}, 0, 0); lockerCard(); });
 });
 function hubShow() {
-  $("hub").hidden = false;
+  $("hub").hidden = false; document.body.classList.add("at-nova");
   document.title = "Nova";
   if (myConn) myConn.child("map").set("nova").catch(() => {});
   hubAcct();
@@ -6511,10 +6573,18 @@ function hubShow() {
 }
 function hubLeave() {
   chatHome();
-  $("hub").hidden = true;
+  $("hub").hidden = true; document.body.classList.remove("at-nova");
   document.title = "Sweepverse";
   if (myConn) myConn.child("map").set(MAP).catch(() => {});
 }
+// pointing at a card: its game plays until you leave, and then finishes the move it's in
+document.querySelectorAll(".hub-game").forEach(card => {
+  const last = [...card.querySelectorAll(".t,.f,.ln,.p,.bl-x")].pop(); let leave = false; // .p: the last row starts last, so when it comes around everything is back in place
+  const lead = card.id === "hub-ms" ? [...card.querySelectorAll(".t")].sort((a, b) => parseFloat(b.style.getPropertyValue("--d")) - parseFloat(a.style.getPropertyValue("--d")))[0] : last;
+  card.addEventListener("pointerenter", e => { if (e.pointerType !== "mouse") return; leave = false; card.classList.add("play"); });
+  card.addEventListener("pointerleave", () => { leave = true; if (REDUCE.matches || LQ) card.classList.remove("play"); });
+  card.addEventListener("animationiteration", e => { if (leave && e.target === lead) card.classList.remove("play"); });
+});
 $("hub-ms").onclick = () => {
   hubLeave();
   // logged in on the Nova page: go straight into the game
@@ -7550,7 +7620,7 @@ addEventListener("keydown", e => { if (e.key === "Escape" && !$("prof").hidden) 
 // ===== news =====
 // To post an update: add an entry at the TOP of NEWS for each game that changed, and change NEWS_VERSION to today's date.
 // g: which game it's about (nova, sv, bx, gp or sk; left out = Sweepverse). A day with several games gets a tab for each one.
-const NEWS_VERSION = "2026-12-24-d";
+const NEWS_VERSION = "2026-12-24-e";
 // Every update gets a real name (never "New moves" or "Fixes"): one per day, shown on its tab. Add a line here with each new date.
 const DAY_NAMES = { "Dec 24, 2026": "Full Court", "Dec 22, 2026": "Nova Rising" };
 const NEWS = [
@@ -7558,11 +7628,16 @@ const NEWS = [
     "The court is a third wider and everyone on it is smaller, so there's room to actually play.",
     "Nobody walks. The only way to move is to jump, and little arrows at your players' feet show which way they'll go.",
     "Every basket is 1 point, from anywhere, and first to 5 wins. No more clock deciding it.",
+    "RAINBOW BALL: a new modifier. While it's out, every basket is worth 2.",
+    "Modifiers stack now. Two at once, sometimes three, and if you're lucky all four slots fill up. Chaos mode always gives you at least two.",
     "Hold the button through the landing to carry the ball up the court. Glue gloves (nobody can steal) replaces Money ball.",
     "The last basket gets a close-up, then the winners celebrate on the court.",
     "On phones the camera follows the ball.",
   ] },
   { tab: "Full Court", g: "gp", date: "Dec 24, 2026", title: "Pictures of actual things", items: [
+    "BIGGER MURALS: the next ones are up to 40 squares wide, more than twice the wall. A mural that's already being painted stays as it is until it's finished.",
+    "50 big pictures to uncover, 24 of them brand new.",
+    "On phones the big ones get bigger squares and a Move button (two fingers work too), and the numbers stay on screen while you move around.",
     "New murals are real pictures now: a whale, a T-Rex, an octopus, a castle and 22 more. The name stays secret until the last square.",
     "35 new quick puzzles, and you see all of them (and their mirror images) before one repeats.",
     "Finish any picture and it gets framed and hung on the wall.",
@@ -7575,7 +7650,8 @@ const NEWS = [
     "Duel wins come with a medal, and duels, dailies, Arcade boards and finished maps all get proper confetti.",
   ] },
   { tab: "Full Court", g: "nova", date: "Dec 24, 2026", title: "The front page plays along", items: [
-    "Every game's card looks like its game. Point at one and it makes a move.",
+    "Nova has its own look: night sky, round buttons and a gold star. The Locker and Feedback pages match. Themes still recolor all of it, and Sweepverse keeps its old-computer windows.",
+    "Every game's card looks like its game and is always moving a little. Point at one and it keeps playing until you leave.",
     "The star spins, and shrinks a little when you point at it.",
     "Fixed the hard line across the page on Aurora, Lagoon and Jade.",
   ] },
@@ -7811,7 +7887,7 @@ function renderNews() {
     for (const text of n.items) { const li = document.createElement("li"); li.textContent = text; ul.append(li); }
     d.append(tag, h, ul); return d;
   }));
-  $("news-list").replaceChildren(tabs, by, ...entries);
+  newsBox.replaceChildren(tabs, by, ...entries);
 }
 // the news lives on the Nova page (its News tab); the ✦ All games button gets a red dot until you've read it
 function newsUnseen() { return load("msNews", "") !== NEWS_VERSION; }
