@@ -21,14 +21,3 @@ window.novaKite = (() => {
   ];
   return (c, x, y, s, tilt, k, t = 0) => { const K = NOVA_SHARE.KITES[k] || NOVA_SHARE.KITES[0]; c.save(); c.translate(x, y); c.rotate(tilt); c.scale(s, s); c.lineCap = "round"; c.lineJoin = "round"; (SHAPES[k] || SHAPES[0])(c, ...K[1], t); c.restore(); };
 })();
-// novaMat(c, w, h, index): the cloth Snug is played on. Used by the game and the Locker
-window.novaMat = function (c, w, h, k) {
-  const [, [a, b, d], , p] = NOVA_SHARE.MATS[k] || NOVA_SHARE.MATS[0]; c.save(); c.fillStyle = a; c.fillRect(0, 0, w, h); c.beginPath(); c.rect(0, 0, w, h); c.clip(); c.fillStyle = b; const rn = i => { const v = Math.sin(i * 127.1) * 43758.5453; return v - Math.floor(v); };
-  if (p === 0) for (let i = 0; i < w * h / 160; i++) c.fillRect(rn(i) * w, rn(i + .5) * h, 3 + rn(i + .2) * 7, 1.4);
-  if (p === 1) for (let y = 0; y * 46 < h; y++) for (let x = 0; x * 46 < w; x++) if ((x + y) % 2) c.fillRect(x * 46, y * 46, 46, 46);
-  if (p === 2) for (let x = 0; x < w; x += 72) { c.fillRect(x, 0, 34, h); c.globalAlpha = .5; c.fillStyle = d; c.fillRect(x + 48, 0, 4, h); c.fillStyle = b; c.globalAlpha = 1; }
-  if (p === 3) for (let y = 0, r = 0; y < h + 60; y += 52, r++) for (let x = (r % 2) * 60; x < w + 60; x += 120) { for (let i = 0; i < 6; i++) { c.beginPath(); c.arc(x + Math.cos(i * Math.PI / 3) * 12, y + Math.sin(i * Math.PI / 3) * 12, 9, 0, 7); c.fill(); } c.fillStyle = a; c.beginPath(); c.arc(x, y, 7, 0, 7); c.fill(); c.fillStyle = b; }
-  if (p === 4) for (let y = 0, r = 0; y < h + 40; y += 34, r++) for (let x = (r % 2) * 20; x < w + 40; x += 40) { c.fillStyle = (x + r * 7) % 9 ? b : d; c.beginPath(); c.arc(x, y, 5, 0, 7); c.fill(); }
-  if (p === 5) { for (let i = 0; i < 4; i++) { c.strokeStyle = i % 2 ? d : b; c.lineWidth = 5; c.strokeRect(22 + i * 15, 22 + i * 15, w - 44 - i * 30, h - 44 - i * 30); } for (let y = 118; y < h - 90; y += 64) for (let x = 118; x < w - 90; x += 64) { c.beginPath(); c.moveTo(x, y - 20); c.lineTo(x + 20, y); c.lineTo(x, y + 20); c.lineTo(x - 20, y); c.fill(); c.fillStyle = a; c.fillRect(x - 5, y - 5, 10, 10); c.fillStyle = b; } }
-  if (p !== 5) { c.setLineDash([13, 9]); c.strokeStyle = d; c.globalAlpha = .75; c.lineWidth = 3; c.strokeRect(12, 12, w - 24, h - 24); } c.restore();
-};
