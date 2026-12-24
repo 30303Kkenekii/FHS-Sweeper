@@ -82,7 +82,22 @@ setTimeout(updCheck, 4000);
 setInterval(updCheck, 120000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) updCheck(); });
 
+// Box borders need a light and a dark side that both stand out from the panel. Some themes use a shade (or a highlight) that is the same
+// color as the panel, which made two sides of every box disappear: this returns a pair you can always see.
+const rgbOf = h => { const m = /^#([0-9a-f]{6})$/i.exec(h) ; if (!m) return null; const v = parseInt(m[1], 16); return [v >> 16, v >> 8 & 255, v & 255]; };
+const lumOf = c => { const f = c.map(v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }); return f[0] * .2126 + f[1] * .7152 + f[2] * .0722; };
+const contrast = (a, b) => { const x = lumOf(a), y = lumOf(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
+function bevel(panel, edge, shade, text) {
+  const P = rgbOf(panel), E = rgbOf(edge), D = rgbOf(shade), X = rgbOf(text); if (!P || !E || !D || !X) return [edge, shade];
+  const fix = (c, need) => { // step toward the text color until it shows
+    let k = c; for (let i = 1; contrast(k, P) < need && i <= 10; i++) k = P.map((v, j) => Math.round(v + (X[j] - v) * i / 10));
+    return "#" + k.map(v => v.toString(16).padStart(2, "0")).join("");
+  };
+  return [contrast(E, P) < 1.6 && contrast(D, P) < 1.6 ? fix(E, 2.4) : contrast(E, P) < 1.25 ? fix(E, 1.6) : edge, contrast(D, P) < 1.45 ? fix(D, 1.7) : shade];
+}
+
 window.NOVA_SHARE = {
+  bevel,
   // a game calls hold(true) during a ranked match or a timed try, so an update waits for it (10 minutes at most)
   hold: on => { holdUntil = on ? Date.now() + 600000 : 0; },
   isBad: (text, extra) => isBad(text, extra || []),
@@ -91,7 +106,7 @@ window.NOVA_SHARE = {
     ["Pink", "#db2777", 25], ["Teal", "#0d9488", 40], ["Gold", "#ca8a04", 60], ["Ink", "#1f2937", 100]],
   // Gridpaint inks: [name, color, squares painted needed]
   INKS: [["Ink", "#1f2937", 0], ["Navy", "#1e3a8a", 100], ["Forest", "#166534", 500], ["Berry", "#9d174d", 1500], ["Gold", "#a16207", 4000], ["Rainbow", "rainbow", 10000]],
-  // Skyhook robots: [name, body, trim, wins needed] and balls: [name, color, lines, wins needed] (any win except Easy bots and unranked same-computer games)
+  // Skyhook jerseys: [name, color, trim, wins needed] and balls: [name, color, lines, wins needed] (any win except Easy bots and unranked same-computer games)
   KITS: [["Cobalt", "#3b82f6", "#dbeafe", 0], ["Ember", "#ef4444", "#fee2e2", 0], ["Moss", "#22c55e", "#dcfce7", 3], ["Grape", "#a855f7", "#f3e8ff", 8], ["Tangerine", "#f97316", "#ffedd5", 15],
     ["Bubblegum", "#ec4899", "#fce7f3", 25], ["Glacier", "#22d3ee", "#ecfeff", 40], ["Gilded", "#eab308", "#422006", 60], ["Blackout", "#334155", "#f43f5e", 90], ["Starlight", "#f1f5f9", "#6366f1", 130]],
   BALLS: [["Classic", "#f08a3c", "#3b1d0a", 0], ["Lime", "#a3e635", "#1a2e05", 5], ["Comet", "#7dd3fc", "#0c4a6e", 12], ["Berry", "#f472b6", "#500724", 22], ["Eight", "#1e293b", "#f8fafc", 35], ["Sun", "#fde047", "#b45309", 55], ["Void", "#7c3aed", "#e9d5ff", 85]]

@@ -17,13 +17,13 @@ button.go{background:var(--accent);color:#fff}
 .nv-top>a{font-weight:bold;text-decoration:none;padding:6px 4px;white-space:nowrap}
 .nv-top .t{flex:1;font:bold 20px "Courier New",monospace;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .nv-chip{font-size:13px;white-space:nowrap;text-decoration:none}
-.nv-bar{height:10px;background:#fff;border:2px solid;border-color:var(--shade) var(--edge) var(--edge) var(--shade);overflow:hidden}
+.nv-bar{height:10px;background:color-mix(in srgb,var(--text) 14%,var(--panel));border:2px solid;border-color:var(--shade) var(--edge) var(--edge) var(--shade);overflow:hidden}
 .nv-bar i{display:block;height:100%;background:var(--accent);transform-origin:left;transition:transform 260ms var(--ease-out)}
 .tabs{display:flex;gap:4px;flex-wrap:wrap}
 .tabs button{flex:1 1 auto}
 .rows .row{display:flex;gap:8px;padding:5px 4px;border-bottom:1px solid #8884;align-items:center}
 .rows .row b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.rows .row.me{background:#fff6}
+.rows .row.me{background:color-mix(in srgb,var(--accent) 24%,transparent);box-shadow:inset 3px 0 0 var(--accent)}
 .muted{opacity:.7}
 [hidden]{display:none!important}
 /* toasts: a transition, so several in a row never restart each other */
@@ -40,8 +40,7 @@ button.go{background:var(--accent);color:#fff}
 #nv-fx i.up{top:auto;bottom:-30px;animation-name:nv-up}
 @keyframes nv-fall{to{transform:translateY(calc(100vh + 60px))}}
 @keyframes nv-up{to{transform:translateY(calc(-100vh - 60px))}}
-.wrap,.nv-top{position:relative;z-index:1}
-.nv-top{position:sticky}
+.wrap{position:relative;z-index:1}
 /* the chat drawer: slides in from the right edge it lives on */
 .nv-talk{position:relative;padding:4px 8px;font-size:16px}
 .nv-fb{padding:2px 6px;font-size:16px;text-decoration:none}

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="nova-build" content="82dea07bfb1f">
+<meta name="nova-build" content="e4bdcf1f0556">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <title>Sweepverse</title>
 <meta name="description" content="Nova: one account for every game, starting with Sweepverse, the giant Minesweeper board that everyone digs together.">
@@ -403,6 +403,11 @@ body>#news-list{display:none}
 .ntabs button.on{border-color:#000 #fff #fff #000;background:#a8a8a8;font-weight:bold}
 [data-theme=dark] .ntabs button.on,body[data-custom] .ntabs button.on{background:#555}
 .ntabs button.new:not(.on)::after{content:"";position:absolute;top:-3px;right:-3px;width:8px;height:8px;background:#ef4444;border:1px solid #fff}
+.ngames{display:flex;flex-wrap:wrap;gap:0;justify-content:center;margin:8px 0 2px;border-bottom:2px solid rgba(127,127,127,.5)}
+.ngames[hidden]{display:none}
+.ngames button,body[data-custom] .ngames button{border:0;background:none;padding:7px 11px;font-size:13px;font-weight:bold;margin:0 0 -2px;border-bottom:3px solid transparent;opacity:.72}
+.ngames button.on,body[data-custom] .ngames button.on{background:none;color:inherit;opacity:1;border-bottom-color:currentColor}
+.ngame{display:block;font-size:12px;font-weight:bold;opacity:.75;margin-bottom:3px}
 .entry{margin:10px 0;padding:10px 14px;background:rgba(127,127,127,.14);border:2px solid;border-color:rgba(255,255,255,.55) rgba(0,0,0,.35) rgba(0,0,0,.35) rgba(255,255,255,.55)}
 .entry h3{margin:0 0 6px}
 .entry ul{margin:0;padding-left:20px}.entry li{margin:4px 0;line-height:1.35}
@@ -948,7 +953,7 @@ body.lq #rush-glow{animation:none!important}
 <div id="btns" class="panel">
   <button id="flag" data-label="Mode" title="Switch between digging and flagging">⛏️ Dig</button><button id="out" data-label="Zoom out" title="Zoom out">−</button><button id="in" data-label="Zoom in" title="Zoom in">+</button><button id="home" data-label="Start" title="Jump back to the green square">🎯</button><button id="open-stats" data-label="Leaderboard" title="All leaderboards">📊</button><button id="chat-btn" data-label="Chat" title="Global and map chat">💬</button><button id="ov-btn" data-label="Quests" title="Daily quests and the Overhaul Pass">📜</button><button id="find" data-label="Find last" title="Show the last safe squares" hidden>🔍</button><button id="tools-btn" data-label="Tools" title="Probe and Radar: see what's under a square" hidden>🧰</button><button id="ab-btn" data-label="Abilities" title="Your ability trees" hidden>🌳</button><button id="more-btn" data-label="More" title="Arcade, players, news, sound, quality, your account and all games" aria-expanded="false" aria-controls="more">☰</button>
 </div>
-<div id="more" class="panel" role="menu" aria-label="More"><button id="arc-btn" data-label="Arcade" title="Classic Minesweeper and Blitz">🕹️</button><button id="list-btn" data-label="Admin" title="Players, bug reports and admin tools" hidden>👑</button><button id="theme" data-label="Theme" title="Change colors">🎨</button><button id="mute" data-label="Sound" title="Turn sound on or off"></button><button id="qual" data-label="Quality" title="Graphics quality: Auto, Low or High"></button><button id="edit" data-label="Account" title="Flags, themes, titles and password">👤</button><button id="nova-btn" data-label="All games" title="Back to Nova: every game">✦</button></div>
+<div id="more" class="panel" role="menu" aria-label="More"><button id="arc-btn" data-label="Arcade" title="Classic Minesweeper and Blitz">🕹️</button><button id="list-btn" data-label="Admin" title="Players, bug reports and admin tools" hidden>👑</button><button id="lapse-btn" data-label="Timelapse" title="Watch this map being opened, from the first dig" hidden>⏩</button><button id="theme" data-label="Theme" title="Change colors">🎨</button><button id="mute" data-label="Sound" title="Turn sound on or off"></button><button id="qual" data-label="Quality" title="Graphics quality: Auto, Low or High"></button><button id="edit" data-label="Account" title="Flags, themes, titles and password">👤</button><button id="nova-btn" data-label="All games" title="Back to Nova: every game">✦</button></div>
 <div id="rush-glow" aria-hidden="true"></div>
 <div id="rush" class="panel" data-tier="0" aria-hidden="true">
   <div class="r-top"><b>Rush</b><span id="r-name"></span></div>
@@ -1138,7 +1143,8 @@ body.lq #rush-glow{animation:none!important}
   <p><small>Squares: points equal to the number (min 1)<br>Open 25+ at once: +20 · 100+: +75<br>Correct flag: +5, x1.5 / x2 / x3 at a 5 / 10 / 25 streak<br>Every 10th flag: +25<br>Wrong flag −5 · Mine −25</small></p>
 </div></div>
 
-<script src="shared.js?b=82dea07bfb1f"></script>
+<script src="shared.js?b=e4bdcf1f0556"></script>
+<script src="lapse.js?b=e4bdcf1f0556"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
@@ -4020,6 +4026,7 @@ function save(changes, points, flags, note = "", wrongFlag = false) {
     if (Object.keys(mine).length) { Object.assign(ownPend, mine); if (!ownTimer) ownTimer = setTimeout(ownFlush, 350); }
     const opened = Object.keys(changes).filter(k => changes[k] === OPEN);
     ref.update(up).then(() => {
+      tlAdd(Object.keys(changes)); // for the timelapse
       trFound(opened); // treasures are paid only once the board has taken your dig
       if (MC_LIVE) { // numbered boards reset too, so keep their totals on your account
         const inc = firebase.database.ServerValue.increment;
@@ -4616,6 +4623,68 @@ const EMOTES = ["👋 Hi!", "👍 Nice!", "🎉 Let's go!", "🔥 On a roll", "�
 // words an admin adds from the Players page
 let extraWords = [];
 function isBad(text) { return NOVA_SHARE.isBad(text, extraWords); }
+
+// ===== timelapse: your digs are noted (who, when, which squares) in tl/<board>, a few seconds at a time, so the whole map can be played back =====
+// tl/<board>/<push> = { u, t, c }: c is runs of squares in base 36, "start" or "start.length", comma separated. Not kept for duels and the ability map.
+const TL_ON = !AB_ON && !DUEL_ON, tlKey = b => b.replace(/\//g, "_"), TL_LAST = 15000;
+var tlPend = new Set(), tlTimer = 0;
+function tlAdd(keys) {
+  if (!TL_ON || !ref) return;
+  for (const k of keys) { const [x, y] = k.split("_").map(Number); tlPend.add(y * SIZE + x); }
+  if (tlPend.size && !tlTimer) tlTimer = setTimeout(tlFlush, 8000);
+}
+function tlFlush() {
+  clearTimeout(tlTimer); tlTimer = 0;
+  if (!tlPend.size || !ref) return;
+  const list = [...tlPend].sort((a, b) => a - b), out = []; tlPend.clear();
+  let line = "";
+  for (let i = 0; i < list.length;) {
+    let n = 1; while (i + n < list.length && list[i + n] === list[i] + n && (list[i] + n) % SIZE) n++;
+    const run = list[i].toString(36) + (n > 1 ? "." + n.toString(36) : ""); i += n;
+    if (line.length + run.length > 3900) { out.push(line); line = ""; }
+    line += (line ? "," : "") + run;
+  }
+  out.push(line);
+  const at = firebase.database().ref("tl/" + tlKey(BOARD));
+  for (const c of out) at.push({ u: myId, t: firebase.database.ServerValue.TIMESTAMP, c }).catch(() => {}); // only the timelapse misses out if this fails
+}
+addEventListener("pagehide", () => { try { tlFlush(); } catch (e) {} });
+const TL_COLORS = ["#4f8ef7", "#f2a33a", "#43b581", "#e0609a", "#9b7bea", "#2bb7c4", "#d9c13b", "#e06a4a", "#7aa63c", "#b08968"];
+function tlBoards() { // this map, and the ones before it
+  const list = [[BOARD, MAP === "hard" ? "Hard" : mapLabel(MAP), SIZE]];
+  if (MC_ON) for (let n = MC_N - 1; n >= Math.max(1, MC_N - 8); n--) list.push([mcMap(MAP, n).board, `${MAP[0].toUpperCase() + MAP.slice(1)} #${n}`, SIZE]);
+  if (MAP === "daily") for (let k = 1; k <= 8; k++) { const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() - k), key = [d.getFullYear(), String(d.getMonth() + 1).padStart(2, "0"), String(d.getDate()).padStart(2, "0")].join("-"); if (dailyNo(key) > 0) list.push(["daily/" + key, "Daily #" + dailyNo(key), SIZE]); }
+  return list;
+}
+async function tlOpen(board) {
+  const all = tlBoards(), [path, label, size] = all.find(b => b[0] === board) || all[0], b = $("lapse-btn");
+  if (b.disabled) return;
+  b.disabled = true; toast("Loading the timelapse…", "#94a3b8");
+  try {
+    if (path === BOARD) tlFlush();
+    const db = ref && firebase.database(), got = path === BOARD ? cells : new Map(Object.entries((await db.ref(path + "/cells").get()).val() || {}));
+    const log = db ? (await db.ref("tl/" + tlKey(path)).orderByKey().limitToLast(TL_LAST).get().catch(() => null)) : null;
+    const N = size * size, val = new Uint8Array(N), when = new Float64Array(N), own = new Uint16Array(N), who = [""], ids = {}, count = [0], timed = [];
+    for (const [k, v] of got) { const [x, y] = k.split("_").map(Number); if (x >= 0 && y >= 0 && x < size && y < size) val[y * size + x] = v === BOOM ? 2 : v >= 10 ? 3 : 1; }
+    if (log) log.forEach(d => { // squares that aren't really on the board are ignored
+      const e = d.val(); if (!e || typeof e.c !== "string" || typeof e.u !== "string") return;
+      const w = ids[e.u] = ids[e.u] || (who.push(e.u), count.push(0), who.length - 1);
+      for (const run of e.c.split(",")) { const [a, n] = run.split("."), from = parseInt(a, 36), len = n ? parseInt(n, 36) : 1; for (let i = from; i < from + len && i < N; i++) if (val[i] && !when[i]) { when[i] = e.t; own[i] = w; count[w]++; timed.push(i); } }
+    });
+    const before = new Uint8Array(N); for (let i = 0; i < N; i++) before[i] = val[i] && !when[i] ? 1 : 0;
+    const order = [...NOVA_SHARE.spread(size, size, before, size >> 1, size >> 1)]; for (const i of timed) order.push(i);
+    const top = who.map((_, w) => w).slice(1).sort((a, c) => count[c] - count[a]), tint = []; top.forEach((w, i) => { tint[w] = i < TL_COLORS.length ? TL_COLORS[i] : "#a7afc2"; });
+    const names = await Promise.all(top.slice(0, 5).map(async w => { let n = path === BOARD && players[who[w]] && players[who[w]].name; if (!n) try { n = (await db.ref(`${path}/players/${who[w]}/name`).get()).val(); } catch (e) {} return n ? String(n).slice(0, 16) : "player"; }));
+    NOVA_SHARE.lapse({ title: "Timelapse: " + label, w: size, h: size, back: "#262b3a", cells: order, time: k => when[order[k]],
+      color: i => val[i] === 2 ? "#a3202f" : val[i] === 3 ? "#ff5a3c" : own[i] ? tint[own[i]] : "#c9cedb",
+      legend: [...names.map((n, i) => [tint[top[i]], `${n} ${count[top[i]].toLocaleString()}`]), ["#ff5a3c", "Flags"], ["#a3202f", "Mines hit"]],
+      note: timed.length === order.length ? "" : timed.length ? "Gray squares are from before digs were recorded (Dec 24, 2026), so their order is a guess. Colors show who dug the rest." : order.length ? "This map was dug before digs were recorded (Dec 24, 2026), so the order is a guess, spreading out from the middle." : "Nothing has been dug here yet.",
+      pick: all.length > 1 ? { list: all.map(a => [a[0], a[1]]), now: path, go: tlOpen } : null });
+  } catch (e) { console.error(e); toast("Couldn't load the timelapse.", "#ef4444"); }
+  b.disabled = false;
+}
+$("lapse-btn").hidden = !TL_ON;
+$("lapse-btn").onclick = () => tlOpen(BOARD);
 
 // ===== who clicked what =====
 const owners = new Map(); // square -> player id, looked up only when you ask
@@ -5317,13 +5386,16 @@ const THEME_FX = {
 function applyTheme(name) {
   themeName = name; T = THEMES[name];
   document.body.dataset.theme = name;
-  { // nova.css reads these on the Boxed In and Gridpaint pages
+  let edge = "#fff";
+  { // nova.css reads these on the other game pages
     const base = { classic: ["#c0c0c0", "#c0c0c0", "#111", "#fff", "#000080"], dark: ["#222", "#333", "#eee", "#555", "#6ea8ff"], future: ["#0f172a", "#1e293b", "#e2e8f0", "#334155", "#38bdf8"] };
-    const c = T.css || base[name] || base.classic, lum = h => { const m = /^#?([0-9a-f]{6})$/i.exec(h); if (!m) return 1; const v = parseInt(m[1], 16); return ((v >> 16) * .3 + ((v >> 8) & 255) * .59 + (v & 255) * .11) / 255; };
-    store("msThemeCss", { n: name, bg: c[0], panel: c[1], text: c[2], edge: c[3], accent: c[4], shade: T.shade || (name === "dark" ? "#111" : name === "future" ? "#0b1220" : "#808080"),
+    const c = [...(T.css || base[name] || base.classic)], lum = h => { const m = /^#?([0-9a-f]{6})$/i.exec(h); if (!m) return 1; const v = parseInt(m[1], 16); return ((v >> 16) * .3 + ((v >> 8) & 255) * .59 + (v & 255) * .11) / 255; };
+    const [e, sh] = NOVA_SHARE.bevel(c[1], c[3].length === 4 ? "#" + [...c[3].slice(1)].map(x => x + x).join("") : c[3], T.shade || (name === "dark" ? "#111111" : name === "future" ? "#0b1220" : "#808080"), c[2].length === 4 ? "#" + [...c[2].slice(1)].map(x => x + x).join("") : c[2]);
+    c[3] = edge = e;
+    store("msThemeCss", { n: name, bg: c[0], panel: c[1], text: c[2], edge: c[3], accent: c[4], shade: sh,
       hid: T.hidden, open: T.open, dark: lum(c[1]) < .45, fx: THEME_FX[name] || null });
   }
-  if (T.css) { document.body.dataset.custom = ""; ["bg", "panel", "text", "edge", "accent"].forEach((k, i) => document.body.style.setProperty("--" + k, T.css[i])); }
+  if (T.css) { document.body.dataset.custom = ""; ["bg", "panel", "text", "edge", "accent"].forEach((k, i) => document.body.style.setProperty("--" + k, k === "edge" ? edge : T.css[i])); }
   else delete document.body.dataset.custom;
   $("theme").textContent = "🎨";
   $("theme").dataset.label = T.label.replace(/^\P{L}+/u, "");
@@ -6269,7 +6341,7 @@ function lockerCard() { // how you look to everyone else
   who.append(nm);
   const gear = abEl("div", "lk-gear"), item = (el, label) => { const d = abEl("div", "lk-it"); d.append(el, abEl("small", "", label)); return d; };
   const fl = abEl("span", "lk-fl"); try { fl.append(flagIcon(myFlag(), 30)); } catch (e) {}
-  gear.append(item(fl, "Flag"), item(lkSwatch(pen[1], "lk-sw round"), pen[0] + " pen"), item(lkSwatch(ink[1], "lk-sw"), ink[0] + " ink"), item(lkSwatch((NOVA_SHARE.KITS[(load("skS_" + uid, {}) || {}).kit | 0] || NOVA_SHARE.KITS[0])[1], "lk-sw"), "Robots"), item(lkSwatch((NOVA_SHARE.BALLS[(load("skS_" + uid, {}) || {}).ball | 0] || NOVA_SHARE.BALLS[0])[1], "lk-sw round"), "Ball"), item(abEl("span", "lk-th", "🎨"), (THEMES[themeName] || THEMES.classic).label));
+  gear.append(item(fl, "Flag"), item(lkSwatch(pen[1], "lk-sw round"), pen[0] + " pen"), item(lkSwatch(ink[1], "lk-sw"), ink[0] + " ink"), item(lkSwatch((NOVA_SHARE.KITS[(load("skS_" + uid, {}) || {}).kit | 0] || NOVA_SHARE.KITS[0])[1], "lk-sw"), "Jersey"), item(lkSwatch((NOVA_SHARE.BALLS[(load("skS_" + uid, {}) || {}).ball | 0] || NOVA_SHARE.BALLS[0])[1], "lk-sw round"), "Ball"), item(abEl("span", "lk-th", "🎨"), (THEMES[themeName] || THEMES.classic).label));
   c.replaceChildren(who, gear);
 }
 function lockerDraw() {
@@ -6334,7 +6406,7 @@ function lockerDraw() {
     if (!uid) out.unshift(abEl("p", "lk-note", "Log in first to keep what you pick."));
   } else if (lkGame === "sk") {
     const key = "skS_" + uid, st = load(key, {}) || {}, have = (st.w | 0) + (st.bwn | 0) + (st.tw | 0);
-    for (const [f, list, title, about] of [["kit", NOVA_SHARE.KITS, "🤖 Robots", "The color of your robots, for everyone."], ["ball", NOVA_SHARE.BALLS, "🏀 Ball", "The ball you see in your games."]]) {
+    for (const [f, list, title, about] of [["kit", NOVA_SHARE.KITS, "👕 Jersey", "Your team's colors, for everyone to see."], ["ball", NOVA_SHARE.BALLS, "🏀 Ball", "The ball you see in your games."]]) {
       const g = grid("big");
       list.forEach(([nm, col, trim, need], i) => {
         const b = abEl("button", i === (st[f] | 0) ? "on" : ""), sw = lkSwatch(col, f === "ball" ? "lk-sw round" : "lk-sw");
@@ -7420,39 +7492,70 @@ $("prof").addEventListener("click", e => { if (e.target === $("prof")) $("prof")
 addEventListener("keydown", e => { if (e.key === "Escape" && !$("prof").hidden) { $("prof").hidden = true; e.stopImmediatePropagation(); } }, true);
 
 // ===== news =====
-// To post an update: add an entry at the TOP of NEWS and change NEWS_VERSION to today's date.
-const NEWS_VERSION = "2026-12-22-skyhook";
+// To post an update: add an entry at the TOP of NEWS for each game that changed, and change NEWS_VERSION to today's date.
+// g: which game it's about (nova, sv, bx, gp or sk; left out = Sweepverse). A day with several games gets a tab for each one.
+const NEWS_VERSION = "2026-12-24";
 const NEWS = [
-  { tab: "Skyhook", date: "Dec 22, 2026", title: "New game: Skyhook 🏀", items: [
-    "🏀 One-button basketball with wobbly robots on springs. Press to hop the way they lean, hold to swing, let go to throw. First to 5.",
-    "🃏 COURT CARDS: a new one can turn up after every point. Low gravity, ice, long arms, moving hoops, dunk season and more.",
+  { tab: "Skyhook 2", g: "sk", date: "Dec 24, 2026", title: "Skyhook, rebuilt", items: [
+    "Shooting is much easier. Hold to jump and raise your arm, then let go near the top. Dots show where the ball will go, and they turn yellow when the shot is on.",
+    "New look: real players instead of robots, five courts (rooftop, beach, gym, snow and moon base), a new scoreboard and new sounds.",
+    "13 new modifiers, 22 in total: big heads, giants, double hop, trampoline floor, money ball, hot potato, magnet rims, lights out and more. Later in a match, two can hit at once.",
+    "Choose your modifiers for bots, same-computer games and private rooms: on, off, or chaos. For bots and same-computer games you can also pick exactly which ones turn up.",
+    "Fixed: when someone left a 2v2 game, the other screens could disagree about what happened next.",
+  ] },
+  { tab: "Timelapses", g: "sv", date: "Dec 24, 2026", title: "Watch the map being dug", items: [
+    "⏩ TIMELAPSE (in the ☰ More menu): play back the easy, medium, hard or daily map from the first square, colored by who dug what. You can also watch earlier easy, medium and daily maps.",
+    "Digs are recorded from today. Squares opened before that are gray, and their order is a guess.",
+  ] },
+  { tab: "Timelapses", g: "gp", date: "Dec 24, 2026", title: "Watch a mural being painted", items: [
+    "⏩ Timelapse button on the mural, and on every finished mural in the Gallery. Painting times are recorded from today.",
+    "Fixed: if two people painted the same square at the same moment, one of them could lose their last few squares.",
+  ] },
+  { tab: "Timelapses", g: "nova", date: "Dec 24, 2026", title: "News by game, and boxes you can see", items: [
+    "News now has a tab for each game that changed.",
+    "Fixed: with some themes (Aurora, Jade Dragon and others), boxes were missing their right and bottom sides, and your own row on a leaderboard was hard to read.",
+  ] },
+  { tab: "Skyhook", g: "sk", date: "Dec 22, 2026", title: "New game: Skyhook", items: [
+    "🏀 One-button basketball. Press to hop the way they lean, hold to swing, let go to throw. First to 5.",
+    "🃏 MODIFIERS: a new one can turn up after every point. Low gravity, ice, long arms, moving hoops, dunk season and more.",
     "⚔️ Ranked 1v1 online with its own rating, tiers and leaderboard.",
     "🎹 SAME COMPUTER: play a friend on one keyboard for fun, or let them sign in as Player 2 so the game counts for both of your ratings.",
-    "👥 2v2: one robot each, online (open rooms or a private code) or up to 4 people on one keyboard. Bots fill empty spots.",
-    "🤖 Easy, Normal and Hard bots. New robots and balls to unlock are in the Locker.",
+    "👥 2v2: one player each, online (open rooms or a private code) or up to 4 people on one keyboard. Bots fill empty spots.",
+    "🤖 Easy, Normal and Hard bots. New colors and balls to unlock are in the Locker.",
   ] },
-  { tab: "Locker", date: "Dec 22, 2026", title: "The big Locker", items: [
+  { tab: "Locker", g: "nova", date: "Dec 22, 2026", title: "The big Locker", items: [
     "🎒 The Locker is its own page now, with everything from every game: themes, icons, flag colors and shapes, click effects, name badges, titles, pens and inks. Locked ones say how to get them.",
-    "🛸 HELPERS SWITCH: on the ability map, turn off your rebirth drones and every other helper that plays for you. It's next to Auto draft, and it remembers your choice.",
     "💬 FEEDBACK: send a bug, an idea or a concern straight to the admin from the Nova page, or with 💡 inside the other games. Nobody else can read it.",
   ] },
-  { tab: "Lobby", date: "Dec 22, 2026", title: "The Nova lobby", items: [
-    "👥 CREW: see who's on right now and exactly what they're doing: which Sweepverse map, who they're playing in Boxed In, whether they're looking for a match, or which mural they're painting. Tap a name to see their profile.",
+  { tab: "Locker", g: "sv", date: "Dec 22, 2026", title: "Helpers switch", items: [
+    "🛸 On the ability map, turn off your rebirth drones and every other helper that plays for you. It's next to Auto draft, and it remembers your choice.",
+  ] },
+  { tab: "Lobby", g: "nova", date: "Dec 22, 2026", title: "The Nova lobby", items: [
+    "🟢 ONLINE: see who's on right now and exactly what they're doing: which Sweepverse map, who they're playing in Boxed In, whether they're looking for a match, or which mural they're painting. Tap a name to see their profile.",
     "💬 One chat for everything: Global chat now works on the Nova page and inside Boxed In and Gridpaint (the 💬 button at the top), not just Sweepverse.",
     "📰 News moved to the Nova page, next to the games.",
-    "🎒 LOCKER: your theme, Nova icon, Boxed In pen and Gridpaint ink, all in one place.",
     "🎮 Game cards show what's going on inside: how many people are digging, if someone's waiting for a Boxed In match, and which mural is up.",
-    "🔲 Boxed In: your score jumps when you win a box, \"Box! Go again\" tells you when it's still your turn, and the search screen counts up while you wait.",
-    "🎨 Gridpaint: the row and column you're on light up with their clues, and a finished line gets ✕ in its empty squares for you.",
   ] },
-  { tab: "Nova", date: "Dec 22, 2026", title: "Welcome to Nova", items: [
-    "✦ Meet NOVA, the new home for all our games. This game is now called SWEEPVERSE. Same accounts, same address.",
+  { tab: "Lobby", g: "bx", date: "Dec 22, 2026", title: "Boxed In touch-ups", items: [
+    "🔲 Your score jumps when you win a box, \"Box! Go again\" tells you when it's still your turn, and the search screen counts up while you wait.",
+  ] },
+  { tab: "Lobby", g: "gp", date: "Dec 22, 2026", title: "Gridpaint touch-ups", items: [
+    "🎨 The row and column you're on light up with their clues, and a finished line gets ✕ in its empty squares for you.",
+  ] },
+  { tab: "Nova", g: "nova", date: "Dec 22, 2026", title: "Welcome to Nova", items: [
+    "✦ Meet NOVA, the new home for all our games. Same accounts, same address.",
     "🔑 Log in and pick your theme right on the Nova page, then jump into any game.",
     "⭐ NOVA LEVELS: everything you do in any game earns Nova XP, and your Sweepverse pass XP so far already counts. Levels unlock name icons and 6 new themes (Nova, Nebula, Starfall, Eclipse, Prism, Supernova) that work in every game.",
     "🙂 Your Nova icon shows before your name on leaderboards and your profile. Pick it on the Nova page.",
-    "🔲 NEW GAME: BOXED IN. Quick 1v1 dots-and-boxes duels. Ranked matches with tiers from Bronze to Nova, a 30 second turn timer, and practice against Easy, Normal or Hard bots. Win to unlock pen colors.",
-    "🎨 NEW GAME: GRIDPAINT. Picture logic puzzles: paint a giant mural together with everyone, race the daily picture for the fastest time, or solve quick ones. Paint more to rank up from Doodler to Legend and unlock ink colors.",
-    "✦ Both new games earn Nova XP and use your theme and Nova icon. Each game keeps its own coins, ranks and progress.",
+    "✦ Each game keeps its own coins, ranks and progress.",
+  ] },
+  { tab: "Nova", g: "bx", date: "Dec 22, 2026", title: "New game: Boxed In", items: [
+    "🔲 Quick 1v1 dots-and-boxes duels. Ranked matches with tiers from Bronze to Nova, a 30 second turn timer, and practice against Easy, Normal or Hard bots. Win to unlock pen colors.",
+  ] },
+  { tab: "Nova", g: "gp", date: "Dec 22, 2026", title: "New game: Gridpaint", items: [
+    "🎨 Picture logic puzzles: paint a giant mural together with everyone, race the daily picture for the fastest time, or solve quick ones. Paint more to rank up from Doodler to Legend and unlock ink colors.",
+  ] },
+  { tab: "Nova", g: "sv", date: "Dec 22, 2026", title: "This game is now Sweepverse", items: [
     "☰ Tidier screen: the bottom bar now keeps only what you use most. Arcade, Players, News, Sound, Quality, Account and ✦ All games are in the new ☰ More menu.",
     "🌍 The School Goal is now the Community Goal, because friends from other schools play too. It works the same way.",
   ] },
@@ -7581,25 +7684,36 @@ const NEWS = [
 var newsSel = 0;
 // updates from the same day share one tab (named after the day when there are several)
 const NEWS_DAYS = NEWS.reduce((g, n) => { const last = g[g.length - 1]; if (last && last[0].date === n.date) last.push(n); else g.push([n]); return g; }, []);
+const NEWS_GAMES = [["sk", "🏀 Skyhook"], ["sv", "💣 Sweepverse"], ["gp", "🎨 Gridpaint"], ["bx", "🔲 Boxed In"], ["nova", "✦ Nova"]], newsG = n => n.g || "sv";
+var newsGame = ""; // "" = every game that changed that day
 function renderNews() {
-  const tabs = document.createElement("div");
-  tabs.className = "ntabs"; tabs.setAttribute("role", "tablist");
-  NEWS_DAYS.forEach((day, i) => {
+  const tabs = document.createElement("div"), day = NEWS_DAYS[newsSel], games = NEWS_GAMES.filter(([g]) => day.some(n => newsG(n) === g));
+  if (!games.some(([g]) => g === newsGame)) newsGame = "";
+  tabs.className = "ntabs"; tabs.setAttribute("role", "tablist"); tabs.setAttribute("aria-label", "Updates");
+  NEWS_DAYS.forEach((d, i) => {
     const b = document.createElement("button");
-    b.textContent = day.map(n => n.tab).join(" · "); // tabs keep the update names, even when a day has several
+    b.textContent = [...new Set(d.map(n => n.tab))].join(" · "); // tabs keep the update names, even when a day has several
     b.setAttribute("role", "tab"); b.setAttribute("aria-selected", i === newsSel);
     b.className = (i === newsSel ? "on " : "") + (i === 0 ? "new" : "");
-    b.onclick = () => { newsSel = i; renderNews(); };
+    b.onclick = () => { newsSel = i; newsGame = ""; renderNews(); };
     tabs.append(b);
   });
-  const entries = NEWS_DAYS[newsSel].map((n, i) => {
-    const d = document.createElement("div"), h = document.createElement("h3"), ul = document.createElement("ul"), small = document.createElement("small");
-    d.className = "entry"; d.style.setProperty("--i", Math.min(i, 3));
+  const by = document.createElement("div"); // which game: only the ones that changed that day, and no row at all when it's just one
+  by.className = "ngames"; by.setAttribute("role", "tablist"); by.setAttribute("aria-label", "Game"); by.hidden = games.length < 2;
+  for (const [g, label] of [["", "All"], ...games]) {
+    const b = document.createElement("button"); b.textContent = label; b.setAttribute("role", "tab"); b.setAttribute("aria-selected", g === newsGame); b.className = g === newsGame ? "on" : "";
+    b.onclick = () => { newsGame = g; renderNews(); }; by.append(b);
+  }
+  let i = 0;
+  const entries = games.filter(([g]) => !newsGame || g === newsGame).flatMap(([g, label]) => day.filter(n => newsG(n) === g).map(n => {
+    const d = document.createElement("div"), h = document.createElement("h3"), ul = document.createElement("ul"), small = document.createElement("small"), tag = document.createElement("span");
+    d.className = "entry"; d.style.setProperty("--i", Math.min(i++, 3));
+    tag.className = "ngame"; tag.textContent = label;
     h.textContent = n.title + " "; small.textContent = n.date; h.append(small);
     for (const text of n.items) { const li = document.createElement("li"); li.textContent = text; ul.append(li); }
-    d.append(h, ul); return d;
-  });
-  $("news-list").replaceChildren(tabs, ...entries);
+    d.append(tag, h, ul); return d;
+  }));
+  $("news-list").replaceChildren(tabs, by, ...entries);
 }
 // the news lives on the Nova page (its News tab); the ✦ All games button gets a red dot until you've read it
 function newsUnseen() { return load("msNews", "") !== NEWS_VERSION; }
