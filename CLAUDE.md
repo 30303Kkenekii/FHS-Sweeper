@@ -207,6 +207,10 @@ Each board node has `cells`, `players`, `owners` (who opened a cell, for territo
   - **Quicksand**: solo mode `dig` ("Buried", `bury`, `dug`; a relic = solid ash, drawn gold), scores in `qs/b/dig`. Matches didn't change, so `VER` stays 3.
   - **Skyhook engine VER 12**: six more modifiers. Skyhook Cup = `CUP` in skyhook.html, saved in `S.cup` {r, l} and `S.cw`; it finds modifiers by name, so keep those names.
   - **Depth** `FA.VER` 5: weapons `buoy` and `vortex`, tools `barb` and `chart`, divers Marlow and Siren Rey, four deals. Added at the end of their lists.
+- **Quicksand VER 4, sand that stays together (2026-12-24, eighteenth update)**. Where it differs from older entries, this is right:
+  - `roof` in `fall`: sand doesn't run sideways into a gap that has a body of sand coming down above it, so after a clear the layers move down in one piece. `unmix`: grains mixed into another color trade places until they're among their own (every trade raises the count, so it always stops; no color gains or loses grains).
+  - Solid pieces are 6% (`SOLID`), were 17%. `sink` bends them to fit what's under them, no steeper than 1 in `BEND` (3), and never sideways; relics stay stiff. They look like metal plates (`solidShade`), sand pieces are speckled (`shadeOf`), and `brick` in quicksand.html paints falling pieces with those same grains.
+  - Bots clear a bit more in Endless and Buried than before; Sandstorm and matches last about as long.
 - **(History: automatic now)** Fisher must paste the new `database-rules.json` (adds `bx` and `gp`) or ranked Boxed In, the mural and daily times won't save. Rules tested on the emulator: 52 checks for the games, plus the older 38 and the 16 for `acct`. A two-player browser test (real Firebase SDK against the emulator, pretend logins) played a full ranked match, a resignation and a shared mural to completion.
 - Syntax check: the main game is inside `<script type="text/plain" id="main-src">`; check every non-src script block (the GitHub workflow does this).
 - Patches 22 to 30 are in the Firebase build (`out22i.html`).
