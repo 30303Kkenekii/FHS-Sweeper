@@ -1,10 +1,11 @@
 // Quicksand's rules, with no drawing and no network (quicksand.html does those).
 // Blocks fall, land and crumble into sand. Sand of one color that touches BOTH walls disappears.
 // The well is W x H grains. A grain is one byte: color (1-6, 7 = ash, 0 = empty) + shade * 8.
-// A block falls as one solid piece and turns to sand the moment it lands. Sand has no friction: it runs down every slope until it's flat enough to rest.
+// A block falls as one solid piece and turns to sand the moment it lands. Sand spreads out like water almost: it keeps running until a slope drops less than 1 in REACH.
+// About one block in six is SOLID (h): it never turns to sand. It keeps its shape, sinks when the sand under it goes away, and still counts as its color. Its grains have bit 32 set.
 (function (root) {
 "use strict";
-const W = 80, H = 160, B = 8, ASH = 7; // B = grains along one side of a block
+const W = 80, H = 160, B = 8, ASH = 7, HARD = 32, REACH = 3; // B = grains along one side of a block
 const TICK = 60; // ticks per second
 // the seven shapes as 4 x 4 pictures; the other turns are worked out from them
 const SHAPES = [["....", "####", "....", "...."], ["##", "##"], [".#.", "###", "..."], [".##", "##.", "..."], ["##.", ".##", "..."], ["#..", "###", "..."], ["..#", "###", "..."]].map(rows => {
@@ -16,7 +17,7 @@ const SPEEDS = [["Slow", .17, 1], ["Normal", .29, 1.3], ["Fast", .52, 1.8], ["Bl
 const COLOR_MULT = { 3: 1, 4: 1.5, 5: 2.4, 6: 3.6 };
 const MODES = { endless: "Endless", rush: "Two minutes", storm: "Sandstorm", zen: "Zen", vs: "Versus" };
 const RUSH = 120 * TICK, STORM = 16 * TICK, FLASH = 26, GOAL = 20000, SPILL = 3000, // a match: first to GOAL grains; overflowing empties your well and costs SPILL
-  LOCK = 3, RAMP = .14; // ticks a block rests before it turns to sand; how much faster each level is
+  LOCK = 3, RAMP = .17, GROW = 5; // ticks a block rests before it turns to sand; how much faster each level is
 
 const rng = seed => { let a = seed >>> 0; return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; };
 
@@ -27,12 +28,17 @@ function fall(g, odd) {
     const row = y * W, L = (odd + y) & 1;
     for (let k = 0; k < W; k++) {
       const x = L ? k : W - 1 - k, i = row + x, v = g[i];
-      if (!v) continue;
+      if (!v || v >= HARD) continue;
       const d = i + W;
       if (!g[d]) { g[d] = v; g[i] = 0; moved = true; continue; }
       for (let q = 0, s = (i + odd) & 2 ? 1 : -1; q < 2; q++, s = -s) {
         const xx = x + s, j = d + s; if (xx < 0 || xx >= W || g[j] || g[i + s]) continue;
         g[j] = v; g[i] = 0; moved = true; break;
+      }
+      if (g[i] !== v) continue;
+      for (let q = 0, s = (i * 7 + odd) & 2 ? 1 : -1; q < 2 && g[i] === v; q++, s = -s) for (let n = 2; n <= REACH; n++) { // it slides over the top of a flat heap too
+        const xx = x + s * n; if (xx < 0 || xx >= W || g[i + s] || g[i + s * (n - 1)]) break; if (g[d + s * n]) continue;
+        g[d + s * n] = v; g[i] = 0; moved = true; break;
       }
     }
   }
@@ -59,11 +65,13 @@ function bridges(g) { // every patch that reaches from wall to wall
 // how bright a grain of a block is: light on top and left, dark below and right, speckled everywhere
 const shadeOf = (i, j, bx, by) => { const n = Math.imul(i * 73 + j * 179 + bx * 283 + by * 419 + 7, 2654435761) >>> 24, e = i === 0 || j === 0 ? 3 : i === B - 1 || j === B - 1 ? 0 : 1 + (n & 1); return n > 214 ? (e + 1 + (n & 1)) & 3 : e; };
 
+const solidShade = (i, j) => (i === 0 || j === 0 ? 3 : i === B - 1 || j === B - 1 ? 0 : i > 1 && i < B - 2 && j > 1 && j < B - 2 ? 1 : 2); // clean edges, no speckles
+
 class Game {
   constructor(o = {}) {
     Object.assign(this, { mode: "endless", colors: 4, speed: 1, seed: Math.floor(Math.random() * 2147483647) }, o);
     this.R = rng(this.seed); this.N = rng(this.seed ^ 0x5bd1e995); // pieces / everything else, so both sides of a match get the same pieces
-    this.g = new Uint8Array(W * H); this.t = 0; this.bag = []; this.cbag = []; this.next = []; this.hold = null; this.held = false;
+    this.grow = 1 + GROW; this.g = new Uint8Array(W * H); this.solids = []; this.t = 0; this.bag = []; this.cbag = []; this.next = []; this.hold = null; this.held = false;
     this.score = 0; this.clears = 0; this.grains = 0; this.best = 0; this.chain = 0; this.maxChain = 0; this.last = -9999; this.pieces = 0; this.level = 1; this.over = false; this.why = "";
     this.flash = null; this.pend = 0; this.pour = 0; this.pourX = W / 2; this.dirty = false; this.warn = 0; this.stormy = 0; this.jam = 0; this.late = null; this.keys = { l: 0, r: 0, d: 0 }; this.ev = []; this.out = 0; this.points = 0; this.spills = 0;
     while (this.next.length < 3) this.next.push(this.draw());
@@ -73,11 +81,11 @@ class Game {
   draw() {
     if (!this.bag.length) this.bag = this.shuffle([0, 1, 2, 3, 4, 5, 6], this.R);
     if (!this.cbag.length) this.cbag = this.shuffle(Array.from({ length: this.colors * 2 }, (_, i) => 1 + i % this.colors), this.R);
-    return { s: this.bag.pop(), c: this.cbag.pop() };
+    return { s: this.bag.pop(), c: this.cbag.pop(), h: this.R() < .17 ? 1 : 0 };
   }
   spawn(p) {
     p = p || (this.next.push(this.draw()), this.next.shift());
-    const n = SHAPES[p.s].n; this.p = { s: p.s, c: p.c, r: 0, x: ((W - n * B) >> 1) & ~3, y: p.s === 0 ? -B : 0, f: 0, lock: 0 };
+    const n = SHAPES[p.s].n; this.p = { s: p.s, c: p.c, h: p.h | 0, r: 0, x: ((W - n * B) >> 1) & ~3, y: p.s === 0 ? -B : 0, f: 0, lock: 0 };
     if (this.hits(this.p.x, this.p.y, 0)) {
       if (this.jam < 75) { this.held = false; this.late = this.p; this.p = null; return; } // maybe it's only sand on its way down: look again in a moment
       if (this.mode === "zen") { for (let i = 0; i < W * H * .55; i++) this.g[i] = 0; this.dirty = true; this.ev.push({ k: "sweep" }); }
@@ -105,15 +113,23 @@ class Game {
     else if (!on) this.keys[k] = 0;
   }
   drop() { if (!this.can()) return; const p = this.p; let y = Math.floor(p.y); const from = y; while (!this.hits(p.x, y + 1, p.r)) y++; p.y = y; this.score += (y - from) >> 3; this.ev.push({ k: "slam", x: p.x, y }); this.crumble(); }
-  swap() { if (!this.can() || this.held) return; const h = this.hold; this.hold = { s: this.p.s, c: this.p.c }; this.spawn(h); this.held = true; this.ev.push({ k: "hold" }); }
+  swap() { if (!this.can() || this.held) return; const h = this.hold; this.hold = { s: this.p.s, c: this.p.c, h: this.p.h }; this.spawn(h); this.held = true; this.ev.push({ k: "hold" }); }
   ghost() { const p = this.p; let y = Math.floor(p.y); while (!this.hits(p.x, y + 1, p.r)) y++; return y; }
   crumble() {
-    const p = this.p, y = Math.floor(p.y);
+    const p = this.p, y = Math.floor(p.y), body = [];
     for (const [bx, by] of SHAPES[p.s].t[p.r]) for (let j = 0; j < B; j++) for (let i = 0; i < B; i++) {
       const yy = y + by * B + j, xx = p.x + bx * B + i; if (yy < 0) continue;
-      this.g[yy * W + xx] = p.c | shadeOf(i, j, bx, by) << 3;
+      this.g[yy * W + xx] = p.c | (p.h ? solidShade(i, j) << 3 | HARD : shadeOf(i, j, bx, by) << 3); if (p.h) body.push(yy * W + xx);
     }
-    this.pieces++; this.dirty = true; this.held = false; this.ev.push({ k: "land", c: p.c, x: p.x, y }); this.spawn();
+    if (p.h) this.solids.push(new Set(body));
+    this.pieces++; this.dirty = true; this.held = false; this.ev.push({ k: "land", h: p.h, c: p.c, x: p.x, y }); this.spawn();
+  }
+  sink() { // solid blocks go down when nothing is under them
+    let moved = false; const g = this.g;
+    for (let k = this.solids.length - 1; k >= 0; k--) { let s = this.solids[k], ok = true; for (const i of s) if (g[i] < HARD) s.delete(i); if (!s.size) { this.solids.splice(k, 1); continue; }
+      for (const i of s) if (i + W >= W * H || (g[i + W] && !s.has(i + W))) { ok = false; break; } if (!ok) continue;
+      const list = [...s].sort((a, b) => b - a), next = new Set(); for (const i of list) { g[i + W] = g[i]; g[i] = 0; next.add(i + W); } this.solids[k] = next; moved = true; }
+    return moved;
   }
   rate() { return Math.min(2.8, SPEEDS[this.speed][1] * (1 + (this.level - 1) * RAMP)); }
   mult() { return SPEEDS[this.speed][2] * COLOR_MULT[this.colors]; }
@@ -135,7 +151,7 @@ class Game {
     if (this.pend > 0 && this.pour <= 0 && ++this.warn > 110) { this.pour = Math.min(this.pend, 700); this.pend -= this.pour; this.warn = 0; this.ev.push({ k: "ash", n: this.pour }); }
     if (!(this.pend > 0)) this.warn = 0;
     if (this.pour > 0) for (let i = 0; i < 9 && this.pour > 0; i++) { const x = Math.floor(this.N() * W); if (!this.g[x]) { this.g[x] = ASH | Math.floor(this.N() * 4) << 3; this.dirty = true; } this.pour--; }
-    let moved = fall(this.g, this.t); moved = fall(this.g, this.t + 1) || moved; if (moved) this.dirty = true;
+    let moved = fall(this.g, this.t); moved = fall(this.g, this.t + 1) || moved; if (this.solids.length) moved = this.sink() || moved; if (moved) this.dirty = true;
     if (this.late) { const q = this.late; this.jam++; if (!this.hits(q.x, q.y, 0, q)) { this.p = q; this.late = null; this.jam = 0; } else if (this.jam >= 75) { this.late = null; this.spawn(q); this.jam = 0; } }
     if (this.dirty && this.t % 4 === 0) { this.dirty = moved; this.check(); }
     if (!this.p) return;
@@ -153,6 +169,7 @@ class Game {
     const pts = Math.round(n * this.mult() * (1 + (this.chain - 1) * .75) * (b.length > 1 ? 1.5 : 1));
     this.score += pts; this.clears += b.length; this.grains += n; this.best = Math.max(this.best, n); this.flash = { cells, n: FLASH, c: b[0].c };
     if (this.mode !== "zen" && this.mode !== "vs") this.level = 1 + Math.floor(this.clears / 4);
+    if ((this.mode === "endless" || this.mode === "storm") && this.colors < 6 && this.level >= this.grow) { this.grow += GROW; this.colors++; this.ev.push({ k: "color", c: this.colors }); } // flowing sand is kind, so another color joins in
     if (this.mode === "vs") this.points += Math.round(n * (1 + (this.chain - 1) * .2));
     if (this.mode === "vs" && this.points >= GOAL) this.end("goal");
     if (this.mode === "vs") { // a clear first cancels ash coming at you, the rest goes over
@@ -218,5 +235,5 @@ class Bot {
     G.drop();
   }
 }
-root.QS = { W, H, B, ASH, TICK, SHAPES, SPEEDS, COLOR_MULT, MODES, RUSH, STORM, FLASH, GOAL, SPILL, VER: 2, shadeOf, Game, Bot, unpack, bridges, fall };
+root.QS = { W, H, B, ASH, TICK, SHAPES, SPEEDS, COLOR_MULT, MODES, RUSH, STORM, FLASH, GOAL, SPILL, VER: 3, HARD, shadeOf, solidShade, Game, Bot, unpack, bridges, fall };
 })(typeof window !== "undefined" ? window : globalThis);

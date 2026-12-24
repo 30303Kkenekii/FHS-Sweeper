@@ -1,4 +1,4 @@
-// Finding people to play with, for Quicksand and Fathom: a ranked queue (one waiting slot) and rooms with a 4-letter code.
+// Finding people to play with, for Quicksand and Depth: a ranked queue (one waiting slot) and rooms with a 4-letter code.
 // novaParty(N, { key, ver, max, seat: () => ({ k, r, x }), onMatch: id => {}, onRoom: room or null, onWait: seconds or -1, onErr: text })
 // Database: <key>/wait, /p/<uid> = match id, /m/<id>, /r/<code> = { h host, t, q open to anyone, o settings number, go match id, s/<seat> }, /open
 window.novaParty = function (N, o) {

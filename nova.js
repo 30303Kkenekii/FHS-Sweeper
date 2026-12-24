@@ -1,4 +1,4 @@
-// Shared code for the Nova game pages (boxedin, gridpaint, skyhook, quicksand, fathom): Firebase, the logged-in account,
+// Shared code for the Nova game pages (boxedin, gridpaint, skyhook, quicksand, depth): Firebase, the logged-in account,
 // Nova Levels, the theme picked in Sweepverse, the top bar, toasts, sounds, the Nova-wide chat and
 // "what you're doing" for the Online list on the Nova page (presence). Needs shared.js loaded first.
 // Sweepverse (index.html) keeps its own copy of the Nova parts (NOVA_ICONS, novaNeed): change both together.
@@ -256,7 +256,7 @@ window.novaKit = function (gameTitle) {
       } catch (e) { console.error(e); }
     });
   }
-  const GAME = { "Boxed In": "bx", Skyhook: "sk", Gridpaint: "gp", Quicksand: "qs", Fathom: "fa" }[gameTitle] || "gp";
+  const GAME = { "Boxed In": "bx", Skyhook: "sk", Gridpaint: "gp", Quicksand: "qs", Depth: "fa" }[gameTitle] || "gp";
   function status(st, extra = {}) { // st: a short code the Nova page turns into words (see crewWhat in index.html)
     const next = { st, ...extra };
     if (JSON.stringify(next) === JSON.stringify(doing)) return;
@@ -317,7 +317,7 @@ window.novaKit = function (gameTitle) {
   chatSend.onclick = chatPost;
   chatIn.onkeydown = e => { if (e.key === "Enter") chatPost(); };
 
-  // ===== two people on one computer: the "who's playing" cards (Skyhook, Quicksand, Fathom) =====
+  // ===== two people on one computer: the "who's playing" cards (Skyhook, Quicksand, Depth) =====
   // couch(box, { keys: [["W"], ["↑"]], touch, guest, on, onIn: async p => text under their name, note: p => line below, pick: signed in they can still play for fun, change })
   // returns { p2: the signed-in person or null, ranked: true when this game counts, draw, err }
   function couch(box, o) {

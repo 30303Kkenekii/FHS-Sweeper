@@ -135,7 +135,7 @@ window.NOVA_SHARE = { party,
   KITS: [["Cobalt", "#3b82f6", "#dbeafe", 0], ["Ember", "#ef4444", "#fee2e2", 0], ["Moss", "#22c55e", "#dcfce7", 3], ["Grape", "#a855f7", "#f3e8ff", 8], ["Tangerine", "#f97316", "#ffedd5", 15],
     ["Bubblegum", "#ec4899", "#fce7f3", 25], ["Glacier", "#22d3ee", "#ecfeff", 40], ["Gilded", "#eab308", "#422006", 60], ["Blackout", "#334155", "#f43f5e", 90], ["Starlight", "#f1f5f9", "#6366f1", 130]],
   BALLS: [["Classic", "#f08a3c", "#3b1d0a", 0], ["Lime", "#a3e635", "#1a2e05", 5], ["Comet", "#7dd3fc", "#0c4a6e", 12], ["Berry", "#f472b6", "#500724", 22], ["Eight", "#1e293b", "#f8fafc", 35], ["Sun", "#fde047", "#b45309", 55], ["Void", "#7c3aed", "#e9d5ff", 85]],
-  // Fathom bubble trails: [name, colors, dive rank needed]
+  // Depth bubble trails: [name, colors, dive rank needed]
   TRAILS: [["Air", ["#d8fbff"], 0], ["Brass", ["#ffc629", "#ffe9a8"], 3], ["Coral", ["#ff7a6b", "#ffc2b8"], 6], ["Kelp", ["#7ee081", "#2f9e5b"], 10], ["Voltage", ["#f4ff5c", "#8dfcff"], 15], ["Ghost", ["#ffffff", "#8fa8b8"], 21], ["Biolume", ["#4ffbe0", "#7b62ff"], 28], ["Royal", ["#ffcf5c", "#c86bff", "#ff5c9d"], 38], ["Abyss", ["#0affef", "#ff2fd0", "#fff34d"], 50]],
   // Quicksand sand: [name, six colors (a game uses the first 3 to 6), grains cleared needed]. Neighbors in a set must stay easy to tell apart
   SANDS: [["Canyon", ["#d9472b", "#1f9e97", "#f2b32c", "#4a58c4", "#e86fa0", "#6fa534"], 0], ["Clear sight", ["#d55e00", "#56b4e9", "#f0e442", "#0b4f8a", "#cc79a7", "#00a676"], 0], ["Candy", ["#ff5d8f", "#4fd3d9", "#ffe066", "#8b4fe0", "#ff9f45", "#57cc7a"], 20000],
