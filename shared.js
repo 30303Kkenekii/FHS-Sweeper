@@ -143,3 +143,10 @@ window.NOVA_SHARE = { party,
     ["Jewel", ["#c1123c", "#0d8f6b", "#f6c445", "#2742b8", "#8d3bb5", "#e7e9f5"], 700000], ["Moonrock", ["#e8e4da", "#e0653a", "#4d7ea8", "#f4c95d", "#9a5fb0", "#5fa777"], 1500000]]
 };
 })();
+
+// The DEPTH title's color by depth, one per place on the way down (the order of LINE in depth.js). Used by the Nova card and depth.html
+(() => {
+  const INK = ["#8ff5e0", "#7fdc5a", "#9fc8de", "#8f95ff", "#d6c86a", "#2fb5c4", "#ff7ad9", "#e6c05c", "#ff8a4a", "#ff5a26", "#7f8cf5", "#ff3b5c"].map(c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)));
+  const at = q => { const u = Math.max(0, Math.min(INK.length - 1.001, q)), i = Math.floor(u); return `rgb(${INK[i].map((v, j) => Math.round(v + (INK[i + 1][j] - v) * (u - i))).join()})`; };
+  NOVA_SHARE.depthInk = (svg, ...places) => { if (svg) svg.querySelectorAll("stop").forEach((s, i) => { const c = at(places[i]); if (s.dlInk !== c) { s.dlInk = c; s.setAttribute("stop-color", c); } }); };
+})();
