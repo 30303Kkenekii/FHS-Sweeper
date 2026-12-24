@@ -2,12 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="nova-build" content="84cb138ee62b">
+<meta name="nova-build" content="da8f81294667">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Gridpaint · Nova</title>
 <meta name="description" content="Gridpaint: picture logic puzzles on Nova. Paint a giant mural together, race the daily picture, or solve quick ones.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🎨%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="nova.css?b=84cb138ee62b">
+<link rel="stylesheet" href="nova.css?b=da8f81294667">
 <style>
 @font-face{font-family:"Bagel Fat One";font-display:swap;src:url(fonts/bagel-fat-one-latin-400-normal.woff2) format("woff2")}
 @font-face{font-family:"Rubik";font-weight:600;font-display:swap;src:url(fonts/rubik-latin-600-normal.woff2) format("woff2")}
@@ -151,9 +151,9 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
-<script src="shared.js?b=84cb138ee62b"></script>
-<script src="lapse.js?b=84cb138ee62b"></script>
-<script src="nova.js?b=84cb138ee62b"></script>
+<script src="shared.js?b=da8f81294667"></script>
+<script src="lapse.js?b=da8f81294667"></script>
+<script src="nova.js?b=da8f81294667"></script>
 <script>
 (function () {
 "use strict";
@@ -854,10 +854,13 @@ function qSend(n, list, retry) {
   const up = {}; for (const i of list) { up[`gp/mu/${n}/c/${i}`] = N.TS(); sending.add(n + "/" + i); } // the time it was painted: the timelapse plays them back in this order
   up[`gp/mu/${n}/u/${N.uid()}`] = firebase.database.ServerValue.increment(list.length);
   const over = () => list.forEach(i => sending.delete(n + "/" + i));
-  return N.db.ref().update(up).then(() => { over(); qDrop(n, list); }, async () => { // refused: somebody (or this page before a refresh) already painted one of these, so send the ones that are still free
+  return N.db.ref().update(up).then(() => { over(); qDrop(n, list); lapseLog(n, list); }, async () => { // refused: somebody (or this page before a refresh) already painted one of these, so send the ones that are still free
     over(); if (!retry) return;
     try { await qCheck(n, list); } catch (e) { console.error(e); }
   });
+}
+function lapseLog(n, list) { // who painted these: tl/gp_<n>/<push> = { u, t, c }, only used by the timelapse
+  for (let i = 0; i < list.length; i += 800) N.db.ref("tl/gp_" + n).push({ u: N.uid(), t: N.TS(), c: list.slice(i, i + 800).map(k => Number(k).toString(36)).join(",") }).catch(() => {});
 }
 async function qCheck(n, list) {
   const have = (await N.db.ref(`gp/mu/${n}/c`).get()).val() || {}, free = list.filter(i => !have[i]);
@@ -892,7 +895,16 @@ async function muralLapse(n) { // plays a mural back in the order it was painted
     for (const k of Object.keys(v)) { const i = Number(k); if (!(i >= 0 && i < T.length) || !pz.sol[i] || pz.given[i] === 1) continue; if (v[k] > 1e12) { T[i] = v[k]; timed.push(i); } else old[i] = 1; }
     const order = [...NOVA_SHARE.spread(M, M, old, M >> 1, M >> 1), ...timed.sort((a, b) => T[a] - T[b] || a - b)], start = [];
     pz.given.forEach((g, i) => { if (g === 1) start.push([i, tint]); });
-    NOVA_SHARE.lapse({ title: `Mural #${n}`, w: M, h: M, back: "#f4f1e8", start, cells: order, color: () => tint, time: k => T[order[k]],
+    const [log, total] = (await Promise.all([N.db.ref("tl/gp_" + n).get().catch(() => null), N.db.ref(`gp/mu/${n}/u`).get().catch(() => null)])).map(x => (x && x.val()) || {});
+    const own = new Uint16Array(M * M), ids = [""], left = {}, num = u => { const k = ids.indexOf(u); return k > 0 ? k : ids.push(u) - 1; };
+    for (const u in total) if (Number.isFinite(total[u])) left[u] = total[u];
+    for (const e of Object.values(log)) if (e && typeof e.c === "string" && typeof e.u === "string") for (const c of e.c.split(",")) { const i = parseInt(c, 36); if (i < own.length && (T[i] || old[i]) && !own[i]) { own[i] = num(e.u); left[e.u]--; } }
+    const rest = Object.keys(left).filter(u => left[u] > 0); // painted before this was noted down: if only one player is missing squares, they're all theirs
+    if (rest.length === 1) for (const i of order) if (!own[i]) own[i] = num(rest[0]);
+    const tally = ids.map(() => 0); for (const i of order) tally[own[i]]++;
+    const people = ids.map(u => u ? {} : null); ids.map((_, k) => k).slice(1).sort((a, b) => tally[b] - tally[a]).forEach((k, i) => { people[k].color = NOVA_SHARE.hue(i); });
+    NOVA_SHARE.lapse({ title: `Mural #${n}`, w: M, h: M, back: "#f4f1e8", grid: "#c9c2b0", start, cells: order, color: () => tint, time: k => T[order[k]],
+      who: i => own[i], people, verb: "painted", name: async k => ids[k] === N.uid() ? N.name() : (await N.db.ref(`board2/players/${ids[k]}/name`).get()).val() || "player",
       note: timed.length === order.length ? "" : "Painting times have only been recorded since Dec 24, 2026. The order of older squares is a guess." });
   } catch (e) { console.error(e); N.toast("Couldn't load the timelapse.", "#ef4444"); }
   b.forEach(x => { x.disabled = false; });
