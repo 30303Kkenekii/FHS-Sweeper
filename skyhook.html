@@ -2,18 +2,19 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="nova-build" content="5e82653c5db7">
+<meta name="nova-build" content="7c1368aacc42">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Skyhook · Nova</title>
 <meta name="description" content="Skyhook: one-button, two-a-side basketball on Nova.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🏀%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="nova.css?b=5e82653c5db7">
+<link rel="stylesheet" href="nova.css?b=7c1368aacc42">
 <style>
 @font-face{font-family:"Barlow Condensed";font-style:italic;font-weight:800;font-display:swap;src:url(fonts/barlow-condensed-latin-800-italic.woff2) format("woff2")}
 @font-face{font-family:"Barlow Condensed";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/barlow-condensed-latin-700-normal.woff2) format("woff2")}
 /* Skyhook has its own flat look; the colors still come from your theme */
 :root{--ink:#1b1626;--hot:#f2542d;--sun:#ffe14d;--disp:"Barlow Condensed","Arial Narrow",sans-serif;--line:color-mix(in srgb,var(--text) 26%,transparent);--soft:color-mix(in srgb,var(--text) 8%,transparent)}
-.wrap{max-width:960px}
+.wrap{max-width:1120px}
+.nv-big b{font:italic 800 clamp(64px,15vw,170px)/.9 var(--disp);--fest-ink:var(--ink)}
 .wrap .panel{border:0;background:var(--panel);box-shadow:inset 0 0 0 2px var(--line);border-radius:6px}
 .wrap button{border:0;border-radius:5px;background:var(--soft);box-shadow:inset 0 0 0 2px var(--line);font:700 18px/1.15 var(--disp);letter-spacing:.3px;padding:10px 14px}
 .wrap button.on{background:var(--text);color:var(--panel);box-shadow:none}
@@ -89,6 +90,8 @@ kbd{display:inline-block;min-width:26px;padding:1px 7px;text-align:center;font:7
 #end{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:#1b1626a6;padding:16px}
 #end .panel{width:min(430px,100%);text-align:center;background:var(--ink);color:#fff;border:0;border-radius:8px;padding:22px 20px;animation:pop-in 220ms var(--ease-out) both}
 @keyframes pop-in{from{opacity:0;transform:scale(.96)}}
+#end.won{background:linear-gradient(#0000 25%,#1b1626b0);place-items:start center;padding-top:13vh}@media (max-width:640px){#end.won{place-items:end center;padding-bottom:5vh}}#end.won .panel{box-shadow:inset 0 7px 0 var(--c)}
+#end .nv-bar{background:#ffffff26}
 #end h2{font:italic 800 58px/1 var(--disp);margin:0;overflow-wrap:anywhere}
 #end p{margin:8px 0;line-height:1.45}
 #end #end-s{font:700 26px var(--disp)}
@@ -161,8 +164,8 @@ kbd{display:inline-block;min-width:26px;padding:1px 7px;text-align:center;font:7
     <div class="panel">
       <div id="t-lb" class="rows"></div>
       <div id="t-how" hidden>
-        <p><b>One button does everything.</b> Your players rock back and forth. Press to hop the way they're leaning.</p>
-        <p><b>Shoot:</b> with the ball, press and hold to jump and raise your arm, then let go near the top of the jump. The dots show where the ball is going, and they turn yellow when the shot is on. Too early falls short, too late flies long.</p>
+        <p><b>One button does everything.</b> Your players run by themselves: after a loose ball, to the hoop when they have it, and back to guard when they don't. You decide when to jump, and they jump the way they're running.</p>
+        <p><b>Shoot:</b> with the ball, press and hold to stop, jump and raise your arm, then let go near the top of the jump. The dots show where the ball is going, and they turn yellow when the shot is on. Too early falls short, too late flies long.</p>
         <p><b>Pump fake:</b> tap the button quickly instead of holding it. Your arm goes up but you keep the ball, and nobody can steal it while you do.</p>
         <p><b>Step-back:</b> jump, keep holding until you land, and you keep the ball. Yellow arrows show up behind you: jump again right away to go backwards, away from the hoop and whoever is guarding you, and shoot from there.</p>
         <p><b>Steal:</b> press when you're right next to the player with the ball. Time it, because a pump fake makes you miss.</p>
@@ -206,19 +209,21 @@ kbd{display:inline-block;min-width:26px;padding:1px 7px;text-align:center;font:7
   <h2 id="end-h"></h2>
   <p id="end-s"></p>
   <p id="end-r"></p>
+  <div id="end-xp"></div>
   <div class="tabs"><button id="end-again" class="go"></button><button id="end-home">Home</button></div>
 </div></div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
-<script src="shared.js?b=5e82653c5db7"></script>
-<script src="nova.js?b=5e82653c5db7"></script>
-<script src="skyhook.js?b=5e82653c5db7"></script>
+<script src="shared.js?b=7c1368aacc42"></script>
+<script src="nova.js?b=7c1368aacc42"></script>
+<script src="skyhook.js?b=7c1368aacc42"></script>
 <script>
 (function () {
 "use strict";
 const N = novaKit("Skyhook"), { $, el, load, store } = N, K = SKY.K, { KITS, BALLS } = NOVA_SHARE;
+const VW = SKY.W, VH = SKY.H, GY = SKY.FLOOR; // the court is bigger than the 960 x 540 the backgrounds and words are drawn at
 const TIERS = [[0, "🥉 Bronze"], [1100, "🥈 Silver"], [1250, "🥇 Gold"], [1400, "💠 Platinum"], [1550, "💎 Diamond"], [1700, "✦ Nova"]];
 const tierOf = r => TIERS.filter(t => r >= t[0]).pop(), nextTier = r => TIERS.find(t => t[0] > r);
 const XP_DAY = 300, PAIR_DAY = 5, HUES = ["#3b82f6", "#ef4444"]; // 2v2 teams are always blue and red
@@ -416,15 +421,16 @@ const FOLK = [{ skin: "#8a5636", hair: "#1c1410", cut: 0, no: "4" }, { skin: "#f
 const Z = {}; // reused by drawPlayer
 const limb = (c, col, w, ...p) => { const go = () => { c.beginPath(); c.moveTo(p[0], p[1]); if (p.length > 4) c.quadraticCurveTo(p[2], p[3], p[4], p[5]); else c.lineTo(p[2], p[3]); c.stroke(); }; c.strokeStyle = INK; c.lineWidth = w + 5; go(); c.strokeStyle = col; c.lineWidth = w; go(); };
 function drawPlayer(c, s, i, col, trim, band, tag, v) {
-  const p = K.P + i * K.PN, who = FOLK[i], cd = SKY.card(s), z = cd.sz || 1, a = s[p + K.A], x = s[p + K.X], y = s[p + K.Y], q = SKY.parts(s, i, Z), sq = s[p + K.SQ], air = !s[p + K.G], dir = s[p + K.D] < 0 ? -1 : 1, vx = s[p + K.VX], vy = s[p + K.VY], k = 1 - sq * .22;
+  const p = K.P + i * K.PN, who = FOLK[i], cd = SKY.card(s), z = (cd.sz || 1) * SKY.MAN, a = s[p + K.A], x = s[p + K.X], y = s[p + K.Y], q = SKY.parts(s, i, Z), sq = s[p + K.SQ], air = !s[p + K.G], dir = s[p + K.D] < 0 ? -1 : 1, vx = s[p + K.VX], vy = s[p + K.VY], k = 1 - sq * .22;
   const fl = v.flop[i]; fl.v += (((air ? (vy > 0 ? 1.9 : .7) : .25) - fl.a) * .055) - fl.v * .13; fl.a += fl.v; // the free arm just flops along
-  disc(c, "#0000003d", x, 487, 27 * z * (1 - Math.min(.6, (SKY.FLOOR - y) / 400)), 6);
+  disc(c, "#0000003d", x, GY + 9, 27 * z * (1 - Math.min(.6, (SKY.FLOOR - y) / 400)), 6);
   c.lineJoin = c.lineCap = "round";
-  c.save(); c.translate(x, y); c.rotate(a); c.scale(z, z);
+  const run = air ? 0 : Math.min(1, Math.abs(vx) / 3), ph = s[p + K.RK], way = vx < 0 ? -1 : 1, swing = Math.sin(ph) * run; // running: legs and the free arm swing with the stride
+  c.save(); c.translate(x, y - Math.abs(Math.cos(ph)) * 3.5 * run); c.rotate(a); c.scale(z, z);
   const sy = -74 * k, hip = -36 * k, tr = Math.max(-15, Math.min(15, vx * 1.5));
-  limb(c, who.skin, 9, -dir * 13, sy + 2, -dir * (22 + 6 * Math.sin(fl.a)), sy + 18 - 10 * fl.a, -dir * (20 + 12 * Math.sin(Math.min(1.57, fl.a))), sy + 34 - 24 * fl.a); // free arm
+  limb(c, who.skin, 9, -dir * 13, sy + 2, -dir * (22 + 6 * Math.sin(fl.a)) + swing * 6, sy + 18 - 10 * fl.a, -dir * (20 + 12 * Math.sin(Math.min(1.57, fl.a))) + swing * 17, sy + 34 - 24 * fl.a - Math.abs(swing) * 7); // free arm
   for (const j of [-1, 1]) { // legs: straight on the ground, trailing in the air
-    const fx = j * 9 + (air ? -tr + j * 5 : 0), fy = air ? -1 - (j === dir ? 5 : 0) : -5, kx = (j * 8 + fx) / 2 + dir * (3 + sq * 13 + (air ? 5 : 0));
+    const st = ph + (j > 0 ? 0 : Math.PI), fx = j * 9 * (1 - run * .75) + (air ? -tr + j * 5 : way * Math.sin(st) * 19 * run), fy = air ? -1 - (j === dir ? 5 : 0) : -5 - Math.max(0, Math.cos(st)) * 13 * run, kx = (j * 8 + fx) / 2 + dir * (3 + sq * 13 + (air ? 5 : 0));
     limb(c, who.skin, 9, j * 8, hip, kx, (hip + fy) / 2, fx, fy - 4); limb(c, "#fff", 9, fx, fy - 9, fx, fy - 5);
     c.fillStyle = INK; rr(c, fx - 9 + dir * 4 - 2, fy - 8, 22, 13, 5); c.fill(); c.fillStyle = band; rr(c, fx - 9 + dir * 4, fy - 6, 18, 6, 3); c.fill(); c.fillStyle = "#fff"; c.fillRect(fx - 9 + dir * 4, fy, 18, 3);
   }
@@ -450,7 +456,7 @@ function drawPlayer(c, s, i, col, trim, band, tag, v) {
   const bend = .2 * dir * (1 - up * .7), mx = (q.sx + q.gx) / 2 - (q.gy - q.sy) * bend, my = (q.sy + q.gy) / 2 + (q.gx - q.sx) * bend; // the shooting arm
   limb(c, who.skin, 10 * z, q.sx, q.sy, mx, my, q.gx, q.gy); limb(c, col, 13 * z, q.sx, q.sy, q.sx + (mx - q.sx) * .42, q.sy + (my - q.sy) * .42);
   disc(c, INK, q.gx, q.gy, 9.8 * z); disc(c, who.skin, q.gx, q.gy, 7.4 * z);
-  if (tag) { c.font = '700 17px "Barlow Condensed",sans-serif'; c.textAlign = "center"; const w = c.measureText(tag).width + 14, ty = Math.min(q.hy, y - 90 * z) - 46 * z * (cd.hd || 1) - 8; c.fillStyle = INK; rr(c, x - w / 2, ty - 16, w, 21, 4); c.fill(); c.fillStyle = "#fff"; c.fillText(tag, x, ty); poly(c, INK, x - 5, ty + 4, x + 5, ty + 4, x, ty + 10); }
+  if (tag) { c.font = '700 22px "Barlow Condensed",sans-serif'; c.textAlign = "center"; const w = c.measureText(tag).width + 16, ty = Math.min(q.hy, y - 90 * z) - 46 * z * (cd.hd || 1) - 10; c.fillStyle = INK; rr(c, x - w / 2, ty - 20, w, 26, 5); c.fill(); c.fillStyle = "#fff"; c.fillText(tag, x, ty); poly(c, INK, x - 6, ty + 5, x + 6, ty + 5, x, ty + 12); }
 }
 function drawBall(c, x, y, r, rot, skin, vx, vy) {
   c.save(); c.translate(x, y);
@@ -461,9 +467,9 @@ function drawBall(c, x, y, r, rot, skin, vx, vy) {
   c.restore();
 }
 function drawHoop(c, s, side, front, net) {
-  const y = SKY.rimY(s) + Math.abs(net) * 1.6, sp = SKY.rimSpan(s, side), bx = side ? 914 : 46, d = side ? -1 : 1, near = side ? sp[1] : sp[0], far = side ? sp[0] : sp[1];
+  const y = SKY.rimY(s) + Math.abs(net) * 1.6, sp = SKY.rimSpan(s, side), bx = side ? VW - SKY.BOARD : SKY.BOARD, d = side ? -1 : 1, near = side ? sp[1] : sp[0], far = side ? sp[0] : sp[1];
   if (!front) {
-    const px = side ? 938 : 22;
+    const px = side ? VW - 28 : 28;
     c.lineCap = "round"; limb(c, "#59627a", 11, px, SKY.FLOOR + 4, px, y - 8); limb(c, "#59627a", 8, px, y + 26, bx - d * 4, y - 30);
     c.fillStyle = INK; rr(c, px - 21, SKY.FLOOR - 2, 42, 15, 5); c.fill(); c.fillStyle = "#3f465a"; rr(c, px - 18, SKY.FLOOR, 36, 10, 3); c.fill();
     c.fillStyle = INK; rr(c, bx - 9 - d * 3, y - 98, 18, 116, 5); c.fill(); c.fillStyle = "#fbf7ee"; rr(c, bx - 6 - d * 3, y - 95, 12, 110, 3); c.fill(); c.fillStyle = "#e5472f"; c.fillRect(bx - 6 - d * 3, y - 52, 12, 4); c.fillRect(bx - 6 - d * 3, y - 12, 12, 4); c.fillStyle = "#0000001f"; c.fillRect(bx - 6 - d * 3 + (side ? 8 : 0), y - 95, 4, 110);
@@ -478,51 +484,53 @@ function drawHoop(c, s, side, front, net) {
 }
 function drawAim(c, s, i) { // where the ball goes if you let go now: it lights up when the shot is on
   const v = SKY.aim(s, i), q = SKY.parts(s, i, Z), cd = SKY.card(s), g = .42 * (cd.g || 1) * (cd.bg || 1), on = Math.abs(v[2]) < .045, wx = s[K.WIND];
-  for (let n = 5, k = 0; n < 90; n += 5, k++) { const x = q.gx + v[0] * n + wx * (n * n / 2 + n / 4), y = q.gy + (v[1] + g / 4) * n + g * n * n / 2; if (y > 440 || x < 40 || x > 920) break; c.globalAlpha = Math.max(.12, 1 - k * .06); disc(c, INK, x, y, on ? 6.2 : 4.6); disc(c, on ? "#ffe14d" : "#fff", x, y, on ? 4.4 : 2.9); }
+  for (let n = 5, k = 0; n < 90; n += 5, k++) { const x = q.gx + v[0] * n + wx * (n * n / 2 + n / 4), y = q.gy + (v[1] + g / 4) * n + g * n * n / 2; if (y > GY - 40 || x < 50 || x > VW - 50) break; c.globalAlpha = Math.max(.12, 1 - k * .06); disc(c, INK, x, y, on ? 6.2 : 4.6); disc(c, on ? "#ffe14d" : "#fff", x, y, on ? 4.4 : 2.9); }
   c.globalAlpha = 1;
 }
 const DARK = document.createElement("canvas"); DARK.width = 480; DARK.height = 270;
 function lightsOut(c, s) { // Lights out: only the ball and the hoops glow
   const d = DARK.getContext("2d"); d.globalCompositeOperation = "source-over"; d.clearRect(0, 0, 480, 270); d.fillStyle = "#07060ff0"; d.fillRect(0, 0, 480, 270); d.globalCompositeOperation = "destination-out";
-  const hole = (x, y, r) => { const g = d.createRadialGradient(x / 2, y / 2, 0, x / 2, y / 2, r / 2); g.addColorStop(0, "#000"); g.addColorStop(.45, "#000b"); g.addColorStop(1, "#0000"); d.fillStyle = g; d.fillRect(0, 0, 480, 270); };
+  const hole = (x, y, r) => { const q = 480 / VW, g = d.createRadialGradient(x * q, y * q, 0, x * q, y * q, r * q); g.addColorStop(0, "#000"); g.addColorStop(.45, "#000b"); g.addColorStop(1, "#0000"); d.fillStyle = g; d.fillRect(0, 0, 480, 270); };
   hole(s[K.BX], s[K.BY], 190); for (const k of [0, 1]) { const sp = SKY.rimSpan(s, k); hole((sp[0] + sp[1]) / 2, SKY.rimY(s) - 8, 120); } for (let i = 0; i < 4; i++) { const q = SKY.parts(s, i, Z); hole(q.hx, q.hy + 12, 62); }
-  c.drawImage(DARK, 0, 0, 960, 540);
+  c.drawImage(DARK, 0, 0, VW, VH);
 }
 // a view keeps what only the screen needs: the last drawn state, the ball's spin, net swings, dust and confetti
-const newView = () => ({ last: null, err: new Float64Array(SKY.SIZE), rot: 0, net: [0, 0], nv: [0, 0], bits: [], pops: [], dust: [], trail: [], flop: [0, 1, 2, 3].map(() => ({ a: .2, v: 0 })), feet: [1, 1, 1, 1], shake: 0, hype: 0, zoom: 0, zx: 480, seen: null, rew: 0, said: -1 });
+const newView = () => ({ last: null, err: new Float64Array(SKY.SIZE), rot: 0, net: [0, 0], nv: [0, 0], bits: [], pops: [], dust: [], trail: [], flop: [0, 1, 2, 3].map(() => ({ a: .2, v: 0 })), feet: [1, 1, 1, 1], shake: 0, hype: 0, zoom: 0, zx: VW / 2, cam: VW / 2, win: -1, t: 0, seen: null, rew: 0, said: -1 });
 const MOVES = [K.BX, K.BY]; for (let i = 0; i < 4; i++) MOVES.push(K.P + i * K.PN + K.X, K.P + i * K.PN + K.Y);
 function blend(v, a, b, t, rewinds) { // in-between frame, and when a late press changed the past, slide to the new spot instead of jumping
   const d = Float64Array.from(b);
   if (a && a[K.PH] === b[K.PH] && a[K.S0] + a[K.S1] === b[K.S0] + b[K.S1]) {
     for (const i of MOVES) d[i] = a[i] + (b[i] - a[i]) * t;
-    for (let i = 0; i < 4; i++) for (const k of [K.A, K.AR, K.D, K.SQ]) { const j = K.P + i * K.PN + k; d[j] = a[j] + (b[j] - a[j]) * t; }
+    for (let i = 0; i < 4; i++) for (const k of [K.A, K.AR, K.D, K.SQ, K.RK]) { const j = K.P + i * K.PN + k; d[j] = a[j] + (b[j] - a[j]) * t; }
   }
   if (rewinds !== v.rew) { v.rew = rewinds; if (v.last) for (const i of MOVES) { const e = v.last[i] - d[i]; v.err[i] = Math.abs(e) < 220 ? e : 0; } }
   for (const i of MOVES) { d[i] += v.err[i]; v.err[i] *= .84; }
   return v.last = d;
 }
-function drawScene(c, s, v, look) { // c is already scaled to 960 x 540
+function drawScene(c, s, v, look) { // c is already scaled to the court (SKY.W x SKY.H)
   const calm = N.REDUCE.matches, cd = SKY.card(s), held = s[K.HOLD];
   c.save();
   if (!calm) { // a small push toward the hoop when somebody scores
-    v.zoom += ((v.hype > 0 && s[K.PH] === 2 ? 1 : 0) - v.zoom) * .09; const z = 1 + v.zoom * .07; c.translate(v.zx, 260); c.scale(z, z); c.translate(-v.zx, -260);
+    v.zoom += ((s[K.PH] === 2 && s[K.WINNER] >= 0 ? 4 : v.hype > 0 && s[K.PH] === 2 ? 1 : 0) - v.zoom) * .09; const z = 1 + v.zoom * .07; c.translate(v.zx, VH * .5); c.scale(z, z); c.translate(-v.zx, -VH * .5); // the winning basket gets a real close-up
     if (v.shake > .3) c.translate((Math.random() - .5) * v.shake, (Math.random() - .5) * v.shake);
   }
   v.shake *= .86; if (v.hype > 0) v.hype--;
+  c.save(); c.scale(VW / 960, VH / 540);
   c.drawImage(court(s[K.SCENE]), 0, 0, 960, 540); alive(c, s, v, calm);
   if (s[K.WIND] && !calm) { c.strokeStyle = "#ffffff70"; c.lineCap = "round"; c.lineWidth = 2.5; const w = Math.sign(s[K.WIND]); for (let i = 0; i < 9; i++) { const x = (((i * 137 + s[K.F] * 6 * w) % 1060) + 1060) % 1060 - 50, y = 60 + i * 41 % 330; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x - 30 * w, y - 5, x - 60 * w, y + 2); c.stroke(); } }
   if (cd.ice) { c.fillStyle = "#d4f1fa99"; c.fillRect(0, 460, 960, 80); c.fillStyle = "#ffffff80"; for (let i = 0; i < 7; i++) poly(c, "#ffffff70", 60 + i * 140, 470, 96 + i * 140, 470, 60 + i * 140, 532, 34 + i * 140, 532); }
   if (cd.tr) { c.strokeStyle = "#1b162666"; c.lineWidth = 3; c.beginPath(); for (let x = 0; x < 960; x += 24) { c.moveTo(x, 482); c.lineTo(x + 12, 494); c.lineTo(x + 24, 482); } c.stroke(); }
+  c.restore();
   for (const i of [0, 1]) { v.nv[i] += -v.net[i] * .12; v.nv[i] *= .9; v.net[i] += v.nv[i]; drawHoop(c, s, i, false, v.net[i]); if (cd.mag) { const sp = SKY.rimSpan(s, i); c.strokeStyle = "#ffe14d"; c.lineWidth = 2.5; for (let k = 0; k < 3; k++) { const t = calm ? k / 3 : ((s[K.F] * .012 + k / 3) % 1); c.globalAlpha = t * .7; c.beginPath(); c.ellipse((sp[0] + sp[1]) / 2, SKY.rimY(s) - 26, 96 * (1 - t) + 20, 40 * (1 - t) + 6, 0, 0, 7); c.stroke(); } c.globalAlpha = 1; } }
   const r = SKY.ballR(s), bx = s[K.BX], by = s[K.BY], bvx = held < 0 ? s[K.BVX] : 0, bvy = held < 0 ? s[K.BVY] : 0;
   if (!calm) { // a tapered streak behind a flying ball
     if (held < 0) v.trail.push([bx, by]); else v.trail.length = 0; if (v.trail.length > 13) v.trail.shift();
     c.lineCap = "round"; c.strokeStyle = look.ball[1]; for (let i = 1; i < v.trail.length; i++) { const a = v.trail[i - 1], b = v.trail[i]; if (Math.abs(a[0] - b[0]) > 90) continue; c.globalAlpha = i / 13 * .42; c.lineWidth = r * 1.7 * i / 13; c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.stroke(); } c.globalAlpha = 1;
-    for (let i = 0; i < 4; i++) { const p = K.P + i * K.PN, g = s[p + K.G] || (s[p + K.Y] > SKY.FLOOR - 1); if (g && !v.feet[i]) for (let n = -2; n <= 2; n++) if (n) v.dust.push({ x: s[p + K.X] + n * 7, y: 484, vx: n * 1.1, n: 16 }); v.feet[i] = g ? 1 : 0; }
+    for (let i = 0; i < 4; i++) { const p = K.P + i * K.PN, g = s[p + K.G] || (s[p + K.Y] > SKY.FLOOR - 1); if (g && !v.feet[i]) for (let n = -2; n <= 2; n++) if (n) v.dust.push({ x: s[p + K.X] + n * 7, y: GY + 6, vx: n * 1.1, n: 16 }); v.feet[i] = g ? 1 : 0; }
     for (let i = v.dust.length - 1; i >= 0; i--) { const d = v.dust[i]; d.x += d.vx; d.y -= .35; d.vx *= .9; if (--d.n <= 0) { v.dust.splice(i, 1); continue; } c.globalAlpha = d.n / 26; disc(c, "#fff", d.x, d.y, 9 - d.n * .28); } c.globalAlpha = 1;
   }
   v.rot += s[K.BVX] * .035;
-  disc(c, "#00000038", bx, 487, r * (1 - Math.min(.6, (SKY.FLOOR - by) / 500)), 4.5);
+  disc(c, "#00000038", bx, GY + 9, r * (1 - Math.min(.6, (SKY.FLOOR - by) / 500)), 4.5);
   for (let i = 0; i < 4; i++) if (i !== held) drawPlayer(c, s, i, ...look.bots[i], look.tag && look.tag(i), v);
   if (held >= 0) drawPlayer(c, s, held, ...look.bots[held], look.tag && look.tag(held), v);
   if (cd.hot && held >= 0) { const t = Math.min(1, s[K.HELD] / cd.hot); c.strokeStyle = INK; c.lineWidth = 9; c.beginPath(); c.arc(bx, by, r + 9, -1.57, -1.57 + 6.28 * (1 - t)); c.stroke(); c.strokeStyle = t > .6 ? "#ff5436" : "#ffb02e"; c.lineWidth = 5; c.stroke(); }
@@ -533,9 +541,9 @@ function drawScene(c, s, v, look) { // c is already scaled to 960 x 540
   if (look.aim && held >= 0 && s[K.PH] === 1 && look.aim(held)) drawAim(c, s, held);
   if (held >= 0 && s[K.PH] === 1 && look.yours && look.yours(held) && s[K.P + held * K.PN + K.BK] > 0 && s[K.P + held * K.PN + K.G]) { // just landed with the ball: arrows show the step-back is ready
     const p = K.P + held * K.PN, d = SKY.team(held) ? 1 : -1, x = s[p + K.X] + d * 40, m = calm ? 0 : (s[K.F] % 18) / 18 * 8; c.lineCap = c.lineJoin = "round";
-    for (const [w, col] of [[9, INK], [4.5, "#ffe14d"]]) { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); for (let k = 0; k < 3; k++) { const q = x + d * (k * 14 + m); c.moveTo(q, 455); c.lineTo(q + d * 8, 463); c.lineTo(q, 471); } c.stroke(); }
+    for (const [w, col] of [[9, INK], [4.5, "#ffe14d"]]) { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); for (let k = 0; k < 3; k++) { const q = x + d * (k * 14 + m); c.moveTo(q, GY - 23); c.lineTo(q + d * 8, GY - 15); c.lineTo(q, GY - 7); } c.stroke(); }
   }
-  for (let i = v.pops.length - 1; i >= 0; i--) { const b = v.pops[i]; if (--b.n <= 0) { v.pops.splice(i, 1); continue; } const k = out4((46 - b.n) / 10); c.save(); c.globalAlpha = Math.min(1, b.n / 12); c.translate(Math.max(80, Math.min(880, b.x)), Math.max(90, b.y) - (calm ? 0 : k * 16)); c.font = 'italic 800 36px "Barlow Condensed",sans-serif'; c.textAlign = "center"; c.lineJoin = "round"; c.strokeStyle = INK; c.lineWidth = 9; c.strokeText(b.t, 0, 0); c.fillStyle = b.col; c.fillText(b.t, 0, 0); c.restore(); }
+  for (let i = v.pops.length - 1; i >= 0; i--) { const b = v.pops[i]; if (--b.n <= 0) { v.pops.splice(i, 1); continue; } const k = out4((46 - b.n) / 10); c.save(); c.globalAlpha = Math.min(1, b.n / 12); c.translate(Math.max(90, Math.min(VW - 90, b.x)), Math.max(110, b.y) - (calm ? 0 : k * 16)); c.font = 'italic 800 46px "Barlow Condensed",sans-serif'; c.textAlign = "center"; c.lineJoin = "round"; c.strokeStyle = INK; c.lineWidth = 9; c.strokeText(b.t, 0, 0); c.fillStyle = b.col; c.fillText(b.t, 0, 0); c.restore(); }
   for (let i = v.bits.length - 1; i >= 0; i--) { const b = v.bits[i]; b.x += b.vx; b.y += b.vy; b.vy += .2; b.vx *= .985; b.r += b.w; if (--b.n <= 0) { v.bits.splice(i, 1); continue; } c.save(); c.globalAlpha = Math.min(1, b.n / 20); c.translate(b.x, b.y); c.rotate(b.r); c.scale(1, Math.cos(b.r * 1.7)); c.fillStyle = b.c; c.fillRect(-5, -3, 10, 6); c.restore(); }
   c.globalAlpha = 1; c.restore();
 }
@@ -599,8 +607,8 @@ function demoStart() {
       demo.t = t;
       if (demo.m.s[K.PH] === 3) demo = make();
       const a = KITS[S ? kitI(S.kit) : 0], b = a === KITS[1] ? KITS[0] : KITS[1];
-      c.save(); c.translate(0, -140);
-      drawScene(c, blend(demo.v, null, demo.m.s, 1, 0), demo.v, { bots: [a, a, b, b].map(k => [k[1], k[2], k[2]]), ball: BALLS[S ? ballI(S.ball) : 0] }); curtain(c, demo.m.s, a[1]);
+      c.save(); c.translate(0, -140); c.save(); c.scale(960 / VW, 960 / VW);
+      drawScene(c, blend(demo.v, null, demo.m.s, 1, 0), demo.v, { bots: [a, a, b, b].map(k => [k[1], k[2], k[2]]), ball: BALLS[S ? ballI(S.ball) : 0] }); c.restore(); curtain(c, demo.m.s, a[1]);
       c.restore();
     }
     if (!still) requestAnimationFrame(loop); else demoOn = false;
@@ -629,9 +637,9 @@ function begin(o) {
     p.style.setProperty("--c", G.cols[t]);
     p.querySelector(".nm").replaceChildren(...who.map(k => { const s = G.seats[k], key = G.caps && G.caps[k], d = el("span"); if (key) d.append(el("kbd", "", key), " "); d.append((s.bot ? "" : N.iconOf(s.i)) + safe(s.n) + (k === G.me ? " (you)" : "")); return d; }));
   }
-  $("keys").replaceChildren(...(G.caps ? [] : matchMedia("(pointer:coarse)").matches ? ["Tap to hop. Hold and let go at the top to shoot, quick tap to fake."] : [el("kbd", "", "Space"), " or click. Hold and let go at the top to shoot, quick tap to fake."]));
+  $("keys").replaceChildren(...(G.caps ? [] : matchMedia("(pointer:coarse)").matches ? ["Tap to jump. Hold and let go at the top to shoot, quick tap to fake."] : [el("kbd", "", "Space"), " or click. Hold and let go at the top to shoot, quick tap to fake."]));
   $("quit").textContent = G.kind === "ranked" ? "Resign" : "Quit";
-  $("end").hidden = true; stopLoop = false;
+  $("end").hidden = true; stopLoop = false; N.xpMark(); N.fest({ cols: [...G.cols, "#ffe14d", "#fff"] });
   show("game"); fit();
   if (document.activeElement) document.activeElement.blur(); // so Space never presses a button
   const g = G; G.t = performance.now();
@@ -661,7 +669,7 @@ function advance(g, t) { // moves the match to "now"; returns how far we are bet
 const say = s => (s[K.HOW] === 2 ? "SLAM" : s[K.HOW] === 3 ? "FROM DOWNTOWN" : s[K.HOW] === 4 ? "WRONG HOOP" : s[K.FADE] ? "STEP-BACK" : s[K.CLEAN] ? "SWISH" : "BUCKET");
 function frame(g, t) {
   if (document.hidden && !g.online) { g.t = t; return; }
-  const k = advance(g, t), m = g.m, s = blend(g.v, g.prev, m.s, k, m.rewinds), v = g.v, cv = $("cv"), c = cv.getContext("2d");
+  const k = g.done ? 1 : advance(g, t), m = g.m, s = blend(g.v, g.prev, m.s, k, m.rewinds), v = g.v, cv = $("cv"), c = cv.getContext("2d");
   sounds(m.s, v);
   const total = s[K.S0] + s[K.S1], fr = 105 - s[K.T];
   if (s[K.PH] === 2 && fr >= (g.online ? 7 : 0) && v.said !== total) { // a basket
@@ -669,14 +677,21 @@ function frame(g, t) {
     v.said = total; sfx(slam ? "slam" : "swish"); sfx("crowd"); v.shake = slam ? 14 : 3; v.hype = 90; v.zx = x; v.nv[tm ? 0 : 1] = slam ? 1.7 : 1.1;
     if (!N.REDUCE.matches) for (let i = 0; i < 46; i++) v.bits.push({ x, y: SKY.rimY(s) + 26, vx: (Math.random() - .5) * 11, vy: -Math.random() * 8 - 1, n: 50 + Math.random() * 40, r: Math.random() * 6, w: (Math.random() - .5) * .3, c: i % 3 ? g.cols[tm] : i % 2 ? "#fff" : "#ffe14d" });
   } else if (s[K.PH] === 1 && v.said > total) v.said = -1;
-  c.setTransform(cv.width / 960, 0, 0, cv.width / 960, 0, 0);
+  const calm = N.REDUCE.matches, near = cv.clientWidth < 640 ? 1.35 : 1, q = cv.width / VW * near; // on a small screen the camera moves closer and follows the ball
+  if (near > 1) { const h = s[K.HOLD], half = VW / near / 2, to = Math.max(half, Math.min(VW - half, s[K.BX] + (h >= 0 ? (SKY.team(h) ? -170 : 170) : 0))); v.cam += (to - v.cam) * .07; }
+  if (v.win >= 0) { // it's over: the winners jump around, the losers look at the floor
+    v.t++; for (let i = 0; i < 4; i++) { const p = K.P + i * K.PN, w = SKY.team(i) === v.win; s[p + K.AR] = w ? 1 : 0; s[p + K.VX] = 0; if (w && !calm) { s[p + K.Y] = GY - Math.abs(Math.sin(v.t * .1 + i * .9)) * 62; s[p + K.G] = s[p + K.Y] > GY - 4 ? 1 : 0; s[p + K.A] = Math.sin(v.t * .1 + i) * .14; } else if (!w) { s[p + K.Y] = GY; s[p + K.G] = 1; s[p + K.A] = s[p + K.D] > 0 ? .2 : -.2; s[p + K.SQ] = .35; } }
+    if (s[K.HOLD] >= 0) { const h = SKY.parts(s, s[K.HOLD], {}); s[K.BX] = h.gx; s[K.BY] = h.gy; }
+  }
+  c.setTransform(q, 0, 0, q, near > 1 ? cv.width / 2 - v.cam * q : 0, cv.height - VH * q);
   drawScene(c, s, v, g.look);
+  c.setTransform(cv.width / 960, 0, 0, cv.width / 960, 0, 0);
   const mods = SKY.names(s);
   if (mods.length && s[K.PH] !== 0) { const txt = mods.map(x => x.n).join("  +  "); c.font = '700 19px "Barlow Condensed",sans-serif'; c.textAlign = "center"; const w = c.measureText(txt).width + 26; c.fillStyle = "#1b1626d9"; rr(c, 480 - w / 2, 12, w, 28, 5); c.fill(); c.fillStyle = "#fff"; c.fillText(txt, 480, 32); }
   curtain(c, s, g.cols[Math.max(0, s[K.LAST])]);
   if (g.online && g.f <= 0) shout(c, "GET READY", `Tip-off in ${Math.max(1, Math.ceil((g.t0 - N.now()) / 1000))}`, 230, "#fff", 1);
   else if (s[K.PH] === 0) { if (mods.length) banner(c, mods, (72 - s[K.T]) / 14, (9 - s[K.T]) / 9); }
-  else if (s[K.PH] === 2 && v.said === total && (s[K.T] > 12 || s[K.WINNER] >= 0)) shout(c, say(s), s[K.PTS] > 1 ? `+${s[K.PTS]} points` : "+1 point", 190, g.cols[s[K.LAST]], fr / 13);
+  else if (s[K.PH] === 2 && v.said === total && (s[K.T] > 12 || s[K.WINNER] >= 0)) shout(c, s[K.WINNER] >= 0 ? "GAME!" : say(s), s[K.WINNER] >= 0 ? say(s).toLowerCase().replace(/^./, x => x.toUpperCase()) + " for the win" : s[K.PTS] > 1 ? `+${s[K.PTS]} points` : "+1 point", 190, g.cols[s[K.LAST]], fr / 13);
   for (const i of [0, 1]) if (g.score[i] !== s[K.S0 + i] && (s[K.PH] !== 2 || v.said === total)) { const e = $("pl" + i).querySelector(".sc"); if (g.score[i] >= 0 && !N.REDUCE.matches) e.animate([{ transform: "translateY(60%)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 220, easing: "cubic-bezier(.23,1,.32,1)" }); e.textContent = g.score[i] = s[K.S0 + i]; }
   const left = Math.max(0, Math.ceil((SKY.CLOCK - s[K.PLAY]) / 60)), txt = left ? `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}` : "0:00";
   if (g.clock !== txt) { g.clock = txt; $("clock").replaceChildren(txt, el("small", "", left ? "first to 5" : "next point wins")); }
@@ -908,17 +923,18 @@ function finish(end) { // end: how it stopped early, or null when the game ran i
   const got = [...KITS.map(k => [k[0] + " jersey", k[3]]), ...BALLS.map(b => [b[0] + " ball", b[3]])].filter(([, n]) => n > w0 && n <= wins()).map(x => x[0]);
   if (got.length) setTimeout(() => N.toast(`Unlocked: ${got.join(", ")}. Put it on in the Locker.`, "#22c55e"), 1500);
   const name = draw ? "" : g.two ? [g.seats[side * 2], g.seats[side * 2 + 1]].map(x => safe(x.n)).join(" & ") : safe(g.seats[side].n), shared = g.me < 0;
-  if (won || (shared && !draw)) { N.beep("win"); N.celebrate(shared ? "GAME!" : "YOU WIN!", "#22c55e"); } else N.beep("lose");
+  if (won || (shared && !draw)) { N.beep("win"); sfx("crowd"); sfx("whistle"); N.celebrate(shared ? "GAME!" : "YOU WIN!", "#ffe14d"); } else N.beep("lose");
+  g.v.win = draw ? -1 : side; if (s[K.PH] !== 3) g.v.said = sc[0] + sc[1];
   setTimeout(() => {
     if (G !== g) return;
     if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
     $("end-h").textContent = draw ? "Draw" : shared ? name + " wins" : won ? "You win" : "You lost";
     $("end-s").textContent = (why === "resign" ? (won ? "Your opponent resigned. " : "You resigned. ") : why === "left" ? (won ? "Your opponent left. " : "You lost the connection. ") : "") + `${sc[0]} – ${sc[1]}`;
-    $("end-r").textContent = line;
+    N.ratingLine($("end-r"), line); $("end-xp").replaceChildren(N.xpBar()); $("end").classList.toggle("won", won || (shared && !draw)); $("end").style.setProperty("--c", draw ? "#fff" : g.cols[side]);
     $("end-again").textContent = g.kind === "ranked" ? "Find another" : g.kind === "team" ? "Back to the room" : "Play again";
     $("end-again").hidden = g.kind === "team" && !R;
-    $("end").hidden = false; stopLoop = true; $("end").firstElementChild.focus(); // not a button: someone still tapping Space would skip the result
-  }, won || shared ? 1000 : 600);
+    $("end").hidden = false; $("end").firstElementChild.focus(); // not a button: someone still tapping Space would skip the result
+  }, won || shared ? 2300 : 900);
   homeDraw();
 }
 $("end-again").onclick = () => { const k = G && G.kind; $("end").hidden = true; G = null; if (k === "team") { show("room"); roomDraw(); } else again(); };

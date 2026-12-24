@@ -32,8 +32,14 @@ button.go{background:var(--accent);color:#fff}
 .nv-toast.off{opacity:0;transform:translateY(-8px)}
 /* the big celebration (rare: a win, a finished picture, a level up) */
 .nv-big{position:fixed;inset:0;z-index:40;display:grid;place-items:center;pointer-events:none}
-.nv-big b{font:bold clamp(34px,9vw,84px) "Courier New",monospace;color:var(--c,#facc15);text-shadow:4px 4px 0 #000a;animation:nv-big 1100ms var(--ease-out) both;text-align:center}
-@keyframes nv-big{0%{opacity:0;transform:scale(.9)}18%{opacity:1;transform:scale(1)}75%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.04)}}
+.nv-big b{font:bold clamp(38px,10vw,100px)/1 var(--fest,"Courier New",monospace);color:var(--c,#facc15);-webkit-text-stroke:clamp(6px,1.2vw,12px) var(--fest-ink,#0b1020);paint-order:stroke fill;text-align:center;display:flex;flex-wrap:wrap;justify-content:center;padding:0 12px}
+.nv-big span{animation:nv-big 420ms cubic-bezier(.34,1.56,.64,1) both}
+.nv-big{transition:opacity 220ms var(--ease-out),transform 220ms var(--ease-out)}
+.nv-big.off{opacity:0;transform:translateY(-14px)}
+@keyframes nv-big{from{opacity:0;transform:translateY(38px) scale(.9) rotate(-5deg)}}
+.nv-prize{margin:14px 0 4px}
+.nv-prize b{display:block;font-size:1.25em;font-variant-numeric:tabular-nums}
+.nv-prize .nv-bar{margin:6px 0 4px}
 /* theme effects from Sweepverse, kept light */
 #nv-fx{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
 #nv-fx i{position:absolute;top:-30px;font-style:normal;opacity:.55;animation:nv-fall linear infinite}
@@ -59,7 +65,7 @@ button.go{background:var(--accent);color:#fff}
   .nv-chat.open{opacity:1}
   button,.nv-toast,.nv-bar i{transition:none}
   button:active:not(:disabled){transform:none}
-  .nv-big b{animation-name:nv-fade}
+  .nv-big span{animation-name:nv-fade;animation-delay:0ms!important}.nv-big.off{transform:none}
   #nv-fx{display:none}
 }
-@keyframes nv-fade{0%{opacity:0}18%,75%{opacity:1}100%{opacity:0}}
+@keyframes nv-fade{from{opacity:0}}
