@@ -16,7 +16,7 @@ const SHAPES = [["....", "####", "....", "...."], ["##", "##"], [".#.", "###", "
 const SPEEDS = [["Slow", .17, 1], ["Normal", .29, 1.3], ["Fast", .52, 1.8], ["Blazing", .9, 2.6]]; // name, grains per tick, score multiplier
 const COLOR_MULT = { 3: 1, 4: 1.5, 5: 2.4, 6: 3.6 };
 const MODES = { endless: "Endless", rush: "Two minutes", storm: "Sandstorm", zen: "Zen", vs: "Versus", dig: "Buried", royale: "Battle royale" };
-const RUSH = 120 * TICK, STORM = 16 * TICK, FLASH = 26, GOAL = 12000, SPILL = 2000, // a match: first to GOAL grains; overflowing empties your well and costs SPILL
+const RUSH = 120 * TICK, STORM = 16 * TICK, FLASH = 26, GOAL = 12000, SPILL = 2000, MORE = 1000, // a match: first to GOAL grains; overflowing empties your well and costs SPILL, and MORE on top for every time before (so filling it up again and again is no plan)
   LOCK = 3, RAMP = .17, GROW = 5, RELIC = 1500, DEEPER = 2500, REACH_DIG = 9, SOLID = .06, BEND = 3; // ticks a block rests before it turns to sand; how much faster each level is
 
 // Battle royale: everyone has the same blocks. An overflow puts you out, and the ground comes up one block at a time, the same moment for everybody
@@ -137,7 +137,7 @@ class Game {
     if (this.hits(this.p.x, this.p.y, 0)) {
       if (this.jam < 75) { this.held = false; this.late = this.p; this.p = null; return; } // maybe it's only sand on its way down: look again in a moment
       if (this.mode === "zen") { for (let i = 0; i < W * H * .55; i++) this.g[i] = 0; this.dirty = true; this.still = 0; this.ev.push({ k: "sweep" }); }
-      else if (this.mode === "vs") { this.g.fill(0); this.still = 0; this.points = Math.max(0, this.points - SPILL); this.spills++; this.pend = this.pour = 0; this.ev.push({ k: "spill" }); }
+      else if (this.mode === "vs") { this.g.fill(0); this.still = 0; const cost = SPILL + this.spills * MORE; this.points = Math.max(0, this.points - cost); this.spills++; this.pend = this.pour = 0; this.ev.push({ k: "spill", n: cost }); }
       else this.end("full");
     }
   }
@@ -329,5 +329,5 @@ function herdBox(post) {
     },
   };
 }
-root.QS = { W, H, B, ASH, TICK, SHAPES, SPEEDS, COLOR_MULT, MODES, RUSH, STORM, FLASH, GOAL, SPILL, VER: 10, HARD, shadeOf, solidShade, Game, Bot, Herd, herdBox, floorAt, nextRise, HEAP, botLevel, RISES, KO, unpack, bridges, fall };
+root.QS = { W, H, B, ASH, TICK, SHAPES, SPEEDS, COLOR_MULT, MODES, RUSH, STORM, FLASH, GOAL, SPILL, VER: 11, HARD, shadeOf, solidShade, Game, Bot, Herd, herdBox, floorAt, nextRise, HEAP, botLevel, RISES, KO, unpack, bridges, fall };
 })(typeof window !== "undefined" ? window : globalThis);
