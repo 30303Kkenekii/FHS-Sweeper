@@ -155,28 +155,30 @@ class Game {
   swap() { if (!this.can() || this.held) return; const h = this.hold; this.hold = { s: this.p.s, c: this.p.c, h: this.p.h }; this.spawn(h); this.held = true; this.ev.push({ k: "hold" }); }
   ghost() { const p = this.p; let y = Math.floor(p.y); while (!this.hits(p.x, y + 1, p.r)) y++; return y; }
   crumble() {
-    const p = this.p, y = Math.floor(p.y), body = []; let under = 0;
+    const p = this.p, y = Math.floor(p.y), body = [], part = new Map(); let under = 0;
     for (const [bx, by] of SHAPES[p.s].t[p.r]) for (let j = 0; j < B; j++) for (let i = 0; i < B; i++) {
       const yy = y + by * B + j, xx = p.x + bx * B + i; if (yy < 0) continue; const was = this.g[yy * W + xx]; if (was && was < HARD && (was & 7) === ASH) under++;
-      this.g[yy * W + xx] = p.c | (p.h ? solidShade(i, j) << 3 | HARD : shadeOf(i, j, bx, by) << 3); if (p.h) body.push(yy * W + xx);
+      this.g[yy * W + xx] = p.c | (p.h ? solidShade(i, j) << 3 | HARD : shadeOf(i, j, bx, by) << 3); if (p.h) { body.push(yy * W + xx); part.set(xx, bx); }
     }
-    if (p.h) this.solids.push(new Set(body)); this.pour += under; // ash the block landed on in flight comes down again, so none of it is lost
+    if (p.h) { const s = new Set(body); s.part = part; this.solids.push(s); } this.pour += under; // ash the block landed on in flight comes down again, so none of it is lost
     this.pieces++; this.dirty = true; this.still = 0; this.held = false; this.ev.push({ k: "land", h: p.h, c: p.c, x: p.x, y }); this.spawn();
   }
   lift() { // the ground comes up by one block and pushes everything with it
     const g = this.g, d = B * W; g.copyWithin(0, d); g.fill(ASH | HARD | 1 << 3, W * H - d); this.floor += B; this.dirty = true; this.still = 0;
-    this.solids = this.solids.map(s => { const n = new Set(); for (const i of s) if (i >= d) n.add(i - d); n.off = s.off; return n; }).filter(s => s.size);
+    this.solids = this.solids.map(s => { const n = new Set(); for (const i of s) if (i >= d) n.add(i - d); n.off = s.off; n.part = s.part; n.cut = s.cut; return n; }).filter(s => s.size);
     if (this.p && this.hits(this.p.x, Math.floor(this.p.y), this.p.r)) this.p.y -= B; this.ev.push({ k: "rise" });
   }
-  // solid pieces go down as far as they can. They bend to fit what's under them (each column of grains drops by itself, but no steeper than 1 in BEND, the slope sand rests at) and never spread out sideways. Relics stay stiff
+  // solid pieces go down as far as they can. They bend to fit what's under them (each column of grains drops by itself, but no steeper than 1 in BEND, the slope sand rests at) and never spread out sideways. A square that is bent as far as it goes and still has nothing at all under it comes loose from the rest (cut) and drops by itself, so nothing is left hanging. Relics stay stiff
   sink() {
     let moved = false; const g = this.g;
     for (let k = this.solids.length - 1; k >= 0; k--) {
       const s = this.solids[k]; for (const i of s) if (g[i] < HARD) s.delete(i); if (!s.size) { this.solids.splice(k, 1); continue; }
       const low = new Map(); for (const i of s) { const x = i % W; if (!(low.get(x) > i)) low.set(x, i); }
-      const go = new Map(), off = s.off || (s.off = new Map()), at = x => off.get(x) || 0; for (const [x, i] of low) go.set(x, i + W < W * H && !g[i + W]);
+      const go = new Map(), off = s.off || (s.off = new Map()), at = x => off.get(x) || 0, part = s.part, cut = s.cut || (s.cut = new Set()), apart = (a, b) => part && part.get(a) !== part.get(b) && (cut.has(part.get(a)) || cut.has(part.get(b))); for (const [x, i] of low) go.set(x, i + W < W * H && !g[i + W]);
+      const air = new Map(); if (part) for (const [x, f] of go) air.set(part.get(x), f && air.get(part.get(x)) !== false); // squares with nothing under any of their columns
       if (s.relic) { if ([...go.values()].includes(false)) continue; }
-      else for (let again = true; again;) { again = false; for (const [x, f] of go) if (f) for (let n = x - BEND; n <= x + BEND; n++) if (go.has(n) && at(x) + 1 - at(n) - (go.get(n) ? 1 : 0) > 1) { go.set(x, false); again = true; break; } }
+      else for (let again = true; again;) { again = false; for (const [x, f] of go) if (f) for (let n = x - BEND; n <= x + BEND; n++) if (go.has(n) && !apart(x, n) && at(x) + 1 - at(n) - (go.get(n) ? 1 : 0) > 1) { go.set(x, false); again = true; break; } }
+      if (part) for (const [q, f] of air) if (f && !cut.has(q) && ![...go].some(([x, v]) => v && part.get(x) === q)) { cut.add(q); moved = true; }
       const list = [...s].filter(i => go.get(i % W)).sort((a, b) => b - a); if (!list.length) continue;
       for (const i of list) { g[i + W] = g[i]; g[i] = 0; s.delete(i); } for (const i of list) s.add(i + W);
       for (const [x, f] of go) if (f) off.set(x, at(x) + 1); moved = true;
@@ -310,5 +312,5 @@ function herdBox(post) {
     },
   };
 }
-root.QS = { W, H, B, ASH, TICK, SHAPES, SPEEDS, COLOR_MULT, MODES, RUSH, STORM, FLASH, GOAL, SPILL, VER: 6, HARD, shadeOf, solidShade, Game, Bot, Herd, herdBox, floorAt, nextRise, RISES, KO, unpack, bridges, fall };
+root.QS = { W, H, B, ASH, TICK, SHAPES, SPEEDS, COLOR_MULT, MODES, RUSH, STORM, FLASH, GOAL, SPILL, VER: 7, HARD, shadeOf, solidShade, Game, Bot, Herd, herdBox, floorAt, nextRise, RISES, KO, unpack, bridges, fall };
 })(typeof window !== "undefined" ? window : globalThis);
