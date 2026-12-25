@@ -2,12 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="nova-build" content="718f1f4feb45">
+<meta name="nova-build" content="9572ff3513cc">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Quicksand · Nova</title>
 <meta name="description" content="Quicksand: falling blocks that crumble into sand, on Nova.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E⏳%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="nova.css?b=718f1f4feb45">
+<link rel="stylesheet" href="nova.css?b=9572ff3513cc">
 <style>
 @font-face{font-family:"Caprasimo";font-display:swap;src:url(fonts/caprasimo-latin-400-normal.woff2) format("woff2")}
 @font-face{font-family:"Figtree";font-weight:300 900;font-display:swap;src:url(fonts/figtree-latin-wght-normal.woff2) format("woff2")}
@@ -151,7 +151,7 @@ kbd{display:inline-block;min-width:26px;padding:2px 8px;text-align:center;font:7
         <h3>Matches</h3>
         <p>First to clear 12,000 grains wins. Every clear also throws gray ash into the other well.</p>
         <p><b>Gray ash:</b> it only comes from other players' clears. Bigger clears and chains throw more. You get about two seconds of warning, and it always waits until the block you're steering is down. Then it rains across your whole well, up to 260 grains (about 3 rows) at a time. Ash is dead weight: it never connects. Clear right next to it to blow it away. Clearing also cancels ash that's still on its way to you, and only what's left over goes to the other side. Falling ash doesn't touch the block you're steering.</p>
-        <p>If your well overflows you aren't out. It empties, and you lose 2,000 grains.</p>
+        <p>If your well overflows you aren't out. It empties, and you lose 2,000 grains, and 1,000 more each time it happens again.</p>
         <h3>Battle royale</h3>
         <p>4, 6 or 8 wells, and everybody has the same blocks. If yours overflows, you're out. Every clear throws ash at one other player: a random one, the fullest well, or whoever hit you last. Press <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> to choose, or click on someone's well to stay on them. Clearing also cancels ash that's on its way to you.</p>
         <p>Nobody can throw ash at the start: 60 seconds on Easy, 45 on Normal and Hard. After that it comes in small loads and only every few blocks you place, no matter how many people throw at you: 2 rows every 6 blocks on Easy, 2 to 3 rows every 4 on Normal, 3 rows every 2 on Hard, and a bit more as the ground rises. Taking your time never brings more ash. On Easy and Normal the bots also crack one after the other.</p>
@@ -176,10 +176,10 @@ kbd{display:inline-block;min-width:26px;padding:2px 8px;text-align:center;font:7
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
-<script src="shared.js?b=718f1f4feb45"></script>
-<script src="nova.js?b=718f1f4feb45"></script>
-<script src="party.js?b=718f1f4feb45"></script>
-<script src="quicksand.js?b=718f1f4feb45"></script>
+<script src="shared.js?b=9572ff3513cc"></script>
+<script src="nova.js?b=9572ff3513cc"></script>
+<script src="party.js?b=9572ff3513cc"></script>
+<script src="quicksand.js?b=9572ff3513cc"></script>
 <script>
 (function () {
 "use strict";
@@ -371,7 +371,7 @@ class Side {
       else if (e.k === "ash" || e.k === "storm") { snd[e.k](); if (!CALM()) this.shake = Math.max(this.shake, 3); }
       else if (e.k === "relic") { snd.clear(3); this.pops.push({ x: Math.max(18, Math.min(W - 18, e.at % W)), y: Math.min(H - 24, Math.floor(e.at / W)), t: 80, a: "Relic!", b: "+" + fmt(e.pts) }); if (!CALM()) for (let i = 0; i < 26; i++) this.bits.push({ x: e.at % W, y: Math.floor(e.at / W), vx: (Math.random() - .5) * 2, vy: -Math.random() * 1.8, t: 34 + Math.random() * 24, wait: 0, c: 3 }); }
       else if (e.k === "layer") { snd.clear(5); this.pops.push({ x: W / 2, y: H * .34, t: 120, a: `Layer ${e.n}`, b: "+" + fmt(e.pts) }); if (!CALM()) this.shake = 6; }
-      else if (e.k === "spill") { snd.spill(); this.pops.push({ x: W / 2, y: H * .45, t: 120, a: "Overflow!", b: `−${fmt(QS.SPILL)} grains` }); this.shake = CALM() ? 0 : 9; }
+      else if (e.k === "spill") { snd.spill(); this.pops.push({ x: W / 2, y: H * .45, t: 120, a: "Overflow!", b: `−${fmt(e.n)} grains` }); this.shake = CALM() ? 0 : 9; }
     }
     G.ev.length = 0;
   }
