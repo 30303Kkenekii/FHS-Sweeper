@@ -92,7 +92,7 @@ window.novaParty = function (N, o) {
   async function start(x) { // x: a seed of your own, instead of a random one
     const R = P.room; if (!P.host() || R.busy) return; R.busy = true;
     const id = at("m").push().key, s = {}; order.forEach(i => { if (R.v.s[i]) s[i] = R.v.s[i]; });
-    try { await N.db.ref().update({ [K + "m/" + id]: { k: 2, v: o.ver, by: N.uid(), x: Number.isInteger(x) ? x : seed(), o: int(R.v.o, 0), t: N.TS(), s }, [`${K}r/${R.code}/go`]: id }); }
+    try { await N.db.ref().update({ [K + "m/" + id]: { k: 2, v: o.ver, by: N.uid(), x: Number.isInteger(x) ? x : seed(), o: o.fix ? o.fix(int(R.v.o, 0), s) : int(R.v.o, 0), t: N.TS(), s }, [`${K}r/${R.code}/go`]: id }); }
     catch (e) { console.error(e); N.toast("Couldn't start. Try again.", "#ef4444"); }
     if (P.room) P.room.busy = false;
   }
@@ -102,14 +102,14 @@ window.novaParty = function (N, o) {
     if (v.h === me) { r.remove().catch(() => {}); if (v.q) at("open").transaction(c => (c && c.u === me ? null : undefined)).catch(() => {}); }
     else for (const i in v.s) if (v.s[i] && v.s[i].u === me) { r.child("s/" + i).onDisconnect().cancel().catch(() => {}); r.child("s/" + i).remove().catch(() => {}); }
   }
-  async function link() { const u = location.href.split(/[?#]/)[0] + "?room=" + P.room.code; try { await navigator.clipboard.writeText(u); N.toast("Link copied"); } catch (e) { prompt("Copy this link:", u); } }
+  async function link() { const u = location.href.split(/[?#]/)[0] + `?${o.param || "room"}=` + P.room.code; try { await navigator.clipboard.writeText(u); N.toast("Link copied"); } catch (e) { prompt("Copy this link:", u); } }
   // the room as it looks on screen: code, people, and what happens next (each game styles it)
   P.draw = box => {
     const R = P.room, { el } = N; if (!R || !R.v) return; const v = R.v, host = P.host(), n = P.people().length, rows = order.map(i => {
-      const p = v.s[i], r = el("div", "pr-seat" + (p ? "" : " empty")); r.append(el("span", "", p ? (N.iconOf(p.i) || "👤").trim() : "＋"), el("b", "", p ? N.nameOf(p.u, p.n) + (p.u === N.uid() ? " (you)" : "") : "Empty"), el("small", "", p ? (p.u === v.h ? "Host" : "Ready") : "")); return r; });
+      const p = v.s[i], r = el("div", "pr-seat" + (p ? "" : " empty")); r.append(el("span", "", p ? (N.iconOf(p.i) || "👤").trim() : "＋"), el("b", "", p ? N.nameOf(p.u, p.n) + (p.u === N.uid() ? " (you)" : "") : o.empty || "Empty"), el("small", "", p ? (p.u === v.h ? "Host" : "Ready") : "")); return r; });
     const seats = el("div", "pr-seats"), copy = el("button", "", "Copy invite link"), go = el("button", "go", o.go || "Start"), out = el("button", "", "Leave"), row = el("div", "tabs last"); seats.append(...rows);
     copy.onclick = link; go.onclick = () => start(); out.onclick = () => { leave(); o.onRoom(null); }; go.hidden = !host; go.id = "room-go"; out.id = "room-leave"; const alone = typeof o.alone === "function" ? o.alone(int(v.o, 0)) : o.alone; go.disabled = n < 2 && !alone; row.append(go, out);
-    const msg = host ? (n < 2 ? "Send a friend the code or the link." : v.q && R.left ? `Starting in ${R.left}…` : "Ready when you are.") : v.q && n > 1 ? "Starting soon…" : "Waiting for the host to start.";
+    const msg = host ? (n < 2 ? o.lone || "Send a friend the code or the link." : v.q && R.left ? `Starting in ${R.left}…` : "Ready when you are.") : v.q && n > 1 ? "Starting soon…" : "Waiting for the host to start.";
     box.replaceChildren(el("small", "", v.q ? "Open room: anyone can drop in" : "Private room"), el("div", "pr-code", R.code), copy, seats, ...(o.settings ? [o.settings(int(v.o, 0), host ? set : null)] : []), el("p", "", msg), row);
   };
   return P;

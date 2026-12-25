@@ -15,19 +15,23 @@ const SHAPES = [["....", "####", "....", "...."], ["##", "##"], [".#.", "###", "
 });
 const SPEEDS = [["Slow", .17, 1], ["Normal", .29, 1.3], ["Fast", .52, 1.8], ["Blazing", .9, 2.6]]; // name, grains per tick, score multiplier
 const COLOR_MULT = { 3: 1, 4: 1.5, 5: 2.4, 6: 3.6 };
-const MODES = { endless: "Endless", rush: "Two minutes", storm: "Sandstorm", zen: "Zen", vs: "Versus", dig: "Buried" };
+const MODES = { endless: "Endless", rush: "Two minutes", storm: "Sandstorm", zen: "Zen", vs: "Versus", dig: "Buried", royale: "Battle royale" };
 const RUSH = 120 * TICK, STORM = 16 * TICK, FLASH = 26, GOAL = 20000, SPILL = 3000, // a match: first to GOAL grains; overflowing empties your well and costs SPILL
   LOCK = 3, RAMP = .17, GROW = 5, RELIC = 1500, DEEPER = 2500, REACH_DIG = 9, SOLID = .06, BEND = 3; // ticks a block rests before it turns to sand; how much faster each level is
+
+// Battle royale: everyone has the same blocks. An overflow puts you out, and the ground comes up one block at a time, the same moment for everybody
+const RISE1 = 50 * TICK, RISE = 14 * TICK, RISES = 14, floorAt = t => (t < RISE1 ? 0 : Math.min(RISES, 1 + Math.floor((t - RISE1) / RISE)) * B), nextRise = t => (t < RISE1 ? RISE1 - t : floorAt(t) >= RISES * B ? -1 : RISE - (t - RISE1) % RISE), KO = .15; // how much more ash you send for every player you knock out
 
 const rng = seed => { let a = seed >>> 0; return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; };
 
 // one step of falling: down, else down to a side. Returns true if anything moved
 const roof = new Uint8Array(W * H);
+const firstRow = g => { let i = 0; while (i < W * H && !g[i]) i++; return Math.floor(i / W); }; // everything above it is empty
 function fall(g, odd) {
-  let moved = false;
+  let moved = false; const y0 = firstRow(g);
   // roof: a gap with a body of sand above it that's about to come down. Nothing runs into it from the side, so after a clear the sand above moves down in one piece
-  for (let x = 0; x < W; x++) { let n = 0; for (let i = x; i < W * H; i += W) { const v = g[i]; if (!v) roof[i] = n > 2 ? 1 : 0; else { n = v >= HARD ? 0 : i >= W && !g[i - W] && n < 3 ? 1 : n + 1; roof[i] = 0; } } }
-  for (let y = H - 2; y >= 0; y--) {
+  for (let x = 0; x < W; x++) { let n = 0; for (let i = y0 * W + x; i < W * H; i += W) { const v = g[i]; if (!v) roof[i] = n > 2 ? 1 : 0; else { n = v >= HARD ? 0 : i >= W && !g[i - W] && n < 3 ? 1 : n + 1; roof[i] = 0; } } }
+  for (let y = H - 2; y >= y0; y--) {
     const row = y * W, L = (odd + y) & 1;
     for (let k = 0; k < W; k++) {
       const x = L ? k : W - 1 - k, i = row + x, v = g[i];
@@ -55,7 +59,7 @@ function like(g, x, y, c) { let n = 0; const x0 = x > 1 ? x - 2 : 0, x1 = x < W 
 const NEAR = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1], [2, 0], [-2, 0], [0, 2], [0, -2], [3, 0], [-3, 0]];
 function unmix(g, t) {
   let moved = false;
-  for (let y = 1; y < H; y++) for (let x = (y + t) % 3; x < W; x += 3) {
+  for (let y = Math.max(1, firstRow(g)); y < H; y++) for (let x = (y + t) % 3; x < W; x += 3) {
     const i = y * W + x, v = g[i]; if (!sortable(v)) continue; const c = v & 7;
     let odd = 0; if (x && sortable(g[i - 1]) && (g[i - 1] & 7) !== c) odd++; if (x < W - 1 && sortable(g[i + 1]) && (g[i + 1] & 7) !== c) odd++; if (sortable(g[i - W]) && (g[i - W] & 7) !== c) odd++; if (y < H - 1 && sortable(g[i + W]) && (g[i + W] & 7) !== c) odd++;
     if (odd < 2) continue; const at = like(g, x, y, c); let best = 2, to = -1;
@@ -93,7 +97,7 @@ class Game {
     this.R = rng(this.seed); this.N = rng(this.seed ^ 0x5bd1e995); // pieces / everything else, so both sides of a match get the same pieces
     this.grow = 1 + GROW; this.g = new Uint8Array(W * H); this.solids = []; this.t = 0; this.bag = []; this.cbag = []; this.next = []; this.hold = null; this.held = false;
     this.score = 0; this.clears = 0; this.grains = 0; this.best = 0; this.chain = 0; this.maxChain = 0; this.last = -9999; this.pieces = 0; this.level = 1; this.over = false; this.why = "";
-    this.flash = null; this.pend = 0; this.pour = 0; this.pourX = W / 2; this.dirty = false; this.warn = 0; this.stormy = 0; this.jam = 0; this.late = null; this.keys = { l: 0, r: 0, d: 0 }; this.ev = []; this.out = 0; this.points = 0; this.spills = 0;
+    this.flash = null; this.pend = 0; this.pour = 0; this.pourX = W / 2; this.dirty = false; this.warn = 0; this.stormy = 0; this.jam = 0; this.late = null; this.keys = { l: 0, r: 0, d: 0 }; this.ev = []; this.out = 0; this.still = 0; this.floor = 0; this.boost = 1; this.points = 0; this.spills = 0;
     this.layer = 0; this.found = 0; if (this.mode === "dig") this.bury();
     while (this.next.length < 3) this.next.push(this.draw());
     this.spawn();
@@ -103,7 +107,7 @@ class Game {
     for (let y = top; y < H; y++) for (let x = 0; x < W; x++) this.g[y * W + x] = ASH | Math.floor(this.N() * 4) << 3;
     for (let t = 0; spots.length < many && t < 4000; t++) { const x = 1 + Math.floor(this.N() * (W - S - 2)), y = top + 5 + Math.floor(this.N() * (rows - S - 5)); if (spots.every(q => Math.abs(q[0] - x) > S + 1 || Math.abs(q[1] - y) > S + 1)) spots.push([x, y]); }
     this.relics = spots.length; for (const [x, y] of spots) { const s = new Set(); for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) { const e = Math.min(i, j, S - 1 - i, S - 1 - j), q = (y + j) * W + x + i; this.g[q] = ASH | HARD | (e === 0 ? (i === 0 || j === 0 ? 3 : 0) : e === 3 ? 0 : 1) << 3; s.add(q); } s.relic = true; this.solids.push(s); }
-    this.dirty = true;
+    this.dirty = true; this.still = 0;
   }
   dug(near) { // a clear blows the ash around it away, and frees every relic it touches
     for (let k = this.solids.length - 1; k >= 0; k--) { const s = this.solids[k]; if (!s.relic || ![...s].some(i => near.has(i))) continue; let c = 0; for (const i of s) { c += i; this.g[i] = 0; } this.solids.splice(k, 1); this.relics--; this.found++; const pts = Math.round(RELIC * this.mult() * (1 + (this.layer - 1) * .25)); this.score += pts; this.ev.push({ k: "relic", pts, at: Math.round(c / s.size), left: this.relics }); }
@@ -121,8 +125,8 @@ class Game {
     const n = SHAPES[p.s].n; this.p = { s: p.s, c: p.c, h: p.h | 0, r: 0, x: ((W - n * B) >> 1) & ~3, y: p.s === 0 ? -B : 0, f: 0, lock: 0 };
     if (this.hits(this.p.x, this.p.y, 0)) {
       if (this.jam < 75) { this.held = false; this.late = this.p; this.p = null; return; } // maybe it's only sand on its way down: look again in a moment
-      if (this.mode === "zen") { for (let i = 0; i < W * H * .55; i++) this.g[i] = 0; this.dirty = true; this.ev.push({ k: "sweep" }); }
-      else if (this.mode === "vs") { this.g.fill(0); this.points = Math.max(0, this.points - SPILL); this.spills++; this.pend = this.pour = 0; this.ev.push({ k: "spill" }); }
+      if (this.mode === "zen") { for (let i = 0; i < W * H * .55; i++) this.g[i] = 0; this.dirty = true; this.still = 0; this.ev.push({ k: "sweep" }); }
+      else if (this.mode === "vs") { this.g.fill(0); this.still = 0; this.points = Math.max(0, this.points - SPILL); this.spills++; this.pend = this.pour = 0; this.ev.push({ k: "spill" }); }
       else this.end("full");
     }
   }
@@ -155,7 +159,12 @@ class Game {
       this.g[yy * W + xx] = p.c | (p.h ? solidShade(i, j) << 3 | HARD : shadeOf(i, j, bx, by) << 3); if (p.h) body.push(yy * W + xx);
     }
     if (p.h) this.solids.push(new Set(body));
-    this.pieces++; this.dirty = true; this.held = false; this.ev.push({ k: "land", h: p.h, c: p.c, x: p.x, y }); this.spawn();
+    this.pieces++; this.dirty = true; this.still = 0; this.held = false; this.ev.push({ k: "land", h: p.h, c: p.c, x: p.x, y }); this.spawn();
+  }
+  lift() { // the ground comes up by one block and pushes everything with it
+    const g = this.g, d = B * W; g.copyWithin(0, d); g.fill(ASH | HARD | 1 << 3, W * H - d); this.floor += B; this.dirty = true; this.still = 0;
+    this.solids = this.solids.map(s => { const n = new Set(); for (const i of s) if (i >= d) n.add(i - d); n.off = s.off; return n; }).filter(s => s.size);
+    if (this.p && this.hits(this.p.x, Math.floor(this.p.y), this.p.r)) this.p.y -= B; this.ev.push({ k: "rise" });
   }
   // solid pieces go down as far as they can. They bend to fit what's under them (each column of grains drops by itself, but no steeper than 1 in BEND, the slope sand rests at) and never spread out sideways. Relics stay stiff
   sink() {
@@ -180,20 +189,21 @@ class Game {
     if (this.flash) { // everything stops while a bridge flashes, then it's gone
       if (--this.flash.n > 0) return;
       const near = this.flash.cells, dig = this.mode === "dig", R = dig ? REACH_DIG : 4, hit = dig ? new Set() : null; let ash = 0;
-      for (const i of near) { const x = i % W, y = (i - x) / W; if (dig && !(i % W % 3 === 0 || x === W - 1)) continue; for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++) { const q = (y + dy) * W + x + dx; if (x + dx >= 0 && x + dx < W && q >= 0 && q < W * H && (this.g[q] & 7) === ASH) { if (this.g[q] >= HARD) hit.add(q); else { this.g[q] = 0; ash++; } } } }
+      for (const i of near) { const x = i % W, y = (i - x) / W; if (dig && !(i % W % 3 === 0 || x === W - 1)) continue; for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++) { const q = (y + dy) * W + x + dx; if (x + dx >= 0 && x + dx < W && q >= 0 && q < W * H && (this.g[q] & 7) === ASH) { if (this.g[q] >= HARD) { if (hit) hit.add(q); } else { this.g[q] = 0; ash++; } } } }
       for (const i of near) this.g[i] = 0;
-      this.flash = null; this.dirty = true; this.last = this.pieces; if (hit) this.dug(hit);
+      this.flash = null; this.dirty = true; this.still = 0; this.last = this.pieces; if (hit) this.dug(hit);
     }
     if (this.mode === "rush" && this.t >= RUSH) return this.end("time");
     if (this.mode === "vs") this.level = 1 + Math.floor(this.t / TICK / 15); // a match speeds up by the clock, so waiting doesn't help
+    if (this.mode === "royale") { this.level = 1 + Math.floor(this.t / TICK / 20); if (this.floor < floorAt(this.t)) this.lift(); }
     if (this.mode === "storm" && this.t % STORM === 0) { this.stormy = Math.min(900, 260 + this.t / STORM * 40); this.pourX = 10 + this.N() * (W - 20); this.pourC = 1 + Math.floor(this.N() * this.colors); this.ev.push({ k: "storm" }); }
-    if (this.stormy > 0) for (let i = 0; i < 5; i++) { const x = Math.max(0, Math.min(W - 1, Math.round(this.pourX + (this.N() - .5) * 26))); if (!this.g[x]) { this.g[x] = this.pourC | Math.floor(this.N() * 4) << 3; this.dirty = true; } this.stormy--; }
+    if (this.stormy > 0) for (let i = 0; i < 5; i++) { const x = Math.max(0, Math.min(W - 1, Math.round(this.pourX + (this.N() - .5) * 26))); if (!this.g[x]) { this.g[x] = this.pourC | Math.floor(this.N() * 4) << 3; this.dirty = true; this.still = 0; } this.stormy--; }
     // ash lands in one go after a short warning, across the whole width
     if (this.pend > 0 && this.pour <= 0 && ++this.warn > 110) { this.pour = Math.min(this.pend, 700); this.pend -= this.pour; this.warn = 0; this.ev.push({ k: "ash", n: this.pour }); }
     if (!(this.pend > 0)) this.warn = 0;
-    if (this.pour > 0) for (let i = 0; i < 9 && this.pour > 0; i++) { const x = Math.floor(this.N() * W); if (!this.g[x]) { this.g[x] = ASH | Math.floor(this.N() * 4) << 3; this.dirty = true; } this.pour--; }
-    let moved = fall(this.g, this.t); moved = fall(this.g, this.t + 1) || moved; if (this.solids.length) { moved = this.sink() || moved; moved = this.sink() || moved; } moved = unmix(this.g, this.t) || moved; if (moved) this.dirty = true;
-    if (this.late) { const q = this.late; this.jam++; if (!this.hits(q.x, q.y, 0, q)) { this.p = q; this.late = null; this.jam = 0; } else if (this.jam >= 75) { this.late = null; this.spawn(q); this.jam = 0; } }
+    if (this.pour > 0) for (let i = 0; i < 9 && this.pour > 0; i++) { const x = Math.floor(this.N() * W); if (!this.g[x]) { this.g[x] = ASH | Math.floor(this.N() * 4) << 3; this.dirty = true; this.still = 0; } this.pour--; }
+    let moved = false; if (this.still < 4) { moved = fall(this.g, this.t); moved = fall(this.g, this.t + 1) || moved; if (this.solids.length) { moved = this.sink() || moved; moved = this.sink() || moved; } moved = unmix(this.g, this.t) || moved; if (moved) this.dirty = true; this.still = moved ? 0 : this.still + 1; } // sand that has come to rest (four quiet ticks) stays at rest until something touches it
+    if (this.late) { const q = this.late; if (this.pour <= 0) this.jam++; if (!this.hits(q.x, q.y, 0, q)) { this.p = q; this.late = null; this.jam = 0; } else if (this.jam >= 75) { this.late = null; this.spawn(q); this.jam = 0; } }
     if (this.dirty && this.t % 4 === 0) { this.dirty = moved; this.check(); }
     if (!this.p) return;
     // the falling block
@@ -209,22 +219,23 @@ class Game {
     this.chain = this.clears && this.pieces - this.last < 2 ? this.chain + 1 : 1; this.maxChain = Math.max(this.maxChain, this.chain);
     const pts = Math.round(n * this.mult() * (1 + (this.chain - 1) * .75) * (b.length > 1 ? 1.5 : 1));
     this.score += pts; this.clears += b.length; this.grains += n; this.best = Math.max(this.best, n); this.flash = { cells, n: FLASH, c: b[0].c };
-    if (this.mode !== "zen" && this.mode !== "vs") this.level = 1 + Math.floor(this.clears / 4);
+    if (this.mode !== "zen" && this.mode !== "vs" && this.mode !== "royale") this.level = 1 + Math.floor(this.clears / 4);
     if ((this.mode === "endless" || this.mode === "storm") && this.colors < 6 && this.level >= this.grow) { this.grow += GROW; this.colors++; this.ev.push({ k: "color", c: this.colors }); } // flowing sand is kind, so another color joins in
-    if (this.mode === "vs") this.points += Math.round(n * (1 + (this.chain - 1) * .2));
+    if (this.mode === "vs" || this.mode === "royale") this.points += Math.round(n * (1 + (this.chain - 1) * .2));
     if (this.mode === "vs" && this.points >= GOAL) this.end("goal");
-    if (this.mode === "vs") { // a clear first cancels ash coming at you, the rest goes over
-      let send = Math.round(Math.min(n, 2600) * .34 * (1 + (this.chain - 1) * .6) * (1 + Math.max(0, this.t / TICK - 90) / 90)); const eat = Math.min(send, this.pend); this.pend -= eat; send -= eat; if (send > 0) { this.out += send; }
+    if (this.mode === "vs" || this.mode === "royale") { // a clear first cancels ash coming at you, the rest goes over
+      let send = Math.round(Math.min(n, 2600) * .34 * (1 + (this.chain - 1) * .6) * (1 + Math.max(0, this.t / TICK - 90) / 90) * this.boost * (this.mode === "royale" ? .55 : 1)); const eat = Math.min(send, this.pend); this.pend -= eat; send -= eat; if (send > 0) { this.out += send; }
     }
     this.ev.push({ k: "clear", n, pts, chain: this.chain, c: b[0].c, cells });
   }
   top() { for (let i = 0; i < W * H; i++) if (this.g[i]) return Math.floor(i / W); return H; }
   // a small picture of the well for the other player: every second grain, as runs of the same color
-  pack() { let s = "", c = -1, n = 0; for (let y = 1; y < H; y += 2) for (let x = 0; x < W; x += 2) { const v = this.g[y * W + x] & 7; if (v === c) n++; else { if (n) s += "ABCDEFGH"[c] + n.toString(36); c = v; n = 1; } } return s + "ABCDEFGH"[c] + n.toString(36); }
+  // z = 2: every second grain; 4: every fourth (battle royale, eight wells at once)
+  pack(z = 2) { let s = "", c = -1, n = 0; for (let y = z >> 1; y < H; y += z) for (let x = z === 2 ? 0 : z >> 1; x < W; x += z) { const v = this.g[y * W + x] & 7; if (v === c) n++; else { if (n) s += "ABCDEFGH"[c] + n.toString(36); c = v; n = 1; } } return s + "ABCDEFGH"[c] + n.toString(36); }
 }
-function unpack(s, out) { // back to a W x H well (anything odd in the text is ignored)
-  let i = 0; const w = W / 2; out.fill(0);
-  for (const m of String(s).matchAll(/([A-H])([0-9a-z]{1,3})/g)) { const c = m[1].charCodeAt(0) - 65; for (let n = parseInt(m[2], 36); n > 0 && i < W * H / 4; n--, i++) if (c) { const x = i % w * 2, y = Math.floor(i / w) * 2, v = c | ((x * 7 + y * 13) % 5 < 3 ? 2 : 1) << 3, q = y * W + x; out[q] = out[q + 1] = out[q + W] = out[q + W + 1] = v; } }
+function unpack(s, out, z = 2) { // back to a W x H well (anything odd in the text is ignored)
+  let i = 0; const w = W / z; out.fill(0);
+  for (const m of String(s).matchAll(/([A-H])([0-9a-z]{1,3})/g)) { const c = m[1].charCodeAt(0) - 65; for (let n = parseInt(m[2], 36); n > 0 && i < W * H / z / z; n--, i++) if (c) { const x = i % w * z, y = Math.floor(i / w) * z, v = c | ((x * 7 + y * 13) % 5 < 3 ? 2 : 1) << 3; for (let a = 0; a < z; a++) for (let b = 0; b < z; b++) out[(y + a) * W + x + b] = v; } }
   return out;
 }
 
@@ -248,17 +259,17 @@ class Bot {
         list.push({ r, x, y, v: same * 2.2 - low * .55 });
       }
     }
-    list.sort((a, b) => b.v - a.v); const look = [0, 3, 9, 14][this.lv];
+    list.sort((a, b) => b.v - a.v); const look = (this.few ? [0, 3, 5, 8] : [0, 3, 9, 14])[this.lv];
     // the best by eye, plus a few spread over the width
     const tryOut = [...list.slice(0, look), ...list.filter((_, i) => i >= look && i % Math.ceil(list.length / (look * 1.2)) === 0)];
     this.job = { list: tryOut, at: 0, best: null };
   }
   ponder(G) { // a few places per tick, so a slow computer never stutters
     const J = this.job, p = G.p;
-    for (let k = 0; k < 3 && J.at < J.list.length; k++) {
+    for (let k = 0; k < (this.few || 3) && J.at < J.list.length; k++) {
       const c = J.list[J.at++];
       tmp.set(G.g); let bad = false; for (const [bx, by] of SHAPES[p.s].t[c.r]) for (let j = 0; j < B; j++) for (let i = 0; i < B; i++) { const yy = c.y + by * B + j; if (yy < 0) { bad = true; continue; } tmp[yy * W + c.x + bx * B + i] = p.c | 8; }
-      for (let i = [0, 26, 40, 60][this.lv]; i > 0; i--) if (!fall(tmp, i)) break;
+      for (let i = (this.few ? [0, 20, 26, 32] : [0, 26, 40, 60])[this.lv]; i > 0; i--) if (!fall(tmp, i)) break;
       let t = 0; while (t < W * H && !tmp[t]) t++; const high = H - Math.floor(t / W);
       const v = rate(tmp, t) + c.v * .3 - (high > 90 ? (high - 90) * 2 : 0) - (bad ? 500 : 0) + (this.R() - .5) * [0, 95, 14, 2][this.lv];
       if (!J.best || v > J.best.v) J.best = { v, r: c.r, x: c.x };
@@ -276,5 +287,26 @@ class Bot {
     G.drop();
   }
 }
-root.QS = { W, H, B, ASH, TICK, SHAPES, SPEEDS, COLOR_MULT, MODES, RUSH, STORM, FLASH, GOAL, SPILL, VER: 4, HARD, shadeOf, solidShade, Game, Bot, unpack, bridges, fall };
+// ===== battle royale: all the bots of one battle. They run together in quicksand-bots.js, away from the page, so eight wells never make your own stutter =====
+class Herd {
+  constructor(o) { this.o = o; this.bots = new Map(); this.ev = []; this.t = 0; }
+  add(i, lv, from) { // from: { g well, t } when this screen takes a bot over from a player who left
+    const G = new Game({ mode: "royale", speed: this.o.speed, colors: 4, seed: this.o.seed }), b = new Bot(lv); b.few = 1; if (from) { G.t = from.t; G.floor = floorAt(from.t); G.g.set(from.g); for (let k = (H - G.floor) * W; k < W * H; k++) G.g[k] = ASH | HARD | 8; G.dirty = true; if (G.hits(G.p.x, G.p.y, 0)) G.p.y = -2 * B; } this.bots.set(i, { G, b });
+  }
+  tick() { this.t++; for (const [i, q] of this.bots) { if (q.G.over) continue; q.b.tick(q.G); q.G.tick(); if (q.G.out > 0) { this.ev.push({ k: "ash", i, n: q.G.out }); q.G.out = 0; } if (q.G.over) this.ev.push({ k: "over", i }); q.G.ev.length = 0; } }
+  gift(i, n) { const q = this.bots.get(i); if (q) q.G.gift(n); }
+  picture(i) { const q = this.bots.get(i), g = q.G.g.slice(), p = q.G.p; if (p && !q.G.over) for (const [bx, by] of SHAPES[p.s].t[p.r]) for (let j = 0; j < B; j++) for (let k = 0; k < B; k++) { const y = Math.floor(p.y) + by * B + j; if (y >= 0 && y < H) g[y * W + p.x + bx * B + k] = p.c | shadeOf(k, j, bx, by) << 3; } return g; }
+}
+// talks in messages, so it works the same in a thread of its own and on the page. In: new, add, gift, boost, run. Out: ash, over, look (pictures of the wells, ten a second)
+function herdBox(post) {
+  let h = null, on = false, last = 0, acc = 0, seen = 0;
+  return {
+    hear(m) { if (m.k === "new") { h = new Herd(m.o); on = true; acc = 0; last = performance.now() + (m.wait || 0); } else if (!h) return; else if (m.k === "add") h.add(m.i, m.lv, m.from); else if (m.k === "gift") h.gift(m.i, m.n); else if (m.k === "boost") { const q = h.bots.get(m.i); if (q) q.G.boost = m.v; } else if (m.k === "run") { on = m.on; last = Math.max(last, performance.now()); } else if (m.k === "stop") h = null; },
+    beat() {
+      const now = performance.now(); if (!h || !on || now < last) return; acc = Math.min(90, acc + (now - last) * TICK / 1000); last = now; while (acc >= 1 && performance.now() < now + 40) { acc--; h.tick(); }
+      for (const e of h.ev) post(e); h.ev.length = 0; if (now - seen > 100) { seen = now; for (const [i, q] of h.bots) if (!q.G.over || !q.shown) { q.shown = q.G.over; post({ k: "look", i, g: h.picture(i), floor: q.G.floor }); } }
+    },
+  };
+}
+root.QS = { W, H, B, ASH, TICK, SHAPES, SPEEDS, COLOR_MULT, MODES, RUSH, STORM, FLASH, GOAL, SPILL, VER: 5, HARD, shadeOf, solidShade, Game, Bot, Herd, herdBox, floorAt, nextRise, RISES, KO, unpack, bridges, fall };
 })(typeof window !== "undefined" ? window : globalThis);
