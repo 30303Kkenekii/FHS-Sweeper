@@ -2,10 +2,10 @@
 // Blocks fall, land and crumble into sand. Sand of one color that touches BOTH walls disappears.
 // The well is W x H grains. A grain is one byte: color (1-6, 7 = ash, 0 = empty) + shade * 8.
 // A block falls as one solid piece and turns to sand the moment it lands. Sand spreads out like water almost: it keeps running until a slope drops less than 1 in REACH.
-// About one block in sixteen is SOLID (h): it never turns to sand. It bends to fit what it lands on but doesn't run, sinks when the sand under it goes away, and still counts as its color. Its grains have bit 32 set.
+// About one block in sixteen is SOLID (h): it never turns to sand. It bends to fit what it lands on but doesn't run, sinks when the sand under it goes away, and still counts as its color. Its grains have bit 128 set (HARD).
 (function (root) {
 "use strict";
-const W = 80, H = 160, B = 8, ASH = 7, HARD = 32, REACH = 3; // B = grains along one side of a block
+const W = 80, H = 160, B = 8, ASH = 7, HARD = 128, REACH = 3, TIRED = 96, WEAR = 4, STEEP = 3; // B = grains along one side of a block
 const TICK = 60; // ticks per second
 // the seven shapes as 4 x 4 pictures; the other turns are worked out from them
 const SHAPES = [["....", "####", "....", "...."], ["##", "##"], [".#.", "###", "..."], [".##", "##.", "..."], ["##.", ".##", "..."], ["#..", "###", "..."], ["..#", "###", "..."]].map(rows => {
@@ -16,10 +16,12 @@ const SHAPES = [["....", "####", "....", "...."], ["##", "##"], [".#.", "###", "
 const SPEEDS = [["Slow", .17, 1], ["Normal", .29, 1.3], ["Fast", .52, 1.8], ["Blazing", .9, 2.6]]; // name, grains per tick, score multiplier
 const COLOR_MULT = { 3: 1, 4: 1.5, 5: 2.4, 6: 3.6 };
 const MODES = { endless: "Endless", rush: "Two minutes", storm: "Sandstorm", zen: "Zen", vs: "Versus", dig: "Buried", royale: "Battle royale" };
-const RUSH = 120 * TICK, STORM = 16 * TICK, FLASH = 26, GOAL = 20000, SPILL = 3000, // a match: first to GOAL grains; overflowing empties your well and costs SPILL
+const RUSH = 120 * TICK, STORM = 16 * TICK, FLASH = 26, GOAL = 12000, SPILL = 2000, // a match: first to GOAL grains; overflowing empties your well and costs SPILL
   LOCK = 3, RAMP = .17, GROW = 5, RELIC = 1500, DEEPER = 2500, REACH_DIG = 9, SOLID = .06, BEND = 3; // ticks a block rests before it turns to sand; how much faster each level is
 
 // Battle royale: everyone has the same blocks. An overflow puts you out, and the ground comes up one block at a time, the same moment for everybody
+// Ash: SEND = percent of a clear that goes over, LOAD = grains that land at a time in a match, BLAST = how far around a clear ash is blown away
+const SEND = 16, LOAD = 260, BLAST = 8;
 // Seven others can all throw at one well, so a battle has protection, by difficulty (1 easy, 2 normal, 3 hard): calm = ticks before anybody can throw, load = grains that land at a time, more = extra grains per row the ground has risen,
 // gap = blocks you place between two loads (counted in blocks, so taking your time costs nothing), step = seconds until the blocks fall one level faster. Never more than HEAP grains wait
 const HEAP = 720, BATTLE = [0, { calm: 60 * TICK, load: 160, more: 1, gap: 6, step: 40 }, { calm: 45 * TICK, load: 200, more: 2, gap: 4, step: 25 }, { calm: 45 * TICK, load: 240, more: 4, gap: 2, step: 20 }];
@@ -32,6 +34,8 @@ const rng = seed => { let a = seed >>> 0; return () => { a = a + 0x6D2B79F5 | 0;
 // one step of falling: down, else down to a side. Returns true if anything moved
 const roof = new Uint8Array(W * H);
 const firstRow = g => { let i = 0; while (i < W * H && !g[i]) i++; return Math.floor(i / W); }; // everything above it is empty
+// Sand flows, but not forever: every grain counts how tired it is (bits 32 and 64). Without that the sand levels out, one block covers the whole floor, and dropping everything in the middle beats real play
+const tire = (i, odd) => ((Math.imul(i + odd * 131, 2654435761) >>> 16) % WEAR ? 0 : 32); // about one slide in WEAR wears a grain out by a step; after three it is tired
 function fall(g, odd) {
   let moved = false; const y0 = firstRow(g);
   // roof: a gap with a body of sand above it that's about to come down. Nothing runs into it from the side, so after a clear the sand above moves down in one piece
@@ -45,12 +49,14 @@ function fall(g, odd) {
       if (!g[d]) { g[d] = v; g[i] = 0; moved = true; continue; }
       for (let q = 0, s = (i + odd) & 2 ? 1 : -1; q < 2; q++, s = -s) {
         const xx = x + s, j = d + s; if (xx < 0 || xx >= W || g[j] || g[i + s] || roof[j]) continue;
-        g[j] = v; g[i] = 0; moved = true; break;
+        if (v >= TIRED) { let q = 1; while (q <= STEEP && j + q * W < W * H && !g[j + q * W]) q++; if (q <= STEEP) continue; g[j] = v; } // a tired grain only goes over an edge that is really steep
+        else g[j] = v + tire(i, odd);
+        g[i] = 0; moved = true; break;
       }
-      if (g[i] !== v) continue;
+      if (g[i] !== v || v >= TIRED) continue;
       for (let q = 0, s = (i * 7 + odd) & 2 ? 1 : -1; q < 2 && g[i] === v; q++, s = -s) for (let n = 2; n <= REACH; n++) { // it slides over the top of a flat heap too
         const xx = x + s * n; if (xx < 0 || xx >= W || g[i + s] || g[i + s * (n - 1)]) break; if (g[d + s * n] || roof[d + s * n]) continue;
-        g[d + s * n] = v; g[i] = 0; moved = true; break;
+        g[d + s * n] = v + tire(i, odd); g[i] = 0; moved = true; break;
       }
     }
   }
@@ -170,7 +176,7 @@ class Game {
   }
   rain() { // a block is down: ash that has waited long enough comes now. In a battle also only every few blocks (rest = the block count from which it may)
     const br = this.mode === "royale"; if (!(this.pend > 0) || this.pour > 0 || this.warn <= 110 || br && this.pieces < this.rest) return;
-    this.pour = Math.min(this.pend, br ? this.br.load + this.floor * this.br.more : 700); this.pend -= this.pour; this.warn = 0; if (br) this.rest = this.pieces + this.br.gap; this.ev.push({ k: "ash", n: this.pour });
+    this.pour = Math.min(this.pend, br ? this.br.load + this.floor * this.br.more : LOAD); this.pend -= this.pour; this.warn = 0; if (br) this.rest = this.pieces + this.br.gap; this.ev.push({ k: "ash", n: this.pour });
   }
   lift() { // the ground comes up by one block and pushes everything with it
     const g = this.g, d = B * W; g.copyWithin(0, d); g.fill(ASH | HARD | 1 << 3, W * H - d); this.floor += B; this.dirty = true; this.still = 0;
@@ -201,7 +207,7 @@ class Game {
     if (this.over) return; this.t++;
     if (this.flash) { // everything stops while a bridge flashes, then it's gone
       if (--this.flash.n > 0) return;
-      const near = this.flash.cells, dig = this.mode === "dig", R = dig ? REACH_DIG : this.mode === "royale" ? 7 : 4, hit = dig ? new Set() : null; let ash = 0;
+      const near = this.flash.cells, dig = this.mode === "dig", R = dig ? REACH_DIG : this.mode === "royale" ? 7 : BLAST, hit = dig ? new Set() : null; let ash = 0;
       for (const i of near) { const x = i % W, y = (i - x) / W; if (dig && !(i % W % 3 === 0 || x === W - 1)) continue; for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++) { const q = (y + dy) * W + x + dx; if (x + dx >= 0 && x + dx < W && q >= 0 && q < W * H && (this.g[q] & 7) === ASH) { if (this.g[q] >= HARD) { if (hit) hit.add(q); } else { this.g[q] = 0; ash++; } } } }
       for (const i of near) this.g[i] = 0;
       this.flash = null; this.dirty = true; this.still = 0; this.last = this.pieces; if (hit) this.dug(hit);
@@ -237,7 +243,7 @@ class Game {
     if (this.mode === "vs" || this.mode === "royale") this.points += Math.round(n * (1 + (this.chain - 1) * .2));
     if (this.mode === "vs" && this.points >= GOAL) this.end("goal");
     if (this.mode === "vs" || this.mode === "royale") { // a clear first cancels ash coming at you, the rest goes over
-      let send = Math.round(Math.min(n, 2600) * .34 * (1 + (this.chain - 1) * .6) * (1 + Math.max(0, this.t / TICK - 90) / 90) * this.boost * (this.mode === "royale" ? .75 : 1)); if (this.mode === "royale") { if (this.t < this.br.calm) send = 0; this.rest = Math.max(this.rest, this.pieces + 2); } // a clear also holds back what is waiting for a moment
+      let send = Math.round(Math.min(n, 2600) * SEND / 100 * (1 + (this.chain - 1) * .6) * (1 + Math.max(0, this.t / TICK - 90) / 90) * this.boost); if (this.mode === "royale") { if (this.t < this.br.calm) send = 0; this.rest = Math.max(this.rest, this.pieces + 2); } // a clear also holds back what is waiting for a moment
       const eat = Math.min(send, this.pend); this.pend -= eat; send -= eat; if (send > 0) { this.out += send; }
     }
     this.ev.push({ k: "clear", n, pts, chain: this.chain, c: b[0].c, cells });
@@ -323,5 +329,5 @@ function herdBox(post) {
     },
   };
 }
-root.QS = { W, H, B, ASH, TICK, SHAPES, SPEEDS, COLOR_MULT, MODES, RUSH, STORM, FLASH, GOAL, SPILL, VER: 9, HARD, shadeOf, solidShade, Game, Bot, Herd, herdBox, floorAt, nextRise, HEAP, botLevel, RISES, KO, unpack, bridges, fall };
+root.QS = { W, H, B, ASH, TICK, SHAPES, SPEEDS, COLOR_MULT, MODES, RUSH, STORM, FLASH, GOAL, SPILL, VER: 10, HARD, shadeOf, solidShade, Game, Bot, Herd, herdBox, floorAt, nextRise, HEAP, botLevel, RISES, KO, unpack, bridges, fall };
 })(typeof window !== "undefined" ? window : globalThis);
