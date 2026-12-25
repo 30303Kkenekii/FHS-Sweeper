@@ -2,12 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="nova-build" content="d002da3f2eed">
+<meta name="nova-build" content="9c2ef6070685">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Quicksand · Nova</title>
 <meta name="description" content="Quicksand: falling blocks that crumble into sand, on Nova.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E⏳%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="nova.css?b=d002da3f2eed">
+<link rel="stylesheet" href="nova.css?b=9c2ef6070685">
 <style>
 @font-face{font-family:"Caprasimo";font-display:swap;src:url(fonts/caprasimo-latin-400-normal.woff2) format("woff2")}
 @font-face{font-family:"Figtree";font-weight:300 900;font-display:swap;src:url(fonts/figtree-latin-wght-normal.woff2) format("woff2")}
@@ -149,7 +149,8 @@ kbd{display:inline-block;min-width:26px;padding:2px 8px;text-align:center;font:7
         <p><b>Chains:</b> clear again with your very next block and it's worth more. Two colors in the same moment is a bonus too.</p>
         <p><b>Buried:</b> a solo mode. Gold relics lie in ash at the bottom of the well. Clear right above them to blow the ash away and free them. Free them all and you drop to the next, deeper layer.</p>
         <h3>Matches</h3>
-        <p>First to clear 20,000 grains wins. Every clear also throws gray ash into the other well. Ash never connects, but it goes away when you clear right next to it, and clearing cancels ash that's still on its way to you.</p>
+        <p>First to clear 20,000 grains wins. Every clear also throws gray ash into the other well.</p>
+        <p><b>Gray ash:</b> it only comes from other players' clears. Bigger clears and chains throw more. You get about two seconds of warning, then it rains across your whole well, up to 700 grains at a time. Ash is dead weight: it never connects. Clear right next to it to blow it away. Clearing also cancels ash that's still on its way to you, and only what's left over goes to the other side. Falling ash doesn't touch the block you're steering.</p>
         <p>If your well overflows you aren't out. It empties, and you lose 3,000 grains.</p>
         <h3>Battle royale</h3>
         <p>4, 6 or 8 wells, and everybody has the same blocks. If yours overflows, you're out. Every clear throws ash at one other player: a random one, the fullest well, or whoever hit you last. Press <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> to choose, or click on someone's well to stay on them. Clearing also cancels ash that's on its way to you.</p>
@@ -174,10 +175,10 @@ kbd{display:inline-block;min-width:26px;padding:2px 8px;text-align:center;font:7
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
-<script src="shared.js?b=d002da3f2eed"></script>
-<script src="nova.js?b=d002da3f2eed"></script>
-<script src="party.js?b=d002da3f2eed"></script>
-<script src="quicksand.js?b=d002da3f2eed"></script>
+<script src="shared.js?b=9c2ef6070685"></script>
+<script src="nova.js?b=9c2ef6070685"></script>
+<script src="party.js?b=9c2ef6070685"></script>
+<script src="quicksand.js?b=9c2ef6070685"></script>
 <script>
 (function () {
 "use strict";
