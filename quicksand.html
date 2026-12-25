@@ -2,12 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="nova-build" content="8716e3de2167">
+<meta name="nova-build" content="3e16c9399bb1">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Quicksand · Nova</title>
 <meta name="description" content="Quicksand: falling blocks that crumble into sand, on Nova.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E⏳%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="nova.css?b=8716e3de2167">
+<link rel="stylesheet" href="nova.css?b=3e16c9399bb1">
 <style>
 @font-face{font-family:"Caprasimo";font-display:swap;src:url(fonts/caprasimo-latin-400-normal.woff2) format("woff2")}
 @font-face{font-family:"Figtree";font-weight:300 900;font-display:swap;src:url(fonts/figtree-latin-wght-normal.woff2) format("woff2")}
@@ -91,7 +91,7 @@ kbd{display:inline-block;min-width:26px;padding:2px 8px;text-align:center;font:7
 #end .panel{width:min(430px,100%);text-align:center;border:0;border-radius:6px;padding:24px 22px;box-shadow:0 7px 0 var(--ink);animation:pop-in 220ms var(--ease-out) both}@keyframes pop-in{from{opacity:0;transform:scale(.96)}}
 #end h2{font-size:50px;line-height:1;margin:0;overflow-wrap:anywhere}#end p{margin:9px 0;line-height:1.45}#end-s{font:400 27px var(--disp)}#end .tabs{margin-top:17px}#end .nv-bar{border:0;background:var(--line)}#end .nv-bar i{background:var(--rust)}
 @media (max-width:760px){#br{grid-template-columns:auto 1fr;margin-bottom:8px}#br-n{font-size:22px}#br-up{min-width:0;padding:6px 8px;font-size:14px}#br-aim{grid-column:1/-1;justify-content:center}#sides.br{display:grid;gap:9px;justify-items:center}.flock{grid-auto-flow:column;grid-template-columns:none;gap:7px}#flock-r{display:contents}#flock-r:empty{display:none}.side.mini .who{font-size:11px}.side.mini .who span{display:none}.fell{font-size:17px}#modes{grid-template-columns:1fr 1fr}.wrap{padding:9px}.rail{width:58px}
-  #sides.two{gap:10px}#sides.two .side.small{align-self:flex-start}.side.small .who{font-size:15px;flex-direction:column;gap:0}.side.small .who span{font-size:13px}}
+  #sides.two{gap:10px}#sides.two .side.small{align-self:flex-start}.side.small:not(.mini) .who{font-size:15px;flex-direction:column;gap:0}.side.small:not(.mini) .who span{font-size:13px}}
 @media (prefers-reduced-motion:reduce){.screen,#end .panel{animation-name:nv-fade}.glass svg{animation:none}.goal i{transition:none}}
 </style>
 </head>
@@ -154,6 +154,7 @@ kbd{display:inline-block;min-width:26px;padding:2px 8px;text-align:center;font:7
         <p>If your well overflows you aren't out. It empties, and you lose 3,000 grains.</p>
         <h3>Battle royale</h3>
         <p>4, 6 or 8 wells, and everybody has the same blocks. If yours overflows, you're out. Every clear throws ash at one other player: a random one, the fullest well, or whoever hit you last. Press <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> to choose, or click on someone's well to stay on them. Clearing also cancels ash that's on its way to you.</p>
+        <p>Nobody can throw ash for the first 45 seconds. After that, only about three rows can land on you at once, with at least six seconds between, no matter how many people throw at you. It gets heavier as the ground rises. Every clear holds waiting ash back for a moment and blows away more of the ash around it than in other modes.</p>
         <p>After 50 seconds the ground starts coming up, one block every 14 seconds, for everyone at the same moment. Knock somebody out and you throw 15% more ash for the rest of the battle. Bots fill the places nobody takes.</p>
         <h3>Controls</h3>
         <div class="keys"><span><kbd>←</kbd><kbd>→</kbd> move</span><span><kbd>↑</kbd> turn</span><span><kbd>Z</kbd> turn back</span><span><kbd>↓</kbd> faster</span><span><kbd>Space</kbd> drop</span><span><kbd>C</kbd> hold for later</span><span><kbd>P</kbd> pause</span></div>
@@ -175,10 +176,10 @@ kbd{display:inline-block;min-width:26px;padding:2px 8px;text-align:center;font:7
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
-<script src="shared.js?b=8716e3de2167"></script>
-<script src="nova.js?b=8716e3de2167"></script>
-<script src="party.js?b=8716e3de2167"></script>
-<script src="quicksand.js?b=8716e3de2167"></script>
+<script src="shared.js?b=3e16c9399bb1"></script>
+<script src="nova.js?b=3e16c9399bb1"></script>
+<script src="party.js?b=3e16c9399bb1"></script>
+<script src="quicksand.js?b=3e16c9399bb1"></script>
 <script>
 (function () {
 "use strict";
@@ -399,7 +400,7 @@ class Side {
       if (gy > p.y + 4) for (const [x, y] of q) { const X = (p.x + x * B) * k, Y = (gy + y * B) * k, z = B * k, has = (a, b) => q.some(o => o[0] === x + a && o[1] === y + b); c.beginPath(); if (!has(0, -1)) { c.moveTo(X, Y); c.lineTo(X + z, Y); } if (!has(0, 1)) { c.moveTo(X, Y + z); c.lineTo(X + z, Y + z); } if (!has(-1, 0)) { c.moveTo(X, Y); c.lineTo(X, Y + z); } if (!has(1, 0)) { c.moveTo(X + z, Y); c.lineTo(X + z, Y + z); } c.stroke(); }
       c.globalAlpha = 1; for (const [x, y] of q) c.drawImage(brick(this.sand, p.c, p.h, Math.max(8, Math.round(B * k))), (p.x + x * B) * k, Math.round((p.y + p.f + y * B) * k), B * k, B * k);
     }
-    const pend = G ? G.pend + Math.max(0, G.pour) : 0; if (pend > 0) { const h = Math.min(1, pend / 1800) * H; c.fillStyle = Math.floor(performance.now() / 160) % 2 && !CALM() ? "#f3ead9" : "#b0a69e"; c.fillRect(0, (H - h) * k, 2.2 * k, h * k); }
+    const pend = G ? G.pend + Math.max(0, G.pour) : 0; if (pend > 0) { const h = Math.min(1, pend / (G.mode === "royale" ? QS.HEAP : 1800)) * H; c.fillStyle = Math.floor(performance.now() / 160) % 2 && !CALM() ? "#f3ead9" : "#b0a69e"; c.fillRect(0, (H - h) * k, 2.2 * k, h * k); }
     for (let i = this.bits.length - 1; i >= 0; i--) { const b = this.bits[i]; if (b.wait-- > 0) continue; if (--b.t <= 0) { this.bits.splice(i, 1); continue; } b.x += b.vx; b.y += b.vy; b.vy += .06; c.globalAlpha = Math.min(1, b.t / 18); c.fillStyle = colOf(this.sand, b.c); c.fillRect(b.x * k, b.y * k, 1.5 * k, 1.5 * k); }
     c.globalAlpha = 1; c.textAlign = "center"; c.lineJoin = "round";
     for (let i = this.pops.length - 1; i >= 0; i--) { const p = this.pops[i]; if (--p.t <= 0) { this.pops.splice(i, 1); continue; } const up = CALM() ? 0 : (1 - Math.pow(Math.min(1, p.t / 60), 3)) * 9; c.globalAlpha = Math.min(1, p.t / 14); c.fillStyle = PAL.cream; c.strokeStyle = PAL.ink; c.lineWidth = 3 * k; c.font = `${12 * k}px Caprasimo,serif`; c.strokeText(p.a, p.x * k, (p.y - up) * k, 76 * k); c.fillText(p.a, p.x * k, (p.y - up) * k, 76 * k); if (p.b) { c.font = `${8 * k}px Caprasimo,serif`; c.fillStyle = PAL.gold; c.strokeText(p.b, p.x * k, (p.y - up + 11) * k, 76 * k); c.fillText(p.b, p.x * k, (p.y - up + 11) * k, 76 * k); } }
@@ -590,7 +591,7 @@ function battle(o) {
   const g = { kind: "battle", battle: true, online: !!net, people, sides: [my.side, ...seats.filter(s => s.i !== me).map(s => s.side)], keys: keyset(ONE, 0), t0: o.t0, herd, seats, game, full: high, ash, ashIn, fall, down, over, alive, shut() { if (net) net.off(); herd({ k: "stop" }); }, stop() { if (!g.done) { g.done = true; g.shut(); } NOVA_SHARE.hold(false); },
     runs: i => !!seats[i].bot && (!net || net.runner()), aimAt(k) { aim = k; stay = -1; my.aim = -1; bar(); },
     tick() { if (fell) return; game.tick(); if (game.out > 0) { const n = game.out; game.out = 0; ash(me, n); } if (game.over) { fell = true; release(); down(me); } },
-    look(t) { if (t - last < 200) return; last = t; my.high = high(game.g); bar(); const n = Math.max(0, Math.round((t - g.t0) * QS.TICK / 1000)), k = QS.nextRise(fell ? n : game.t), s = Math.ceil(k / QS.TICK); $("br-up").textContent = g.done ? "" : k < 0 ? "The ground is as high as it gets" : `Ground rises in ${s}`; $("br-up").classList.toggle("hot", !g.done && k >= 0 && s <= 3); },
+    look(t) { if (t - last < 200) return; last = t; my.high = high(game.g); bar(); const n = Math.max(0, Math.round((t - g.t0) * QS.TICK / 1000)), k = QS.nextRise(fell ? n : game.t), s = Math.ceil(k / QS.TICK); const safe = Math.ceil((QS.CALM - (fell ? n : game.t)) / QS.TICK); $("br-up").textContent = g.done ? "" : safe > 0 ? `No ash for ${safe}` : k < 0 ? "The ground is as high as it gets" : `Ground rises in ${s}`; $("br-up").classList.toggle("hot", !g.done && k >= 0 && s <= 3); },
     leave() { if (!my.out && !g.done && !confirm("Leave this battle? You'll be out.")) return; if (net) net.bye(!my.out && !g.done); g.stop(); G = null; $("end").hidden = true; BR.leave(); show("home"); lbDraw(); } };
   for (const s of seats) if (s.i !== me) { const f = () => { if (s.out || my.out || g.done) return; stay = stay === s.i ? -1 : s.i; bar(); }; s.side.node.onclick = f; s.side.node.title = "Throw your ash at " + s.name; }
   herd({ k: "new", o: { seed: o.seed, speed }, wait: Math.max(0, o.t0 - performance.now()) }); if (!net) seats.forEach(s => { if (s.bot) herd({ k: "add", i: s.i, lv: s.bot }); });
