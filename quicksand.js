@@ -134,10 +134,12 @@ class Game {
   hits(x, y, r, p = this.p) {
     for (const [bx, by] of SHAPES[p.s].t[r]) {
       const x0 = x + bx * B, y0 = y + by * B; if (x0 < 0 || x0 + B > W || y0 + B > H) return true;
-      for (let yy = Math.max(0, y0); yy < y0 + B; yy++) for (let i = yy * W + x0, e = i + B; i < e; i++) if (this.g[i]) return true;
+      for (let yy = Math.max(0, y0); yy < y0 + B; yy++) for (let i = yy * W + x0, e = i + B; i < e; i++) if (this.g[i] && !this.flies(i)) return true;
     }
     return false;
   }
+  // a grain with air close below it is still on its way down (ash, a gust): blocks go straight through those, or a single one would stop them in mid-air
+  flies(i) { const g = this.g; if (g[i] >= HARD) return false; for (let k = 1; k <= 4; k++) { i += W; if (i >= W * H || g[i] >= HARD) return false; if (!g[i]) return true; } return false; }
   can() { return !this.over && !this.flash && this.p; }
   shift(d) { const p = this.p; for (let i = 0; i < Math.abs(d); i++) { if (this.hits(p.x + Math.sign(d), Math.floor(p.y), p.r)) return i > 0; p.x += Math.sign(d); p.lock = 0; } return true; }
   turn(d = 1) {
@@ -153,12 +155,12 @@ class Game {
   swap() { if (!this.can() || this.held) return; const h = this.hold; this.hold = { s: this.p.s, c: this.p.c, h: this.p.h }; this.spawn(h); this.held = true; this.ev.push({ k: "hold" }); }
   ghost() { const p = this.p; let y = Math.floor(p.y); while (!this.hits(p.x, y + 1, p.r)) y++; return y; }
   crumble() {
-    const p = this.p, y = Math.floor(p.y), body = [];
+    const p = this.p, y = Math.floor(p.y), body = []; let under = 0;
     for (const [bx, by] of SHAPES[p.s].t[p.r]) for (let j = 0; j < B; j++) for (let i = 0; i < B; i++) {
-      const yy = y + by * B + j, xx = p.x + bx * B + i; if (yy < 0) continue;
+      const yy = y + by * B + j, xx = p.x + bx * B + i; if (yy < 0) continue; const was = this.g[yy * W + xx]; if (was && was < HARD && (was & 7) === ASH) under++;
       this.g[yy * W + xx] = p.c | (p.h ? solidShade(i, j) << 3 | HARD : shadeOf(i, j, bx, by) << 3); if (p.h) body.push(yy * W + xx);
     }
-    if (p.h) this.solids.push(new Set(body));
+    if (p.h) this.solids.push(new Set(body)); this.pour += under; // ash the block landed on in flight comes down again, so none of it is lost
     this.pieces++; this.dirty = true; this.still = 0; this.held = false; this.ev.push({ k: "land", h: p.h, c: p.c, x: p.x, y }); this.spawn();
   }
   lift() { // the ground comes up by one block and pushes everything with it
@@ -308,5 +310,5 @@ function herdBox(post) {
     },
   };
 }
-root.QS = { W, H, B, ASH, TICK, SHAPES, SPEEDS, COLOR_MULT, MODES, RUSH, STORM, FLASH, GOAL, SPILL, VER: 5, HARD, shadeOf, solidShade, Game, Bot, Herd, herdBox, floorAt, nextRise, RISES, KO, unpack, bridges, fall };
+root.QS = { W, H, B, ASH, TICK, SHAPES, SPEEDS, COLOR_MULT, MODES, RUSH, STORM, FLASH, GOAL, SPILL, VER: 6, HARD, shadeOf, solidShade, Game, Bot, Herd, herdBox, floorAt, nextRise, RISES, KO, unpack, bridges, fall };
 })(typeof window !== "undefined" ? window : globalThis);
