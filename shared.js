@@ -161,7 +161,7 @@ window.NOVA_SHARE = { party,
   const LIVE = 40000, SHOW = 14000, EVERY = 30000, AGAIN = 300000, LATER = 1800000; // ms: how old an entry can be, how long a card stays, the pause between two cards, and before the same person shows up again (after "Not now")
   const get = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }, put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
   const WAITS = [["bx", "Boxed In", "boxedin.html"], ["sk", "Skyhook", "skyhook.html"], ["qs", "Quicksand", "quicksand.html"], ["c9", "Cloud Nine", "cloudnine.html"]];
-  const ROOMS = [["sk", "is looking for players for Skyhook 2v2", "skyhook.html"], ["qs", "wants to play Quicksand", "quicksand.html"], ["fa", "is looking for divers in Depth", "depth.html"], ["c9", "has a sudoku open in Cloud Nine", "cloudnine.html"]];
+  const ROOMS = [["sk", "is looking for players for Skyhook 2v2", "skyhook.html"], ["qs", "wants to play Quicksand", "quicksand.html"], ["qr", "has a Quicksand battle royale open", "quicksand.html", "battle"], ["fa", "is looking for divers in Depth", "depth.html"], ["c9", "has a sudoku open in Cloud Nine", "cloudnine.html"]];
   const css = `.qn{position:fixed;z-index:9990;right:12px;top:64px;width:min(320px,calc(100vw - 24px));box-sizing:border-box;padding:12px 14px 13px;border:2px solid #e8b84a;border-radius:2px;background:#12162a;color:#f3f1ea;font:500 15px/1.35 system-ui,sans-serif;box-shadow:0 8px 26px #0008;transition:transform 220ms cubic-bezier(.23,1,.32,1),opacity 220ms cubic-bezier(.23,1,.32,1)}
 .qn.off{transform:translateX(24px);opacity:0;pointer-events:none}.qn b{overflow-wrap:anywhere}.qn div{display:flex;gap:8px;margin-top:10px}
 .qn button{flex:1;margin:0;min-height:36px;padding:6px 10px;border:1px solid #59608a;border-radius:2px;background:#232a4a;color:#f3f1ea;font:700 14px system-ui,sans-serif;box-shadow:none;cursor:pointer}.qn .y{border-color:#e8b84a;background:#e8b84a;color:#1a1405}
@@ -174,7 +174,7 @@ window.NOVA_SHARE = { party,
     const listen = (path, f) => { const r = o.db.ref(path), cb = r.on("value", s => { try { list(path, f(s.val()) || []); } catch (e) { console.error(e); } }, () => {}); refs.push([r, cb]); };
     const ok = v => v && typeof v === "object" && typeof v.u === "string" && v.u !== o.uid;
     for (const [g, n, page] of WAITS) listen(g + "/wait", v => (ok(v) ? [{ k: g + v.u, u: v.u, n: v.n, t: v.t, say: `is looking for a ${n} match`, go: page + "#ranked" }] : []));
-    for (const [g, say, page] of ROOMS) listen(g + "/open", v => (ok(v) && /^[A-Z]{4}$/.test(v.c) ? [{ k: g + "o" + v.u, u: v.u, t: v.t, say, go: `${page}?room=${v.c}` }] : []));
+    for (const [g, say, page, param] of ROOMS) listen(g + "/open", v => (ok(v) && /^[A-Z]{4}$/.test(v.c) ? [{ k: g + "o" + v.u, u: v.u, t: v.t, say, go: `${page}?${param || "room"}=${v.c}` }] : []));
     listen("duel/q", v => Object.entries(v || {}).filter(([u, e]) => u !== o.uid && e).map(([u, e]) => ({ k: "d" + u, u, n: e.n, t: e.h, say: e.k === "t" ? "is looking for players for a 2v2 duel in Sweepverse" : "is looking for a duel in Sweepverse", go: "index.html?map=duel#" + (e.k === "t" ? "find2" : "find") })));
     let card = null, gone = 0, last = 0; const quiet = () => { const now = Date.now(), q = get("msQSeen", {}); for (const k in q) if (!(q[k] > now)) delete q[k]; return q; };
     const mute = (k, ms) => { const q = quiet(); q[k] = Date.now() + ms; put("msQSeen", q); };

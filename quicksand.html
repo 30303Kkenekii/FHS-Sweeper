@@ -2,12 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="nova-build" content="0c264fa53b85">
+<meta name="nova-build" content="d002da3f2eed">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Quicksand · Nova</title>
 <meta name="description" content="Quicksand: falling blocks that crumble into sand, on Nova.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E⏳%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="nova.css?b=0c264fa53b85">
+<link rel="stylesheet" href="nova.css?b=d002da3f2eed">
 <style>
 @font-face{font-family:"Caprasimo";font-display:swap;src:url(fonts/caprasimo-latin-400-normal.woff2) format("woff2")}
 @font-face{font-family:"Figtree";font-weight:300 900;font-display:swap;src:url(fonts/figtree-latin-wght-normal.woff2) format("woff2")}
@@ -38,7 +38,7 @@ h2,h3{font-family:var(--disp);font-weight:400}
 .wrap .nv-bar{border:0;height:9px;border-radius:2px;background:var(--line)}.wrap .nv-bar i{background:var(--rust)}
 .locker{display:flex;flex-direction:column;align-items:center;gap:6px;font-weight:700;font-size:14px;text-decoration:none;padding:9px 12px;border-radius:4px;background:var(--btn)}
 .locker span{display:flex;height:22px;border-radius:2px;overflow:hidden}.locker i{width:13px;height:100%}
-#modes{display:grid;grid-template-columns:repeat(5,1fr);gap:9px;margin:14px 0}
+#modes{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:14px 0}
 #modes button{text-align:left;font:400 clamp(19px,2.2vw,24px)/1.05 var(--disp);padding:15px 14px 13px;display:flex;flex-direction:column;justify-content:flex-start}
 #modes small{font:600 14px/1.25 var(--body);margin-top:6px;opacity:.85}
 .setup{margin-bottom:14px}.setup h3{margin:0 0 8px;font-size:20px}.setup h3:not(:first-child){margin-top:17px}
@@ -76,11 +76,21 @@ kbd{display:inline-block;min-width:26px;padding:2px 8px;text-align:center;font:7
 #foot span.k{display:flex;gap:5px;align-items:center}
 #pad{display:none;grid-template-columns:repeat(5,1fr);gap:7px;margin:18px auto 0;max-width:460px}#pad button{font-size:22px;padding:15px 0;touch-action:none}
 @media (pointer:coarse){#pad.on{display:grid}#foot .k{display:none!important}}
+/* battle royale: your well in the middle, everybody else around it */
+#br{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px 16px;margin:0 auto 14px;max-width:1040px}#br[hidden]{display:none}
+#br-n{font:400 30px/1 var(--disp);text-shadow:0 2px 0 var(--ink)}#br-up{background:var(--pit);border-radius:4px;padding:8px 14px;font-weight:700;font-variant-numeric:tabular-nums;min-width:190px;text-align:center}#br-up.hot{background:#a3241b;color:#fff}
+#br-aim{display:flex;gap:6px;justify-content:flex-end;align-items:center;font-size:14px;font-weight:700}#br-aim button{padding:8px 11px;font-size:14px}
+#sides.br{gap:clamp(10px,2vw,26px)}.flock{display:grid;grid-template-columns:auto auto;gap:14px 12px;align-content:start}
+.side.mini{gap:5px;cursor:pointer}.side.mini .who{font:700 14px/1.15 var(--body);text-shadow:none;gap:6px;width:0;min-width:100%}.side.mini .who b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.side.mini .who span{font-size:13px}.side.mini .well{border-width:4px 3px;box-shadow:0 3px 0 #0006}.side.mini .well::before,.side.mini .well::after{left:-5px;right:-5px;height:5px}.side.mini .well::before{top:-7px}.side.mini .well::after{bottom:-7px}
+.side.mini.aim .well{outline:3px solid var(--gold);outline-offset:5px}.side.mini.out{cursor:default}.side.mini.out canvas{opacity:.35}.side.mini.out .who b{opacity:.7}
+.fell{position:absolute;inset:0;display:grid;place-items:center;font:400 30px/1 var(--disp);color:var(--cream);text-shadow:0 2px 0 var(--ink);text-align:center;pointer-events:none}.side:not(.mini) .fell{font-size:64px;background:#0007}
+.clump{position:fixed;left:0;top:0;width:16px;height:16px;border-radius:4px;background:#b0a69e;box-shadow:inset 3px 3px 0 #e6ddd2,inset -3px -3px 0 #7c726b;z-index:6;pointer-events:none}.clump.far{width:9px;height:9px;opacity:.6}
+#end-l{display:grid;gap:4px;margin:14px 0 2px;text-align:left;max-height:38vh;overflow:auto}#end-l div{display:grid;grid-template-columns:44px 1fr auto;gap:8px;padding:6px 11px;background:var(--btn3);border-radius:4px;font-weight:600}#end-l div.me{background:var(--on);color:var(--ont)}#end-l b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #pause{position:absolute;inset:0;display:grid;place-items:center;background:#000b;font:400 34px var(--disp);text-align:center;border-radius:2px}
 #end{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:#0009;padding:16px}
 #end .panel{width:min(430px,100%);text-align:center;border:0;border-radius:6px;padding:24px 22px;box-shadow:0 7px 0 var(--ink);animation:pop-in 220ms var(--ease-out) both}@keyframes pop-in{from{opacity:0;transform:scale(.96)}}
 #end h2{font-size:50px;line-height:1;margin:0;overflow-wrap:anywhere}#end p{margin:9px 0;line-height:1.45}#end-s{font:400 27px var(--disp)}#end .tabs{margin-top:17px}#end .nv-bar{border:0;background:var(--line)}#end .nv-bar i{background:var(--rust)}
-@media (max-width:760px){#modes{grid-template-columns:1fr 1fr}#modes button:first-child{grid-column:1/-1}.wrap{padding:9px}.rail{width:58px}
+@media (max-width:760px){#br{grid-template-columns:auto 1fr;margin-bottom:8px}#br-n{font-size:22px}#br-up{min-width:0;padding:6px 8px;font-size:14px}#br-aim{grid-column:1/-1;justify-content:center}#sides.br{display:grid;gap:9px;justify-items:center}.flock{grid-auto-flow:column;grid-template-columns:none;gap:7px}#flock-r{display:contents}#flock-r:empty{display:none}.side.mini .who{font-size:11px}.side.mini .who span{display:none}.fell{font-size:17px}#modes{grid-template-columns:1fr 1fr}.wrap{padding:9px}.rail{width:58px}
   #sides.two{gap:10px}#sides.two .side.small{align-self:flex-start}.side.small .who{font-size:15px;flex-direction:column;gap:0}.side.small .who span{font-size:13px}}
 @media (prefers-reduced-motion:reduce){.screen,#end .panel{animation-name:nv-fade}.glass svg{animation:none}.goal i{transition:none}}
 </style>
@@ -96,6 +106,7 @@ kbd{display:inline-block;min-width:26px;padding:2px 8px;text-align:center;font:7
     </div>
     <div id="modes">
       <button data-m="ranked" class="go">Ranked<small>1v1 online, for rating</small></button>
+      <button data-m="royale">Battle royale<small>4 to 8 wells, one winner</small></button>
       <button data-m="solo">Solo<small>Five ways to play</small></button>
       <button data-m="bots">Bots<small>1v1, three levels</small></button>
       <button data-m="local">Same computer<small>1v1 on one keyboard</small></button>
@@ -104,6 +115,14 @@ kbd{display:inline-block;min-width:26px;padding:2px 8px;text-align:center;font:7
     <div class="panel setup" id="s-solo" hidden>
       <h3>Mode</h3><div class="tabs" id="o-mode"></div><p id="o-about"></p>
       <div class="last tabs"><button class="go" id="solo-go">Start</button></div>
+    </div>
+    <div class="panel setup" id="s-royale" hidden>
+      <p>Everyone gets the same blocks. Overflow and you're out. Your clears throw ash at somebody else, and the ground keeps coming up. The last well standing wins.</p>
+      <div id="r-opts"></div>
+      <div class="last tabs"><button class="go" id="r-find">Find a battle</button><button class="go" id="r-bots">Only bots</button></div>
+      <h3>With friends</h3>
+      <div class="fld"><input id="r-code" maxlength="4" placeholder="ABCD" aria-label="Battle code" autocomplete="off" style="text-transform:uppercase;letter-spacing:4px"><button id="r-join">Join with a code</button></div>
+      <div class="tabs"><button id="r-make">Make a private battle</button></div><p class="err" id="r-err" aria-live="polite"></p>
     </div>
     <div class="panel setup" id="s-bots" hidden>
       <h3>How good is the bot?</h3><div class="tabs" id="o-bot"><button data-v="1">Easy</button><button data-v="2">Normal</button><button data-v="3">Hard</button></div>
@@ -123,7 +142,7 @@ kbd{display:inline-block;min-width:26px;padding:2px 8px;text-align:center;font:7
     <div id="s-rules" hidden><h3>Speed</h3><div class="tabs" id="o-speed"></div><h3>Colors</h3><div class="tabs" id="o-colors"></div><p id="mult"></p></div>
     <div class="tabs" id="tabs" style="margin-bottom:10px"><button data-t="lb" class="on">Leaderboards</button><button data-t="how">How to play</button></div>
     <div class="panel">
-      <div id="t-lb"><div class="tabs lbs" id="lbs"><button data-v="pl">Ranked</button><button data-v="endless">Endless</button><button data-v="rush">Two minutes</button><button data-v="storm">Sandstorm</button><button data-v="dig">Buried</button></div><div id="lb" class="rows"></div></div>
+      <div id="t-lb"><div class="tabs lbs" id="lbs"><button data-v="pl">Ranked</button><button data-v="endless">Endless</button><button data-v="rush">Two minutes</button><button data-v="storm">Sandstorm</button><button data-v="dig">Buried</button><button data-v="royale">Battles won</button></div><div id="lb" class="rows"></div></div>
       <div id="t-how" hidden>
         <p><b>Blocks fall as one solid piece and turn to sand when they land.</b> The sand spreads out until it's nearly flat. <b>Dark blocks with a bolt in the middle are solid:</b> they never turn to sand. They settle onto whatever is under them, sink when it goes away, and count as their color. They're rare. When sand of one color touches both the left and the right wall, all of it that's connected disappears. Diagonals count.</p>
         <p>Fresh sand slides a little and then holds. Drop a block next to its own color and it joins up. Drop everything in the middle and you get a tower.</p>
@@ -132,6 +151,9 @@ kbd{display:inline-block;min-width:26px;padding:2px 8px;text-align:center;font:7
         <h3>Matches</h3>
         <p>First to clear 20,000 grains wins. Every clear also throws gray ash into the other well. Ash never connects, but it goes away when you clear right next to it, and clearing cancels ash that's still on its way to you.</p>
         <p>If your well overflows you aren't out. It empties, and you lose 3,000 grains.</p>
+        <h3>Battle royale</h3>
+        <p>4, 6 or 8 wells, and everybody has the same blocks. If yours overflows, you're out. Every clear throws ash at one other player: a random one, the fullest well, or whoever hit you last. Press <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> to choose, or click on someone's well to stay on them. Clearing also cancels ash that's on its way to you.</p>
+        <p>After 50 seconds the ground starts coming up, one block every 14 seconds, for everyone at the same moment. Knock somebody out and you throw 15% more ash for the rest of the battle. Bots fill the places nobody takes.</p>
         <h3>Controls</h3>
         <div class="keys"><span><kbd>←</kbd><kbd>→</kbd> move</span><span><kbd>↑</kbd> turn</span><span><kbd>Z</kbd> turn back</span><span><kbd>↓</kbd> faster</span><span><kbd>Space</kbd> drop</span><span><kbd>C</kbd> hold for later</span><span><kbd>P</kbd> pause</span></div>
         <p>On a phone: drag sideways to move, tap to turn, flick down to drop. There are buttons too.</p>
@@ -143,19 +165,19 @@ kbd{display:inline-block;min-width:26px;padding:2px 8px;text-align:center;font:7
     <h2>Finding an opponent</h2><p id="wait-t">0:00</p><button id="wait-cancel">Cancel</button>
   </section>
   <section id="room" class="screen panel setup" hidden></section>
-  <section id="game" class="screen" hidden><div id="sides"></div>
+  <section id="game" class="screen" hidden><div id="br" hidden><div id="br-n"></div><div id="br-up"></div><div id="br-aim"></div></div><div id="sides"></div>
     <div id="pad"><button data-k="l" aria-label="Left">◀</button><button data-k="r" aria-label="Right">▶</button><button data-k="t" aria-label="Turn">⟳</button><button data-k="s" aria-label="Drop">⤓</button><button data-k="h" aria-label="Hold for later">⇄</button></div>
     <div id="foot"></div></section>
 </main>
-<div id="end" hidden><div class="panel" role="dialog" aria-labelledby="end-h" tabindex="-1" style="outline:0"><h2 id="end-h"></h2><p id="end-s"></p><p id="end-r"></p><div id="end-xp"></div><div class="tabs"><button id="end-again" class="go"></button><button id="end-home">Home</button></div></div></div>
+<div id="end" hidden><div class="panel" role="dialog" aria-labelledby="end-h" tabindex="-1" style="outline:0"><h2 id="end-h"></h2><p id="end-s"></p><div id="end-l" hidden></div><p id="end-r"></p><div id="end-xp"></div><div class="tabs"><button id="end-again" class="go"></button><button id="end-watch" hidden>Keep watching</button><button id="end-home">Home</button></div></div></div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
-<script src="shared.js?b=0c264fa53b85"></script>
-<script src="nova.js?b=0c264fa53b85"></script>
-<script src="party.js?b=0c264fa53b85"></script>
-<script src="quicksand.js?b=0c264fa53b85"></script>
+<script src="shared.js?b=d002da3f2eed"></script>
+<script src="nova.js?b=d002da3f2eed"></script>
+<script src="party.js?b=d002da3f2eed"></script>
+<script src="quicksand.js?b=d002da3f2eed"></script>
 <script>
 (function () {
 "use strict";
@@ -187,7 +209,7 @@ let S = null;
 const sKey = () => "qsS_" + N.uid(), sSave = () => store(sKey(), S), sandI = i => (SANDS[i] ? i : 0);
 async function sLoad() {
   S = Object.assign({ r: 1000, w: 0, l: 0, bw: 0, bl: 0, fw: 0, fl: 0, gr: 0, best: {}, sand: 0, xpd: "", xpb: 0, done: [], pairs: {} }, load(sKey(), {}));
-  if (N.online()) try { const v = (await N.db.ref("qs/pl/" + N.uid()).get()).val(); if (v) for (const k of ["r", "w", "l"]) if (Number.isFinite(v[k])) S[k] = v[k]; } catch (e) {}
+  if (N.online()) try { const v = (await N.db.ref("qs/pl/" + N.uid()).get()).val(); if (v) for (const k of ["r", "w", "l"]) if (Number.isFinite(v[k])) S[k] = v[k]; const b = (await N.db.ref("qs/b/royale/" + N.uid()).get()).val(); if (b) S.best.royale = Math.max(S.best.royale | 0, b.s | 0); } catch (e) {}
   if (S.gr < SANDS[sandI(S.sand)][2]) S.sand = 0;
   sSave(); homeDraw();
 }
@@ -217,18 +239,21 @@ function brick(sand, c, h, px) {
 const colOf = (sand, c) => (c === ASH ? "#8d8580" : SANDS[sand][1][c - 1]);
 
 // ===== screens =====
-const PARTY = novaParty(N, { key: "qs", ver: QS.VER, max: 2, seat: () => ({ k: S.sand, r: S.r }), onMatch: joinMatch, playing: () => !!G && !G.done,
+const mkParty = novaParty, PARTY = novaParty(N, { key: "qs", ver: QS.VER, max: 2, seat: () => ({ k: S.sand, r: S.r }), onMatch: joinMatch, playing: () => !!G && !G.done,
   onErr: t => { if ($("home").hidden) show("home"); if (openMode === "online") $("o-err").textContent = t; else N.toast(t, "#ef4444"); },
   onWait: s => { if (s < 0) return show("home"); if ($("wait").hidden) show("wait"); $("wait-t").textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; },
   onRoom: (r, msg) => { if (msg) N.toast(msg); if (!r) { if (!G || G.done) { $("end").hidden = true; G = null; show("home"); } return; } if (G && !G.done) return; if (G && !$("end").hidden) return; if ($("room").hidden) show("room"); PARTY.draw($("room")); },
   settings: (v, set) => { // speed and colors for a match with a friend; only the host can change them
     const box = el("div"), sp = Math.floor(v / 10) % 4, co = v % 10 || 4, row = (list, cur, go) => { const r = el("div", "tabs"); for (const [x, t] of list) { const b = el("button", x === cur ? "on" : "", t); b.disabled = !set && x !== cur; if (set) b.onclick = () => go(x); r.append(b); } return r; };
     box.append(el("h3", "", "Speed"), row(SPEEDS.map((s, i) => [i, s[0]]), sp, x => set(x * 10 + co)), el("h3", "", "Colors"), row([3, 4, 5, 6].map(x => [x, x]), co, x => set(sp * 10 + x))); return box; } });
+const BR = mkParty(N, { key: "qr", ver: QS.VER, max: 8, param: "battle", empty: "Bot", lone: "Waiting for people. Start whenever you like: bots take the empty places.", alone: true, fix: (o, s) => Math.max(o, [4, 6, 8].find(n => n > Math.max(...Object.keys(s))) * 100 + o % 100), seat: () => ({ k: S.sand, r: S.r }), onMatch: joinBattle, playing: () => !!G && !G.done,
+  onErr: t => { if ($("home").hidden && !G) show("home"); if (openMode === "royale") $("r-err").textContent = t; else N.toast(t, "#ef4444"); }, onWait() {},
+  onRoom: (r, msg) => { if (G && !G.done) return; if (msg) N.toast(msg); if (!r) { if (!G) show("home"); return; } if (G && !$("end").hidden) return; if ($("room").hidden) show("room"); BR.draw($("room")); }, settings: (v, set) => battleSet(v || 812, set) });
 function show(id) {
   for (const s of ["home", "wait", "room", "game"]) $(s).hidden = s !== id;
   window.scrollTo(0, 0);
   if (id === "wait") N.status("q"); else if (id === "room") N.status("r");
-  else if (id === "game" && G) N.status(G.kind === "ranked" || G.kind === "friend" ? "m" : G.kind === "bots" ? "b" : G.kind === "solo" ? "s" : "l", G.online ? { w: clip(G.sides[1].name) } : G.kind === "bots" ? { b: G.lv } : {});
+  else if (id === "game" && G) N.status(G.kind === "ranked" || G.kind === "friend" ? "m" : G.kind === "battle" ? (G.people > 1 ? "m" : "b") : G.kind === "bots" ? "b" : G.kind === "solo" ? "s" : "l", G.battle ? { br: 1 } : G.online ? { w: clip(G.sides[1].name) } : G.kind === "bots" ? { b: G.lv } : {});
   else N.status("h");
   if (id === "home") { toyStart(); homeDraw(); }
 }
@@ -239,7 +264,7 @@ function homeDraw() {
   $("me-fill").style.transform = `scaleX(${nx ? Math.max(0, Math.min(1, (S.r - lo) / (nx[0] - lo))) : 1})`;
   $("me-sub").textContent = `Ranked ${S.w} W – ${S.l} L · ${fmt(S.gr)} grains cleared` + (next ? ` · ${next[0]} sand at ${fmt(next[2])}` : "");
   $("me-sand").replaceChildren(...SANDS[sandI(S.sand)][1].map(c => { const i = el("i"); i.style.background = c; return i; }));
-  for (const m of ["ranked", "online"]) { const b = $("modes").querySelector(`[data-m=${m}]`); b.disabled = !N.online(); b.title = N.online() ? "" : "Log in on the Nova page first"; }
+  for (const b of [...["ranked", "online"].map(m => $("modes").querySelector(`[data-m=${m}]`)), $("r-find"), $("r-make"), $("r-join")]) { b.disabled = !N.online(); b.title = N.online() ? "" : "Log in on the Nova page first"; }
   couch.draw(); optDraw();
 }
 let openMode = "";
@@ -247,7 +272,7 @@ for (const b of $("modes").children) b.onclick = () => {
   if (b.dataset.m === "ranked") return PARTY.find();
   openMode = openMode === b.dataset.m ? "" : b.dataset.m;
   for (const x of $("modes").children) x.classList.toggle("on", x.dataset.m === openMode);
-  for (const m of ["solo", "bots", "local", "online"]) $("s-" + m).hidden = m !== openMode;
+  for (const m of ["solo", "bots", "local", "online", "royale"]) $("s-" + m).hidden = m !== openMode;
   optDraw();
 };
 $("wait-cancel").onclick = () => PARTY.cancel();
@@ -261,7 +286,7 @@ for (const b of $("o-bot").children) b.onclick = () => { OPT.bot = +b.dataset.v;
 function optDraw() {
   drawOpts.forEach(f => f()); for (const b of $("o-bot").children) b.classList.toggle("on", +b.dataset.v === OPT.bot);
   $("o-about").textContent = about[OPT.mode] + (S && S.best[OPT.mode] ? ` Your best: ${fmt(S.best[OPT.mode])}.` : "");
-  const box = $("s-rules"), here = openMode && openMode !== "online" && !(openMode === "local" && couch.ranked); box.hidden = !here;
+  const box = $("s-rules"), here = openMode && openMode !== "online" && openMode !== "royale" && !(openMode === "local" && couch.ranked); box.hidden = !here;
   if (here) $("s-" + openMode).querySelector(".last").before(box);
   const m = SPEEDS[OPT.speed][2] * COLOR_MULT[OPT.colors]; $("mult").hidden = openMode !== "solo" || OPT.mode === "zen"; $("mult").textContent = `Everything you clear is worth ×${+m.toFixed(2)}`;
 }
@@ -285,7 +310,7 @@ async function lbDraw() {
     const list = Object.entries(lbSeen[what].v).filter(([, p]) => p && Number.isFinite(p[key]) && typeof p.n === "string").sort((a, b) => b[1][key] - a[1][key]);
     if (!list.length) return box.replaceChildren(el("small", "", "Nobody yet. The top spot is open."));
     box.replaceChildren(...list.map(([id, p], i) => { const r = el("div", "row" + (id === N.uid() ? " me" : "")); r.append(el("span", "", `${i + 1}.`), el("b", "", N.iconOf(p.i) + N.nameOf(id, p.n)));
-      if (what === "pl") r.append(el("span", "muted", tierOf(p.r)[1].split(" ")[0]), el("span", "", String(Math.round(p.r))), el("small", "", `${p.w | 0}–${p.l | 0}`)); else r.append(el("small", "", `${(SPEEDS[p.v] || SPEEDS[1])[0]}, ${p.c | 0} colors`), el("span", "", fmt(p.s))); return r; }));
+      if (what === "pl") r.append(el("span", "muted", tierOf(p.r)[1].split(" ")[0]), el("span", "", String(Math.round(p.r))), el("small", "", `${p.w | 0}–${p.l | 0}`)); else r.append(el("small", "", what === "royale" ? "against people" : `${(SPEEDS[p.v] || SPEEDS[1])[0]}, ${p.c | 0} colors`), el("span", "", fmt(p.s))); return r; }));
   } catch (e) { box.replaceChildren(el("small", "", "Couldn't load the leaderboard.")); }
 }
 
@@ -325,6 +350,7 @@ class Side {
     this.node = el("div", "side" + (o.small ? " small" : "")); const who = el("div", "who"); who.append(el("b", "", o.name), this.num = el("span")); this.node.append(who);
     if (o.goal) { const g = el("div", "goal"); g.style.setProperty("--c", o.color); this.bar = el("i"); this.bar.style.transform = "scaleX(0)"; g.append(this.bar); this.node.append(g); }
     const play = el("div", "play"); this.well = el("div", "well"); this.cv = el("canvas"); this.cv.setAttribute("role", "img"); this.cv.setAttribute("aria-label", o.name + "'s well"); this.c = this.cv.getContext("2d"); this.well.append(this.cv);
+    if (this.tiny) this.node.classList.add("mini");
     if (this.game) { const rail = el("div", "rail"), box = (t, h) => { const d = el("div"), c = el("canvas"); c.width = 112; c.height = h; c.style.width = "56px"; c.style.maxWidth = "100%"; d.append(el("small", "", t), c); rail.append(d); return c.getContext("2d"); }; this.hc = box("Hold", 76); this.nc = box("Next", 210); this.st = el("div", "st"); rail.append(this.st); play.append(rail); }
     play.append(this.well); this.node.append(play);
   }
@@ -339,6 +365,7 @@ class Side {
         const mid = e.cells[e.cells.length >> 1]; this.pops.push({ x: W / 2, y: Math.max(26, Math.min(H - 24, Math.floor(mid / W) - 6)), t: 70, a: "+" + fmt(this.goal ? Math.round(e.n * (1 + (e.chain - 1) * .2)) : e.pts), b: e.chain > 1 ? `Chain ×${e.chain}` : "" }); snd.clear(e.chain);
       } else if (e.k === "color") { if (me) N.toast("A new color joins in"); } else if (e.k === "land" || e.k === "slam") { if (me) snd.land(); if (e.k === "slam" && !CALM()) this.shake = Math.max(this.shake, 1.6); }
       else if (e.k === "turn" || e.k === "move" || e.k === "hold") { if (me) snd[e.k](); }
+      else if (e.k === "rise") { snd.ash(); if (!CALM()) this.shake = Math.max(this.shake, 5); }
       else if (e.k === "ash" || e.k === "storm") { snd[e.k](); if (!CALM()) this.shake = Math.max(this.shake, 3); }
       else if (e.k === "relic") { snd.clear(3); this.pops.push({ x: Math.max(18, Math.min(W - 18, e.at % W)), y: Math.min(H - 24, Math.floor(e.at / W)), t: 80, a: "Relic!", b: "+" + fmt(e.pts) }); if (!CALM()) for (let i = 0; i < 26; i++) this.bits.push({ x: e.at % W, y: Math.floor(e.at / W), vx: (Math.random() - .5) * 2, vy: -Math.random() * 1.8, t: 34 + Math.random() * 24, wait: 0, c: 3 }); }
       else if (e.k === "layer") { snd.clear(5); this.pops.push({ x: W / 2, y: H * .34, t: 120, a: `Layer ${e.n}`, b: "+" + fmt(e.pts) }); if (!CALM()) this.shake = 6; }
@@ -347,10 +374,12 @@ class Side {
     G.ev.length = 0;
   }
   hud(now) {
+    if (this.tiny) return;
     const G = this.game, pts = G ? G.points : this.points | 0;
-    const txt = this.goal ? `${fmt(pts)} / ${fmt(GOAL)}` : G.mode === "zen" ? `${fmt(G.grains)} grains` : fmt(G.score); if (this.num.t !== txt) { this.num.textContent = this.num.t = txt; if (this.bar) this.bar.style.transform = `scaleX(${Math.min(1, pts / GOAL)})`; }
+    const txt = G && G.mode === "royale" ? (this.ko ? `${this.ko} KO` : "") : this.goal ? `${fmt(pts)} / ${fmt(GOAL)}` : G.mode === "zen" ? `${fmt(G.grains)} grains` : fmt(G.score); if (this.num.t !== txt) { this.num.textContent = this.num.t = txt; if (this.bar) this.bar.style.transform = `scaleX(${Math.min(1, pts / GOAL)})`; }
     if (!G) return; this.mini(this.hc, [G.hold], [38]); this.mini(this.nc, G.next, [36, 102, 164]);
     const left = Math.max(0, Math.ceil((QS.RUSH - G.t) / QS.TICK)), a = G.mode === "rush" ? ["Time", `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`] : G.mode === "storm" ? ["Next gust", Math.ceil((QS.STORM - G.t % QS.STORM) / QS.TICK) + "s"] : G.mode === "dig" ? [`Layer ${G.layer}`, `${G.relics} left`] : G.mode === "zen" ? ["Clears", G.clears] : ["Level", G.level], s = a.join("|");
+    if (G.mode === "royale") { this.st.hidden = true; return; }
     if (this.st.t !== s) { this.st.t = s; this.st.replaceChildren(el("small", "", a[0]), el("b", "", String(a[1]))); }
   }
   draw() {
@@ -362,6 +391,8 @@ class Side {
     c.fillStyle = "#ffffff08"; for (let x = 1; x < W / B; x += 2) c.fillRect(x * B * k, 0, B * k, H * k);
     if (this.shake > .3) { c.translate((Math.random() - .5) * this.shake * k * .5, (Math.random() - .5) * this.shake * k * .5); this.shake *= .84; }
     c.drawImage(this.off, 0, 0, W * k, H * k);
+    const rise = G ? G.floor : this.floor | 0; if (rise) { const r = rock(); c.drawImage(r, 0, 0, W, rise, 0, (H - rise) * k, W * k, rise * k); }
+    if (G && G.mode === "royale" && !G.over) { const n = QS.nextRise(G.t); if (n >= 0 && n < 3 * QS.TICK) { c.fillStyle = CALM() || Math.floor(n / 15) % 2 ? "#ff8a3d" : "#ffd23d"; c.fillRect(0, (H - rise - B) * k, W * k, 1.2 * k); } }
     if (G && G.p && !G.over) {
       const p = G.p, q = SHAPES[p.s].t[p.r], gy = G.ghost(); c.strokeStyle = colOf(this.sand, p.c); c.lineWidth = Math.max(1, k * .7); c.globalAlpha = .75;
       if (gy > p.y + 4) for (const [x, y] of q) { const X = (p.x + x * B) * k, Y = (gy + y * B) * k, z = B * k, has = (a, b) => q.some(o => o[0] === x + a && o[1] === y + b); c.beginPath(); if (!has(0, -1)) { c.moveTo(X, Y); c.lineTo(X + z, Y); } if (!has(0, 1)) { c.moveTo(X, Y + z); c.lineTo(X + z, Y + z); } if (!has(-1, 0)) { c.moveTo(X, Y); c.lineTo(X, Y + z); } if (!has(1, 0)) { c.moveTo(X + z, Y); c.lineTo(X + z, Y + z); } c.stroke(); }
@@ -376,6 +407,12 @@ class Side {
   shout(t) { const c = this.c, k = this.k; c.setTransform(1, 0, 0, 1, 0, 0); c.textAlign = "center"; c.lineJoin = "round"; c.font = `${40 * k}px Caprasimo,serif`; c.lineWidth = 6 * k; c.strokeStyle = PAL.ink; c.fillStyle = PAL.cream; c.strokeText(t, W / 2 * k, H * .45 * k); c.fillText(t, W / 2 * k, H * .45 * k); }
 }
 
+let rockCv = null; function rock() { // the ground in a battle: dark layers of stone, painted once
+  if (rockCv) return rockCv; const c = document.createElement("canvas"); c.width = W; c.height = QS.RISES * B; const x = c.getContext("2d");
+  for (let y = 0; y < c.height; y++) for (let i = 0; i < W; i++) { const s = Math.imul(i * 73 + y * 991 + 5, 2654435761) >>> 24, wave = Math.floor((y + 2 * Math.sin(i / 9 + y / 30)) / 6) % 3, v = (y < 2 ? 88 : [52, 61, 45][wave]) + (s > 210 ? 10 : s < 40 ? -8 : 0); x.fillStyle = `rgb(${v + 8},${v},${v + 4})`; x.fillRect(i, y, 1, 1); }
+  return (rockCv = c);
+}
+
 // ===== a game on screen =====
 // G = { kind: solo | bots | local | lrank | ranked | friend, sides: [you, them], t0: when it starts, keys: { code: [side, action] } }
 let G = null, again = null;
@@ -384,22 +421,26 @@ const TWO = [{ KeyA: "l", KeyD: "r", KeyW: "t", KeyS: "d", Space: "s", KeyQ: "h"
 const keyset = (map, i) => Object.fromEntries(Object.entries(map).map(([k, a]) => [k, [i, a]]));
 const mine = () => ({ name: N.name(), sand: sandI(S.sand), color: PAL.gold });
 function begin(o) {
-  G = Object.assign({ acc: 0, last: performance.now(), t0: performance.now() + (o.kind === "solo" ? 700 : 2600), online: false, done: false, paused: false, count: 9 }, o);
-  $("sides").replaceChildren(...G.sides.map(s => s.node)); $("sides").classList.toggle("two", G.sides.length > 1); $("end").hidden = true; $("pad").classList.toggle("on", G.kind !== "local" && G.kind !== "lrank");
+  G = Object.assign(o, { acc: 0, last: performance.now(), t0: performance.now() + (o.kind === "solo" ? 700 : 2600), online: false, done: false, paused: false, count: 9, ...o });
+  $("sides").replaceChildren(...G.sides.map(s => s.node)); $("sides").classList.toggle("two", G.sides.length > 1 && !G.battle); $("sides").classList.toggle("br", !!G.battle); $("br").hidden = !G.battle; $("end-watch").hidden = $("end-l").hidden = true; $("end").hidden = true; $("pad").classList.toggle("on", G.kind !== "local" && G.kind !== "lrank");
   const foot = $("foot"), k = (...a) => { const s = el("span", "k"); s.append(...a.slice(0, -1).map(x => el("kbd", "", x)), a[a.length - 1]); return s; }, quit = el("button", "", G.kind === "ranked" ? "Resign" : "Quit"); quit.id = "quit"; quit.onclick = quitGame;
   const two = G.kind === "local" || G.kind === "lrank"; foot.replaceChildren(...(two ? [] : [k("←", "→", "move"), k("↑", "turn"), k("↓", "faster"), k("Space", "drop"), k("C", "hold")]));
+  if (G.battle) flocks(G);
   if (!G.online) { const p = el("button", "", "Pause"); p.id = "pause-b"; p.onclick = () => { p.blur(); pause(); }; foot.append(p); } foot.append(quit);
   N.xpMark(); N.fest({ cols: [...SANDS[G.sides[0].sand][1]], kind: "drop" }); NOVA_SHARE.hold(true); show("game"); fit(); if (document.activeElement) document.activeElement.blur();
   const g = G; requestAnimationFrame(function loop(t) { if (G !== g) return; frame(g, t); requestAnimationFrame(loop); });
 }
+const slim = () => matchMedia("(max-width:760px)").matches; // not innerWidth: while a phone lays out the page, that can be too big
 function fit() {
   if (!G || $("game").hidden) return;
-  const two = G.sides.length > 1, coarse = matchMedia("(pointer:coarse)").matches, w = $("game").clientWidth, narrow = innerWidth <= 760, rail = narrow ? 68 : 84, h = innerHeight - (coarse && $("pad").classList.contains("on") ? 235 : two ? 205 : 170);
+  const two = G.sides.length > 1, coarse = matchMedia("(pointer:coarse)").matches, w = $("game").clientWidth, narrow = slim(), rail = narrow ? 68 : 84, tall = document.documentElement.clientHeight, h = tall - (coarse && $("pad").classList.contains("on") ? 235 : two ? 205 : 170);
+  if (G.battle) { const n = G.sides.length - 1, hh = tall - (coarse ? narrow ? 335 : 255 : 250), s2 = narrow ? Math.max(.4, Math.min(.62, (w - 7 * n) / n / W - .08)) : 0, s = Math.max(1.3, Math.min(5, (narrow ? hh - s2 * H - 26 : hh) / H, narrow ? (w - rail - 24) / W : (w - rail - 40) / W / 2)), m = narrow ? s2 : Math.max(.5, Math.min((s * H + 20) / 2 / H - .22, ((w - s * W - rail - 80) / (n > 4 ? 4 : n > 2 ? 4 : 2) - 14) / W)); G.sides.forEach((x, i) => x.size(i ? m : s)); return; }
   if (two && narrow && G.sides[1].small) { const s = Math.max(1.4, Math.min(h / H, (w - rail - 100) / W)); G.sides[0].size(s); G.sides[1].size(Math.min(1.05, s * .5)); }
   else { const s = Math.max(1.3, Math.min(5, h / H, (w - (two ? 60 : 10)) / (two ? 2 : 1) / W - (rail + 12) / W)); for (const x of G.sides) x.size(s); }
 }
 addEventListener("resize", fit);
 function step(g) { // one tick for everyone on this screen
+  if (g.battle) return g.tick();
   g.sides.forEach((s, i) => { if (!s.game) return; if (s.bot) s.bot.tick(s.game); s.game.tick(); if (s.game.out > 0) { const n = s.game.out; s.game.out = 0; if (g.online) g.send(n); else if (g.sides[1 - i]) g.sides[1 - i].game.gift(n); } });
   if (g.online) { if (g.sides[0].game.over) g.won(); } else { const over = g.sides.findIndex(s => s.game.over); if (over >= 0) finish(g, g.sides.length > 1 ? over : 0); }
 }
@@ -413,7 +454,8 @@ function frame(g, t) {
   if (document.hidden && !g.online) { g.last = t; return; }
   advance(g, t); const left = Math.ceil((g.t0 - t) / 850);
   if (left > 0 && left < g.count && g.kind !== "solo") { g.count = left; snd.beep(); }
-  for (const s of g.sides) { if (s.game) s.events(); s.hud(); s.draw(); if (left > 0 && g.kind !== "solo") s.shout(String(left)); }
+  if (g.battle) g.look(t);
+  g.odd = !g.odd; for (const s of g.sides) { if (s.tiny && (g.odd || !s.fresh)) continue; s.fresh = false; if (s.game) s.events(); s.hud(); s.draw(); if (s.tiny) { if (s.shake > .3) s.fresh = true; continue; } if (left > 0 && g.kind !== "solo") s.shout(String(left)); }
   if (t - (g.held || 0) > 60000) { g.held = t; if (!g.done) NOVA_SHARE.hold(true); }
 }
 function act(i, a, on) {
@@ -424,14 +466,15 @@ const release = () => { if (G) for (const s of G.sides) if (s.game && !s.bot) s.
 addEventListener("keydown", e => {
   if (!G || $("game").hidden || !$("end").hidden || /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return;
   if ((e.code === "KeyP" || e.code === "Escape") && !G.online && !G.done) { if (!e.repeat) pause(); return; }
+  if (G.battle && /^Digit[1-3]$/.test(e.code)) return G.aimAt(+e.code[5] - 1);
   const k = G.keys[e.code]; if (!k || e.ctrlKey || e.metaKey) return; e.preventDefault(); if (!e.repeat) act(k[0], k[1], true);
 });
 addEventListener("keyup", e => { const k = G && G.keys[e.code]; if (k) act(k[0], k[1], false); });
-function pause(on = !G.paused) { if (!G || G.online || G.done || on === G.paused) return; G.paused = on; release(); G.last = performance.now(); if (on) { const p = el("div", "", "Paused"); p.id = "pause"; G.sides[0].well.append(p); } else $("pause").remove(); $("pause-b").textContent = on ? "Resume" : "Pause"; }
+function pause(on = !G.paused) { if (!G || G.online || G.done || on === G.paused) return; G.paused = on; release(); if (G.herd) G.herd({ k: "run", on: !on }); G.last = performance.now(); if (on) { const p = el("div", "", "Paused"); p.id = "pause"; G.sides[0].well.append(p); } else $("pause").remove(); $("pause-b").textContent = on ? "Resume" : "Pause"; }
 const away = () => { release(); if (G && !G.online && !G.done && performance.now() > G.t0) pause(true); }; addEventListener("blur", away); document.addEventListener("visibilitychange", () => { if (document.hidden) away(); });
 // touch: drag sideways to move, tap to turn, flick down to drop
 let tch = null;
-$("sides").addEventListener("pointerdown", e => { if (!G || e.pointerType === "mouse") return; e.preventDefault(); tch = { id: e.pointerId, x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, t: performance.now(), moved: false }; });
+$("sides").addEventListener("pointerdown", e => { if (!G || e.pointerType === "mouse" || e.target.closest(".mini")) return; e.preventDefault(); tch = { id: e.pointerId, x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, t: performance.now(), moved: false }; });
 addEventListener("pointermove", e => { if (!tch || e.pointerId !== tch.id || !G) return; const u = G.sides[0].cv.clientWidth / W * 4, d = Math.trunc((e.clientX - tch.x) / u), q = G.sides[0].game; if (d && q.can() && performance.now() > G.t0) { q.shift(d * 4); tch.x += d * u; tch.moved = true; } });
 addEventListener("pointerup", e => { if (!tch || e.pointerId !== tch.id) return; const dy = e.clientY - tch.sy, dx = Math.abs(e.clientX - tch.sx), t = tch; tch = null; if (dy > 50 && dy > dx * 1.4 && performance.now() - t.t < 450) act(0, "s", true); else if (!t.moved && dx < 14 && Math.abs(dy) < 14) act(0, "t", true); });
 addEventListener("pointercancel", () => { tch = null; });
@@ -481,10 +524,99 @@ async function joinMatch(id) {
 addEventListener("beforeunload", e => { if (G && G.kind === "ranked" && !G.done) { e.preventDefault(); e.returnValue = ""; } });
 function quitGame() {
   const g = G; if (!g || g.done) return;
+  if (g.battle) return g.leave();
   if (g.online) { if (confirm(g.kind === "ranked" ? "Resign this match? It counts as a loss." : "Leave this match?")) g.quit(); return; }
   if (g.kind === "lrank" && !confirm("Stop this ranked match? It won't count for either of you.")) return;
   if (g.kind === "solo" && g.sides[0].game.clears) return finish(g, 0); // a solo run you leave still counts
   NOVA_SHARE.hold(false); G = null; show("home");
+}
+
+// ===== battle royale =====
+// Your own well runs here, the bots run in quicksand-bots.js. Online every player runs their own well, and the first player still there also runs the bots.
+// qr/m/<id> = { k 2, v, by, x same blocks for everyone, o places * 100 + speed * 10 + bot level, t, s/<seat> (a seat nobody has is a bot), b/<seat>: { g small picture, t }, a/<seat>/<push>: { n ash, to seat, t },
+// out/<seat>: { t, by the seat that knocked them out or -1 }, end: { w, t }, hb/<seat>, bye/<seat> }. The rules only take an "end" when exactly one seat isn't out, and never let the last one fall, so there is always one winner
+const BOT_NAMES = ["Dusty", "Pebbles", "Mesa", "Cactus", "Gecko", "Boulder", "Rattler", "Tumbleweed"], AIMS = ["Random", "Fullest", "Payback"], nth = n => n + (["th", "st", "nd", "rd"][n % 100 > 10 && n % 100 < 14 ? 0 : n % 10] || "th");
+const battleOpt = () => { const v = load("qsBr", 812); return [4, 6, 8].includes(Math.floor(v / 100)) ? v : 812; };
+function battleSet(v, set) {
+  const box = el("div"), n = Math.floor(v / 100), sp = Math.floor(v / 10) % 10, lv = v % 10 || 1, row = (t, list, cur, go) => { const r = el("div", "tabs"); for (const [x, name] of list) { const b = el("button", x === cur ? "on" : "", name); b.setAttribute("aria-pressed", x === cur); b.disabled = !set && x !== cur; if (set) b.onclick = () => go(x); r.append(b); } box.append(el("h3", "", t), r); };
+  row("Wells", [[4, "4"], [6, "6"], [8, "8"]], n, x => set(x * 100 + sp * 10 + lv)); row("Bots", [[1, "Easy"], [2, "Normal"], [3, "Hard"]], lv, x => set(n * 100 + sp * 10 + x)); row("Speed", SPEEDS.map((s, i) => [i, s[0]]), sp, x => set(n * 100 + x * 10 + lv)); return box;
+}
+const optBattle = () => $("r-opts").replaceChildren(battleSet(battleOpt(), v => { store("qsBr", v); optBattle(); })); optBattle();
+$("r-find").onclick = () => { $("r-err").textContent = ""; BR.quick(battleOpt()); }; $("r-make").onclick = () => { $("r-err").textContent = ""; BR.make(false, battleOpt()); }; $("r-join").onclick = () => { $("r-err").textContent = ""; BR.join($("r-code").value); }; $("r-code").onkeydown = e => { if (e.key === "Enter") $("r-join").click(); };
+$("r-bots").onclick = startBattle; function startBattle() { again = startBattle; const o = battleOpt(); battle({ o, seed: seed(), me: 0, people: { 0: { name: N.name() } }, t0: performance.now() + 2600 }); }
+
+function herdOf(hear) { // the bots' thread. If the browser won't start one, they run on the page
+  let w = null, beat = 0; const q = []; const local = () => { const box = QS.herdBox(hear); q.forEach(m => box.hear(m)); beat = setInterval(box.beat, 16); w = { postMessage: m => box.hear(m), terminate: () => clearInterval(beat) }; };
+  try { w = new Worker("quicksand-bots.js?b=" + document.querySelector("meta[name=nova-build]").content); w.onmessage = e => { q.length = 0; w.ok = true; hear(e.data); }; w.onerror = e => { e.preventDefault(); if (w.ok) return; w.terminate(); local(); }; } catch (e) { local(); }
+  const send = m => { if (m.k === "stop") return w.terminate(); if (!w.ok) q.push(m); w.postMessage(m); }; return send;
+}
+function flocks(g) { const [me, ...rest] = g.sides, l = el("div", "flock"), r = el("div", "flock"), k = Math.ceil(rest.length / 2), narrow = slim(); l.id = "flock-l"; r.id = "flock-r"; l.append(...rest.slice(0, narrow ? 9 : k).map(s => s.node)); r.append(...rest.slice(narrow ? 9 : k).map(s => s.node)); $("sides").replaceChildren(l, me.node, r); }
+function battle(o) {
+  const size = Math.floor(o.o / 100), speed = Math.floor(o.o / 10) % 10 % 4, lv = Math.max(1, Math.min(3, o.o % 10)), me = o.me, net = o.net, game = newGame({ mode: "royale", speed, colors: 4, seed: o.seed }), people = Object.keys(o.people).length;
+  const seats = Array.from({ length: size }, (_, i) => { const p = o.people[i], s = { i, name: p ? p.name : BOT_NAMES[(i + o.seed) % 8], bot: p ? 0 : Math.max(1, Math.min(3, lv + [0, 0, -1, 0, 1, 0, -1, 0][(i * 3 + o.seed) % 8])), out: null, hit: null, aim: -1, ko: 0, high: 0 }; s.side = i === me ? new Side({ ...mine(), game }) : new Side({ name: p || slim() ? s.name : "🤖 " + s.name, sand: sandI(S.sand), color: PAL.p2, small: true, tiny: true, game: null }); return s; });
+  const alive = () => seats.filter(s => !s.out), my = seats[me], herd = herdOf(m => { if (G !== g || g.done) return; const s = seats[m.i]; if (m.k === "ash") ash(m.i, m.n); else if (m.k === "over") down(m.i); else if (m.k === "look" && !s.out) { s.side.view = m.g; s.side.floor = m.floor; s.side.fresh = true; s.high = high(m.g); } });
+  const high = g => { let n = 0; for (let i = 0; i < W * H; i++) if (g[i]) n++; return n; }; // how full a well is: grains, so a block still falling hardly counts
+  let aim = 0, stay = -1, turn = 0, fell = false, last = 0;
+  const pick = (i, how) => { const s = seats[i], others = alive().filter(x => x.i !== i); if (!others.length) return -1; if (how === 1) return others.reduce((a, b) => (b.high > a.high ? b : a)).i; if (how === 2 && s.hit && !seats[s.hit.by].out) return s.hit.by; if (s.aim < 0 || !others.some(x => x.i === s.aim) || performance.now() > (s.swap || 0)) { s.aim = others[Math.floor(Math.random() * others.length)].i; s.swap = performance.now() + 6000 + Math.random() * 5000; } return s.aim; };
+  const target = () => (stay >= 0 && !seats[stay].out ? stay : pick(me, aim));
+  function ash(i, n) { if (seats[i].out || g.done) return; const to = i === me ? target() : pick(i, Math.random() < .2 ? 2 : Math.random() < .1 ? 1 : 0); if (to < 0) return; n = Math.max(1, Math.min(6000, Math.round(n))); if (net) net.ash(i, to, n); else ashIn(i, to, n); }
+  function ashIn(i, to, n) { const s = seats[to]; if (!s || s.out || !seats[i] || i === to) return; s.hit = { by: i, t: performance.now() }; if (to === me) game.gift(n); else if (g.runs(to)) herd({ k: "gift", i: to, n }); fly(i, to); }
+  function fly(i, to) { // a clump of ash goes from one well to the other
+    if (CALM() || LQ() || document.hidden) return; const at = s => { const r = s.side.well.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height * .3]; }, [x, y] = at(seats[i]), [u, v] = at(seats[to]), e = el("div", "clump" + (i === me || to === me ? "" : " far")); document.body.append(e);
+    e.animate([{ transform: `translate(${x}px,${y}px)` }, { transform: `translate(${(x + u) / 2}px,${Math.min(y, v) - 40}px) rotate(160deg)`, offset: .45 }, { transform: `translate(${u}px,${v}px) rotate(320deg)` }], { duration: 420, easing: "cubic-bezier(.23,1,.32,1)" }).onfinish = () => { e.remove(); seats[to].side.shake = Math.max(seats[to].side.shake, 3); seats[to].side.fresh = true; };
+  }
+  function down(i) { const s = seats[i]; if (s.out || g.done) return; const by = s.hit && performance.now() - s.hit.t < 25000 && s.hit.by !== i ? s.hit.by : -1; if (net) net.out(i, by); else fall(i, by); }
+  function fall(i, by) { // somebody is out for good
+    const s = seats[i]; if (!s || s.out) return; s.out = { place: alive().length, by }; s.side.view = i === me ? s.side.view : s.side.view.slice(); s.side.fresh = true; const tag = el("div", "fell", nth(s.out.place)); s.side.well.append(tag); s.side.node.classList.add("out"); s.side.node.classList.remove("aim");
+    if (seats[by] && by !== i) { const k = seats[by]; k.ko++; const v = 1 + Math.min(5, k.ko) * QS.KO; if (by === me) { game.boost = v; my.side.ko = k.ko; if (!my.out) { my.side.pops.push({ x: W / 2, y: H * .3, t: 110, a: "Knockout!", b: s.name }); N.beep("score"); } } else { k.side.num.textContent = k.ko + " KO"; if (g.runs(by)) herd({ k: "boost", i: by, v }); } }
+    if (i === me) { fell = true; game.over = true; release(); snd.spill(); paid(s.out.place); setTimeout(() => { if (G === g && !g.done) card(); }, 1300); } bar();
+    const left = alive(); if (left.length === 1) { if (net) net.end(left[0].i); else over(left[0].i); }
+  }
+  let given = false; function paid(place) { // once per battle: Nova XP by how far you got, and wins against people for the leaderboard
+    if (given) return; given = true; const won = place === 1, beat = (size - place) / (size - 1); S.gr += game.grains; if (won) S.brw = (S.brw | 0) + 1;
+    dayXp((people > 1 ? 60 : [0, 25, 40, 55][lv]) * (.25 + .75 * beat * beat), won ? "Battle won" : "Battle royale");
+    if (won && people > 1) { const s = S.best.royale = (S.best.royale | 0) + 1; N.db.ref("qs/b/royale/" + N.uid()).set({ n: clip(N.name()), s, i: iconNo(), t: N.TS() }).then(() => { delete lbSeen.royale; }).catch(e => console.error(e)); } sSave();
+  }
+  function over(w) { if (g.done) return; const s = seats[w]; if (!s) return; seats.forEach(x => { if (!x.out && x.i !== w) x.out = { place: 2, by: -1 }; }); s.out = null; g.w = w; g.done = true; g.shut(); NOVA_SHARE.hold(false); if (w === me) { paid(1); N.beep("win"); N.celebrate("LAST ONE STANDING!", PAL.gold); } bar(); setTimeout(() => { if (G === g) card(); }, w === me ? 2100 : 900); }
+  function card() {
+    const done = g.done, won = done && g.w === me, place = won ? 1 : my.out ? my.out.place : 2, order = seats.slice().sort((a, b) => (a.out ? a.out.place : 0) - (b.out ? b.out.place : 0));
+    $("end-h").textContent = won ? "You win" : nth(place) + " place"; $("end-s").textContent = won ? `Last of ${size}` + (my.ko ? `, ${my.ko} knocked out` : "") : done ? `${seats[g.w].name} wins` : `${alive().length} still in it`; $("end-r").textContent = "";
+    $("end-l").hidden = false; $("end-l").replaceChildren(...order.map(s => { const r = el("div", s.i === me ? "me" : ""); r.append(el("span", "", s.out ? nth(s.out.place) : done ? "1st" : "…"), el("b", "", s.i === me ? N.name() : (s.bot ? "🤖 " : "") + s.name), el("span", "", s.ko ? s.ko + " KO" : "")); return r; }));
+    $("end-xp").replaceChildren(N.xpBar()); $("end-again").textContent = net ? "Back to the room" : "Play again"; $("end-again").hidden = !!net && !(done && BR.room); $("end-watch").hidden = done; $("end").hidden = false; $("end").firstElementChild.focus();
+  }
+  function bar() { const n = alive().length; $("br-n").textContent = g.done ? "It's over" : `${n} left`; const to = fell || g.done ? -1 : target(); seats.forEach(s => s.i !== me && s.side.node.classList.toggle("aim", s.i === to)); [...$("br-aim").querySelectorAll("button")].forEach((b, k) => { b.classList.toggle("on", stay < 0 && aim === k); b.setAttribute("aria-pressed", stay < 0 && aim === k); }); }
+  $("br-aim").replaceChildren(el("span", "", "Throw at"), ...AIMS.map((t, k) => { const b = el("button", "", t); b.onclick = () => { b.blur(); g.aimAt(k); }; return b; }));
+  const g = { kind: "battle", battle: true, online: !!net, people, sides: [my.side, ...seats.filter(s => s.i !== me).map(s => s.side)], keys: keyset(ONE, 0), t0: o.t0, herd, seats, game, full: high, ash, ashIn, fall, down, over, alive, shut() { if (net) net.off(); herd({ k: "stop" }); }, stop() { if (!g.done) { g.done = true; g.shut(); } NOVA_SHARE.hold(false); },
+    runs: i => !!seats[i].bot && (!net || net.runner()), aimAt(k) { aim = k; stay = -1; my.aim = -1; bar(); },
+    tick() { if (fell) return; game.tick(); if (game.out > 0) { const n = game.out; game.out = 0; ash(me, n); } if (game.over) { fell = true; release(); down(me); } },
+    look(t) { if (t - last < 200) return; last = t; my.high = high(game.g); bar(); const n = Math.max(0, Math.round((t - g.t0) * QS.TICK / 1000)), k = QS.nextRise(fell ? n : game.t), s = Math.ceil(k / QS.TICK); $("br-up").textContent = g.done ? "" : k < 0 ? "The ground is as high as it gets" : `Ground rises in ${s}`; $("br-up").classList.toggle("hot", !g.done && k >= 0 && s <= 3); },
+    leave() { if (!my.out && !g.done && !confirm("Leave this battle? You'll be out.")) return; if (net) net.bye(!my.out && !g.done); g.stop(); G = null; $("end").hidden = true; BR.leave(); show("home"); lbDraw(); } };
+  for (const s of seats) if (s.i !== me) { const f = () => { if (s.out || my.out || g.done) return; stay = stay === s.i ? -1 : s.i; bar(); }; s.side.node.onclick = f; s.side.node.title = "Throw your ash at " + s.name; }
+  herd({ k: "new", o: { seed: o.seed, speed }, wait: Math.max(0, o.t0 - performance.now()) }); if (!net) seats.forEach(s => { if (s.bot) herd({ k: "add", i: s.i, lv: s.bot }); });
+  begin(g); bar(); return g;
+}
+
+let brRefs = null;
+async function joinBattle(id) {
+  const at = N.db.ref("qr/m/" + id), uid = N.uid(); let m = null; try { m = (await at.get()).val(); } catch (e) {} const who = m && m.s ? [0, 1, 2, 3, 4, 5, 6, 7].filter(i => m.s[i]) : [], me = who.find(i => m.s[i].u === uid);
+  if (me === undefined) return show(BR.room ? "room" : "home"); if (m.v !== QS.VER) { show("home"); return N.toast("That battle runs on a different version of Quicksand. Reload the page and try again.", "#ef4444"); }
+  if (G && G.battle) G.stop(); store("qrCur", id); store("qrOld", [...load("qrOld", []).filter(x => x !== id), id].slice(-30)); again = null;
+  const t1 = Number(m.t) || N.now(), refs = [], hb = {}, bye = {}, ran = new Set(), outs = {}, on = (p, ev, f) => { const r = at.child(p); r.on(ev, f, e => console.warn(e)); refs.push([r, ev, f]); }, here = () => at.child("hb/" + me).set(N.TS()).catch(() => {}), arm = () => at.child("bye/" + me).onDisconnect().set(N.TS()).catch(() => {});
+  const gone = i => i !== me && (hb[i] ? N.now() - hb[i] > 13000 : N.now() - t1 > 16000), once = (p, v) => at.child(p).transaction(old => (old ? undefined : v), null, false); let beat = 0, g = null, busy = {};
+  const net = { runner: () => who.find(i => !gone(i) && !bye[i]) === me, ash: (i, to, n) => { at.child("a/" + i).push({ n, to, t: N.TS() }).catch(e => console.warn(e)); },
+    out(i, by) { if (busy[i]) return; busy[i] = true; once("out/" + i, { by, t: N.TS() }).catch(() => { setTimeout(() => { busy[i] = false; if (g && !g.done && !g.seats[i].out && (i === me || g.runs(i))) net.out(i, by); }, 1500); }); }, // refused for the last one standing: then the "end" is on its way
+    end(w) { once("end", { w, t: N.TS() }).catch(() => {}); }, off() { clearInterval(beat); refs.forEach(([r, ev, f]) => r.off(ev, f)); refs.length = 0; at.child("bye/" + me).onDisconnect().cancel().catch(() => {}); store("qrCur", ""); }, bye(alive) { if (alive) net.out(me, -1); at.child("bye/" + me).set(N.TS()).catch(() => {}); } };
+  g = battle({ o: m.o | 0, seed: m.x | 0, me, net, people: Object.fromEntries(who.map(i => [i, { name: i === me ? N.name() : N.nameOf(m.s[i].u, m.s[i].n) }])), t0: performance.now() + Math.max(600, t1 + 3600 - N.now()) });
+  const size = g.seats.length, pic = v => QS.Game.prototype.pack.call({ g: v }, 4), clock = () => Math.max(0, Math.floor((performance.now() - g.t0) * QS.TICK / 1000));
+  here(); arm(); on("hb", "value", s => { Object.assign(hb, s.val() || {}); }); on("bye", "value", s => { for (const k in bye) delete bye[k]; Object.assign(bye, s.val() || {}); if (bye[me] && !g.done) { at.child("bye/" + me).remove().catch(() => {}); arm(); } }); // back after the connection dropped for a moment
+  for (let k = 0; k < size; k++) { if (k !== me) on("b/" + k, "value", s => { const v = s.val(), q = g.seats[k]; if (!v || q.out || ran.has(k)) return; QS.unpack(v.g, q.side.view, 4); q.side.floor = QS.floorAt(clock()); q.side.fresh = true; q.high = g.full(q.side.view); }); on("a/" + k, "child_added", s => { const v = s.val(); if (v && v.n > 0) g.ashIn(k, v.to | 0, Math.min(6000, v.n)); }); }
+  on("out", "child_added", s => { const v = s.val(); if (v) g.fall(+s.key, Number.isInteger(v.by) ? v.by : -1); }); on("end", "value", s => { const e = s.val(); if (e) g.over(e.w | 0); });
+  const runBots = () => { if (!net.runner()) { if (ran.size) { ran.clear(); g.herd({ k: "new", o: { seed: m.x | 0, speed: Math.floor(m.o / 10) % 4 } }); } return; } for (const s of g.seats) if (s.bot && !s.out && !ran.has(s.i)) { ran.add(s.i); const t = clock(); g.herd({ k: "add", i: s.i, lv: s.bot, from: t > 300 ? { g: s.side.view, t } : undefined }); if (s.ko) g.herd({ k: "boost", i: s.i, v: 1 + Math.min(5, s.ko) * QS.KO }); } };
+  runBots(); let n = 0; beat = setInterval(() => { // also runs while the tab is hidden
+    if (G !== g || g.done) return clearInterval(beat); if (document.hidden) advance(g, performance.now()); if (g.done) return; if (++n % 4 === 0) here(); if (performance.now() < g.t0) return;
+    const say = (i, v) => at.child("b/" + i).set({ g: pic(v), t: N.TS() }).catch(() => {}); if (!g.seats[me].out) say(me, g.game.g); runBots(); if (!net.runner()) return;
+    for (const s of g.seats) if (!s.out) { if (s.bot) say(s.i, s.side.view); else if (gone(s.i)) net.out(s.i, -1); } const left = g.alive(); if (left.length === 1) net.end(left[0].i);
+  }, 1000);
 }
 
 // ===== the result =====
@@ -519,8 +651,9 @@ function finish(g, w, why = "") { // w: 0 = left side (you), 1 = the other side
     $("end-again").textContent = g.kind === "ranked" ? "Find another" : g.kind === "friend" ? "Back to the room" : "Play again"; $("end-again").hidden = g.kind === "friend" && !PARTY.room; $("end").hidden = false; $("end").firstElementChild.focus();
   }, cheer ? 1900 : 800);
 }
-$("end-again").onclick = () => { const k = G && G.kind; $("end").hidden = true; G = null; if (k === "friend") { show("room"); PARTY.draw($("room")); } else again(); };
-$("end-home").onclick = () => { $("end").hidden = true; G = null; PARTY.leave(); show("home"); lbDraw(); };
+$("end-again").onclick = () => { const k = G && G.kind, on = G && G.online; $("end").hidden = true; if (k === "battle") { G.stop(); G = null; if (!on) return again(); show("room"); return BR.draw($("room")); } G = null; if (k === "friend") { show("room"); PARTY.draw($("room")); } else again(); };
+$("end-watch").onclick = () => { $("end").hidden = true; };
+$("end-home").onclick = () => { $("end").hidden = true; if (G && G.battle) G.stop(); G = null; PARTY.leave(); BR.leave(); show("home"); lbDraw(); };
 
 // ===== start =====
 S = Object.assign({ r: 1000, w: 0, l: 0, gr: 0, best: {}, sand: 0, pairs: {}, done: [] }); toyStart(); lbDraw();
@@ -534,6 +667,9 @@ N.onUser(async () => {
   } catch (e) { console.error(e); }
   const mids = load("qsOld", []); store("qsOld", mids.slice(-3)); for (const id of mids.slice(0, -3)) N.db.ref("qs/m/" + id).remove().catch(() => {}); // old matches are tidied up
   if (location.hash === "#ranked") { history.replaceState(null, "", location.pathname); return PARTY.find(); } // from a queue notification
+  const cur = load("qrCur", ""); if (cur) { store("qrCur", ""); try { const at = N.db.ref("qr/m/" + cur), m = (await at.get()).val(), i = m && !m.end && m.s ? [0, 1, 2, 3, 4, 5, 6, 7].find(k => m.s[k] && m.s[k].u === N.uid()) : undefined; if (i !== undefined && !(m.out || {})[i]) { at.child("out/" + i).transaction(o => (o ? undefined : { by: -1, t: N.TS() }), null, false).catch(() => {}); N.toast("You left a battle, so you're out of that one."); } } catch (e) { console.error(e); } }
+  const olds = load("qrOld", []); store("qrOld", olds.slice(-3)); for (const id of olds.slice(0, -3)) N.db.ref("qr/m/" + id).remove().catch(() => {});
+  const bc = new URLSearchParams(location.search).get("battle"); if (bc) { history.replaceState(null, "", location.pathname); $("modes").querySelector("[data-m=royale]").click(); return BR.join(bc); }
   const code = new URLSearchParams(location.search).get("room"); if (code) { history.replaceState(null, "", location.pathname); $("modes").querySelector("[data-m=online]").click(); PARTY.join(code); }
 });
 })();
