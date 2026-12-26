@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="nova-build" content="fbd66b36de40">
+<meta name="nova-build" content="33265ef8d853">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <title>Sweepverse</title>
 <meta name="description" content="Nova: one account for every game, starting with Sweepverse, the giant Minesweeper board that everyone digs together.">
@@ -1301,10 +1301,10 @@ body.lq #rush-glow{animation:none!important}
   <p><small>Squares: points equal to the number (min 1)<br>Open 25+ at once: +20 · 100+: +75<br>Correct flag: +5, x1.5 / x2 / x3 at a 5 / 10 / 25 streak<br>Every 10th flag: +25<br>Wrong flag −5 · Mine −25</small></p>
 </div></div>
 
-<script src="shared.js?b=fbd66b36de40"></script>
-<script src="skylook.js?b=fbd66b36de40"></script>
-<script src="lapse.js?b=fbd66b36de40"></script>
-<script src="hubcards.js?b=fbd66b36de40"></script>
+<script src="shared.js?b=33265ef8d853"></script>
+<script src="skylook.js?b=33265ef8d853"></script>
+<script src="lapse.js?b=33265ef8d853"></script>
+<script src="hubcards.js?b=33265ef8d853"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
@@ -7983,7 +7983,7 @@ addEventListener("keydown", e => { if (e.key === "Escape" && !$("prof").hidden) 
 // ===== news =====
 // To post an update: add an entry at the TOP of NEWS for each game that changed, and change NEWS_VERSION to today's date.
 // g: which game it's about (nova, sv, bx, gp, sk, qs, fa, c9 or du; left out = Sweepverse). A day with several games gets a tab for each one.
-const NEWS_VERSION = "2026-12-26-c";
+const NEWS_VERSION = "2026-12-26-d";
 // Every update gets a real name (never "New moves" or "Fixes"): one per day, shown on its tab. Add a line here with each new date.
 const DAY_NAMES = { "Dec 26, 2026": "Safe Harbor", "Dec 25, 2026": "Last Well Standing", "Dec 24, 2026": "Sand and Swarm", "Dec 22, 2026": "Nova Rising" };
 const NEWS = [
@@ -8001,7 +8001,15 @@ const NEWS = [
     "MODIFIERS if you want them: 21 of them, like boomerang swords, rubber blades, two swords each or lights out. Leave out the ones you don't like, or turn on Chaos for two or three at once.",
     "15 fighters and 11 swords to unlock by winning. A goose is one of them, and so is a baguette.",
   ] },
-  { tab: "Safe Harbor", g: "fa", date: "Dec 26, 2026", title: "Depth: pick upgrades in peace", items: [
+  { tab: "Safe Harbor", g: "fa", date: "Dec 26, 2026", title: "Depth: one run, all the way down", items: [
+    "KEEP SINKING: beat the boss and you choose. Go back to the boat, or carry on 250 meters deeper with all your weapons. See if one run can reach the storm at 2,500 m. Online everybody votes, and you never lose what you've found.",
+    "FAIRER, STEADIER DIVES: no more quiet start and then a wall. The swarm pushes from the beginning and builds up slowly. Creatures glow pink before they shoot, only one aims at a time, and the shots are slower and hurt less. Teams of two get far fewer enemies than before.",
+    "GADGETS: a second move for everybody. Freeze the swarm, throw a dummy, heal your team, put up a dome and four more. Pick one on the new Gadgets page and press Q.",
+    "3 NEW WEAPONS: Buzz Saw jumps from enemy to enemy, Frost Breath freezes them solid, Spine Traps burst when something touches them. Level-ups never run out now either.",
+    "NEW SOUND: every weapon, gadget and creature has its own, and there's music that gets wilder when it gets busy. Turn it off in the pause menu if you like.",
+    "COME BACK: reload, lose your connection or lock your phone, and you're put back into your online dive. A dive you did alone waits for you on the boat.",
+    "PHONES: you see much more of the water, with big buttons for Dash, your gadget and your big move under your right thumb. The screen stays on, and slow phones run smoother.",
+    "Your friends' gadgets and big moves now hit your swarm too, and the end card tells you what hurt you most.",
     "ONLINE BUBBLE: while you pick an upgrade in an online dive, you sit in a bubble. Nothing chases you, nothing gets in, and the water can't push you around. When you're done it bursts, throws everything close away and keeps you safe for another second and a half.",
     "Your friends see your bubble, so they know you're picking.",
     "NEW UPGRADE CARDS: what you get is now in big letters, like +1 harpoon or +19% damage. The color on top says if it's a weapon, a tool, a deal or an evolution, and the marks show its level.",
