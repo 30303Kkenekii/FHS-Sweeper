@@ -2,12 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="nova-build" content="88fc17b412e0">
+<meta name="nova-build" content="5e05cc6edc19">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Skyhook · Nova</title>
 <meta name="description" content="Skyhook: one-button, two-a-side basketball on Nova.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🏀%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="nova.css?b=88fc17b412e0">
+<link rel="stylesheet" href="nova.css?b=5e05cc6edc19">
 <style>
 @font-face{font-family:"Barlow Condensed";font-style:italic;font-weight:800;font-display:swap;src:url(fonts/barlow-condensed-latin-800-italic.woff2) format("woff2")}
 @font-face{font-family:"Barlow Condensed";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/barlow-condensed-latin-700-normal.woff2) format("woff2")}
@@ -84,12 +84,16 @@ kbd{display:inline-block;min-width:26px;padding:1px 7px;text-align:center;font:7
 #game:fullscreen{background:var(--ink);color:#fff;display:flex;flex-direction:column;justify-content:center;padding:6px}#game:fullscreen button{color:#fff;box-shadow:inset 0 0 0 2px #fff6}
 #turn{display:none}
 @media (max-width:640px) and (orientation:portrait){#turn{display:block;text-align:center;margin:8px 0 0}#game{min-height:70vh}}
-/* a phone held sideways: the court takes the whole height, the buttons move beside it */
-@media (max-height:480px) and (orientation:landscape){
-  body.play .nv-top,body.play #keys{display:none}body.play .wrap{padding:4px;max-width:none}
-  body.play #foot{position:fixed;right:6px;bottom:6px;flex-direction:column;margin:0}body.play #foot button{padding:8px;font-size:14px;max-width:86px}
-  .pl .sc{font-size:28px}.pl .nm{font-size:16px;padding:4px}#clock{font-size:19px;min-width:84px}
-}
+/* on a phone (body.stage): the court fills the screen and all of it is the button. #thumb says what letting go would do right now */
+#thumb{display:none}
+body.stage #game{background:var(--ink);min-height:0}body.stage .pl kbd{display:none}body.stage #keys{display:none}body.stage #foot{margin:0}body.stage #foot button{background:#1b1626b3;color:#fff;border:0;box-shadow:inset 0 0 0 2px #ffffff40;padding:6px 11px;font-size:14px;min-height:38px}
+body.stage #thumb{display:grid;place-content:center;justify-items:center;text-align:center;color:#fff;pointer-events:none}#thumb b{font:italic 800 34px/1 var(--disp)}#thumb small{font:600 15px/1.25 var(--disp);opacity:.8;margin-top:4px}
+#thumb.dn{background:#ffffff2e}#thumb.hit{background:#ffe14d;color:var(--ink)}
+body.stage.tall #game{display:flex;flex-direction:column}body.stage.tall #bar{border-radius:0;width:100%}body.stage.tall #cv{border-radius:0;width:100%;aspect-ratio:auto;height:var(--ch);flex:none}body.stage.tall #thumb{flex:1;margin:10px;border-radius:14px;box-shadow:inset 0 0 0 3px #ffffff40}body.stage.tall #foot{padding:0 10px 10px;justify-content:space-between}
+body.stage.wide #cv{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;border-radius:0}body.stage.wide #bar{position:absolute;top:0;left:50%;transform:translateX(-50%);width:min(56%,430px);z-index:2;border-radius:0 0 6px 6px;pointer-events:none;opacity:.92}
+body.stage.wide .pl .sc{font-size:27px;min-width:40px}body.stage.wide .pl .nm{font-size:15px;padding:3px}body.stage.wide #clock{font-size:17px;min-width:62px;padding:2px 6px}body.stage.wide #clock small{display:none}
+body.stage.wide #foot{position:absolute;top:8px;left:10px;right:10px;justify-content:space-between;z-index:3;pointer-events:none}body.stage.wide #foot button{pointer-events:auto}
+body.stage.wide #thumb{position:absolute;right:18px;bottom:16px;width:104px;height:104px;border-radius:50%;z-index:2;background:#1b162673;box-shadow:inset 0 0 0 3px #ffffff59}body.stage.wide #thumb.dn{background:#ffffff40}body.stage.wide #thumb.hit{background:#ffe14d}body.stage.wide #thumb b{font-size:24px}body.stage.wide #thumb small{display:none}body.stage #thumb.off{display:none}
 #end{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:#1b1626a6;padding:16px}
 #end .panel{width:min(430px,100%);text-align:center;background:var(--ink);color:#fff;border:0;border-radius:8px;padding:22px 20px;animation:pop-in 220ms var(--ease-out) both}
 @keyframes pop-in{from{opacity:0;transform:scale(.96)}}
@@ -209,6 +213,7 @@ kbd{display:inline-block;min-width:26px;padding:1px 7px;text-align:center;font:7
       <div class="pl r" id="pl1"><div class="nm"></div><div class="sc">0</div></div>
     </div>
     <canvas id="cv" role="img" aria-label="Skyhook court"></canvas>
+    <div id="thumb" aria-hidden="true"><b></b><small></small></div>
     <div id="foot"><span id="keys"></span><button id="full" aria-label="Full screen">⛶</button><button id="quit">Quit</button></div>
     <p id="turn"><small>Turn your phone sideways for a bigger court.</small></p>
   </section>
@@ -224,15 +229,16 @@ kbd{display:inline-block;min-width:26px;padding:1px 7px;text-align:center;font:7
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
-<script src="shared.js?b=88fc17b412e0"></script>
-<script src="music.js?b=88fc17b412e0"></script>
-<script src="nova.js?b=88fc17b412e0"></script>
-<script src="skylook.js?b=88fc17b412e0"></script>
-<script src="skyhook.js?b=88fc17b412e0"></script>
+<script src="shared.js?b=5e05cc6edc19"></script>
+<script src="music.js?b=5e05cc6edc19"></script>
+<script src="nova.js?b=5e05cc6edc19"></script>
+<script src="skylook.js?b=5e05cc6edc19"></script>
+<script src="skyhook.js?b=5e05cc6edc19"></script>
 <script>
 (function () {
 "use strict";
 const N = novaKit("Skyhook"), { $, el, load, store } = N, K = SKY.K, { KITS, BALLS } = NOVA_SHARE, LOOK = SKYLOOK;
+if (N.stage.phone) document.querySelector("[data-m=local]").innerHTML = "Same phone<small>Two people, half the screen each</small>"; // no keyboard here
 const VW = SKY.W, VH = SKY.H, GY = SKY.FLOOR; // the court is bigger than the 960 x 540 the backgrounds and words are drawn at
 const TIERS = [[0, "🥉 Bronze"], [1100, "🥈 Silver"], [1250, "🥇 Gold"], [1400, "💠 Platinum"], [1550, "💎 Diamond"], [1700, "✦ Nova"]];
 const tierOf = r => TIERS.filter(t => r >= t[0]).pop(), nextTier = r => TIERS.find(t => t[0] > r);
@@ -273,6 +279,7 @@ const elo = (mine, theirs, won) => Math.max(100, Math.round(mine) + Math.round(3
 
 // ===== screens =====
 function show(id) {
+  if (id !== "game") N.stage.close();
   for (const s of ["home", "wait", "room", "game"]) $(s).hidden = s !== id;
   document.body.classList.toggle("play", id === "game");
   window.scrollTo(0, 0);
@@ -582,7 +589,7 @@ function drawScene(c, s, v, look) { // c is already scaled to the court (SKY.W x
   for (let i = 0; i < 4; i++) if (i !== held) drawPlayer(c, s, i, ...look.bots[i], look.folk[i], look.tag && look.tag(i), v);
   if (held >= 0) drawPlayer(c, s, held, ...look.bots[held], look.folk[held], look.tag && look.tag(held), v);
   if (held >= 0 && s[K.PH] === 1 && look.yours && look.yours(held) && s[K.P + held * K.PN + K.TH] && s[K.C + look.ctl[held] * K.CN + K.cT] > 4) { // where the ball would go if you let go right now
-    const l = SKY.path(s, held, LINE); c.fillStyle = l.hit ? "#ffe14d" : "#fff"; c.strokeStyle = INK; c.lineWidth = 2.5;
+    const l = SKY.path(s, held, LINE); v.hit = l.hit; c.fillStyle = l.hit ? "#ffe14d" : "#fff"; c.strokeStyle = INK; c.lineWidth = 2.5;
     for (let k = 1; k < l.n; k++) { c.globalAlpha = Math.max(.3, 1 - k / l.n * .6); c.beginPath(); c.arc(l.xy[k * 2], l.xy[k * 2 + 1], (l.hit ? 5.4 : 4.4) * (1 - k / l.n * .3), 0, 7); c.stroke(); c.fill(); } c.globalAlpha = 1;
   }
   if (cd.hot && held >= 0) { const t = Math.min(1, s[K.HELD] / cd.hot); c.strokeStyle = INK; c.lineWidth = 9; c.beginPath(); c.arc(bx, by, r + 9, -1.57, -1.57 + 6.28 * (1 - t)); c.stroke(); c.strokeStyle = t > .6 ? "#ff5436" : "#ffb02e"; c.lineWidth = 5; c.stroke(); }
@@ -689,22 +696,22 @@ function begin(o) {
   $("keys").replaceChildren(...(G.caps ? [] : matchMedia("(pointer:coarse)").matches ? ["Tap to jump the way you're leaning. Hold to raise the arm, let go to shoot."] : [el("kbd", "", "Space"), " or click to jump the way you're leaning. Hold to raise the arm, let go to shoot."]));
   $("quit").textContent = G.kind === "ranked" ? "Resign" : "Quit";
   $("end").hidden = true; stopLoop = false; N.xpMark(); N.fest({ cols: [...G.cols, "#ffe14d", "#fff"] });
-  show("game"); fit();
+  show("game"); N.stage.open(G.me < 0 || TURN); $("thumb").classList.toggle("off", G.me < 0); G.cue = ""; fit();
   if (document.activeElement) document.activeElement.blur(); // so Space never presses a button
   const g = G; G.t = performance.now();
   requestAnimationFrame(function loop(t) { if (G !== g || stopLoop) return; frame(g, t); requestAnimationFrame(loop); });
 }
-let stopLoop = false;
+let stopLoop = false, TURN = load("skTurn", false); // TURN: on a phone, play sideways even alone
 function fit() { // as big as fits without scrolling
-  if ($("game").hidden) return;
+  if ($("game").hidden) return; const T = N.stage; $("full").textContent = T.on ? "⟳" : "⛶"; $("full").setAttribute("aria-label", T.on ? "Turn the court" : "Full screen"); $("full").hidden = T.on ? !!G && G.me < 0 : !$("game").requestFullscreen;
+  if (T.on) { const wide = T.W > T.H, w = T.W, h = wide ? T.H : Math.round(Math.min(T.W * 1.04, T.H * .58)), k = Math.min(2, devicePixelRatio || 1), cv = $("cv"); $("game").style.setProperty("--cw", w + "px"); $("game").style.setProperty("--ch", h + "px"); if (cv.width !== Math.round(w * k) || cv.height !== Math.round(h * k)) { cv.width = Math.round(w * k); cv.height = Math.round(h * k); } return; }
   const full = !!document.fullscreenElement, short = innerHeight <= 480 && innerWidth > innerHeight, other = short ? 58 : full ? 125 : 185, w = Math.min(full ? innerWidth - 12 : $("game").clientWidth - (short ? 180 : 0), (innerHeight - other) * 960 / 540), cw = Math.max(300, Math.floor(w));
   $("game").style.setProperty("--cw", cw + "px");
   const px = Math.min(1920, Math.round(cw * Math.min(2, devicePixelRatio || 1))), cv = $("cv");
-  if (cv.width !== px) { cv.width = px; cv.height = Math.round(px * 540 / 960); }
+  if (cv.width !== px || cv.height !== Math.round(px * 540 / 960)) { cv.width = px; cv.height = Math.round(px * 540 / 960); }
 }
 addEventListener("resize", fit); document.addEventListener("fullscreenchange", fit);
-$("full").onclick = () => { $("full").blur(); if (document.fullscreenElement) document.exitFullscreen(); else if ($("game").requestFullscreen) $("game").requestFullscreen().catch(() => {}); };
-$("full").hidden = !$("game").requestFullscreen;
+$("full").onclick = () => { $("full").blur(); if (N.stage.on) { TURN = !N.stage.side; store("skTurn", TURN); N.stage.close(); N.stage.open(TURN); return fit(); } if (document.fullscreenElement) document.exitFullscreen(); else if ($("game").requestFullscreen) $("game").requestFullscreen().catch(() => {}); };
 function advance(g, t) { // moves the match to "now"; returns how far we are between two frames
   if (g.online) g.f = Math.max(0, (N.now() - g.t0) * .06);
   else { g.f += Math.min(100, Math.max(0, t - g.t)) * .06; }
@@ -726,15 +733,17 @@ function frame(g, t) {
     v.said = total; sfx(slam ? "slam" : "swish"); sfx("crowd"); v.shake = slam ? 14 : 3; v.hype = 90; v.zx = x; v.nv[tm ? 0 : 1] = slam ? 1.7 : 1.1;
     if (!N.REDUCE.matches) for (let i = 0; i < 46; i++) v.bits.push({ x, y: SKY.rimY(s) + 26, vx: (Math.random() - .5) * 11, vy: -Math.random() * 8 - 1, n: 50 + Math.random() * 40, r: Math.random() * 6, w: (Math.random() - .5) * .3, c: i % 3 ? g.cols[tm] : i % 2 ? "#fff" : "#ffe14d" });
   } else if (s[K.PH] === 1 && v.said > total) v.said = -1;
-  const calm = N.REDUCE.matches, near = cv.clientWidth < 640 ? 1.35 : 1, q = cv.width / VW * near; // on a small screen the camera moves closer and follows the ball
-  if (near > 1) { const h = s[K.HOLD], half = VW / near / 2, to = Math.max(half, Math.min(VW - half, s[K.BX] + (h >= 0 ? (SKY.team(h) ? -170 : 170) : 0))); v.cam += (to - v.cam) * .07; }
+  // on a small screen the camera moves closer and follows the ball: sideways it slides along, and up when the ball flies high
+  const calm = N.REDUCE.matches, stage = N.stage.on, tall = stage && N.stage.W <= N.stage.H, near = tall ? 1.75 : stage ? (N.stage.W < 720 ? 1.22 : 1.1) : cv.clientWidth < 640 ? 1.35 : 1, q = Math.max(cv.width / VW * near, tall ? cv.height / VH : 0), seeW = cv.width / q, seeH = cv.height / q;
+  if (seeW < VW - 1) { const h = s[K.HOLD], half = seeW / 2, to = Math.max(half, Math.min(VW - half, s[K.BX] + (h >= 0 ? (SKY.team(h) ? -1 : 1) * (tall ? 210 : 150) : 0))); v.cam += (to - v.cam) * (tall ? .09 : .07); }
+  const low = VH - seeH; v.up = v.up || 0; if (low > 0) v.up += (Math.max(0, Math.min(low, low + 74 / q * cv.width / Math.max(1, cv.clientWidth) + 30 - s[K.BY])) - v.up) * .12;
   if (v.win >= 0) { // it's over: the winners jump around, the losers look at the floor
     v.t++; for (let i = 0; i < 4; i++) { const p = K.P + i * K.PN, w = SKY.team(i) === v.win; s[p + K.AR] = w ? 1 : 0; s[p + K.VX] = 0; if (w && !calm) { s[p + K.Y] = GY - Math.abs(Math.sin(v.t * .1 + i * .9)) * 62; s[p + K.G] = s[p + K.Y] > GY - 4 ? 1 : 0; s[p + K.A] = Math.sin(v.t * .1 + i) * .14; } else if (!w) { s[p + K.Y] = GY; s[p + K.G] = 1; s[p + K.A] = s[p + K.D] > 0 ? .2 : -.2; s[p + K.SQ] = .35; } }
     if (s[K.HOLD] >= 0) { const h = SKY.parts(s, s[K.HOLD], {}); s[K.BX] = h.gx; s[K.BY] = h.gy; }
   }
-  c.setTransform(q, 0, 0, q, near > 1 ? cv.width / 2 - v.cam * q : 0, cv.height - VH * q);
+  c.setTransform(q, 0, 0, q, seeW < VW - 1 ? cv.width / 2 - v.cam * q : 0, cv.height - (VH - (low > 0 ? v.up : 0)) * q); v.hit = null;
   drawScene(c, s, v, g.look);
-  c.setTransform(cv.width / 960, 0, 0, cv.width / 960, 0, 0);
+  const hud = cv.width / 960 * (tall ? 1.3 : 1); c.setTransform(hud, 0, 0, hud, cv.width / 2 - 480 * hud, stage && !tall ? 40 * cv.width / N.stage.W : 0); if (stage) cue(g, m.s, v.hit, c, cv);
   const mods = SKY.names(s);
   if (mods.length && s[K.PH] !== 0) { const txt = mods.map(x => x.n).join("  +  "); c.font = '700 25px "Barlow Condensed",sans-serif'; c.textAlign = "center"; const w = c.measureText(txt).width + 34; poly(c, "#1b1626e6", 480 - w / 2 + 7, 10, 480 + w / 2 + 7, 10, 480 + w / 2 - 7, 45, 480 - w / 2 - 7, 45); c.fillStyle = "#ffe14d"; c.fillText(txt, 480, 36); }
   curtain(c, s, g.cols[Math.max(0, s[K.LAST])]);
@@ -746,14 +755,29 @@ function frame(g, t) {
   if (g.clock !== txt) { g.clock = txt; $("clock").replaceChildren(txt, el("small", "", "first to 5")); }
 }
 
+// ===== phones =====
+function cue(g, s, hit, c, cv) { // the big button under your thumb says what it does right now. Two people on one phone: whose half is whose, for the first seconds
+  if (g.me < 0) { const f = g.m.frame; if (f < 210 && g.f > 0) { const hs = [...new Set([0, .26, .51, .76].map(x => g.zone(x)))], w = cv.width / hs.length; c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = Math.min(1, (210 - f) / 40); hs.forEach((k, i) => { const col = g.two ? HUES[k >> 1] : g.cols[k]; c.fillStyle = col + "59"; c.fillRect(i * w, 0, w, cv.height); c.font = `italic 800 ${Math.round(Math.min(w / 7, cv.height / 9))}px "Barlow Condensed",sans-serif`; c.textAlign = "center"; c.lineJoin = "round"; c.lineWidth = cv.height / 50; c.strokeStyle = INK; c.fillStyle = "#fff"; const t = `${clip(g.seats[k].n, 12)}: tap here`, y = cv.height * .86; c.strokeText(t, (i + .5) * w, y); c.fillText(t, (i + .5) * w, y); }); c.restore(); } return; }
+  const dn = g.held[g.me].size > 0, h = s[K.HOLD], mine = h >= 0 && g.look.ctl[h] === g.me, t = hit === null ? (mine ? ["HOLD", "to jump and aim"] : ["JUMP", h >= 0 ? "to block or steal" : "to get the ball"]) : hit ? ["LET GO", "it goes in"] : ["AIM", "let go when this turns yellow"], k = t[0] + dn; if (g.cue === k) return; g.cue = k;
+  const e = $("thumb"); e.classList.toggle("hit", hit === true); e.classList.toggle("dn", dn); e.firstChild.textContent = t[0]; e.lastChild.textContent = t[1]; if (hit === true && navigator.vibrate) try { navigator.vibrate(14); } catch (x) {}
+}
+// Fingers and touch screens are a few frames slower than a key. If letting go a moment earlier or later (up to EASE frames) would have been a basket, that's the moment it counts for.
+const EASE = 6, TRY = { xy: [] };
+function steady(g, k, f) {
+  const m = g.m, e = m.ev[k], pf = e.length ? e[e.length - 1][0] : 0, h = m.s[K.HOLD]; if (h < 0 || g.look.ctl[h] !== k || f - pf <= SKY.TAP + 2) return f;
+  const s = Float64Array.from(m.saves[Math.max(0, Math.min(m.saves.length - 1, Math.floor((f - EASE) / 20)))]), inp = [0, 0, 0, 0]; let best = -1;
+  while (s[K.F] <= f + EASE) { const n = s[K.F]; if (n >= f - EASE && n > pf + SKY.TAP && s[K.PH] === 1 && s[K.HOLD] === h && s[K.P + h * K.PN + K.TH] && (best < 0 || Math.abs(n - f) < Math.abs(best - f)) && SKY.path(s, h, TRY).hit) best = n; for (let i = 0; i < m.ev.length; i++) inp[i] = m.at(i, n); SKY.step(s, m.setup, inp); }
+  return best < 0 ? f : best;
+}
+
 // ===== pressing =====
-function press(k, src, down) {
+function press(k, src, down, finger) {
   const g = G;
   if (!g || g.done || k == null || !g.held[k] || g.seats[k].bot) return;
   const h = g.held[k], was = h.size > 0;
   if (down) h.add(src); else h.delete(src);
   if (h.size > 0 === was) return;
-  const e = g.m.ev[k], f = Math.max(g.m.frame, e.length ? e[e.length - 1][0] + 1 : 0);
+  const e = g.m.ev[k]; let f = Math.max(g.m.frame, e.length ? e[e.length - 1][0] + 1 : 0); if (finger && !down) f = steady(g, k, f);
   if (g.online) sendPress(g, f, down); else g.m.press(k, f, down);
 }
 const letAllGo = () => { if (G) G.held.forEach((h, k) => { for (const src of [...h]) press(k, src, false); }); };
@@ -770,10 +794,10 @@ const touching = {};
 $("game").addEventListener("pointerdown", e => {
   if (!G || e.target.closest("button") || e.button > 0) return;
   e.preventDefault();
-  const k = G.zone((e.clientX - $("cv").getBoundingClientRect().left) / $("cv").clientWidth);
+  const k = G.zone(N.stage.on ? N.stage.at(e)[0] : (e.clientX - $("cv").getBoundingClientRect().left) / $("cv").clientWidth);
   touching[e.pointerId] = k; press(k, "p" + e.pointerId, true);
 });
-for (const ev of ["pointerup", "pointercancel"]) addEventListener(ev, e => { if (e.pointerId in touching) { press(touching[e.pointerId], "p" + e.pointerId, false); delete touching[e.pointerId]; } });
+for (const ev of ["pointerup", "pointercancel"]) addEventListener(ev, e => { if (e.pointerId in touching) { press(touching[e.pointerId], "p" + e.pointerId, false, e.pointerType === "touch"); delete touching[e.pointerId]; } });
 $("game").addEventListener("contextmenu", e => e.preventDefault());
 const solo = me => ({ me, who: Object.fromEntries(SOLO.map(c => [c, me])), zone: () => me });
 const mySeat = () => ({ n: N.name(), i: iconNo(), kit: S.kit, ball: S.ball, a: S.look });
@@ -935,7 +959,7 @@ function sendPress(g, f, down) {
   g.at.child("ev/" + g.me).push({ f, d: down ? 1 : 0, t: N.TS() }).catch(e => { console.error(e); }); // comes back through the listener at once, before the server answers
 }
 $("quit").onclick = () => {
-  const g = G; if (!g) return show("home"); if (g.done) return;
+  const g = G; if (!g) return show("home"); if (g.done) return; if (N.stage.on && g.me < 0 && !g.sure) { g.sure = true; $("quit").textContent = "Sure?"; setTimeout(() => { g.sure = false; if (G === g) $("quit").textContent = "Quit"; }, 2200); return; } // thumbs land here by accident
   if (g.kind === "ranked") { if (confirm("Resign this match? It counts as a loss.")) g.at.child("end").set({ w: 1 - g.me, why: "resign", t: N.TS() }).catch(() => {}); return; }
   if (g.kind === "lrank" && !confirm("Stop this ranked game? It won't count for either of you.")) return;
   if (g.kind === "team") { if (!confirm("Leave the match? A bot takes your player.")) return; g.at.child("out/" + g.me).set(N.TS()).catch(() => {}); netOff(); G = null; roomLeave(); return show("home"); }
@@ -985,7 +1009,7 @@ function finish(end) { // end: how it stopped early, or null when the game ran i
   g.v.win = draw ? -1 : side; if (s[K.PH] !== 3) g.v.said = sc[0] + sc[1];
   setTimeout(() => {
     if (G !== g) return;
-    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    if (document.fullscreenElement && !N.stage.on) document.exitFullscreen().catch(() => {});
     $("end-h").textContent = draw ? "Draw" : shared ? name + " wins" : won ? "You win" : "You lost";
     $("end-s").textContent = (why === "resign" ? (won ? "Your opponent resigned. " : "You resigned. ") : why === "left" ? (won ? "Your opponent left. " : "You lost the connection. ") : "") + `${sc[0]} – ${sc[1]}`;
     N.ratingLine($("end-r"), line); $("end-xp").replaceChildren(N.xpBar()); $("end").classList.toggle("won", won || (shared && !draw)); $("end").style.setProperty("--c", draw ? "#fff" : g.cols[side]);

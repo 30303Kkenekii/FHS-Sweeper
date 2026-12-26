@@ -2,13 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="nova-build" content="88fc17b412e0">
+<meta name="nova-build" content="5e05cc6edc19">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Duel · Nova</title>
 <meta name="description" content="Duel: one button, one sword each. Throw it, hit, or go and get it back. Ranked, rooms for four, bots and nine arenas, on Nova.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E⚔️%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="nova.css?b=88fc17b412e0">
-<link rel="stylesheet" href="play.css?b=88fc17b412e0">
+<link rel="stylesheet" href="nova.css?b=5e05cc6edc19">
+<link rel="stylesheet" href="play.css?b=5e05cc6edc19">
 <style>
 @font-face{font-family:"Jersey 10";font-display:swap;src:url(fonts/jersey-10-latin-400-normal.woff2) format("woff2")}
 @font-face{font-family:"Onest";font-weight:100 900;font-display:swap;src:url(fonts/onest-latin-wght-normal.woff2) format("woff2")}
@@ -45,10 +45,21 @@ canvas{image-rendering:pixelated}
 #end .panel{padding:22px 20px}#end h2{font-size:64px;color:var(--c,#1a1723);text-shadow:3px 3px 0 #17131f33}#end-s{font:400 28px/1.1 var(--head)}#end-r{font-weight:700}#stand{display:grid;gap:5px;margin:10px 0}#stand div{display:flex;gap:10px;align-items:center;background:var(--c);color:#fff;padding:5px 12px;clip-path:var(--notch);font:400 23px/1 var(--head);text-shadow:2px 2px 0 #17131f88}#stand b{flex:1;font-weight:400;text-align:left}
 #room select{font:600 15px var(--body);padding:11px;border:2px solid var(--line);background:var(--field);color:var(--text);border-radius:0;min-height:44px}.rs{display:grid;gap:8px;text-align:left;margin-bottom:12px}.rs label{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:600}
 #side-ways{display:none}
+/* on a phone (body.stage). Sideways: the picture in the middle, each player's color down their own edge, and that whole half of the screen is their button */
+body.stage #game{background:#17131f;gap:6px}body.stage.wide #view{clip-path:none;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
+body.stage.wide #bar{position:absolute;inset:0;width:auto;max-width:none;z-index:2;pointer-events:none;display:block}
+body.stage.wide #bar .pl{position:absolute;top:0;bottom:0;left:0;width:var(--side);clip-path:none;flex-direction:column;gap:2px;padding:12px 4px;min-height:0;text-align:center}body.stage.wide #bar .pl:nth-child(2){left:auto;right:0}
+body.stage .pl kbd{display:none}body.stage.wide #bar .pl b{flex:none;font-size:14px;letter-spacing:-.3px;max-width:100%}body.stage.wide #bar .pl .sc{font-size:46px}
+body.stage.wide #bar:not(.two){display:flex;justify-content:center;gap:6px;inset:0 var(--side) auto}body.stage.wide #bar:not(.two) .pl{position:static;width:auto;flex:1;flex-direction:row;padding:3px 8px}body.stage.wide #bar:not(.two) .pl .sc{font-size:22px}
+body.stage.wide .pad{position:absolute;inset:0;width:auto;max-width:none;gap:0;z-index:3}
+body.stage.wide .pad button{flex:1;min-height:0;height:100%;background:none;box-shadow:none;clip-path:none;border:0;display:flex;align-items:flex-end;justify-content:flex-start;padding:0 0 18px;font-size:22px;opacity:1}
+body.stage.wide .pad button span{width:var(--side);min-height:84px;display:grid;place-items:center;background:linear-gradient(#ffffff2e,#ffffff14);box-shadow:inset 0 4px 0 #ffffff40}body.stage.wide .pad button.dn span{background:#fff;color:#17131f;text-shadow:none}
+body.stage.wide .pad button.r{justify-content:flex-end}body.stage.wide #bar:not(.two)~.pad span{background:var(--c)}
+body.stage.wide #foot{position:absolute;top:4px;left:50%;transform:translateX(-50%);width:auto;min-height:0;z-index:4}body.stage.wide #hint{display:none}body.stage.wide #quit{padding:4px 12px;font-size:14px;min-height:34px;opacity:.75}body.stage.wide #bar:not(.two)~#foot{top:auto;bottom:4px}
+body.stage.tall #game{padding:8px;justify-content:flex-start}body.stage.tall .pad{flex:1;min-height:0}body.stage.tall .pad button{height:100%}body.stage.tall #hint{color:#f6ecd6}
 @media (max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}.maps{grid-template-columns:repeat(4,1fr)}.modes>button.wide{font-size:36px}}
 @media (max-width:460px){#rk-cv{height:64px}.maps{grid-template-columns:repeat(3,1fr)}.modes>button{font-size:25px;padding:10px 12px}.pl{padding:5px 9px;gap:6px;min-height:44px}.pl b{font-size:19px}.pl .sc{font-size:32px}#foot #hint{font-size:13.5px}}
 @media (pointer:coarse) and (orientation:portrait){#side-ways{display:block;color:#f6ecd6;font-size:14px;margin:0;opacity:.85}}
-@media (max-height:480px) and (orientation:landscape){#game{position:relative}.nv-top{display:none}.wrap{padding-top:6px}#bar{position:absolute;top:0;z-index:3;width:var(--cw);pointer-events:none}#bar .pl{min-height:0;padding:2px 10px;opacity:.9}.pl b{font-size:18px}.pl .sc{font-size:25px}.pad{position:absolute;bottom:52px;z-index:3;width:100%;justify-content:space-between}.pad button{flex:0 0 118px;min-height:84px;font-size:28px;opacity:.88}.pad.one{justify-content:flex-end}#foot{min-height:38px}#side-ways{display:none}}
 </style>
 </head>
 <body>
@@ -82,17 +93,18 @@ canvas{image-rendering:pixelated}
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
-<script src="shared.js?b=88fc17b412e0"></script>
-<script src="music.js?b=88fc17b412e0"></script>
-<script src="nova.js?b=88fc17b412e0"></script>
-<script src="party.js?b=88fc17b412e0"></script>
-<script src="race.js?b=88fc17b412e0"></script>
-<script src="duel.js?b=88fc17b412e0"></script>
-<script src="duelart.js?b=88fc17b412e0"></script>
+<script src="shared.js?b=5e05cc6edc19"></script>
+<script src="music.js?b=5e05cc6edc19"></script>
+<script src="nova.js?b=5e05cc6edc19"></script>
+<script src="party.js?b=5e05cc6edc19"></script>
+<script src="race.js?b=5e05cc6edc19"></script>
+<script src="duel.js?b=5e05cc6edc19"></script>
+<script src="duelart.js?b=5e05cc6edc19"></script>
 <script>
 (function () {
 "use strict";
 const N = novaKit("Duel"), { $, el, load, store } = N, D = DUEL, K = D.K, A = DUELART, { DUELISTS, BLADES } = NOVA_SHARE, LV = ["", "Easy", "Normal", "Hard"], MODS = ["On", "Off", "Chaos"], PAIR_DAY = 5;
+if (N.stage.phone) document.querySelector("[data-m=local]").innerHTML = "Same phone<small>Two people, half the screen each</small>"; // no keyboard here
 for (const k of ["bg", "panel", "text", "edge", "shade", "accent", "hid", "open"]) document.documentElement.style.removeProperty("--" + k); // Duel looks the same in every Nova theme
 const LQ = () => load("msLQ", false), CALM = () => N.REDUCE.matches, clip = t => String(t == null ? "" : t).slice(0, 16), SEAT = A.SEATS.map(c => c[0]), INK = "#17131f", BONE = "#fdf6e3";
 let VW = D.W, VH = D.H, screen = "home", G = null, again = null, P2 = null;
@@ -106,6 +118,7 @@ const R = novaRace(N, { key: "du", ver: D.VER, max: 4, go: "Fight", alone: o => 
 N.fest({ cols: [...SEAT, BONE, "#ffd23f"], kind: "paper" });
 
 function show(s) {
+  if (s !== "game") N.stage.close();
   screen = s; for (const x of ["home", "wait", "room", "game"]) $(x).hidden = x !== s; const r = R.m && !R.m.done && R.m.others[0];
   N.status(s === "wait" ? "q" : s === "room" ? "r" : s === "game" && G ? (G.kind === "bots" ? "b" : G.kind === "local" || G.kind === "lrank" ? "l" : G.kind === "ranked" ? "m" : "t") : "h", s === "game" && G && G.kind === "ranked" && r ? { w: r.name } : {});
   if (s === "home") { homeDraw(); demoRun(); } scrollTo(0, 0);
@@ -191,11 +204,11 @@ function begin(o) {
   const n = o.folk.length; G = Object.assign({ m: new D.Match(o.seed ?? Math.floor(Math.random() * 2147483647), { n, bots: [0, 1, 2, 3].map(i => o.bots[i] || 0), map: o.map ?? -1, mods: o.mods ?? 1, mode: o.mode ? 1 : 0, pool: o.pool }), n, v: newView(), f: 0, t: performance.now(), online: false, over: 0, done: false, shown: [], win: -1, label: "" }, o); const g = G;
   $("bar").className = n === 2 ? "two" : ""; $("bar").replaceChildren(...g.names.map((x, i) => { const p = el("div", "pl"), key = g.caps && g.caps[i], b = el("b"); if (key) b.append(el("kbd", "", key), " "); b.append(x + (i === g.me ? " (you)" : "")); p.style.setProperty("--c", A.SEATS[i][1]); p.append(b, el("span", "sc", "0")); return p; }));
   const mine = g.names.map((_, i) => i).filter(i => !g.bots[i] && (g.me < 0 || g.me === i)); $("pad").className = "pad" + (mine.length < 2 ? " one" : "");
-  $("pad").replaceChildren(...mine.map(i => { const b = el("button", "", "Throw"); b.style.setProperty("--c", SEAT[i]); b.dataset.i = i; b.tabIndex = -1; b.onpointerdown = e => { e.preventDefault(); e.stopPropagation(); b.classList.add("dn"); press(i); }; b.onpointerup = b.onpointercancel = b.onpointerleave = () => b.classList.remove("dn"); return b; }));
-  $("quit").textContent = g.kind === "ranked" ? "Resign" : "Quit"; $("end").hidden = true; N.xpMark(); paper(D.arena(0, n)); show("game"); fit(); if (document.activeElement) document.activeElement.blur(); // so Space never presses a button
+  $("pad").replaceChildren(...mine.map(i => { const b = el("button", (mine.length > 1 ? i === mine[1] : i > 0 || g.n > 2) ? "r" : ""); b.append(el("span", "", "Throw")); b.style.setProperty("--c", SEAT[i]); b.dataset.i = i; b.tabIndex = -1; b.onpointerdown = e => { e.preventDefault(); e.stopPropagation(); b.classList.add("dn"); press(i); }; b.onpointerup = b.onpointercancel = b.onpointerleave = () => b.classList.remove("dn"); return b; }));
+  $("quit").textContent = g.kind === "ranked" ? "Resign" : "Quit"; $("end").hidden = true; N.xpMark(); paper(D.arena(0, n)); show("game"); N.stage.open(g.me < 0); fit(); if (document.activeElement) document.activeElement.blur(); // so Space never presses a button
   requestAnimationFrame(function loop(t) { if (G !== g) return; frame(g, t); requestAnimationFrame(loop); });
 }
-function fit() { if (screen !== "game") return; const short = innerHeight <= 480 && innerWidth > innerHeight, coarse = matchMedia("(pointer:coarse)").matches, w = Math.floor(Math.max(280, Math.min($("game").clientWidth, 1240, (innerHeight - (short ? 58 : coarse ? 330 : 192)) * 16 / 9))), k = Math.max(1, Math.min(9, Math.ceil(w * Math.min(2, devicePixelRatio || 1) / VW))), cv = $("cv"); $("game").style.setProperty("--cw", w + "px"); if (cv.width !== VW * k) { cv.width = VW * k; cv.height = VH * k; } }
+function fit() { if (screen !== "game") return; const T = N.stage, coarse = matchMedia("(pointer:coarse)").matches, w = Math.floor(!T.on ? Math.max(280, Math.min($("game").clientWidth, 1240, (innerHeight - (coarse ? 330 : 192)) * 16 / 9)) : T.W > T.H ? Math.min(T.W - 148, T.H * 16 / 9) : T.W - 16), side = T.on ? Math.floor((T.W - w) / 2) : 0, k = Math.max(1, Math.min(9, Math.ceil(w * Math.min(2, devicePixelRatio || 1) / VW))), cv = $("cv"); $("game").style.setProperty("--cw", w + "px"); $("game").style.setProperty("--side", side + "px"); if (cv.width !== VW * k) { cv.width = VW * k; cv.height = VH * k; } }
 addEventListener("resize", fit);
 const out = (g, i) => D.standing(g.m.setup) && g.m.s[K.PH] > 0 && g.m.s[K.P + i * K.PN + K.AL] <= 0;
 const watching = g => !g.online && g.m.s[K.PH] === 1 && g.names.every((_, i) => g.bots[i] || out(g, i)); // only bots left: play the rest of the round faster
@@ -225,7 +238,7 @@ function frame(g, t) {
   if (ph === 3 && g.win >= 0) word(c, `${g.me === g.win ? "YOU WIN" : g.names[g.win].toUpperCase() + " WINS"}`, cv.width / 2, 78 * S, Math.round((g.names[g.win].length > 9 ? 32 : 46) * S), SEAT[g.win], 1);
   for (let i = 0; i < g.n; i++) { const now = v.pts < sum(s) ? g.shown[i] : s[K.SC + i], dead = out(g, i) && v.said === s[K.N_HIT]; $("bar").children[i].classList.toggle("dead", dead); if (g.shown[i] !== now && now !== undefined) { const e = $("bar").children[i].querySelector(".sc"); e.textContent = now; if (g.shown[i] !== undefined && !CALM()) e.animate([{ transform: "scale(1.7)" }, { transform: "none" }], { duration: 240, easing: "cubic-bezier(.23,1,.32,1)" }); g.shown[i] = now; } }
   if (!g.done) { const last = g.shown.some(x => x >= D.goal(g.m.setup) - 1); if (last !== g.tense) { g.tense = last; N.music.mood(last ? 2 : 1); } } // somebody is one point away: the music picks up
-  for (const b of $("pad").children) { const T = out(g, +b.dataset.i) ? "Out" : D.held(s, +b.dataset.i) >= 0 ? "Throw" : "Jump"; if (b.textContent !== T) b.textContent = T; }
+  for (const b of $("pad").children) { const T = out(g, +b.dataset.i) ? "Out" : D.held(s, +b.dataset.i) >= 0 ? "Throw" : "Jump"; if (b.textContent !== T) b.firstChild.textContent = T; }
   const L = g.me >= 0 ? (out(g, g.me) ? "out" : D.held(s, g.me) >= 0 ? "throw" : "jump") : "both"; if (g.label !== L) { g.label = L; $("hint").replaceChildren(...(L === "out" ? [g.online ? "You're out. The last one standing gets the point." : "You're out. Fast forward to the end of the round."] : matchMedia("(pointer:coarse)").matches && L !== "both" ? [L === "throw" ? "Tap to throw where the arrow points." : "Tap to jump. Grab a sword!"] : L === "both" ? [`${D.standing(g.m.setup) ? "Last one standing gets the point, first to 5" : `First to ${D.goal(g.m.setup)}`}. Sword in hand: throw. No sword: jump.`] : [el("kbd", "", "Space"), L === "throw" ? " or click: throw where the arrow points" : " or click: jump. Grab a sword!"])); }
 }
 
@@ -235,7 +248,7 @@ function press(k) {
   if (g.online) { if (g.f > 0 && R.m && !R.m.done) R.m.at.child("ev/" + g.seat).push({ f, t: N.TS() }).catch(x => console.error(x)); } else g.m.press(k, f); // online it comes back through the listener at once, before the server answers
 }
 addEventListener("keydown", e => { if (!G || screen !== "game" || /^(INPUT|TEXTAREA)$/.test(e.target.tagName) || !(e.code in G.who) || !$("end").hidden) return; e.preventDefault(); if (!e.repeat) press(G.who[e.code]); });
-$("view").addEventListener("pointerdown", e => { if (!G || e.button > 0) return; e.preventDefault(); const b = $("view").getBoundingClientRect(); press(G.zone((e.clientX - b.left) / b.width)); });
+$("view").addEventListener("pointerdown", e => { if (!G || e.button > 0) return; e.preventDefault(); const b = $("view").getBoundingClientRect(); press(G.zone(N.stage.on ? N.stage.at(e)[0] : (e.clientX - b.left) / b.width)); });
 $("game").addEventListener("contextmenu", e => e.preventDefault());
 const solo = me => ({ me, who: Object.fromEntries(SOLO.map(c => [c, me])), zone: () => me }), mine = () => ({ f: R.S.f, b: R.S.b });
 const strangers = (n, not) => { const f = [...DUELISTS.keys()].filter(i => !not.includes(i)).sort(() => Math.random() - .5); return Array.from({ length: n }, (_, i) => ({ f: f[i], b: Math.floor(Math.random() * BLADES.length) })); };
@@ -252,7 +265,7 @@ function netBegin(m) {
 }
 function netOver(m, w, why, line) { if (G && G.online) finish(G.kind === "ranked" ? w : G.m.s[K.WINNER], why, line); }
 $("quit").onclick = () => {
-  const g = G; if (!g) return show("home"); if (g.done) return;
+  const g = G; if (!g) return show("home"); if (g.done) return; if (N.stage.on && g.me < 0 && !g.sure) { g.sure = true; $("quit").textContent = "Sure?"; setTimeout(() => { g.sure = false; if (G === g) $("quit").textContent = "Quit"; }, 2200); return; } // thumbs land here by accident
   if (g.kind === "ranked") { if (confirm("Resign this match? It counts as a loss.")) R.m.quit(); return; } if (g.kind === "lrank" && !confirm("Stop this ranked match? It won't count for either of you.")) return;
   if (g.kind === "room") { if (g.real > 1 && !confirm("Leave the match? A bot takes your place.")) return; if (R.m) R.m.at.child("out/" + g.seat).set(N.TS()).catch(() => {}); R.stop(); R.party.leave(); } NOVA_SHARE.hold(false); G = null; show("home");
 };
@@ -279,7 +292,7 @@ $("end-home").onclick = () => { $("end").hidden = true; G = null; R.stop(); R.pa
 // ===== the home page =====
 let mode = "", lbNow = "look"; const opt = Object.assign({ n: 1, lv: 2, ln: 0, map: -1, mods: 1, mode: 0, pool: [] }, load("duOpt", {})), save = () => store("duOpt", opt);
 const tabs = (box, list, now, set) => box.replaceChildren(...list.map(([v, t]) => { const b = el("button", v === now ? "on" : "", t); b.setAttribute("aria-pressed", String(v === now)); b.onclick = () => { set(v); save(); optDraw(); }; return b; }));
-const couch = N.couch($("l-couch"), { keys: [["W"], ["↑"]], touch: ["or the blue button", "or the red button"], guest: "Log in to play ranked", pick: true,
+const couch = N.couch($("l-couch"), { keys: [["W"], ["↑"]], touch: ["Tap the left half", "Tap the right half"], guest: "Log in to play ranked", pick: true,
   onIn: async p => { const v = (await p.db.ref("du/pl/" + p.uid).get()).val() || {}; Object.assign(p, { r: Number(v.r) || 1000, w: v.w | 0, l: v.l | 0, k: Number.isInteger(v.k) ? v.k : 1, i: Number.isInteger(v.i) ? v.i : -1 }); return `${R.tierOf(p.r)[1]} ${Math.round(p.r)}`; },
   note: c => (c.ranked ? `Ranked: this match counts for both of your ratings. No bots, no modifiers. Match ${Math.min(PAIR_DAY, (R.S.pairs[N.today() + ":" + c.p2.uid] | 0) + 1)} of ${PAIR_DAY} you two can play here today.` : "Just for fun: nobody's rating changes."), change: c => { P2 = c.p2; if (mode === "local") optDraw(); } });
 const pairKey = () => N.today() + ":" + P2.uid;

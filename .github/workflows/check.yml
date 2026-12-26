@@ -17,8 +17,10 @@ jobs:
               for i, b in enumerate(blocks): open(page.split('.')[0] + f'_block{i}.js', 'w').write(b)
               print(page, len(blocks), 'blocks')
           "
-          for f in *_block*.js nova.js shared.js music.js skyhook.js skylook.js boxeval.js quicksand.js quicksand-bots.js depth.js depthsound.js party.js lapse.js race.js kites.js cloudnine.js duel.js duelart.js hubcards.js; do node --check "$f"; done
+          for f in *_block*.js nova.js shared.js music.js skyhook.js skylook.js divelook.js boxeval.js quicksand.js quicksand-bots.js depth.js depthsound.js party.js lapse.js race.js kites.js cloudnine.js duel.js duelart.js hubcards.js; do node --check "$f"; done
       - name: Every page carries the current build stamp (run python3 tools/stamp.py after changing a page)
         run: python3 tools/stamp.py --check
       - name: The rules file is valid JSON
         run: python3 -c "import json; json.load(open('database-rules.json'))"
+      - name: Every song is there
+        run: node -e "globalThis.document = globalThis.window = globalThis; require('./music.js'); for (const k in globalThis.NOVA_MUSIC.LOOPS) require('fs').accessSync('music/' + k + '.mp3')"
