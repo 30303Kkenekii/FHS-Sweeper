@@ -4,7 +4,7 @@
 (function (root) {
 "use strict";
 const { floor, sqrt, min, max, abs, imul } = Math, TAU = 6.283185307179586;
-const W = 384, H = 216, CAP = 18000; // the arena in pixels. CAP: after 5:00 whoever is ahead wins, or the next hit does
+const W = 256, H = 144, CAP = 18000; // the arena in pixels. CAP: after 5:00 whoever is ahead wins, or the next hit does
 function sn(x) { // sine from plain arithmetic
   x = x / TAU; x = (x - floor(x + .5)) * TAU; if (x > TAU / 4) x = TAU / 2 - x; else if (x < -TAU / 4) x = -TAU / 2 - x;
   const q = x * x; return x * (1 - q / 6 * (1 - q / 20 * (1 - q / 42 * (1 - q / 72))));
@@ -12,20 +12,22 @@ function sn(x) { // sine from plain arithmetic
 const cs = x => sn(x + TAU / 4);
 
 // ===== the maps =====
-// solid [x, y, w, h], plat [x, y, w] (jump up through it), move [x, y, w, dx, dy, frames a round, start 0..1] (a plat that rides around its spot), bouncy [x, y, w], vent [x, w] (blows upward now and then),
-// spawn [x, y] for up to four, pit: no floor in the gaps (you fall out of the sky again), ice, g gravity. New ones go at the end: rooms save the position in this list
+// The whole width is floor, and nothing stands in anybody's way: you can walk in front of the rocks (rock) and only land on top of them.
+// solid [x, y, w, h] the floor, rock [x, y, w] a block down to the floor, plat [x, y, w], move [x, y, w, dx, dy, frames a round, start 0..1] (a plat that rides around its spot), bouncy [x, y, w], vent [x, w] (blows upward now and then),
+// spawn [x, y] for up to four, ice, g gravity. A jump is about 38 high, the second one 28 more. New ones go at the end: rooms save the position in this list
+const FLOOR = 124, GROUND = [[0, FLOOR, W, H - FLOOR]];
 const MAPS = [
-  { n: "Quarry", solid: [[0, 188, 384, 28], [0, 150, 70, 38], [150, 160, 84, 28], [314, 150, 70, 38]], plat: [[86, 114, 60], [238, 114, 60], [18, 82, 46], [320, 82, 46], [152, 72, 80]], spawn: [[40, 150], [344, 150], [120, 188], [264, 188]] },
-  { n: "Rooftops", pit: 1, solid: [[12, 152, 122, 90], [250, 152, 122, 90], [164, 176, 56, 60]], plat: [[40, 108, 62], [282, 108, 62], [140, 124, 40], [204, 124, 40], [158, 74, 68]], spawn: [[40, 152], [344, 152], [100, 152], [284, 152]] },
-  { n: "Galleon", pit: 1, solid: [[34, 176, 316, 28], [34, 148, 56, 28], [306, 156, 44, 20]], plat: [[104, 128, 86], [206, 136, 86], [120, 88, 54], [226, 96, 46], [172, 52, 46]], spawn: [[60, 148], [328, 156], [120, 176], [264, 176]] },
-  { n: "Clock tower", solid: [[0, 188, 384, 28]], plat: [[14, 140, 50], [320, 140, 50], [160, 64, 64]], move: [[168, 144, 48, 66, 0, 420, 0], [84, 100, 44, 0, 32, 340, 0], [256, 100, 44, 0, 32, 340, .5]], spawn: [[38, 140], [346, 140], [120, 188], [264, 188]] },
-  { n: "Glacier", ice: 1, solid: [[0, 188, 384, 28], [0, 162, 70, 26], [120, 176, 50, 12], [250, 166, 134, 22]], plat: [[76, 124, 58], [186, 132, 54], [300, 122, 58], [26, 92, 50], [140, 84, 56], [238, 88, 54]], spawn: [[32, 162], [350, 166], [142, 176], [280, 166]] },
-  { n: "Toadstools", solid: [[0, 188, 384, 28]], bouncy: [[62, 168, 42], [280, 168, 42], [171, 150, 42]], plat: [[14, 116, 52], [318, 116, 52], [110, 96, 56], [218, 96, 56], [164, 52, 56]], spawn: [[30, 188], [354, 188], [140, 188], [244, 188]] },
-  { n: "Foundry", solid: [[0, 188, 384, 28], [152, 172, 80, 16]], plat: [[16, 142, 54], [314, 142, 54], [142, 124, 100], [56, 92, 52], [276, 92, 52], [166, 76, 52]], vent: [[92, 30], [262, 30]], spawn: [[42, 142], [342, 142], [170, 172], [214, 172]] },
-  { n: "Moon", g: .55, solid: [[0, 188, 384, 28], [0, 168, 78, 20], [306, 168, 78, 20]], plat: [[104, 132, 50], [230, 132, 50], [26, 104, 46], [312, 104, 46], [164, 84, 56]], spawn: [[40, 168], [344, 168], [140, 188], [244, 188]] },
-  { n: "Night train", pit: 1, solid: [[4, 168, 114, 22], [135, 168, 114, 22], [266, 168, 114, 22], [44, 155, 30, 13], [310, 155, 30, 13]], plat: [[78, 126, 60], [246, 126, 60], [162, 116, 60], [30, 90, 46], [308, 90, 46], [162, 72, 60]], spawn: [[24, 168], [360, 168], [156, 168], [228, 168]] },
+  { n: "Quarry", solid: GROUND, rock: [[206, 66, 50], [0, 96, 46], [170, 94, 52]], plat: [[64, 72, 50], [118, 46, 50], [18, 48, 42]], spawn: [[40, 124], [216, 124], [96, 124], [160, 124]] },
+  { n: "Rooftops", solid: GROUND, rock: [[0, 92, 58], [186, 84, 70]], plat: [[74, 96, 42], [130, 64, 42], [44, 58, 42], [96, 34, 46]], spawn: [[40, 124], [216, 124], [96, 124], [160, 124]] },
+  { n: "Galleon", solid: GROUND, rock: [[0, 94, 46], [212, 100, 44]], plat: [[86, 92, 84], [54, 62, 42], [160, 62, 46], [106, 36, 44]], spawn: [[40, 124], [216, 124], [96, 124], [160, 124]] },
+  { n: "Clock tower", solid: GROUND, plat: [[0, 92, 38], [218, 92, 38], [106, 38, 44]], move: [[110, 94, 36, 46, 0, 420, 0], [52, 68, 34, 0, 20, 340, 0], [170, 68, 34, 0, 20, 340, .5]], spawn: [[40, 124], [216, 124], [96, 124], [160, 124]] },
+  { n: "Glacier", ice: 1, solid: GROUND, rock: [[198, 70, 58], [0, 98, 50], [152, 96, 58]], plat: [[58, 74, 44], [110, 54, 42], [10, 48, 40], [160, 38, 42]], spawn: [[40, 124], [216, 124], [96, 124], [160, 124]] },
+  { n: "Toadstools", solid: GROUND, bouncy: [[38, 106, 32], [186, 106, 32], [112, 96, 32]], plat: [[0, 74, 38], [218, 74, 38], [68, 62, 40], [148, 62, 40], [106, 32, 44]], spawn: [[20, 124], [236, 124], [92, 124], [164, 124]] },
+  { n: "Foundry", solid: GROUND, rock: [[98, 102, 60]], plat: [[0, 92, 40], [216, 92, 40], [92, 72, 72], [36, 58, 38], [182, 58, 38], [108, 40, 40]], vent: [[58, 24], [174, 24]], spawn: [[32, 124], [224, 124], [92, 124], [164, 124]] },
+  { n: "Moon", g: .6, solid: GROUND, rock: [[0, 102, 50], [206, 102, 50]], plat: [[66, 84, 40], [150, 84, 40], [14, 60, 36], [206, 60, 36], [106, 48, 44]], spawn: [[40, 124], [216, 124], [96, 124], [160, 124]] },
+  { n: "Night train", solid: GROUND, rock: [[16, 106, 38], [202, 106, 38]], plat: [[56, 80, 42], [158, 80, 42], [108, 70, 40], [6, 54, 38], [212, 54, 38], [106, 38, 44]], spawn: [[40, 124], [216, 124], [96, 124], [160, 124]] },
 ];
-const VENT = { every: 230, on: 80 }, BOUNCE = 6.1;
+const VENT = { every: 230, on: 80 }, BOUNCE = 5;
 const ventOn = (s, i) => (s[F] + i * 115) % VENT.every < VENT.on;
 const moveAt = (m, f) => { const a = (f / m[5] + m[6]) * TAU; return [m[0] + m[3] * sn(a), m[1] + m[4] * sn(a)]; };
 
@@ -40,15 +42,15 @@ const CARDS = [
   { n: "Buster swords", d: "Huge blades. Harder to dodge.", k: "blade", big: 2 },
   { n: "Pocket size", d: "Tiny fighters.", k: "size", sz: .65 },
   { n: "Giants", d: "Big fighters, big targets.", k: "size", sz: 1.5 },
-  { n: "Fresh ice", d: "Good luck stopping.", k: "floor", ice: 1 },
+  { n: "Fresh ice", d: "Good luck turning around.", k: "floor", ice: 1 },
   { n: "Lights out", d: "You only see what's close.", k: "dark", dark: 1 },
   { n: "Laser throw", d: "Swords fly in a straight line.", k: "path", sg: 0 },
-  { n: "Sugar rush", d: "Everybody runs faster.", k: "legs", run: 1.6 },
+  { n: "Sugar rush", d: "Everybody runs faster.", k: "legs", run: 1.55 },
   { n: "Spring boots", d: "Higher jumps, and one more of them.", k: "legs", hop: 1.2, dj: 2 },
   { n: "Crosswind", d: "Swords drift. Watch the arrows.", k: "air", wind: .05 },
   { n: "Bubble shield", d: "The first hit only pops your bubble.", k: "shield", sh: 1 },
   { n: "Homing blades", d: "Swords lean toward people.", k: "path", home: 1 },
-  { n: "Finders keepers", d: "Pick up any sword you like.", k: "own", any: 1 },
+  { n: "Finders keepers", d: "Grab every sword you touch, even with one in your hand.", k: "own", any: 1 },
   { n: "Trampoline", d: "The floor pushes back.", k: "floor", tr: 1 },
   { n: "Cannon arms", d: "Swords fly a lot faster.", k: "speed", sv: 1.55 },
   { n: "Slow blades", d: "You can see them coming.", k: "speed", sv: .62 },
@@ -58,12 +60,12 @@ const CARDS = [
 // ===== the state: one array of numbers, so saving and rewinding it is a plain copy =====
 const F = 0, PH = 1, T = 2, RNG = 3, MAP = 4, SEEN = 5, M1 = 6, M2 = 7, M3 = 8, WIND = 9, LAST = 10, WINNER = 11, HX = 12, HY = 13, SC = 14, ROUND = 18, // PH: 0 get ready, 1 play, 2 point, 3 over
   N_THROW = 19, N_JUMP = 20, N_HIT = 21, N_STICK = 22, N_PICK = 23, N_CLASH = 24, N_POP = 25, N_BNC = 26, VICT = 27, P = 28, PN = 18, S = P + 4 * PN, SN = 14, SIZE = S + 8 * SN;
-// per player: foot x y, speed, facing, on the ground (0 no, 1 yes, 2+i on mover i), jumps used in the air, the arrow's swing, alive (0 out), frames nothing can hit them, squash, bubble, side they started on, frames with a sword, against a wall, bot wait, bot mood
+// per player: foot x y, speed, facing, on the ground (0 no, 1 yes, 2+i on mover i), jumps used in the air, the arrow's swing, alive (0 out), frames nothing can hit them, squash, bubble, side they started on, frames with a sword, (unused), bot wait, bot mood
 const X = 0, Y = 1, VX = 2, VY = 3, D = 4, G = 5, AJ = 6, AP = 7, AL = 8, INV = 9, SQ = 10, SH = 11, SD = 12, HT = 13, WL = 14, BW = 15, BM = 16, DT = 17;
 // per sword (two each): state, owner, x y, speed (once it's stuck: the way it points), age, bounces left, mover it's stuck in + 1, offset on it, whose blade it looks like, spin, hits this throw
 const ST = 0, OW = 1, SX = 2, SY = 3, SVX = 4, SVY = 5, AGE = 6, BL = 7, ON = 8, OX = 9, OY = 10, SKIN = 11, SP = 12, HITS = 13; // ST: -1 not in play, 0 held, 1 flying, 2 stuck, 3 knocked loose
 
-const WALK = .72, RUN = 1.95, JUMP = 4.4, JUMP2 = 3.85, GRAV = .22, THROW = 5.3, FALL = .072, HAND = 10, HOLD = 220; // HOLD: a stuck sword comes loose by itself after this long, so it can never be out of reach
+const RUN = 1.2, JUMP = 4.1, JUMP2 = 3.5, GRAV = .22, THROW = 3.75, FALL = .098, HAND = 10, HOLD = 360; // HOLD: a sword that lay somewhere this long drops a level, so nobody ever gets stuck
 const AIM = .046, ARC = 1.95; // how fast the arrow swings, and how far to each side of straight up (radians): a bit below level
 
 function rnd(s) { let a = (s[RNG] + 0x6D2B79F5) | 0; s[RNG] = a; let t = imul(a ^ (a >>> 15), 1 | a); t = (t + imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }
@@ -83,18 +85,17 @@ function round(s, setup, first) {
   if (setup.mods !== 1 && (setup.mods === 2 || !first)) for (const o of odds) { if (rnd(s) >= o) break; for (let t = 0; t < 12; t++) { const c = pool ? pool[floor(rnd(s) * pool.length)] : 1 + floor(rnd(s) * (CARDS.length - 1)); if (CARDS[c] && c > 0 && c !== s[M1] && !got.some(g => CARDS[g].k === CARDS[c].k)) { got.push(c); break; } } }
   s[M1] = got[0] || 0; s[M2] = got[1] || 0; s[M3] = got[2] || 0; const C = card(s);
   if (setup.map >= 0) s[MAP] = setup.map; else { if (s[SEEN] === (1 << MAPS.length) - 1) s[SEEN] = 1 << s[MAP]; let m = floor(rnd(s) * MAPS.length); while (s[SEEN] & (1 << m)) m = (m + 1) % MAPS.length; s[MAP] = m; s[SEEN] |= 1 << m; }
-  s[WIND] = C.wind ? (rnd(s) < .5 ? -1 : 1) * C.wind : 0; s[PH] = 0; s[T] = readyTime(s); s[ROUND]++; const flip = rnd(s) < .5 ? 1 : 0, far = rnd(s) < .5 ? 2 : 0;
-  for (let i = 0; i < 4; i++) { if (i < n) place(s, i, n > 2 ? (i ^ flip) ^ far : i ^ flip); for (let j = 0; j < 2; j++) { const q = S + (i * 2 + j) * SN; s.fill(0, q, q + SN); s[q + OW] = s[q + SKIN] = i; s[q + ST] = i < n && (!j || C.two) ? 0 : -1; } }
+  s[WIND] = C.wind ? (rnd(s) < .5 ? -1 : 1) * C.wind : 0; s[PH] = 0; s[T] = readyTime(s); s[ROUND]++; const spot = [0, 1, 2, 3]; for (let i = (n > 2 ? 4 : 2) - 1; i > 0; i--) { const j = floor(rnd(s) * (i + 1)), a = spot[i]; spot[i] = spot[j]; spot[j] = a; } // who starts where
+  for (let i = 0; i < 4; i++) { if (i < n) place(s, i, spot[i]); for (let j = 0; j < 2; j++) { const q = S + (i * 2 + j) * SN; s.fill(0, q, q + SN); s[q + OW] = s[q + SKIN] = i; s[q + ST] = i < n && (!j || C.two) ? 0 : -1; } }
 }
 function place(s, i, k) { // puts somebody on a starting spot
   const [x, y] = MAPS[s[MAP]].spawn[k], p = P + i * PN, side = x < W / 2 ? 1 : -1; s.fill(0, p, p + PN); s[p + X] = x; s[p + Y] = y; s[p + D] = s[p + SD] = side; s[p + G] = 1; s[p + AL] = 1; s[p + SH] = card(s).sh ? 1 : 0; s[p + BM] = rnd(s);
 }
 
 // ===== what's solid =====
-const inside = (m, x, y) => { for (const r of m.solid) if (x > r[0] && x < r[0] + r[2] && y > r[1] && y < r[1] + r[3]) return r; return null; };
 function floorAt(s, m, x0, x1, y0, y1) { // the highest thing you'd land on going down from y0 to y1: [height, kind (1 floor, 2 + i mover, -1 bouncy)]
   let top = 1e9, kind = 0; const hit = (x, y, w, k, from) => { if (x1 > x && x0 < x + w && from <= y + .01 && y1 >= y && y < top) { top = y; kind = k; } };
-  for (const r of m.solid) hit(r[0], r[1], r[2], 1, y0); for (const r of m.plat) hit(r[0], r[1], r[2], 1, y0); if (m.bouncy) for (const r of m.bouncy) hit(r[0], r[1], r[2], -1, y0);
+  for (const r of m.solid) hit(r[0], r[1], r[2], 1, y0); if (m.rock) for (const r of m.rock) hit(r[0], r[1], r[2], 1, y0); for (const r of m.plat) hit(r[0], r[1], r[2], 1, y0); if (m.bouncy) for (const r of m.bouncy) hit(r[0], r[1], r[2], -1, y0);
   if (m.move) for (let i = 0; i < m.move.length; i++) { const a = moveAt(m.move[i], s[F]), b = moveAt(m.move[i], s[F] - 1); hit(a[0], a[1], m.move[i][2], 2 + i, y0 - max(0, b[1] - a[1]) - .5); }
   return [top, kind];
 }
@@ -107,36 +108,28 @@ function walk(s, setup, i, m, C, press) {
     s[p + VY] += GRAV; s[p + X] += s[p + VX]; s[p + Y] += s[p + VY]; s[p + DT]++; const f = floorAt(s, m, s[p + X] - 4, s[p + X] + 4, s[p + Y] - s[p + VY], s[p + Y]); if (s[p + VY] > 0 && f[1]) { s[p + Y] = f[0]; s[p + VY] *= -.35; s[p + VX] *= .6; if (abs(s[p + VY]) < .6) s[p + VY] = 0; } s[p + X] = max(6, min(W - 6, s[p + X]));
     if (setup.n > 2 && s[PH] === 1 && s[p + DT] > 85) { // the starting spot furthest from everybody else
       let best = 0, bd = -1; for (let k = 0; k < 4; k++) { const q = m.spawn[k]; let d = 1e9; for (let o = 0; o < setup.n; o++) if (o !== i && s[P + o * PN + AL] > 0) d = min(d, (s[P + o * PN + X] - q[0]) ** 2 + (s[P + o * PN + Y] - q[1]) ** 2); if (d > bd) { bd = d; best = k; } }
-      const bm = s[p + BM]; place(s, i, best); s[p + BM] = bm; s[p + INV] = 75; for (let j = 0; j < 8; j++) { const q = S + j * SN; if (s[q + OW] === i && s[q + ST] > 0 && !C.any) s[q + ST] = 0; } if (held(s, i) < 0) { const q = S + i * 2 * SN; s[q + ST] = 0; s[q + OW] = i; } }
+      const bm = s[p + BM]; place(s, i, best); s[p + BM] = bm; s[p + INV] = 75; let g = -1; for (let j = 0; j < 8 && g < 0; j++) { const q = S + j * SN; if (s[q + ST] > 1 && s[q + SKIN] === i) g = q; } for (let j = 0; j < 8 && g < 0; j++) { const q = S + j * SN; if (s[q + ST] > 1) g = q; } if (g >= 0) { s[g + ST] = 0; s[g + OW] = i; } } // back with a sword that's lying around: your own if you can
     return; }
   const sw = held(s, i), armed = sw >= 0; if (armed) { s[p + HT]++; s[p + AP] += AIM * (C.sw || 1); if (C.hot && s[p + HT] >= C.hot) press = 1; } else s[p + HT] = 0;
-  // where they're heading
-  const ground = s[p + G] > 0; let want = s[p + D];
-  if (armed) { if (ground) { const e = s[p + X] + want * (hw + 2), f = floorAt(s, m, e - 1, e + 1, s[p + Y] - 1, s[p + Y] + 3); if (s[p + WL] || !f[1] || e < 8 || e > W - 8) want = -want; } }
-  else { // back to your sword. If it's below, keep going until you drop off the edge (or bounce off the toadstool)
-    let q = -1, bd = 1e9; for (let j = 0; j < 8; j++) { const o = S + j * SN; if (s[o + ST] < 1 || (s[o + OW] !== i && !(C.any && s[o + ST] >= 2))) continue; const d = abs(s[o + SX] - s[p + X]) + abs(s[o + SY] - s[p + Y]); if (d < bd) { bd = d; q = o; } }
-    if (q >= 0) { const dx = s[q + SX] - s[p + X], low = s[q + SY] > s[p + Y] + 8; if (low && (ground || (m.bouncy && abs(dx) < 36))) { if (s[p + WL]) want = -want; } else if (abs(dx) > 7) want = dx > 0 ? 1 : -1; else if (s[p + WL]) want = -want; } else if (s[p + WL]) want = -want; }
-  s[p + D] = want;
+  // One way until the edge of the map, then the other way. With or without a sword, on the ground and in the air: the button is all you have
+  const ground = s[p + G] > 0;
   if (press) { if (armed) launch(s, i, sw, C); else if (ground || s[p + AJ] < (C.dj || 1)) { if (!ground) s[p + AJ]++; s[p + VY] = -(ground ? JUMP : JUMP2) * (C.hop || 1); s[p + G] = 0; s[p + SQ] = -1; s[N_JUMP]++; } }
-  const v = want * (armed ? WALK : RUN) * (C.run || 1), k = s[p + G] > 0 ? (ice ? .035 : .32) : .16; s[p + VX] += (v - s[p + VX]) * k;
-  // sideways
+  s[p + VX] += (s[p + D] * RUN * (C.run || 1) * (ice ? 1.2 : 1) - s[p + VX]) * (ice ? .045 : .4);
   if (s[p + G] >= 2) { const mv = m.move[s[p + G] - 2]; s[p + X] += moveAt(mv, s[F])[0] - moveAt(mv, s[F] - 1)[0]; }
-  s[p + X] += s[p + VX]; s[p + WL] = 0;
-  for (const r of m.solid) if (s[p + Y] > r[1] + .02 && s[p + Y] - h < r[1] + r[3] && s[p + X] + hw > r[0] && s[p + X] - hw < r[0] + r[2]) { if (s[p + Y] - r[1] <= 4 && s[p + G] > 0) { s[p + Y] = r[1]; continue; } const left = s[p + X] < r[0] + r[2] / 2; s[p + X] = left ? r[0] - hw : r[0] + r[2] + hw; if (s[p + D] === (left ? 1 : -1)) s[p + WL] = 1; s[p + VX] = 0; }
-  if (s[p + X] < hw + 1) { s[p + X] = hw + 1; s[p + VX] = 0; if (s[p + D] < 0) s[p + WL] = 1; } else if (s[p + X] > W - hw - 1) { s[p + X] = W - hw - 1; s[p + VX] = 0; if (s[p + D] > 0) s[p + WL] = 1; }
+  s[p + X] += s[p + VX]; if (s[p + X] < hw + 2) { s[p + X] = hw + 2; s[p + D] = 1; if (s[p + VX] < 0) s[p + VX] = 0; } else if (s[p + X] > W - hw - 2) { s[p + X] = W - hw - 2; s[p + D] = -1; if (s[p + VX] > 0) s[p + VX] = 0; }
   // up and down
-  if (m.vent) for (let j = 0; j < m.vent.length; j++) if (ventOn(s, j) && abs(s[p + X] - m.vent[j][0] - m.vent[j][1] / 2) < m.vent[j][1] / 2 + 2 && s[p + Y] > 60) { s[p + VY] = max(-4.6, s[p + VY] - .5); s[p + G] = 0; }
+  if (m.vent) for (let j = 0; j < m.vent.length; j++) if (ventOn(s, j) && abs(s[p + X] - m.vent[j][0] - m.vent[j][1] / 2) < m.vent[j][1] / 2 + 2 && s[p + Y] > 44) { s[p + VY] = max(-4, s[p + VY] - .5); s[p + G] = 0; }
   if (s[p + G] >= 2) s[p + Y] = moveAt(m.move[s[p + G] - 2], s[F])[1]; const was = s[p + Y]; s[p + VY] = min(6, s[p + VY] + g); s[p + Y] += s[p + VY];
-  if (s[p + VY] < 0) { s[p + G] = 0; for (const r of m.solid) if (s[p + X] + hw > r[0] && s[p + X] - hw < r[0] + r[2] && s[p + Y] - h < r[1] + r[3] && was - h >= r[1] + r[3] - .01) { s[p + Y] = r[1] + r[3] + h; s[p + VY] = 0; } }
+  if (s[p + VY] < 0) s[p + G] = 0;
   else { const f = floorAt(s, m, s[p + X] - hw + 1, s[p + X] + hw - 1, was, s[p + Y] + (s[p + G] >= 2 ? 1.5 : 0));
-    if (f[1]) { const hard = s[p + VY]; s[p + Y] = f[0]; s[p + AJ] = 0; if (f[1] < 0 || (C.tr && !armed)) { s[p + VY] = -(f[1] < 0 ? (armed ? 3.4 : BOUNCE) : 4.6); s[p + G] = 0; s[p + SQ] = 1; s[N_BNC]++; } else { if (!s[p + G]) s[p + SQ] = min(1, hard * .2); s[p + G] = f[1]; s[p + VY] = 0; } } else s[p + G] = 0; }
-  if (s[p + Y] > H + 26) { s[p + Y] = -6; s[p + VY] = 1; s[p + VX] = 0; const c = s[p + X]; let b = 1e9, bx = c; for (const r of m.solid) { const e = max(r[0] + 10, min(r[0] + r[2] - 10, c)); if (abs(e - c) < b) { b = abs(e - c); bx = e; } } s[p + X] = bx; } // fell down a gap: back in from the top, over the nearest floor
-  // picking a sword up
-  for (let j = 0; j < 8; j++) { const q = S + j * SN; if (s[q + ST] < 1 || (s[q + ST] === 1 && s[q + AGE] < 22) || (s[q + OW] !== i && !(C.any && s[q + ST] >= 2))) continue; const dx = s[q + SX] - s[p + X], dy = s[q + SY] - (s[p + Y] - h / 2); if (abs(dx) < 9 + hw && abs(dy) < 9 + h / 2) { s[q + ST] = 0; s[q + OW] = i; if (s[p + HT] === 0) { s[p + AP] = 0; s[p + SD] = s[p + D]; } s[p + SQ] = .5; s[N_PICK]++; } }
+    if (f[1]) { const hard = s[p + VY]; s[p + Y] = f[0]; s[p + AJ] = 0; if (f[1] < 0 || (C.tr && !armed)) { s[p + VY] = -(f[1] < 0 ? (armed ? 3 : BOUNCE) : 4.4); s[p + G] = 0; s[p + SQ] = 1; s[N_BNC]++; } else { if (!s[p + G]) s[p + SQ] = min(1, hard * .2); s[p + G] = f[1]; s[p + VY] = 0; } } else s[p + G] = 0; }
+  // a sword that lies around belongs to whoever gets there first. With one in your hand you leave the others where they are
+  let full = held(s, i) >= 0 && !C.any;
+  for (let j = 0; j < 8 && !full; j++) { const q = S + j * SN; if (s[q + ST] < 1 || (s[q + ST] === 1 && !(C.back && s[q + OW] === i && s[q + AGE] > 30)) || (s[q + OW] === i && s[q + ST] > 1 && s[q + AGE] < 8 && s[q + AGE] >= 0)) continue; const dx = s[q + SX] - s[p + X], dy = s[q + SY] - (s[p + Y] - h / 2); if (abs(dx) < 7 + hw && abs(dy) < 5 + h / 2) { s[q + ST] = 0; s[q + OW] = i; if (s[p + HT] === 0) { s[p + AP] = 0; s[p + SD] = s[p + D]; } s[p + SQ] = .5; s[N_PICK]++; full = !C.any; } }
 }
 function launch(s, i, j, C) {
   const p = P + i * PN, q = S + j * SN, a = aim(s, i), v = THROW * (C.sv || 1), z = C.sz || 1; s[q + ST] = 1; s[q + SX] = s[p + X] + cs(a) * 7; s[q + SY] = s[p + Y] - HAND * z - sn(a) * 7; s[q + SVX] = cs(a) * v; s[q + SVY] = -sn(a) * v; s[q + AGE] = 0; s[q + BL] = C.bnc || 0; s[q + ON] = 0; s[q + HITS] = 0; s[q + SP] = 0;
-  s[p + HT] = 0; s[p + D] = cs(a) >= 0 ? 1 : -1; s[p + SQ] = -.6; s[N_THROW]++; const m = MAPS[s[MAP]]; if (inside(m, s[q + SX], s[q + SY])) { s[q + SX] = s[p + X]; s[q + SY] = s[p + Y] - HAND * z; }
+  s[p + HT] = 0; s[p + SQ] = -.6; s[N_THROW]++;
 }
 
 // ===== one sword =====
@@ -148,9 +141,9 @@ function fly(s, setup, j, m, C) {
   if (st === 3) s[q + SVY] = min(5, s[q + SVY] + .2 * g);
   else {
     s[q + SVY] += FALL * (C.sg === undefined ? 1 : C.sg) * g * (C.sv ? C.sv * C.sv : 1); s[q + SVX] += s[WIND];
-    if (C.back && s[q + AGE] > 34) { const p = P + s[q + OW] * PN, dx = s[p + X] - s[q + SX], dy = s[p + Y] - 9 - s[q + SY], l = sqrt(dx * dx + dy * dy) || 1; s[q + SVX] = s[q + SVX] * .94 + dx / l * .42; s[q + SVY] = s[q + SVY] * .94 + dy / l * .42; }
-    if (C.home) { let b = 1e9, bx = 0, by = 0; for (let o = 0; o < setup.n; o++) { const p = P + o * PN; if (o === s[q + OW] || s[p + AL] <= 0) continue; const dx = s[p + X] - s[q + SX], dy = s[p + Y] - 9 - s[q + SY], d = dx * dx + dy * dy; if (d < b) { b = d; bx = dx; by = dy; } } if (b < 110 * 110) { const l = sqrt(b) || 1; s[q + SVX] += bx / l * .17; s[q + SVY] += by / l * .17; } }
-    if (m.vent) for (let k = 0; k < m.vent.length; k++) if (ventOn(s, k) && abs(s[q + SX] - m.vent[k][0] - m.vent[k][1] / 2) < m.vent[k][1] / 2 && s[q + SY] > 50) s[q + SVY] -= .32;
+    if (C.back && s[q + AGE] > 34) { const p = P + s[q + OW] * PN, dx = s[p + X] - s[q + SX], dy = s[p + Y] - 9 - s[q + SY], l = sqrt(dx * dx + dy * dy) || 1; s[q + SVX] = s[q + SVX] * .94 + dx / l * .32; s[q + SVY] = s[q + SVY] * .94 + dy / l * .32; }
+    if (C.home) { let b = 1e9, bx = 0, by = 0; for (let o = 0; o < setup.n; o++) { const p = P + o * PN; if (o === s[q + OW] || s[p + AL] <= 0) continue; const dx = s[p + X] - s[q + SX], dy = s[p + Y] - 9 - s[q + SY], d = dx * dx + dy * dy; if (d < b) { b = d; bx = dx; by = dy; } } if (b < 80 * 80) { const l = sqrt(b) || 1; s[q + SVX] += bx / l * .13; s[q + SVY] += by / l * .13; } }
+    if (m.vent) for (let k = 0; k < m.vent.length; k++) if (ventOn(s, k) && abs(s[q + SX] - m.vent[k][0] - m.vent[k][1] / 2) < m.vent[k][1] / 2 && s[q + SY] > 50) s[q + SVY] -= .26;
   }
   const v = sqrt(s[q + SVX] * s[q + SVX] + s[q + SVY] * s[q + SVY]), n = max(1, floor(v / 2) + 1), big = C.big || 1, z = C.sz || 1;
   for (let k = 0; k < n; k++) {
@@ -158,12 +151,11 @@ function fly(s, setup, j, m, C) {
     if (s[q + ST] === 1) for (let o = 0; o < setup.n; o++) { // did it hit somebody?
       const p = P + o * PN; if (o === s[q + OW] || s[p + AL] <= 0 || s[p + INV] > 0 || s[PH] !== 1) continue; const hx = 5 * z + 3 * big, top = s[p + Y] - 17 * z - 2 * big;
       if (x > s[p + X] - hx && x < s[p + X] + hx && y > top && y < s[p + Y] + big) { if (s[p + SH]) { s[p + SH] = 0; s[p + INV] = 40; s[N_POP]++; knock(s, q); return; } hit(s, setup, s[q + OW], o, q); return; } }
-    const wall = x < 2 || x > W - 2, r = inside(m, x, y); let on = 0, down = dy > 0 ? floorAt(s, m, x - .5, x + .5, y0, y) : [0, 0]; if (s[q + AGE] < 0) down = r ? [0, 1] : [0, 0]; if (down[1] === 1 && r) down = [0, 0];
-    if (!wall && !r && !down[1]) continue;
-    if (s[q + ST] === 1 && s[q + BL] > 0) { s[q + BL]--; s[N_BNC]++; s[q + SX] = x0; s[q + SY] = y0; const side = wall || (r && inside(m, x, y0)); if (side) s[q + SVX] *= -.94; else s[q + SVY] *= -.94; return; }
-    if (down[1]) { s[q + SY] = down[0]; on = down[1] >= 2 ? down[1] - 1 : 0; } else if (wall) s[q + SX] = max(2, min(W - 2, x)); if (s[q + ST] === 3) { s[q + SVX] *= .2; s[q + SVY] = 2; } stick(s, q, on, m); return;
+    if (x < 3 || x > W - 3) { s[q + SX] = x < 3 ? 3 : W - 3; s[q + SY] = y0; if (s[q + ST] === 1 && s[q + BL] > 0) { s[q + BL]--; s[N_BNC]++; s[q + SVX] *= -.94; return; } if (s[q + ST] === 1) { s[q + ST] = 3; s[q + AGE] = 0; s[N_STICK]++; } s[q + SVX] *= -.3; return; } // the edge of the map: it bounces off and drops
+    const f = dy > 0 ? floorAt(s, m, x - .5, x + .5, y0, y) : [0, 0]; if (!f[1] || (s[q + AGE] < 0 && f[0] < FLOOR)) continue;
+    if (s[q + ST] === 1 && s[q + BL] > 0) { s[q + BL]--; s[N_BNC]++; s[q + SX] = x0; s[q + SY] = y0; s[q + SVY] *= -.94; return; }
+    s[q + SY] = f[0]; if (s[q + ST] === 3) { s[q + SVX] *= .2; s[q + SVY] = 2; } stick(s, q, f[1] >= 2 ? f[1] - 1 : 0, m); return;
   }
-  if (s[q + SY] > H + 26) { s[q + SY] = -8; s[q + SVX] = 0; s[q + SVY] = 1; s[q + ST] = 3; const c = s[q + SX]; let b = 1e9, bx = c; for (const r of m.solid) { const e = max(r[0] + 14, min(r[0] + r[2] - 14, c)); if (abs(e - c) < b) { b = abs(e - c); bx = e; } } s[q + SX] = bx; }
 }
 function knock(s, q) { s[q + ST] = 3; s[q + SVX] *= -.3; s[q + SVY] = -2.6; s[q + AGE] = 0; }
 function hit(s, setup, by, who, q) {
@@ -177,17 +169,19 @@ const dream = new Float64Array(SIZE), ALONE = { n: 2, bots: [0, 0, 0, 0], out: [
 function sure(s, n, i) { // plays the next moment ahead in its head: would this throw hit if nobody else pressed anything?
   dream.set(s); ALONE.n = n; const go = [0, 0, 0, 0]; go[i] = 1; const was = s[SC + i]; for (let t = 0; t < 62; t++) { step(dream, ALONE, t ? IDLE : go); if (dream[SC + i] > was) return true; if (dream[PH] !== 1) return false; } return false;
 }
+function fetch(s, n, i, first, twice) { // plays the next moment ahead: 2 = this brings a sword into the hand, 1 = it ends on something higher
+  dream.set(s); ALONE.n = n; const go = [0, 0, 0, 0], p = P + i * PN, y = s[p + Y]; for (let t = 0; t < 64; t++) { go[i] = (t === 0 && first) || (t === 17 && twice) ? 1 : 0; step(dream, ALONE, go); if (dream[PH] !== 1 || dream[p + AL] <= 0) return 0; if (held(dream, i) >= 0) return 2; if (t > 18 && dream[p + G] > 0) return dream[p + Y] < y - 14 ? 1 : 0; } return 0;
+}
 function bot(s, setup, i, lv, m, C) {
-  const p = P + i * PN; if (s[p + AL] <= 0 || s[PH] !== 1) return 0; if (s[p + BW] > 0) { s[p + BW]--; return 0; } const z = C.sz || 1, j = held(s, i);
-  if (j >= 0) { // would a throw right now hit somebody?
-    if (s[p + HT] < [0, 46, 24, 10][lv]) return 0; const a = aim(s, i), v = THROW * (C.sv || 1), lead = [0, .1, .7, 1][lv], tired = max(0, s[p + HT] - [0, 200, 200, 200][lv]) * .16, tol = [0, 15, 8, 12][lv] + tired; let x = s[p + X] + cs(a) * 7, y = s[p + Y] - HAND * z - sn(a) * 7, vx = cs(a) * v, vy = -sn(a) * v; const fall = FALL * (C.sg === undefined ? 1 : C.sg) * (m.g || 1) * (C.g || 1) * (C.sv ? C.sv * C.sv : 1);
-    for (let t = 1; t < 84; t++) { vy += fall; vx += s[WIND]; x += vx; y += vy; if (x < 2 || x > W - 2 || y > H || inside(m, x, y)) break;
-      for (let o = 0; o < setup.n; o++) { const e = P + o * PN; if (o === i || s[e + AL] <= 0 || s[e + INV] > t) continue; const ex = s[e + X] + s[e + VX] * t * lead, ey = s[e + Y] - 8 * z + (s[e + G] > 0 ? 0 : min(20, (s[e + VY] * t + GRAV * t * t / 2) * lead)); if (abs(x - ex) < tol + 2 && abs(y - ey) < tol + 3) { if (rnd(s) >= [0, .14, .4, .9][lv]) return 0; return lv < 3 || tired > 25 || sure(s, setup.n, i) ? 1 : 0; } } }
-    if (lv === 1 && s[p + HT] > 80 && rnd(s) < .006) return 1; return 0; }
-  for (let k = 0; k < 8; k++) { const q = S + k * SN; if (s[q + ST] !== 1 || s[q + OW] === i) continue; const dx = s[p + X] - s[q + SX], dy = s[p + Y] - 8 - s[q + SY]; if (abs(dx) < 62 && dx * s[q + SVX] > 0 && abs(dy + (abs(dx) / (abs(s[q + SVX]) + .5)) * -s[q + SVY]) < 18 && s[p + G] > 0 && rnd(s) < [0, .01, .05, .2][lv]) return 1; } // jump over the one that's coming
-  let q = -1, bd = 1e9; for (let k = 0; k < 8; k++) { const o = S + k * SN; if (s[o + ST] < 1 || (s[o + OW] !== i && !(C.any && s[o + ST] >= 2))) continue; const d = abs(s[o + SX] - s[p + X]) + abs(s[o + SY] - s[p + Y]); if (d < bd) { bd = d; q = o; } }
-  if (q < 0) return s[p + WL] && s[p + G] > 0 && rnd(s) < .05 ? 1 : 0; const up = s[p + Y] - s[q + SY], dx = abs(s[q + SX] - s[p + X]); if (s[q + ST] === 1) return 0;
-  const go = (s[p + WL] && up > -30) || (up > 17 && dx < 62) || (!s[p + G] && up > 4 && s[p + VY] > -.4 && s[p + AJ] < (C.dj || 1)); if (go && (s[p + G] > 0 || s[p + VY] > -.6) && rnd(s) < [0, .06, .14, .3][lv]) { s[p + BW] = 6; return 1; } return 0;
+  const p = P + i * PN; if (s[p + AL] <= 0 || s[PH] !== 1) return 0; if (s[p + BW] > 0) { s[p + BW]--; return 0; } const z = C.sz || 1, n = setup.n;
+  if (held(s, i) >= 0) { // would a throw right now hit somebody?
+    if (s[p + HT] < [0, 70, 46, 42][lv]) return 0; const a = aim(s, i), v = THROW * (C.sv || 1), lead = [0, .4, .8, 1][lv], tired = max(0, s[p + HT] - 220) * .16, tol = [0, 15, 10, 10][lv] + tired; let x = s[p + X] + cs(a) * 7, y = s[p + Y] - HAND * z - sn(a) * 7, vx = cs(a) * v, vy = -sn(a) * v; const fall = FALL * (C.sg === undefined ? 1 : C.sg) * (m.g || 1) * (C.g || 1) * (C.sv ? C.sv * C.sv : 1);
+    for (let t = 1; t < 90; t++) { const y0 = y; vy += fall; vx += s[WIND]; x += vx; y += vy; if (x < 3 || x > W - 3 || (vy > 0 && floorAt(s, m, x - .5, x + .5, y0, y)[1])) break;
+      for (let k = 1; k < n; k++) { const e = P + (i + k) % n * PN; if (s[e + AL] <= 0 || s[e + INV] > t) continue; let ex = s[e + X] + s[e + VX] * t * lead; if (ex < 7) ex = 14 - ex; else if (ex > W - 7) ex = 2 * W - 14 - ex; const ey = s[e + Y] - 8 * z + (s[e + G] > 0 ? 0 : min(20, (s[e + VY] * t + GRAV * t * t / 2) * lead)); if (abs(x - ex) < tol + 2 && abs(y - ey) < tol + 3) { if (rnd(s) >= [0, .035, .07, .085][lv]) return 0; return lv < 3 || tired > 25 || sure(s, n, i) ? 1 : 0; } } }
+    return lv === 1 && s[p + HT] > 80 && rnd(s) < .006 ? 1 : 0; }
+  for (let k = 0; k < 8; k++) { const q = S + k * SN; if (s[q + ST] !== 1 || s[q + OW] === i) continue; const dx = s[p + X] - s[q + SX], dy = s[p + Y] - 8 - s[q + SY]; if (abs(dx) < 50 && dx * s[q + SVX] > 0 && abs(dy + (abs(dx) / (abs(s[q + SVX]) + .5)) * -s[q + SVY]) < 18 && s[p + G] > 0 && rnd(s) < [0, .02, .06, .15][lv]) return 1; } // jump over the one that's coming
+  if ((s[F] + i) % 4 || (!s[p + G] && s[p + AJ] >= (C.dj || 1))) return 0; if (rnd(s) >= [0, .3, .6, 1][lv]) return 0; let up = 0, any = 0; for (let k = 0; k < 8; k++) { const o = S + k * SN; if (s[o + ST] > 1) { any = 1; if (s[o + SY] < s[p + Y] - 20) up = 1; } } if (!any || fetch(s, n, i, 0, 0) === 2) return 0; // walking gets there by itself
+  let k = fetch(s, n, i, 1, 0); if (k < 2 && s[p + G] > 0) k = max(k, fetch(s, n, i, 1, 1)); return k === 2 || (k === 1 && up && rnd(s) < .7) ? 1 : 0;
 }
 
 // ===== one frame =====
@@ -215,7 +209,7 @@ class Match {
   replace(k, list) { const old = this.ev[k]; let i = 0; while (i < old.length && i < list.length && old[i] === list[i]) i++; if (i === old.length && i === list.length) return; this.back(min(i < old.length ? old[i] : 1e9, i < list.length ? list[i] : 1e9)); this.ev[k] = list; } // the full, corrected list for one player: rewinds only if the past changed
 }
 // Online: turns raw presses into the same list on every screen. A press counts at the frame it was made, but never more than LATE frames before the server got it.
-const LATE = 60, VER = 1; // VER goes up whenever the rules of the game change (a new map or modifier too): people on different versions can't play each other
+const LATE = 60, VER = 2; // VER goes up whenever the rules of the game change (a new map or modifier too): people on different versions can't play each other
 function clean(list, t0) { const out = []; let last = -1; for (const m of list) { const got = floor((m.t - t0) * .06), f = max(floor(m.f) || 0, got - LATE, last + 1); if (f > got + 120) continue; out.push(f); last = f; } return out; }
 root.DUEL = { VER, W, H, MAPS, CARDS, LATE, SIZE, CAP, THROW, FALL, create, step, Match, clean, names, card, goal, readyTime, aim, size, held, ventOn, moveAt, sn, cs,
   K: { F, PH, T, MAP, M1, M2, M3, WIND, LAST, WINNER, HX, HY, SC, ROUND, N_THROW, N_JUMP, N_HIT, N_STICK, N_PICK, N_CLASH, N_POP, N_BNC, VICT, P, PN, S, SN, X, Y, VX, VY, D, G, AJ, AP, AL, INV, SQ, SH, SD, HT, WL, DT, ST, OW, SX, SY, SVX, SVY, AGE, BL, ON, SKIN, SP } };

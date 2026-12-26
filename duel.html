@@ -2,13 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="nova-build" content="e2ce9736ea8d">
+<meta name="nova-build" content="fbd66b36de40">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Duel · Nova</title>
 <meta name="description" content="Duel: one button, one sword each. Throw it, hit, or go and get it back. Ranked, rooms for four, bots and nine arenas, on Nova.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E⚔️%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="nova.css?b=e2ce9736ea8d">
-<link rel="stylesheet" href="play.css?b=e2ce9736ea8d">
+<link rel="stylesheet" href="nova.css?b=fbd66b36de40">
+<link rel="stylesheet" href="play.css?b=fbd66b36de40">
 <style>
 @font-face{font-family:"Jersey 10";font-display:swap;src:url(fonts/jersey-10-latin-400-normal.woff2) format("woff2")}
 @font-face{font-family:"Onest";font-weight:100 900;font-display:swap;src:url(fonts/onest-latin-wght-normal.woff2) format("woff2")}
@@ -54,7 +54,7 @@ canvas{image-rendering:pixelated}
 <body>
 <main class="wrap">
   <section id="home" class="screen">
-    <div id="hero"><canvas id="demo" width="384" height="216" aria-hidden="true"></canvas><h1>DU<i>E</i>L</h1></div>
+    <div id="hero"><canvas id="demo" width="256" height="144" aria-hidden="true"></canvas><h1>DU<i>E</i>L</h1></div>
     <div class="cols">
       <div class="modes" id="modes">
         <button class="wide" data-m="ranked"><canvas id="rk-cv" width="120" height="26" aria-hidden="true"></canvas>Ranked 1v1<small id="rk-sub">First to 5. A new arena every point.</small></button>
@@ -82,12 +82,12 @@ canvas{image-rendering:pixelated}
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
-<script src="shared.js?b=e2ce9736ea8d"></script>
-<script src="nova.js?b=e2ce9736ea8d"></script>
-<script src="party.js?b=e2ce9736ea8d"></script>
-<script src="race.js?b=e2ce9736ea8d"></script>
-<script src="duel.js?b=e2ce9736ea8d"></script>
-<script src="duelart.js?b=e2ce9736ea8d"></script>
+<script src="shared.js?b=fbd66b36de40"></script>
+<script src="nova.js?b=fbd66b36de40"></script>
+<script src="party.js?b=fbd66b36de40"></script>
+<script src="race.js?b=fbd66b36de40"></script>
+<script src="duel.js?b=fbd66b36de40"></script>
+<script src="duelart.js?b=fbd66b36de40"></script>
 <script>
 (function () {
 "use strict";
@@ -110,7 +110,7 @@ function show(s) {
   if (s === "home") { homeDraw(); demoRun(); } scrollTo(0, 0);
 }
 
-// ===== drawing. Everything goes on a small picture of 384 x 216 first, then it is blown up in whole steps =====
+// ===== drawing. Everything goes on a small picture of 256 x 144 first, then it is blown up in whole steps =====
 const low = document.createElement("canvas"); low.width = VW; low.height = VH; const lc = low.getContext("2d"), dark = document.createElement("canvas"); dark.width = VW; dark.height = VH; const dc = dark.getContext("2d");
 const newView = () => ({ t: 0, seen: null, bits: [], shake: 0, off: [0, 0, 0, 0].map(() => [0, 0]), last: null, rew: 0, walk: [0, 0, 0, 0], press: [], cam: [VW / 2, VH / 2, 1], said: 0, pop: [], flash: 0 });
 const rot = (s, q) => (s[q + K.ST] === 1 ? s[q + K.SP] * (s[q + K.SVX] < 0 ? -1 : 1) + Math.atan2(s[q + K.SVY], s[q + K.SVX]) : s[q + K.ST] === 3 ? s[q + K.SP] : Math.atan2(s[q + K.SVY], s[q + K.SVX]));
@@ -126,14 +126,14 @@ function scene(s, v, folk, o = {}) { // folk[i] = { f, b } per player
   const m = D.MAPS[s[K.MAP]], C = D.card(s), n = folk.length, c = lc, z = C.sz || 1, big = C.big || 1, f = s[K.F]; v.t++; c.setTransform(1, 0, 0, 1, 0, 0);
   if (m.bouncy) m.bouncy.forEach((r, i) => { v.press[i] = (v.press[i] || 0) * .82; for (let k = 0; k < n; k++) { const p = K.P + k * K.PN; if (Math.abs(s[p + K.X] - r[0] - r[2] / 2) < r[2] / 2 + 5 && Math.abs(s[p + K.Y] - r[1]) < 7) v.press[i] = 1; } });
   A.behind(c, s[K.MAP], m, CALM() || LQ() ? 0 : f, { movers: (m.move || []).map(r => D.moveAt(r, f)), vents: (m.vent || []).map((_, i) => D.ventOn(s, i)), press: v.press });
-  if (s[K.WIND]) for (let i = 0; i < 16; i++) { const d = s[K.WIND] > 0 ? 1 : -1, x = ((A.hash(i, 1) * VW + d * f * (2 + A.hash(i, 3) * 2)) % (VW + 30) + VW + 30) % (VW + 30) - 15; A.R(c, "#ffffff70", Math.floor(x), Math.floor(12 + A.hash(i, 2) * 165), 14, 1); }
+  if (s[K.WIND]) for (let i = 0; i < 16; i++) { const d = s[K.WIND] > 0 ? 1 : -1, x = ((A.hash(i, 1) * VW + d * f * (2 + A.hash(i, 3) * 2)) % (VW + 30) + VW + 30) % (VW + 30) - 15; A.R(c, "#ffffff70", Math.floor(x), Math.floor(8 + A.hash(i, 2) * 112), 14, 1); }
   // where online corrections moved somebody, slide there instead of jumping
   if (o.rew !== v.rew) { if (v.last) for (let i = 0; i < n; i++) { const p = K.P + i * K.PN, dx = v.last[i][0] - s[p + K.X], dy = v.last[i][1] - s[p + K.Y]; if (Math.abs(dx) + Math.abs(dy) < 60) v.off[i] = [dx, dy]; } v.rew = o.rew; }
   const at = i => { const p = K.P + i * K.PN; return [s[p + K.X] + v.off[i][0], s[p + K.Y] + v.off[i][1]]; }; for (const q of v.off) { q[0] *= .8; q[1] *= .8; }
   const swords = kind => { for (let j = 0; j < 8; j++) { const q = K.S + j * K.SN, st = s[q + K.ST]; if (st < 1 || (kind === 2) !== (st === 2)) continue; const own = s[q + K.OW], sk = folk[s[q + K.SKIN]] || folk[0], x = s[q + K.SX], y = s[q + K.SY], a = rot(s, q);
     if (st === 1) for (let k = 4; k > 0; k--) { c.globalAlpha = .5 - k * .1; A.R(c, SEAT[own], Math.round(x - s[q + K.SVX] * k * 1.3) - 2, Math.round(y - s[q + K.SVY] * k * 1.3) - 2, 4, 4); } c.globalAlpha = 1;
     if (st === 2) { const wob = s[q + K.AGE] < 14 ? Math.sin(s[q + K.AGE] * 1.4) * .22 * (1 - s[q + K.AGE] / 14) : 0, back = 5 * big; A.sword(c, sk.b, x - Math.cos(a) * back, y - Math.sin(a) * back, a + wob, false, big); } else A.sword(c, sk.b, x, y, a, false, big);
-    if (st > 1 && D.held(s, own) < 0 && !C.any && s[K.PH] < 2) { const b = Math.floor(v.t / 14) & 1, Y = Math.round(Math.max(12, y - 15)) - b, X = Math.round(x); A.R(c, INK, X - 4, Y - 4, 9, 4); A.R(c, INK, X - 3, Y, 7, 2); A.R(c, INK, X - 1, Y + 1, 3, 3); A.R(c, SEAT[own], X - 3, Y - 3, 7, 2); A.R(c, SEAT[own], X - 2, Y - 1, 5, 1); A.R(c, SEAT[own], X - 1, Y, 3, 1); A.R(c, SEAT[own], X, Y + 1, 1, 1); } // "your sword is here"
+    if (st > 1 && s[K.PH] < 2 && folk.some((_, k) => D.held(s, k) < 0 && (!o.mine || o.mine(k)))) { const b = Math.floor(v.t / 14) & 1, Y = Math.round(Math.max(12, y - 15)) - b, X = Math.round(x), G = "#ffd23f"; A.R(c, INK, X - 4, Y - 4, 9, 4); A.R(c, INK, X - 3, Y, 7, 2); A.R(c, INK, X - 1, Y + 1, 3, 3); A.R(c, G, X - 3, Y - 3, 7, 2); A.R(c, G, X - 2, Y - 1, 5, 1); A.R(c, G, X - 1, Y, 3, 1); A.R(c, G, X, Y + 1, 1, 1); } // "there is a sword here": whoever gets there first has it
   } };
   swords(2);
   for (let i = 0; i < n; i++) {
@@ -154,7 +154,7 @@ function scene(s, v, folk, o = {}) { // folk[i] = { f, b } per player
   if (!CALM() && !LQ()) A.over(c, s[K.MAP], f);
   if (C.dark && s[K.PH] === 1) { // lights out: holes in the dark around you and what flies
     dc.globalCompositeOperation = "source-over"; dc.clearRect(0, 0, VW, VH); dc.fillStyle = "#07060df2"; dc.fillRect(0, 0, VW, VH); dc.globalCompositeOperation = "destination-out"; const hole = (x, y, r) => { dc.globalAlpha = .5; A.disc(dc, "#000", Math.round(x), Math.round(y), r + 8); dc.globalAlpha = 1; A.disc(dc, "#000", Math.round(x), Math.round(y), r); };
-    for (let i = 0; i < n; i++) if (s[K.P + i * K.PN + K.AL] > 0) { const [x, y] = at(i); hole(x, y - 8, !o.mine || o.mine(i) ? 58 : 13); } for (let j = 0; j < 8; j++) { const q = K.S + j * K.SN; if (s[q + K.ST] > 0) hole(s[q + K.SX], s[q + K.SY], s[q + K.ST] === 1 ? 20 : 9); } c.drawImage(dark, 0, 0); }
+    for (let i = 0; i < n; i++) if (s[K.P + i * K.PN + K.AL] > 0) { const [x, y] = at(i); hole(x, y - 8, !o.mine || o.mine(i) ? 46 : 11); } for (let j = 0; j < 8; j++) { const q = K.S + j * K.SN; if (s[q + K.ST] > 0) hole(s[q + K.SX], s[q + K.SY], s[q + K.ST] === 1 ? 16 : 8); } c.drawImage(dark, 0, 0); }
 }
 const wipe = (c, k, col) => { if (k >= 1 || CALM()) return; c.fillStyle = col; for (let y = 0; y < VH; y += 12) for (let x = 0; x < VW; x += 12) { const d = Math.max(0, Math.min(1, (k * 1.9 - (x + y * .5) / (VW + VH * .5)) * 1.6)), z = Math.round(12 * (1 - d)); if (z > 0) c.fillRect(x + ((12 - z) >> 1), y + ((12 - z) >> 1), z, z); } }; // little squares that shrink from corner to corner
 function word(c, t, x, y, size, col, big) { c.font = `400 ${size}px "Jersey 10",monospace`; c.textAlign = "center"; c.textBaseline = "alphabetic"; const o = Math.max(2, Math.round(size * (big ? .06 : .08))); c.fillStyle = INK; for (const [a, b] of [[-o, 0], [o, 0], [0, -o], [0, o], [-o, -o], [o, o], [-o, o], [o, -o], [0, o * 2]]) c.fillText(t, x + a, y + b); c.fillStyle = col; c.fillText(t, x, y); }
@@ -192,7 +192,7 @@ function begin(o) {
   $("quit").textContent = g.kind === "ranked" ? "Resign" : "Quit"; $("end").hidden = true; N.xpMark(); show("game"); fit(); if (document.activeElement) document.activeElement.blur(); // so Space never presses a button
   requestAnimationFrame(function loop(t) { if (G !== g) return; frame(g, t); requestAnimationFrame(loop); });
 }
-function fit() { if (screen !== "game") return; const short = innerHeight <= 480 && innerWidth > innerHeight, coarse = matchMedia("(pointer:coarse)").matches, w = Math.floor(Math.max(280, Math.min($("game").clientWidth, 1240, (innerHeight - (short ? 58 : coarse ? 330 : 192)) * 16 / 9))), k = Math.max(1, Math.min(6, Math.ceil(w * Math.min(2, devicePixelRatio || 1) / VW))), cv = $("cv"); $("game").style.setProperty("--cw", w + "px"); if (cv.width !== VW * k) { cv.width = VW * k; cv.height = VH * k; } }
+function fit() { if (screen !== "game") return; const short = innerHeight <= 480 && innerWidth > innerHeight, coarse = matchMedia("(pointer:coarse)").matches, w = Math.floor(Math.max(280, Math.min($("game").clientWidth, 1240, (innerHeight - (short ? 58 : coarse ? 330 : 192)) * 16 / 9))), k = Math.max(1, Math.min(9, Math.ceil(w * Math.min(2, devicePixelRatio || 1) / VW))), cv = $("cv"); $("game").style.setProperty("--cw", w + "px"); if (cv.width !== VW * k) { cv.width = VW * k; cv.height = VH * k; } }
 addEventListener("resize", fit);
 function advance(g, t) {
   if (g.online) g.f = Math.max(0, (N.now() - g.t0) * .06); else g.f += Math.min(100, Math.max(0, t - g.t)) * .06; g.t = t; const f = Math.floor(g.f); if (g.m.frame < f) g.m.to(f); // online: the clock of the server decides which frame it is
@@ -207,7 +207,7 @@ function frame(g, t) {
   scene(s, v, g.folk, { mine: i => !g.bots[i] && (g.me < 0 || g.me === i), rew: g.m.rewinds, win: g.win }); if (ph === 0) wipe(lc, ready / 24, INK); if (ph === 2 && s[K.T] < 14) wipe(lc, 1 - (14 - s[K.T]) / 13, INK);
   if (v.flash > 0) { v.flash--; if (!CALM()) { lc.globalAlpha = v.flash * .09; A.R(lc, "#fff", 0, 0, VW, VH); lc.globalAlpha = 1; } }
   // on a small screen the camera moves in on the people who are playing
-  let z = 1, x = VW / 2, y = VH / 2; if (cv.clientWidth < 620) { let a = 1e9, b = -1e9, d = 1e9, e = -1e9; for (let i = 0; i < g.n; i++) { const p = K.P + i * K.PN; a = Math.min(a, s[p + K.X]); b = Math.max(b, s[p + K.X]); d = Math.min(d, s[p + K.Y] - 24); e = Math.max(e, s[p + K.Y]); } z = Math.max(1, Math.min(1.7, VW / (b - a + 110), VH / (e - d + 60))); x = (a + b) / 2; y = (d + e) / 2; }
+  let z = 1, x = VW / 2, y = VH / 2; if (cv.clientWidth < 450) { let a = 1e9, b = -1e9, d = 1e9, e = -1e9; for (let i = 0; i < g.n; i++) { const p = K.P + i * K.PN; a = Math.min(a, s[p + K.X]); b = Math.max(b, s[p + K.X]); d = Math.min(d, s[p + K.Y] - 24); e = Math.max(e, s[p + K.Y]); } z = Math.max(1, Math.min(1.35, VW / (b - a + 80), VH / (e - d + 50))); x = (a + b) / 2; y = (d + e) / 2; }
   const m = v.cam; m[2] += (z - m[2]) * .06; m[0] += (x - m[0]) * .09; m[1] += (y - m[1]) * .09; const w = VW / m[2], h = VH / m[2]; v.shake *= .86; const sh = v.shake > .5 ? Math.round((Math.random() - .5) * v.shake) : 0, X = Math.max(0, Math.min(VW - w, m[0] - w / 2 + sh)), Y = Math.max(0, Math.min(VH - h, m[1] - h / 2));
   c.setTransform(1, 0, 0, 1, 0, 0); c.imageSmoothingEnabled = false; c.drawImage(low, X, Y, w, h, 0, 0, cv.width, cv.height); const S = cv.width / 384, px = (a, b) => [(a - X) * m[2] * q, (b - Y) * m[2] * q], small = cv.clientWidth < 620 ? 1.45 : 1;
   for (let i = 0; i < g.n; i++) { const p = K.P + i * K.PN; if (s[p + K.AL] <= 0 || (g.n < 3 && s[K.F] > 260 && ph !== 0) || (D.card(s).dark && ph === 1 && g.me !== i && g.me >= 0)) continue; const [a, b] = px(s[p + K.X], s[p + K.Y] - 25 * D.size(s) - (ph === 1 && D.held(s, i) >= 0 ? 14 : 0)); word(c, g.me === i ? "YOU" : clip(g.names[i]).slice(0, 12), a, b, Math.round(9 * S * small), SEAT[i]); }
@@ -219,7 +219,7 @@ function frame(g, t) {
   if (ph === 3 && g.win >= 0) word(c, `${g.me === g.win ? "YOU WIN" : g.names[g.win].toUpperCase() + " WINS"}`, cv.width / 2, 78 * S, Math.round((g.names[g.win].length > 9 ? 32 : 46) * S), SEAT[g.win], 1);
   for (let i = 0; i < g.n; i++) { const now = v.said < sum(s) ? g.shown[i] : s[K.SC + i]; if (g.shown[i] !== now && now !== undefined) { const e = $("bar").children[i].querySelector(".sc"); e.textContent = now; if (g.shown[i] !== undefined && !CALM()) e.animate([{ transform: "scale(1.7)" }, { transform: "none" }], { duration: 240, easing: "cubic-bezier(.23,1,.32,1)" }); g.shown[i] = now; } }
   for (const b of $("pad").children) { const T = D.held(s, +b.dataset.i) >= 0 ? "Throw" : "Jump"; if (b.textContent !== T) b.textContent = T; }
-  const L = g.me >= 0 ? (D.held(s, g.me) >= 0 ? "throw" : "jump") : "both"; if (g.label !== L) { g.label = L; $("hint").replaceChildren(...(matchMedia("(pointer:coarse)").matches && L !== "both" ? [L === "throw" ? "Tap to throw where the arrow points." : "Tap to jump. Grab your sword!"] : L === "both" ? [`First to ${D.goal(g.n)}. Sword in hand: throw. No sword: jump.`] : [el("kbd", "", "Space"), L === "throw" ? " or click: throw where the arrow points" : " or click: jump. Grab your sword!"])); }
+  const L = g.me >= 0 ? (D.held(s, g.me) >= 0 ? "throw" : "jump") : "both"; if (g.label !== L) { g.label = L; $("hint").replaceChildren(...(matchMedia("(pointer:coarse)").matches && L !== "both" ? [L === "throw" ? "Tap to throw where the arrow points." : "Tap to jump. Grab a sword!"] : L === "both" ? [`First to ${D.goal(g.n)}. Sword in hand: throw. No sword: jump.`] : [el("kbd", "", "Space"), L === "throw" ? " or click: throw where the arrow points" : " or click: jump. Grab a sword!"])); }
 }
 
 // ===== pressing =====
@@ -303,7 +303,7 @@ function homeDraw() {
 }
 function lbDraw(v = lbNow) {
   lbNow = v; const box = $("lb"); $("lbs").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.v === v)); if (v === "pl") return void R.table(box, "pl", { by: "r", show: x => `${Math.round(x.r)}`, empty: "Nobody has played ranked yet. Be the first." });
-  if (v === "how") { const d = el("div", "how"); d.innerHTML = "<ul><li><b>With a sword</b> an arrow swings around you. Press to throw where it points. A hit is a point.</li><li><b>Missed?</b> Your sword sticks where it lands. You run to it by yourself, and the button jumps. Press again in the air for a second jump.</li><li>Somebody else's sword only hurts while it flies. Your own never hurts you.</li><li>Two swords that meet in the air knock each other down.</li><li>1v1 goes to 5 points, three or four people to 12.</li><li>Every match you win against people, or against Normal and Hard bots, brings you closer to new fighters and swords.</li></ul>"; return box.replaceChildren(d); }
+  if (v === "how") { const d = el("div", "how"); d.innerHTML = "<ul><li><b>With a sword</b> an arrow swings around you. Press to throw where it points. A hit is a point.</li><li><b>Missed?</b> The sword stays where it lands. Now the button jumps, and again in the air for a second jump. Touch a sword to pick it up. Any sword: you can steal your opponent's.</li><li>You always walk one way, turn around at the edge of the map and walk back. Time your jumps to land on the ledges.</li><li>A sword only hurts while it flies, and never the one who threw it.</li><li>Two swords that meet in the air knock each other down.</li><li>1v1 goes to 5 points, three or four people to 12.</li><li>Every match you win against people, or against Normal and Hard bots, brings you closer to new fighters and swords.</li></ul>"; return box.replaceChildren(d); }
   const w = wins(); box.replaceChildren(...A.wardrobe(el, { f: DUELISTS, b: BLADES }, { f: R.S.f, b: R.S.b, wins: w }, (k, i) => { R.S[k] = i; R.save(); if (R.S.w + R.S.l) R.push(); homeDraw(); if (demo) Object.assign(demo.folk[0], mine()); }), el("small", "", `${w} win${w === 1 ? "" : "s"} so far. Ranked, rooms with other people, and Normal or Hard bots count.`));
 }
 $("lbs").querySelectorAll("button").forEach(b => { b.onclick = () => lbDraw(b.dataset.v); });
