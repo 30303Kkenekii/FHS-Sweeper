@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="nova-build" content="a77beb2c416d">
+<meta name="nova-build" content="e2ce9736ea8d">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <title>Sweepverse</title>
 <meta name="description" content="Nova: one account for every game, starting with Sweepverse, the giant Minesweeper board that everyone digs together.">
@@ -154,6 +154,7 @@ body[data-custom] .page{background:var(--bg)}
 @media (prefers-reduced-motion:reduce){#more{transform:none!important}}
 /* ===== Nova's own look: night sky, square corners, a gold star. Only the Nova page, the Locker and what opens from them; Sweepverse keeps its old-computer look.
    An unlocked theme changes these colors, never the shapes. The game cards wear their own games. */
+@font-face{font-family:"Jersey 10";font-display:swap;src:url(fonts/jersey-10-latin-400-normal.woff2) format("woff2")}
 @font-face{font-family:"Archivo Wide";font-weight:800;font-display:swap;src:url(fonts/archivo-expanded-800.woff2) format("woff2")}
 @font-face{font-family:"Onest";font-weight:100 900;font-display:swap;src:url(fonts/onest-latin-wght-normal.woff2) format("woff2")}
 body{--ease-io:cubic-bezier(.77,0,.175,1);--n-bg:#10142e;--n-panel:#1a2047;--n-btn:#2a3268;--n-text:#eef0ff;--n-dim:#a9b0dc;--n-line:#343d7a;--n-in:#0c1026;--n-acc:#ffc53d;--n-on:#1a1300;--n-star:#c9d0ff}
@@ -256,6 +257,7 @@ body.lq .hub-logo svg{animation:none}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#hub #hub-fa .hg-t{text-align:center}#hub-fa .hg-t b svg{display:block;width:min(100%,215px);max-height:84px;height:auto;margin:0 auto 2px}#hub-fa .hg-live,#hub-fa .hg-modes{font-weight:700;font-size:16px;line-height:1.2}#hub-fa .hg-go{background:#ff8a4c;color:#1e0c02;border-radius:2px}
 #hub #hub-c9{border:0;border-radius:2px;color:#1d2b5c;background:#6db1ec;font-family:Onest,system-ui,sans-serif}#hub-c9 .hg-t{transition:color 240ms ease}#hub-c9 .hg-t b{font:700 34px/1 DynaPuff,Onest,sans-serif}#hub-c9 :is(.hg-live,.hg-modes){font-weight:700}#hub-c9 .hg-go{background:#1d2b5c;border-radius:50%}
 @media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){#hub-c9:hover .hg-t{color:#fff}}
+#hub #hub-du{border:0;border-radius:2px;color:#fdf6e3;background:#1d4f49;font-family:Onest,system-ui,sans-serif}#hub-du .hg-t{text-shadow:2px 2px 0 #17131f}#hub-du .hg-t b{font:400 62px/.8 "Jersey 10","Courier New",monospace;text-shadow:3px 3px 0 #17131f}#hub-du :is(.hg-live,.hg-modes){font-weight:700}#hub-du .hg-go{background:#e5483b;color:#1a0504;border-radius:0}
 .hg-cv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #hub .hg-modes{opacity:.88}
 .hub-game:focus-visible{outline:3px solid #f59e0b;outline-offset:3px}
@@ -326,7 +328,7 @@ body.lq .hg-art *{animation:none!important}
 .hub-tabs button[aria-selected=true]{background:#fff6;box-shadow:inset 0 -3px 0 #4f46e5}
 .hub-row button.fresh::before{content:"";position:absolute;top:3px;right:5px;width:8px;height:8px;background:#ef4444;border:1px solid #fff}
 .hub-tabs .dot::after{content:"";position:absolute;top:5px;right:8px;width:8px;height:8px;background:#ef4444;border:1px solid #fff}
-@media (min-width:900px) and (min-height:560px){#hub{overflow:hidden}.hub-in{max-width:1480px;height:100%;padding:0 4px;display:flex;flex-direction:column}.hub-head{flex-wrap:nowrap;flex:none}.hub-main{flex:1;min-height:0;max-height:1040px;grid-template-columns:minmax(0,1fr) minmax(320px,26%);align-items:stretch}#hub-games{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(3,minmax(0,1fr)) minmax(0,.86fr);min-height:0}#hub #hub-c9{grid-column:1/-1}.hub-game{min-height:0;height:100%}#hub #hub-ms .hg-t{flex-basis:36%}.hub-side{height:auto;min-height:0}
+@media (min-width:900px) and (min-height:560px){#hub{overflow:hidden}.hub-in{max-width:1480px;height:100%;padding:0 4px;display:flex;flex-direction:column}.hub-head{flex-wrap:nowrap;flex:none}.hub-main{flex:1;min-height:0;max-height:1040px;grid-template-columns:minmax(0,1fr) minmax(320px,26%);align-items:stretch}#hub-games{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(4,minmax(0,1fr));min-height:0}.hub-game{min-height:0;height:100%}#hub #hub-ms .hg-t{flex-basis:36%}.hub-side{height:auto;min-height:0}
   #hub .hub-box{display:flex;flex-wrap:wrap;align-items:center;gap:8px;width:auto;flex:0 1 700px;padding:10px 12px!important}.hub-box>*{order:2}.hub-box>h3{order:0;flex:1;margin:0;white-space:nowrap}.hub-box>.hub-lk{order:1;flex:0 0 auto;width:auto!important;margin:0}.hub-box>.hub-row{margin:0;flex:0 0 auto;order:1}.hub-box>.hub-me{order:0;flex:1 1 200px}.hub-box>input{flex:1 1 130px;width:0;margin:0}.hub-box>#hub-go{flex:0 0 auto;width:auto!important;margin:0}.hub-box>#hub-err,.hub-box>small{order:3;flex:1 1 100%;margin:0}.hub-box>#hub-err:empty{display:none}}
 @media (min-width:900px) and (max-width:1180px){#hub .hub-game .hg-t b{font-size:23px}#hub .hub-game :is(.hg-live,.hg-modes){font-size:12px}#hub .hub-main{grid-template-columns:minmax(0,1fr) 270px}#hub .hub-game{padding:8px 12px}#hub .hub-game .hg-art{right:46px;width:36%}#hub #hub-sk .hg-art{right:0;width:58%}#hub #hub-ms .hg-t b{font-size:21px;letter-spacing:-1px}#hub #hub-ms .hg-art{right:56px}}
 @media (min-width:900px) and (max-height:760px){#hub .hub-game .hg-modes{display:none}}
@@ -359,6 +361,7 @@ body.lq .hg-art *{animation:none!important}
 .lk-sw.round{border-radius:50%}
 .lk-nav{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:12px 0}
 .lk-nav button{margin:0;padding:10px 4px;font-size:14px}
+.du-pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:6px;margin-top:8px}#lk-page .du-it{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 3px 8px}.du-it canvas{width:72px;height:72px;image-rendering:pixelated}.du-it.lock canvas{filter:brightness(0);opacity:.5}
 .lk-sec{position:static!important;margin:0 0 12px;padding:12px 14px!important}
 .lk-sec h3{margin:0 0 4px;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
 .lk-sec h3 small{font-weight:normal;font-size:12px;opacity:.7}
@@ -1267,6 +1270,7 @@ body.lq #rush-glow{animation:none!important}
       <button class="hub-game" id="hub-qs"><canvas class="hg-cv" aria-hidden="true"></canvas><span class="hg-t"><b>Quicksand</b><span class="hg-live" id="hl-qs"></span><span class="hg-modes">Battle royale · Solo · Ranked 1v1 · Bots</span></span><span class="hg-go" aria-hidden="true">▶</span></button>
       <button class="hub-game" id="hub-fa"><canvas class="hg-cv" aria-hidden="true"></canvas><span class="hg-t"><b><span class="sr">Depth</span><svg class="dl" viewBox="-5 -5 455 117" aria-hidden="true"><defs><linearGradient id="dl-g" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="444" y2="60"><stop offset="0" stop-color="#8ff5e0"/><stop offset=".5" stop-color="#7fdc5a"/><stop offset="1" stop-color="#9fc8de"/></linearGradient></defs><path fill="#010609" fill-rule="evenodd" stroke="#010609" stroke-width="7" d="M0 3 20 0 27 5 54 0 78 13 82 31 88 45 82 58 84 76 62 98 45 95 38 101 0 99 7 82 1 66 9 58 2 41 6 24zM31 27 47 25 55 38 52 50 55 64 45 75 32 76 35 60 29 49zM95 2 129 5 135 0 167 2 159 13 164 27 129 28 127 38 155 35 148 48 153 62 128 60 129 73 169 69 160 83 168 100 125 97 118 101 95 98 101 78 95 62 103 49 96 30zM176 3 198 0 204 5 234 0 255 15 258 37 249 57 228 68 211 66 214 82 209 100 194 96 177 101 183 76 177 58 184 44 178 26zM207 25 223 24 230 34 224 45 208 47zM265 3 289 0 297 5 321 1 349 3 342 16 346 32 322 29 324 52 319 64 325 82 320 100 306 96 291 101 289 84 295 72 290 56 294 30 269 33 274 19zM356 2 383 4 388 0 389 36 411 34 410 6 418 1 444 3 438 24 443 42 436 56 442 74 440 99 426 95 410 101 409 80 412 64 388 66 391 82 390 100 374 96 356 100 363 76 357 58 364 44 358 24z" transform="translate(3 6)"/><path fill="url(#dl-g)" fill-rule="evenodd" d="M0 3 20 0 27 5 54 0 78 13 82 31 88 45 82 58 84 76 62 98 45 95 38 101 0 99 7 82 1 66 9 58 2 41 6 24zM31 27 47 25 55 38 52 50 55 64 45 75 32 76 35 60 29 49zM95 2 129 5 135 0 167 2 159 13 164 27 129 28 127 38 155 35 148 48 153 62 128 60 129 73 169 69 160 83 168 100 125 97 118 101 95 98 101 78 95 62 103 49 96 30zM176 3 198 0 204 5 234 0 255 15 258 37 249 57 228 68 211 66 214 82 209 100 194 96 177 101 183 76 177 58 184 44 178 26zM207 25 223 24 230 34 224 45 208 47zM265 3 289 0 297 5 321 1 349 3 342 16 346 32 322 29 324 52 319 64 325 82 320 100 306 96 291 101 289 84 295 72 290 56 294 30 269 33 274 19zM356 2 383 4 388 0 389 36 411 34 410 6 418 1 444 3 438 24 443 42 436 56 442 74 440 99 426 95 410 101 409 80 412 64 388 66 391 82 390 100 374 96 356 100 363 76 357 58 364 44 358 24z"/><path fill="#010609" d="M6 24 17 31 13 40 24 47 14 43 17 34zM62 98 60 86 67 79 57 85zM103 49 114 52 119 60 111 56zM167 2 153 9 145 20 150 8zM258 37 247 36 240 44 246 33zM184 44 194 40 201 46 193 44zM324 52 313 55 307 66 311 52zM297 5 301 15 296 22 306 15zM443 42 431 46 424 58 428 43zM364 44 375 49 378 60 371 50z"/></svg></b><span class="hg-live" id="hl-fa"></span><span class="hg-modes">Solo · Up to 4 online · Split screen</span></span><span class="hg-go" aria-hidden="true">▶</span></button>
       <button class="hub-game" id="hub-sk"><svg class="hg-art" viewBox="40 -8 206 128" preserveAspectRatio="xMaxYMax meet" aria-hidden="true"><g class="cl" fill="#ffd9b8" opacity=".5"><path d="M30 30h54a7 7 0 0 0 0-14H70a12 12 0 0 0-23-3 9 9 0 0 0-14 6 6 6 0 0 0-3 11z"/><path d="M130 20h36a5 5 0 0 0 0-10h-8a9 9 0 0 0-17-2 7 7 0 0 0-10 5 4 4 0 0 0-1 7z" opacity=".7"/></g><path fill="#3d2a55" d="M-10 120V84h10V70h22V48h26v30h18V58h30v32h16V64h28v26h20V52h26v36h34v-24h26v18h34v38z"/><path fill="#2f7d80" d="M-10 104h290v16H-10z"/><path d="M212 104V34" stroke="#1b1626" stroke-width="9"/><rect x="194" y="8" width="9" height="50" rx="2" fill="#fbf7ee" stroke="#1b1626" stroke-width="3"/><path d="M152 47h42" stroke="#1b1626" stroke-width="8" stroke-linecap="round"/><path d="M152 47h42" stroke="#f2542d" stroke-width="4.5" stroke-linecap="round"/><g class="bl-x"><g class="bl-y"><g class="bl-i"><g class="bl-r"><circle r="12" fill="#f08a3c" stroke="#1b1626" stroke-width="3"/><path d="M-12 0H12M0-12V12M-8-9Q-2 0-8 9M8-9Q2 0 8 9" fill="none" stroke="#7a3410" stroke-width="2"/></g></g></g></g><path class="nt" d="M154 49l5 26M166 49l-1 26M178 49l1 26M190 49l-5 26M155 57h34M158 67h28" stroke="#fffdf6" stroke-width="2.2" fill="none"/><path d="M152 47h38" stroke="#f2542d" stroke-width="4.5" stroke-linecap="round"/></svg><span class="hg-t"><b>Skyhook</b><span class="hg-live" id="hl-sk"></span><span class="hg-modes">Ranked 1v1 · Bots · Same computer · 2v2</span></span><span class="hg-go" aria-hidden="true">▶</span></button>
+      <button class="hub-game" id="hub-du"><canvas class="hg-cv" aria-hidden="true"></canvas><span class="hg-t"><b>DUEL</b><span class="hg-live" id="hl-du"></span><span class="hg-modes">Ranked 1v1 · Free-for-all · Bots</span></span><span class="hg-go" aria-hidden="true">▶</span></button>
       <button class="hub-game" id="hub-bx"><svg class="hg-art" viewBox="28 -28 146 134" preserveAspectRatio="xMaxYMid meet" aria-hidden="true"><g fill="none" stroke-width="6" stroke-linecap="round"><path stroke="#2563eb" d="M42 31C60 29 80 32 98 30M40 32C42 50 39 70 41 88M102 91C120 89 140 92 158 90"/><path stroke="#dc2626" d="M42 90C60 92 80 88 98 90M160 32C158 50 161 70 159 88"/><path class="ln" stroke="#2563eb" d="M100 32C102 50 98 70 100 88"/></g><g class="sc" fill="none" stroke="#2563eb" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path opacity=".5" d="M50 46L88 40L51 57L89 51L50 68L90 62L51 80L89 74"/></g><text class="yo" x="70" y="74">N</text><g fill="#22304a"><circle cx="40" cy="30" r="5.5"/><circle cx="100" cy="30" r="5.5"/><circle cx="160" cy="30" r="5.5"/><circle cx="40" cy="90" r="5.5"/><circle cx="100" cy="90" r="5.5"/><circle cx="160" cy="90" r="5.5"/></g><g class="pn"><g class="pn-i"><path d="M0 0L-4-9H4Z" fill="#22304a"/><path d="M-4-9L-7-19H7L4-9Z" fill="#e8edf5" stroke="#22304a" stroke-width="1.6"/><rect x="-7" y="-52" width="14" height="33" rx="2" fill="#2563eb" stroke="#22304a" stroke-width="1.6"/></g></g></svg><span class="hg-t"><b>Boxed In</b><span class="hg-live" id="hl-bx"></span><span class="hg-modes">Ranked 1v1 · Bots · Bronze to Nova</span></span><span class="hg-go" aria-hidden="true">▶</span></button>
       <button class="hub-game" id="hub-gp"><svg class="hg-art" viewBox="58 -6 124 142" preserveAspectRatio="xMaxYMid meet" aria-hidden="true"><g class="pc"><rect x="66" y="6" width="108" height="108" fill="#f3f5f8"/><path d="M70 10V110M70 10H170M80 10V110M70 20H170M90 10V110M70 30H170M100 10V110M70 40H170M110 10V110M70 50H170M120 10V110M70 60H170M130 10V110M70 70H170M140 10V110M70 80H170M150 10V110M70 90H170M160 10V110M70 100H170M170 10V110M70 110H170" stroke="#c9d3e2" stroke-width=".8"/><g fill="#ff6f91"><rect x="70" y="10" width="10.3" height="10.3"/><rect x="160" y="10" width="10.3" height="10.3"/></g><g fill="#ff6f91"><rect x="70" y="20" width="10.3" height="10.3"/><rect x="80" y="20" width="10.3" height="10.3"/><rect x="150" y="20" width="10.3" height="10.3"/><rect x="160" y="20" width="10.3" height="10.3"/></g><g fill="#ff6f91"><rect x="70" y="30" width="10.3" height="10.3"/><rect x="80" y="30" width="10.3" height="10.3"/><rect x="90" y="30" width="10.3" height="10.3"/><rect x="100" y="30" width="10.3" height="10.3"/><rect x="110" y="30" width="10.3" height="10.3"/><rect x="120" y="30" width="10.3" height="10.3"/><rect x="130" y="30" width="10.3" height="10.3"/><rect x="140" y="30" width="10.3" height="10.3"/><rect x="150" y="30" width="10.3" height="10.3"/><rect x="160" y="30" width="10.3" height="10.3"/></g><g fill="#ff6f91"><rect x="70" y="40" width="10.3" height="10.3"/><rect x="80" y="40" width="10.3" height="10.3"/><rect x="90" y="40" width="10.3" height="10.3"/><rect x="100" y="40" width="10.3" height="10.3"/><rect x="110" y="40" width="10.3" height="10.3"/><rect x="120" y="40" width="10.3" height="10.3"/><rect x="130" y="40" width="10.3" height="10.3"/><rect x="140" y="40" width="10.3" height="10.3"/><rect x="150" y="40" width="10.3" height="10.3"/><rect x="160" y="40" width="10.3" height="10.3"/></g><clipPath id="gp-cut"><rect x="60" y="-70" width="120" height="126"/></clipPath><g class="pr"><g class="pr-i" clip-path="url(#gp-cut)"><g class="pb-i"><g class="pb" fill="#ff6f91"><rect x="70" y="50" width="10.3" height="10.3"/><rect x="80" y="50" width="10.3" height="10.3"/><rect x="100" y="50" width="10.3" height="10.3"/><rect x="110" y="50" width="10.3" height="10.3"/><rect x="120" y="50" width="10.3" height="10.3"/><rect x="130" y="50" width="10.3" height="10.3"/><rect x="150" y="50" width="10.3" height="10.3"/><rect x="160" y="50" width="10.3" height="10.3"/><rect x="70" y="60" width="10.3" height="10.3"/><rect x="80" y="60" width="10.3" height="10.3"/><rect x="100" y="60" width="10.3" height="10.3"/><rect x="110" y="60" width="10.3" height="10.3"/><rect x="120" y="60" width="10.3" height="10.3"/><rect x="130" y="60" width="10.3" height="10.3"/><rect x="150" y="60" width="10.3" height="10.3"/><rect x="160" y="60" width="10.3" height="10.3"/><rect x="70" y="70" width="10.3" height="10.3"/><rect x="80" y="70" width="10.3" height="10.3"/><rect x="90" y="70" width="10.3" height="10.3"/><rect x="100" y="70" width="10.3" height="10.3"/><rect x="130" y="70" width="10.3" height="10.3"/><rect x="140" y="70" width="10.3" height="10.3"/><rect x="150" y="70" width="10.3" height="10.3"/><rect x="160" y="70" width="10.3" height="10.3"/><rect x="70" y="80" width="10.3" height="10.3"/><rect x="80" y="80" width="10.3" height="10.3"/><rect x="90" y="80" width="10.3" height="10.3"/><rect x="100" y="80" width="10.3" height="10.3"/><rect x="110" y="80" width="10.3" height="10.3"/><rect x="120" y="80" width="10.3" height="10.3"/><rect x="130" y="80" width="10.3" height="10.3"/><rect x="140" y="80" width="10.3" height="10.3"/><rect x="150" y="80" width="10.3" height="10.3"/><rect x="160" y="80" width="10.3" height="10.3"/><rect x="80" y="90" width="10.3" height="10.3"/><rect x="90" y="90" width="10.3" height="10.3"/><rect x="100" y="90" width="10.3" height="10.3"/><rect x="130" y="90" width="10.3" height="10.3"/><rect x="140" y="90" width="10.3" height="10.3"/><rect x="150" y="90" width="10.3" height="10.3"/><rect x="90" y="100" width="10.3" height="10.3"/><rect x="100" y="100" width="10.3" height="10.3"/><rect x="110" y="100" width="10.3" height="10.3"/><rect x="120" y="100" width="10.3" height="10.3"/><rect x="130" y="100" width="10.3" height="10.3"/><rect x="140" y="100" width="10.3" height="10.3"/></g></g></g></g></g><circle class="dp" style="--d:0ms;--x:65px;--y:12px" cx="120" cy="60" r="6" fill="#ffd23f"/><circle class="dp" style="--d:40ms;--x:56px;--y:46px" cx="120" cy="60" r="4" fill="#ff6f91"/><circle class="dp" style="--d:80ms;--x:27px;--y:55px" cx="120" cy="60" r="7.5" fill="#4cc9f0"/><circle class="dp" style="--d:0ms;--x:-13px;--y:69px" cx="120" cy="60" r="6" fill="#7ae582"/><circle class="dp" style="--d:40ms;--x:-50px;--y:43px" cx="120" cy="60" r="4" fill="#ffd23f"/><circle class="dp" style="--d:80ms;--x:-80px;--y:22px" cx="120" cy="60" r="7.5" fill="#ff6f91"/><circle class="dp" style="--d:0ms;--x:-65px;--y:-12px" cx="120" cy="60" r="6" fill="#4cc9f0"/><circle class="dp" style="--d:40ms;--x:-56px;--y:-46px" cx="120" cy="60" r="4" fill="#7ae582"/><circle class="dp" style="--d:80ms;--x:-27px;--y:-55px" cx="120" cy="60" r="7.5" fill="#ffd23f"/><circle class="dp" style="--d:0ms;--x:13px;--y:-69px" cx="120" cy="60" r="6" fill="#ff6f91"/><circle class="dp" style="--d:40ms;--x:50px;--y:-43px" cx="120" cy="60" r="4" fill="#4cc9f0"/><circle class="dp" style="--d:80ms;--x:80px;--y:-22px" cx="120" cy="60" r="7.5" fill="#7ae582"/><g class="ro"><g class="ro-i"><path d="M120 62V96" stroke="#dfe5ee" stroke-width="5"/><rect x="66" y="49" width="108" height="14" rx="5" fill="#e8567c"/><rect x="66" y="49" width="108" height="5" rx="2.5" fill="#fff5"/></g></g></svg><span class="hg-t"><b>Gridpaint</b><span class="hg-live" id="hl-gp"></span><span class="hg-modes">Shared mural · Daily picture · Quick puzzles</span></span><span class="hg-go" aria-hidden="true">▶</span></button>
       <button class="hub-game" id="hub-c9"><canvas class="hg-cv" aria-hidden="true"></canvas><span class="hg-t"><b>Cloud Nine</b><span class="hg-live" id="hl-c9"></span><span class="hg-modes">Sudoku · Together on one board · Races · Daily</span></span><span class="hg-go" aria-hidden="true">▶</span></button>
@@ -1297,10 +1301,10 @@ body.lq #rush-glow{animation:none!important}
   <p><small>Squares: points equal to the number (min 1)<br>Open 25+ at once: +20 · 100+: +75<br>Correct flag: +5, x1.5 / x2 / x3 at a 5 / 10 / 25 streak<br>Every 10th flag: +25<br>Wrong flag −5 · Mine −25</small></p>
 </div></div>
 
-<script src="shared.js?b=a77beb2c416d"></script>
-<script src="skylook.js?b=a77beb2c416d"></script>
-<script src="lapse.js?b=a77beb2c416d"></script>
-<script src="hubcards.js?b=a77beb2c416d"></script>
+<script src="shared.js?b=e2ce9736ea8d"></script>
+<script src="skylook.js?b=e2ce9736ea8d"></script>
+<script src="lapse.js?b=e2ce9736ea8d"></script>
+<script src="hubcards.js?b=e2ce9736ea8d"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
@@ -6066,6 +6070,7 @@ function crewWhat(t) {
   if (t.map === "qs") return "⏳ Quicksand" + ({ q: " · looking for a match", m: t.br ? " · in a battle royale" : " · vs " + who(t.w), b: t.br ? " · battle royale with bots" : ` · vs ${["", "Easy", "Normal", "Hard"][t.b] || "a"} bot`, l: " · same-computer game", r: " · in a room", s: " · solo" }[t.st] || "");
   if (t.map === "fa") return "⚓ Depth" + ({ r: " · in a room", c: ` · dive ${t.n | 0} with a team`, l: ` · dive ${t.n | 0}, split screen`, s: ` · dive ${t.n | 0}` }[t.st] || " · on the boat");
   const bot = ["", "Easy", "Normal", "Hard"][t.b] || "a";
+  if (t.map === "du") return "⚔️ Duel" + ({ q: " · looking for a match", m: " · vs " + who(t.w), t: " · in a free-for-all", b: " · fighting bots", l: " · same-computer game", r: " · in a room" }[t.st] || "");
   if (t.map === "c9") return "🪁 Cloud Nine" + ({ q: " · looking for a race", m: " · racing " + who(t.w), t: t.w ? " · sharing a board with " + who(t.w) : " · on a shared board", b: ` · against the ${bot} bot`, r: " · in a room", d: ` · Daily #${n}`, s: " · solving" }[t.st] || "");
   if (t.map === "sk") return "🏀 Skyhook" + ({ q: " · looking for a match", m: " · vs " + who(t.w), b: ` · vs ${["", "Easy", "Normal", "Hard"][t.b] || "a"} bot`, l: " · same-computer game", r: " · in a 2v2 room", t: " · 2v2" }[t.st] || "");
   if (t.map === "gp") return "🎨 Gridpaint" + ({ mu: ` · Mural #${n}`, d: ` · Daily #${n}`, qk: " · quick puzzle", bk: " · sketchbook" }[t.st] || "");
@@ -6208,7 +6213,7 @@ const FB_KINDS = {
 };
 let fbKind = "bug", fbFilter = "";
 // sent from the 💡 button inside another game: say which one
-const fbFrom = location.hash === "#feedback" ? (/boxedin/.test(document.referrer) ? "Boxed In" : /gridpaint/.test(document.referrer) ? "Gridpaint" : /skyhook/.test(document.referrer) ? "Skyhook" : /quicksand/.test(document.referrer) ? "Quicksand" : /depth/.test(document.referrer) ? "Depth" : /cloudnine/.test(document.referrer) ? "Cloud Nine" : "Nova lobby") : "Nova lobby";
+const fbFrom = location.hash === "#feedback" ? (/boxedin/.test(document.referrer) ? "Boxed In" : /gridpaint/.test(document.referrer) ? "Gridpaint" : /skyhook/.test(document.referrer) ? "Skyhook" : /quicksand/.test(document.referrer) ? "Quicksand" : /depth/.test(document.referrer) ? "Depth" : /cloudnine/.test(document.referrer) ? "Cloud Nine" : /duel\.html/.test(document.referrer) ? "Duel" : "Nova lobby") : "Nova lobby";
 function fbKindSet(k) {
   fbKind = FB_KINDS[k] ? k : "bug";
   for (const b of $("fb-kinds").children) b.setAttribute("aria-checked", String(b.dataset.k === fbKind));
@@ -6611,7 +6616,7 @@ function hubCrew() {
 // the line on each game card: who's in there right now
 function hubLive() {
   if ($("hub").hidden) return;
-  const signed = ref && firebase.auth().currentUser, n = { ms: 0, bx: 0, gp: 0, sk: 0, q: 0, sq: 0, sr: 0, qs: 0, qq: 0, fa: 0, fr: 0, c9: 0 }, wait = { c9: 0 };
+  const signed = ref && firebase.auth().currentUser, n = { ms: 0, bx: 0, gp: 0, sk: 0, q: 0, sq: 0, sr: 0, qs: 0, qq: 0, fa: 0, fr: 0, c9: 0, du: 0 }, wait = { c9: 0, du: 0 };
   if (signed) for (const p of Object.values(presence)) {
     const t = Object.values((p && p.tabs) || {}).sort((a, b) => (b.since || 0) - (a.since || 0))[0];
     if (!t || t.map === "nova") continue;
@@ -6624,6 +6629,7 @@ function hubLive() {
   live("qs", signed ? (n.qs ? [n.qq && `🟢 ${n.qq} looking for a match`, n.qs - n.qq && `🟢 ${n.qs - n.qq} playing`].filter(Boolean).join(" · ") : "Nobody's pouring right now.") : "");
   live("fa", signed ? (n.fa ? [n.fr && `🟢 ${n.fr} in a room`, n.fa - n.fr && `🟢 ${n.fa - n.fr} diving`].filter(Boolean).join(" · ") : "The water's empty. Well, almost.") : "");
   live("c9", signed ? (n.c9 ? [wait.c9 && `🟢 ${wait.c9} waiting to play`, n.c9 - wait.c9 && `🟢 ${n.c9 - wait.c9} solving`].filter(Boolean).join(" · ") : "Clear skies.") : "");
+  live("du", signed ? (n.du ? [wait.du && `🟢 ${wait.du} looking for a fight`, n.du - wait.du && `🟢 ${n.du - wait.du} fighting`].filter(Boolean).join(" · ") : "Nobody has drawn a sword yet.") : "");
   live("gp", (hubMural ? `Mural #${hubMural}` : "") + (signed && n.gp ? ` · 🟢 ${n.gp} painting` : ""));
   hubCrew();
 }
@@ -6663,7 +6669,7 @@ const lkMix = cols => (cols.length < 2 ? cols[0] : `linear-gradient(90deg,${cols
 function lockerDraw() {
   lkReturn();
   lockerCard();
-  const GAMES = [["nova", "✦ Nova"], ["sv", "💣 Sweepverse"], ["bx", "🔲 Boxed In"], ["gp", "🎨 Gridpaint"], ["sk", "🏀 Skyhook"], ["qs", "⏳ Quicksand"], ["fa", "⚓ Depth"], ["c9", "🪁 Cloud Nine"]];
+  const GAMES = [["nova", "✦ Nova"], ["sv", "💣 Sweepverse"], ["bx", "🔲 Boxed In"], ["gp", "🎨 Gridpaint"], ["sk", "🏀 Skyhook"], ["qs", "⏳ Quicksand"], ["fa", "⚓ Depth"], ["c9", "🪁 Cloud Nine"], ["du", "⚔️ Duel"]];
   $("lk-nav").replaceChildren(...GAMES.map(([k, label]) => {
     const b = abEl("button", k === lkGame ? "on" : "", label);
     b.setAttribute("role", "tab"); b.setAttribute("aria-selected", String(k === lkGame));
@@ -6741,6 +6747,11 @@ function lockerDraw() {
       b.onclick = () => { const v = load(key, {}) || {}; v.kite = i; store(key, v); lockerDraw(); }; g.append(b);
     });
     sec("🪁 Kite", `${list.filter(x => have >= x[2]).length} / ${list.length}`, abEl("small", "", `Everyone you play with sees it. ${have.toLocaleString()} meters up so far.`), g);
+    if (!uid) out.unshift(abEl("p", "lk-note", "Log in to pick and keep these."));
+  } else if (lkGame === "du") {
+    const key = "duS_" + uid, st = load(key, {}) || {}, wins = (st.w | 0) + (st.bw | 0) + (st.fw | 0);
+    if (window.DUELART) { const L = { f: NOVA_SHARE.DUELISTS, b: NOVA_SHARE.BLADES }, box = DUELART.wardrobe(abEl, L, { f: st.f | 0, b: st.b | 0, wins: uid ? wins : -1 }, (k, i) => { const v = load(key, {}) || {}; v[k] = i; store(key, v); lockerDraw(); });
+      [["f", "⚔️ Fighter", "Everyone you duel sees it. Your shirt always has the color of your seat."], ["b", "🗡️ Sword", "Looks only: they all fly the same."]].forEach(([k, title, about], i) => sec(title, `${L[k].filter(x => wins >= x[1]).length} / ${L[k].length}`, abEl("small", "", `${about} ${wins} win${wins === 1 ? "" : "s"} so far (people, and Normal or Hard bots).`), box[i])); }
     if (!uid) out.unshift(abEl("p", "lk-note", "Log in to pick and keep these."));
   } else if (lkGame === "sk") {
     const key = "skS_" + uid, st = load(key, {}) || {}, have = (st.w | 0) + (st.bwn | 0) + (st.tw | 0);
@@ -6886,6 +6897,7 @@ $("hub-gp").onclick = () => { location.href = "gridpaint.html"; };
 $("hub-qs").onclick = () => { location.href = "quicksand.html"; };
 $("hub-fa").onclick = () => { location.href = "depth.html"; };
 $("hub-c9").onclick = () => { location.href = "cloudnine.html"; };
+$("hub-du").onclick = () => { location.href = "duel.html"; };
 $("hub-sk").onclick = () => { location.href = "skyhook.html"; };
 if (ref) firebase.database().ref("gp/mn").on("value", s => { hubMural = Number(s.val()) || 1; hubLive(); }, () => {});
 // ===== the ☰ More menu =====
@@ -7970,11 +7982,22 @@ addEventListener("keydown", e => { if (e.key === "Escape" && !$("prof").hidden) 
 
 // ===== news =====
 // To post an update: add an entry at the TOP of NEWS for each game that changed, and change NEWS_VERSION to today's date.
-// g: which game it's about (nova, sv, bx, gp, sk, qs or fa; left out = Sweepverse). A day with several games gets a tab for each one.
-const NEWS_VERSION = "2026-12-26-a";
+// g: which game it's about (nova, sv, bx, gp, sk, qs, fa, c9 or du; left out = Sweepverse). A day with several games gets a tab for each one.
+const NEWS_VERSION = "2026-12-26-b";
 // Every update gets a real name (never "New moves" or "Fixes"): one per day, shown on its tab. Add a line here with each new date.
 const DAY_NAMES = { "Dec 26, 2026": "Safe Harbor", "Dec 25, 2026": "Last Well Standing", "Dec 24, 2026": "Sand and Swarm", "Dec 22, 2026": "Nova Rising" };
 const NEWS = [
+  { tab: "Safe Harbor", g: "du", date: "Dec 26, 2026", title: "New game: Duel", items: [
+    "One button, one sword each. An arrow swings around you: press to throw your sword where it points. A hit is a point.",
+    "Missed? The sword sticks where it lands and you have to get it back. Without a sword the button jumps, twice if you need it.",
+    "Swords that meet in the air knock each other down.",
+    "RANKED 1v1: first to 5, a new arena every point, with tiers and a leaderboard.",
+    "FREE-FOR-ALL: up to four people, first to 12. Find people, or make a room for friends and fill the empty seats with bots.",
+    "Play alone against one to three bots, or with somebody on the same computer. Ranked works there too when Player 2 logs in.",
+    "NINE ARENAS: bouncy toadstools, steam vents, moving platforms in a clock tower, ice, low gravity on the Moon, and gaps between train cars that drop you back in from the top.",
+    "MODIFIERS if you want them: 21 of them, like boomerang swords, rubber blades, two swords each or lights out. Leave out the ones you don't like, or turn on Chaos for two or three at once.",
+    "15 fighters and 11 swords to unlock by winning. A goose is one of them, and so is a baguette.",
+  ] },
   { tab: "Safe Harbor", g: "fa", date: "Dec 26, 2026", title: "Depth: pick upgrades in peace", items: [
     "ONLINE BUBBLE: while you pick an upgrade in an online dive, you sit in a bubble. Nothing chases you, nothing gets in, and the water can't push you around. When you're done it bursts, throws everything close away and keeps you safe for another second and a half.",
     "Your friends see your bubble, so they know you're picking.",
@@ -8268,7 +8291,7 @@ const NEWS = [
 var newsSel = 0;
 // updates from the same day share one tab (named after the day when there are several)
 const NEWS_DAYS = NEWS.reduce((g, n) => { const last = g[g.length - 1]; if (last && last[0].date === n.date) last.push(n); else g.push([n]); return g; }, []);
-const NEWS_GAMES = [["c9", "🪁 Cloud Nine"], ["fa", "⚓ Depth"], ["qs", "⏳ Quicksand"], ["sk", "🏀 Skyhook"], ["sv", "💣 Sweepverse"], ["gp", "🎨 Gridpaint"], ["bx", "🔲 Boxed In"], ["nova", "✦ Nova"]], newsG = n => n.g || "sv";
+const NEWS_GAMES = [["du", "⚔️ Duel"], ["c9", "🪁 Cloud Nine"], ["fa", "⚓ Depth"], ["qs", "⏳ Quicksand"], ["sk", "🏀 Skyhook"], ["sv", "💣 Sweepverse"], ["gp", "🎨 Gridpaint"], ["bx", "🔲 Boxed In"], ["nova", "✦ Nova"]], newsG = n => n.g || "sv";
 var newsGame = ""; // "" = every game that changed that day
 function renderNews() {
   const tabs = document.createElement("div"), day = NEWS_DAYS[newsSel], games = NEWS_GAMES.filter(([g]) => day.some(n => newsG(n) === g));
