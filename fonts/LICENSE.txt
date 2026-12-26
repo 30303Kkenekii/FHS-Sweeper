@@ -599,3 +599,6 @@ This Font Software is licensed under the SIL Open Font License, Version 1.1 (the
 Copyright 2021 The Familjen Grotesk Project Authors (https://github.com/Familjen-Sthlm/Familjen-Grotesk) FamiljenGrotesk-Italic[wght].ttf: Copyright 2021 The Familjen Grotesk Project Authors (https://github.com/Familjen-Sthlm/Familjen-Grotesk)
 This Font Software is licensed under the SIL Open Font License, Version 1.1 (the same text as above).
 -----------------------------------------------------------
+Copyright 2023 The Soft Type Project Authors (https://github.com/scfried/soft-type-jersey)
+This Font Software is licensed under the SIL Open Font License, Version 1.1 (the same text as above).
+-----------------------------------------------------------
