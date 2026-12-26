@@ -49,6 +49,7 @@ button.go{background:var(--accent);color:#fff}
 .wrap{position:relative;z-index:1}
 /* the chat drawer: slides in from the right edge it lives on */
 .nv-talk{position:relative;padding:4px 8px;font-size:16px}
+.nv-tune.off{color:#0000;text-shadow:0 0 0 #8888}.nv-tune.off::before{content:"";position:absolute;left:5px;right:5px;top:50%;height:2px;background:var(--text);transform:rotate(-40deg)}
 .nv-fb{padding:2px 6px;font-size:16px;text-decoration:none}
 .nv-talk.dot::after{content:"";position:absolute;top:2px;right:2px;width:9px;height:9px;background:#ef4444;border:1px solid #fff}
 .nv-chat{position:fixed;right:0;top:0;bottom:0;z-index:20;width:min(360px,100vw);display:flex;flex-direction:column;gap:6px;padding:10px;background:var(--panel);border-left:3px solid var(--shade);box-shadow:-6px 0 18px #0003;
@@ -82,4 +83,5 @@ button.go{background:var(--accent);color:#fff}
 .cp-note{margin:8px 0!important;line-height:1.4}
 @media (max-width:520px){.cp{grid-template-columns:1fr}}
 .cp-key{display:flex;align-items:center;gap:4px}.cp-key small{flex-basis:auto!important;margin-right:6px}
-@media (max-width:480px){.nv-top{gap:4px;padding:6px}.nv-talk{padding:4px 5px}.nv-top .t{font-size:16px!important}.nv-top .nv-chip{font-size:12px}} /* three buttons and the game's name have to share a phone */
+@media (max-width:480px){.nv-top{gap:4px;padding:6px}.nv-talk{padding:4px 5px}.nv-top .t{font-size:16px!important}.nv-top .nv-chip{font-size:12px;flex:0 1 auto;min-width:44px;overflow:hidden;text-overflow:ellipsis}.nv-top .t{flex:1 0 auto}}
+@media (max-width:380px){.nv-top{gap:2px}.nv-top .t{display:none}.nv-top>a:first-child{margin-right:auto}} /* four buttons and the game's name have to share a phone */

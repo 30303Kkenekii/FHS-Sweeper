@@ -1,6 +1,6 @@
 // Everything you hear in Depth: the weapons, the water, and music that makes itself up as it goes.
 // DEPTH_SOUND(N) gives { on(e) one thing that happened, place(i, boss) where you are, mood(n) 0 calm, 1 early, 2 busy, 3 boss, low(yes) health is low, start(), stop(), hush(yes) while paused }
-// Off when Nova's sound is off (msMuted). The music has its own switch: localStorage faMusic.
+// Off when Nova's sound is off (msMuted). The music has its own switch, the same one as in every game: localStorage msMusic.
 (function () {
 "use strict";
 window.DEPTH_SOUND = function (N) {
@@ -55,7 +55,7 @@ window.DEPTH_SOUND = function (N) {
   }
 
   // ----- the music: a slow chord under everything, a tune that is made up on the spot from the place's own scale, and drums that join in when it gets busy -----
-  const wants = () => on && !quiet && load("faMusic", true) && !load("msMuted", false);
+  const wants = () => on && !quiet && load("msMusic", load("faMusic", true)) && !load("msMuted", false);
   function padOff() { for (const [s, g] of pad) { g.gain.cancelScheduledValues(c.currentTime); g.gain.setTargetAtTime(.0001, c.currentTime, .7); s.stop(c.currentTime + 4); } pad = []; }
   function padOn() { if (!c) return; padOff(); const [root, sc, lp] = KEYS[where]; for (const [n, v, det] of [[0, .05, -6], [0, .05, 6], [sc[3], .032, 4], [12 + sc[2], .018, -4]]) { const s = c.createOscillator(), b = c.createBiquadFilter(), g = c.createGain(); s.type = "sawtooth"; s.frequency.value = hz(root + n); s.detune.value = det; b.type = "lowpass"; b.frequency.value = lp * (boss ? 1.4 : .75); g.gain.value = .0001; g.gain.setTargetAtTime(v, c.currentTime, 1.6); s.connect(b).connect(g).connect(music); s.start(); pad.push([s, g]); } }
   function beat(n, t) { // one eighth note

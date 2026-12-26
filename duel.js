@@ -4,7 +4,7 @@
 (function (root) {
 "use strict";
 const { floor, sqrt, min, max, abs, imul } = Math, TAU = 6.283185307179586;
-const W = 256, H = 144, CAP = 18000; // the arena in pixels. CAP: after 5:00 whoever is ahead wins, or the next hit does
+const W = 256, H = 144, CAP = 18000, CAP4 = 28800; // the arena for two people, in pixels. CAP: after 5:00 (8:00 with more people) whoever is ahead wins, or the next hit does
 function sn(x) { // sine from plain arithmetic
   x = x / TAU; x = (x - floor(x + .5)) * TAU; if (x > TAU / 4) x = TAU / 2 - x; else if (x < -TAU / 4) x = -TAU / 2 - x;
   const q = x * x; return x * (1 - q / 6 * (1 - q / 20 * (1 - q / 42 * (1 - q / 72))));
@@ -27,6 +27,25 @@ const MAPS = [
   { n: "Moon", g: .6, solid: GROUND, rock: [[0, 102, 50], [206, 102, 50]], plat: [[66, 84, 40], [150, 84, 40], [14, 60, 36], [206, 60, 36], [106, 48, 44]], spawn: [[40, 124], [216, 124], [96, 124], [160, 124]] },
   { n: "Night train", solid: GROUND, rock: [[16, 106, 38], [202, 106, 38]], plat: [[56, 80, 42], [158, 80, 42], [108, 70, 40], [6, 54, 38], [212, 54, 38], [106, 38, 44]], spawn: [[40, 124], [216, 124], [96, 124], [160, 124]] },
 ];
+// Three and four people get their own, bigger arenas: 384 x 216 for four, and the same one squeezed to 320 x 180 for three. Same order as MAPS, same rules, and spawn = where the round starts (as far apart as it gets).
+const BIG = [
+  { rock: [[318, 138, 66], [0, 136, 62], [272, 166, 60], [48, 166, 40]], plat: [[112, 146, 54], [214, 140, 50], [160, 112, 60], [92, 84, 50], [232, 84, 50], [20, 104, 44], [322, 106, 44]], spawn: [[30, 196], [354, 196], [139, 146], [239, 140]] },
+  { rock: [[0, 160, 84], [286, 152, 98], [150, 168, 76]], plat: [[96, 134, 46], [232, 126, 44], [30, 126, 46], [166, 104, 48], [84, 78, 44], [250, 92, 46], [342, 118, 40]], spawn: [[30, 196], [354, 196], [119, 134], [254, 126]] },
+  { rock: [[0, 164, 64], [318, 168, 66]], plat: [[90, 162, 76], [214, 162, 76], [56, 132, 48], [280, 134, 48], [152, 132, 80], [104, 102, 46], [236, 102, 46], [166, 72, 52]], spawn: [[30, 196], [354, 196], [128, 162], [252, 162]] },
+  { plat: [[0, 162, 50], [334, 162, 50], [168, 104, 48], [64, 104, 42], [280, 104, 42], [170, 72, 44]], move: [[168, 162, 48, 60, 0, 520, 0], [112, 134, 38, 0, 22, 360, 0], [236, 134, 38, 0, 22, 360, .5]], spawn: [[140, 196], [244, 196], [85, 104], [301, 104]] },
+  { rock: [[312, 138, 72], [0, 166, 66], [262, 166, 70]], plat: [[88, 140, 50], [168, 150, 52], [18, 132, 48], [216, 120, 48], [130, 106, 50], [276, 102, 46], [64, 78, 46], [196, 80, 48]], spawn: [[30, 196], [354, 196], [113, 140], [240, 120]] },
+  { bouncy: [[54, 178, 36], [294, 178, 36], [174, 168, 36]], plat: [[0, 146, 48], [336, 146, 48], [112, 134, 46], [226, 134, 46], [168, 104, 48], [44, 104, 44], [296, 104, 44], [106, 74, 42], [236, 74, 42]], spawn: [[24, 196], [360, 196], [135, 134], [249, 134]] },
+  { rock: [[152, 174, 80]], plat: [[0, 164, 52], [332, 164, 52], [144, 144, 96], [60, 130, 44], [280, 130, 44], [168, 112, 48], [8, 98, 44], [332, 98, 44], [108, 82, 42], [234, 82, 42]], vent: [[90, 28], [266, 28]], spawn: [[140, 196], [244, 196], [82, 130], [302, 130]] },
+  { rock: [[0, 172, 70], [314, 172, 70]], plat: [[96, 152, 48], [240, 152, 48], [20, 128, 44], [320, 128, 44], [166, 114, 52], [80, 94, 44], [260, 94, 44]], spawn: [[30, 196], [354, 196], [120, 152], [264, 152]] },
+  { rock: [[22, 178, 50], [312, 178, 50], [168, 176, 48]], plat: [[82, 152, 50], [252, 152, 50], [168, 142, 48], [10, 122, 46], [328, 122, 46], [112, 110, 44], [228, 110, 44], [170, 78, 44]], spawn: [[30, 196], [354, 196], [107, 152], [277, 152]] },
+];
+// the arena i for n people: { w, h, fl the height of the floor, solid, rock, plat, ..., drop: places to come back at }
+const ROOM = {}; function arena(i, n) {
+  const key = i * 8 + n; if (ROOM[key]) return ROOM[key]; const m = MAPS[i]; if (n < 3) return (ROOM[key] = { ...m, w: W, h: H, fl: FLOOR, drop: m.spawn });
+  const w = n > 3 ? 384 : 320, h = n > 3 ? 216 : 180, fl = h - 20, b = BIG[i], at = (x, wide) => floor(x * (w - wide) / (384 - wide) + .5), box = l => l && l.map(r => [at(r[0], r[2]), r[1] - 196 + fl, r[2]]); // what stands at an edge stays at that edge
+  const a = { n: m.n, g: m.g, ice: m.ice, w, h, fl, solid: [[0, fl, w, h - fl]], rock: box(b.rock), plat: box(b.plat), bouncy: box(b.bouncy), move: b.move && b.move.map(r => [at(r[0], r[2]), r[1] - 196 + fl, r[2], r[3] * w / 384, r[4], r[5], r[6]]), vent: b.vent && b.vent.map(v => [at(v[0], v[1]), v[1]]), spawn: b.spawn.map(q => [at(q[0], 0), q[1] - 196 + fl]) };
+  a.drop = [[24, fl], [w * .3, fl], [w * .5, fl], [w * .7, fl], [w - 24, fl], ...a.plat.map(r => [r[0] + r[2] / 2, r[1]])]; return (ROOM[key] = a);
+}
 const VENT = { every: 230, on: 80 }, BOUNCE = 5;
 const ventOn = (s, i) => (s[F] + i * 115) % VENT.every < VENT.on;
 const moveAt = (m, f) => { const a = (f / m[5] + m[6]) * TAU; return [m[0] + m[3] * sn(a), m[1] + m[4] * sn(a)]; };
@@ -58,27 +77,28 @@ const CARDS = [
 ];
 
 // ===== the state: one array of numbers, so saving and rewinding it is a plain copy =====
-const F = 0, PH = 1, T = 2, RNG = 3, MAP = 4, SEEN = 5, M1 = 6, M2 = 7, M3 = 8, WIND = 9, LAST = 10, WINNER = 11, HX = 12, HY = 13, SC = 14, ROUND = 18, // PH: 0 get ready, 1 play, 2 point, 3 over
-  N_THROW = 19, N_JUMP = 20, N_HIT = 21, N_STICK = 22, N_PICK = 23, N_CLASH = 24, N_POP = 25, N_BNC = 26, VICT = 27, P = 28, PN = 18, S = P + 4 * PN, SN = 14, SIZE = S + 8 * SN;
-// per player: foot x y, speed, facing, on the ground (0 no, 1 yes, 2+i on mover i), jumps used in the air, the arrow's swing, alive (0 out), frames nothing can hit them, squash, bubble, side they started on, frames with a sword, (unused), bot wait, bot mood
+const F = 0, PH = 1, T = 2, RNG = 3, MAP = 4, SEEN = 5, M1 = 6, M2 = 7, M3 = 8, WIND = 9, LAST = 10, WINNER = 11, HX = 12, HY = 13, SC = 14, ROUND = 18, // PH: 0 get ready, 1 play, 2 point, 3 over. LAST: who hit last, VICT: whom, WON: who got the last point (-1 nobody)
+  N_THROW = 19, N_JUMP = 20, N_HIT = 21, N_STICK = 22, N_PICK = 23, N_CLASH = 24, N_POP = 25, N_BNC = 26, VICT = 27, WON = 28, P = 30, PN = 18, S = P + 4 * PN, SN = 14, SIZE = S + 8 * SN;
+// per player: foot x y, speed, facing, on the ground (0 no, 1 yes, 2+i on mover i), jumps used in the air, the arrow's swing, alive (0 out), frames nothing can hit them, squash, bubble, side they started on, frames with a sword, frames without one, bot wait, bot mood
 const X = 0, Y = 1, VX = 2, VY = 3, D = 4, G = 5, AJ = 6, AP = 7, AL = 8, INV = 9, SQ = 10, SH = 11, SD = 12, HT = 13, WL = 14, BW = 15, BM = 16, DT = 17;
 // per sword (two each): state, owner, x y, speed (once it's stuck: the way it points), age, bounces left, mover it's stuck in + 1, offset on it, whose blade it looks like, spin, hits this throw
 const ST = 0, OW = 1, SX = 2, SY = 3, SVX = 4, SVY = 5, AGE = 6, BL = 7, ON = 8, OX = 9, OY = 10, SKIN = 11, SP = 12, HITS = 13; // ST: -1 not in play, 0 held, 1 flying, 2 stuck, 3 knocked loose
 
-const RUN = 1.2, JUMP = 4.1, JUMP2 = 3.5, GRAV = .22, THROW = 3.75, FALL = .098, HAND = 10, HOLD = 360; // HOLD: a sword that lay somewhere this long drops a level, so nobody ever gets stuck
+const RUN = 1.2, JUMP = 4.1, JUMP2 = 3.5, GRAV = .22, THROW = 3.75, FALL = .098, HAND = 10, HOLD = 360, SAFE = 150, START = 80, LONG = 480; // START: with more than two people nobody can be hit in the first moment of a round. SAFE: how long nothing can hit you after you came back, or until you throw. HOLD: a sword that lay somewhere this long drops a level, so nobody ever gets stuck
 const AIM = .046, ARC = 1.95; // how fast the arrow swings, and how far to each side of straight up (radians): a bit below level
 
 function rnd(s) { let a = (s[RNG] + 0x6D2B79F5) | 0; s[RNG] = a; let t = imul(a ^ (a >>> 15), 1 | a); t = (t + imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }
 const MIX = {}, names = s => [s[M1], s[M2], s[M3]].filter(c => c > 0).map(c => CARDS[c]);
 const card = s => { const k = (s[M1] * 64 + s[M2]) * 64 + s[M3]; return MIX[k] || (MIX[k] = Object.assign({}, CARDS[0], ...names(s))); };
-const goal = n => (n > 2 ? 12 : 5), readyTime = s => { const n = names(s).length; return n ? 130 + n * 40 : 75; };
+// setup.mode, only for three or four people: 0 last one standing (no coming back, the point goes to whoever is left), 1 every hit is a point and you come back
+const standing = q => q.n > 2 && !q.mode, goal = q => (q.n > 2 && q.mode ? 12 : 5), readyTime = s => { const n = names(s).length; return n ? 130 + n * 40 : 75; };
 const aim = (s, i) => TAU / 4 + ARC * sn(s[P + i * PN + AP]) * -s[P + i * PN + SD]; // the angle of the arrow, 0 = right, counted upward
 const size = s => card(s).sz || 1;
 const held = (s, i) => { for (let j = 0; j < 8; j++) if (s[S + j * SN + ST] === 0 && s[S + j * SN + OW] === i) return j; return -1; };
 
-// setup: { n players 2 to 4, bots [0 a person, 1..3], out [frame a bot takes over], map -1 a new one every round or a number, mods 0 on, 1 off, 2 chaos, pool [cards] or nothing }
+// setup: { n players 2 to 4, mode, bots [0 a person, 1..3], out [frame a bot takes over], map -1 a new one every round or a number, mods 0 on, 1 off, 2 chaos, pool [cards] or nothing }
 function create(seed, setup) {
-  const s = new Float64Array(SIZE); s[RNG] = seed | 0; s[MAP] = -1; s[LAST] = -1; s[WINNER] = -1; s[VICT] = -1; round(s, setup, true); return s;
+  const s = new Float64Array(SIZE); s[RNG] = seed | 0; s[MAP] = -1; s[LAST] = -1; s[WINNER] = -1; s[VICT] = -1; s[WON] = -1; round(s, setup, true); return s;
 }
 function round(s, setup, first) {
   const n = setup.n, got = [], pool = setup.pool && setup.pool.length ? setup.pool : null, odds = setup.mods === 2 ? [1, 1, .5] : [.9, .3, 0];
@@ -86,10 +106,10 @@ function round(s, setup, first) {
   s[M1] = got[0] || 0; s[M2] = got[1] || 0; s[M3] = got[2] || 0; const C = card(s);
   if (setup.map >= 0) s[MAP] = setup.map; else { if (s[SEEN] === (1 << MAPS.length) - 1) s[SEEN] = 1 << s[MAP]; let m = floor(rnd(s) * MAPS.length); while (s[SEEN] & (1 << m)) m = (m + 1) % MAPS.length; s[MAP] = m; s[SEEN] |= 1 << m; }
   s[WIND] = C.wind ? (rnd(s) < .5 ? -1 : 1) * C.wind : 0; s[PH] = 0; s[T] = readyTime(s); s[ROUND]++; const spot = [0, 1, 2, 3]; for (let i = (n > 2 ? 4 : 2) - 1; i > 0; i--) { const j = floor(rnd(s) * (i + 1)), a = spot[i]; spot[i] = spot[j]; spot[j] = a; } // who starts where
-  for (let i = 0; i < 4; i++) { if (i < n) place(s, i, spot[i]); for (let j = 0; j < 2; j++) { const q = S + (i * 2 + j) * SN; s.fill(0, q, q + SN); s[q + OW] = s[q + SKIN] = i; s[q + ST] = i < n && (!j || C.two) ? 0 : -1; } }
+  for (let i = 0; i < 4; i++) { if (i < n) place(s, i, arena(s[MAP], n).spawn[spot[i]], n); for (let j = 0; j < 2; j++) { const q = S + (i * 2 + j) * SN; s.fill(0, q, q + SN); s[q + OW] = s[q + SKIN] = i; s[q + ST] = i < n && (!j || C.two) ? 0 : -1; } }
 }
-function place(s, i, k) { // puts somebody on a starting spot
-  const [x, y] = MAPS[s[MAP]].spawn[k], p = P + i * PN, side = x < W / 2 ? 1 : -1; s.fill(0, p, p + PN); s[p + X] = x; s[p + Y] = y; s[p + D] = s[p + SD] = side; s[p + G] = 1; s[p + AL] = 1; s[p + SH] = card(s).sh ? 1 : 0; s[p + BM] = rnd(s);
+function place(s, i, [x, y], n) { // puts somebody somewhere, looking at the middle
+  const p = P + i * PN, side = x < arena(s[MAP], n).w / 2 ? 1 : -1; s.fill(0, p, p + PN); s[p + X] = x; s[p + Y] = y; s[p + D] = s[p + SD] = side; s[p + G] = 1; s[p + AL] = 1; s[p + SH] = card(s).sh ? 1 : 0; s[p + BM] = rnd(s); if (n > 2) { s[p + INV] = START; s[p + BW] = floor(s[p + BM] * 130); } // bots don't all throw at the same moment
 }
 
 // ===== what's solid =====
@@ -105,10 +125,10 @@ function walk(s, setup, i, m, C, press) {
   const p = P + i * PN, z = C.sz || 1, hw = 5 * z, h = 16 * z, g = GRAV * (C.g || 1) * (m.g || 1), ice = C.ice || m.ice;
   if (s[p + INV] > 0) s[p + INV]--; s[p + SQ] *= .86;
   if (s[p + AL] <= 0) { // out: tumbles off, and with more than two people comes back
-    s[p + VY] += GRAV; s[p + X] += s[p + VX]; s[p + Y] += s[p + VY]; s[p + DT]++; const f = floorAt(s, m, s[p + X] - 4, s[p + X] + 4, s[p + Y] - s[p + VY], s[p + Y]); if (s[p + VY] > 0 && f[1]) { s[p + Y] = f[0]; s[p + VY] *= -.35; s[p + VX] *= .6; if (abs(s[p + VY]) < .6) s[p + VY] = 0; } s[p + X] = max(6, min(W - 6, s[p + X]));
-    if (setup.n > 2 && s[PH] === 1 && s[p + DT] > 85) { // the starting spot furthest from everybody else
-      let best = 0, bd = -1; for (let k = 0; k < 4; k++) { const q = m.spawn[k]; let d = 1e9; for (let o = 0; o < setup.n; o++) if (o !== i && s[P + o * PN + AL] > 0) d = min(d, (s[P + o * PN + X] - q[0]) ** 2 + (s[P + o * PN + Y] - q[1]) ** 2); if (d > bd) { bd = d; best = k; } }
-      const bm = s[p + BM]; place(s, i, best); s[p + BM] = bm; s[p + INV] = 75; let g = -1; for (let j = 0; j < 8 && g < 0; j++) { const q = S + j * SN; if (s[q + ST] > 1 && s[q + SKIN] === i) g = q; } for (let j = 0; j < 8 && g < 0; j++) { const q = S + j * SN; if (s[q + ST] > 1) g = q; } if (g >= 0) { s[g + ST] = 0; s[g + OW] = i; } } // back with a sword that's lying around: your own if you can
+    s[p + VY] += GRAV; s[p + X] += s[p + VX]; s[p + Y] += s[p + VY]; s[p + DT]++; const f = floorAt(s, m, s[p + X] - 4, s[p + X] + 4, s[p + Y] - s[p + VY], s[p + Y]); if (s[p + VY] > 0 && f[1]) { s[p + Y] = f[0]; s[p + VY] *= -.35; s[p + VX] *= .6; if (abs(s[p + VY]) < .6) s[p + VY] = 0; } s[p + X] = max(6, min(m.w - 6, s[p + X]));
+    if (setup.n > 2 && setup.mode && s[PH] === 1 && s[p + DT] > 85) { // comes back without a sword (it stays where it fell), as far from everybody and everything that flies as it gets
+      let best = m.drop[0], bd = -1; for (const q of m.drop) { let d = 1e9; for (let o = 0; o < setup.n; o++) if (o !== i && s[P + o * PN + AL] > 0) d = min(d, (s[P + o * PN + X] - q[0]) ** 2 + (s[P + o * PN + Y] - q[1]) ** 2); for (let j = 0; j < 8; j++) if (s[S + j * SN + ST] === 1) d = min(d, (s[S + j * SN + SX] - q[0]) ** 2 + (s[S + j * SN + SY] - q[1]) ** 2); if (d > bd) { bd = d; best = q; } }
+      const bm = s[p + BM]; place(s, i, best, setup.n); s[p + BM] = bm; s[p + INV] = SAFE; }
     return; }
   const sw = held(s, i), armed = sw >= 0; if (armed) { s[p + HT]++; s[p + AP] += AIM * (C.sw || 1); if (C.hot && s[p + HT] >= C.hot) press = 1; } else s[p + HT] = 0;
   // One way until the edge of the map, then the other way. With or without a sword, on the ground and in the air: the button is all you have
@@ -116,20 +136,21 @@ function walk(s, setup, i, m, C, press) {
   if (press) { if (armed) launch(s, i, sw, C); else if (ground || s[p + AJ] < (C.dj || 1)) { if (!ground) s[p + AJ]++; s[p + VY] = -(ground ? JUMP : JUMP2) * (C.hop || 1); s[p + G] = 0; s[p + SQ] = -1; s[N_JUMP]++; } }
   s[p + VX] += (s[p + D] * RUN * (C.run || 1) * (ice ? 1.2 : 1) - s[p + VX]) * (ice ? .045 : .4);
   if (s[p + G] >= 2) { const mv = m.move[s[p + G] - 2]; s[p + X] += moveAt(mv, s[F])[0] - moveAt(mv, s[F] - 1)[0]; }
-  s[p + X] += s[p + VX]; if (s[p + X] < hw + 2) { s[p + X] = hw + 2; s[p + D] = 1; if (s[p + VX] < 0) s[p + VX] = 0; } else if (s[p + X] > W - hw - 2) { s[p + X] = W - hw - 2; s[p + D] = -1; if (s[p + VX] > 0) s[p + VX] = 0; }
+  s[p + X] += s[p + VX]; if (s[p + X] < hw + 2) { s[p + X] = hw + 2; s[p + D] = 1; if (s[p + VX] < 0) s[p + VX] = 0; } else if (s[p + X] > m.w - hw - 2) { s[p + X] = m.w - hw - 2; s[p + D] = -1; if (s[p + VX] > 0) s[p + VX] = 0; }
   // up and down
-  if (m.vent) for (let j = 0; j < m.vent.length; j++) if (ventOn(s, j) && abs(s[p + X] - m.vent[j][0] - m.vent[j][1] / 2) < m.vent[j][1] / 2 + 2 && s[p + Y] > 44) { s[p + VY] = max(-4, s[p + VY] - .5); s[p + G] = 0; }
+  if (m.vent) for (let j = 0; j < m.vent.length; j++) if (ventOn(s, j) && abs(s[p + X] - m.vent[j][0] - m.vent[j][1] / 2) < m.vent[j][1] / 2 + 2 && s[p + Y] > m.fl - 80) { s[p + VY] = max(-4, s[p + VY] - .5); s[p + G] = 0; }
   if (s[p + G] >= 2) s[p + Y] = moveAt(m.move[s[p + G] - 2], s[F])[1]; const was = s[p + Y]; s[p + VY] = min(6, s[p + VY] + g); s[p + Y] += s[p + VY];
   if (s[p + VY] < 0) s[p + G] = 0;
   else { const f = floorAt(s, m, s[p + X] - hw + 1, s[p + X] + hw - 1, was, s[p + Y] + (s[p + G] >= 2 ? 1.5 : 0));
     if (f[1]) { const hard = s[p + VY]; s[p + Y] = f[0]; s[p + AJ] = 0; if (f[1] < 0 || (C.tr && !armed)) { s[p + VY] = -(f[1] < 0 ? (armed ? 3 : BOUNCE) : 4.4); s[p + G] = 0; s[p + SQ] = 1; s[N_BNC]++; } else { if (!s[p + G]) s[p + SQ] = min(1, hard * .2); s[p + G] = f[1]; s[p + VY] = 0; } } else s[p + G] = 0; }
   // a sword that lies around belongs to whoever gets there first. With one in your hand you leave the others where they are
+  s[p + WL] = held(s, i) >= 0 ? 0 : s[p + WL] + 1; const far = max(0, s[p + WL] - LONG) * .15; // after 8 seconds without one your reach grows, so nobody can bounce past every sword forever
   let full = held(s, i) >= 0 && !C.any;
-  for (let j = 0; j < 8 && !full; j++) { const q = S + j * SN; if (s[q + ST] < 1 || (s[q + ST] === 1 && !(C.back && s[q + OW] === i && s[q + AGE] > 30)) || (s[q + OW] === i && s[q + ST] > 1 && s[q + AGE] < 8 && s[q + AGE] >= 0)) continue; const dx = s[q + SX] - s[p + X], dy = s[q + SY] - (s[p + Y] - h / 2); if (abs(dx) < 7 + hw && abs(dy) < 5 + h / 2) { s[q + ST] = 0; s[q + OW] = i; if (s[p + HT] === 0) { s[p + AP] = 0; s[p + SD] = s[p + D]; } s[p + SQ] = .5; s[N_PICK]++; full = !C.any; } }
+  for (let j = 0; j < 8 && !full; j++) { const q = S + j * SN; if (s[q + ST] < 1 || (s[q + ST] === 1 && !(C.back && s[q + OW] === i && s[q + AGE] > 30)) || (s[q + OW] === i && s[q + ST] > 1 && s[q + AGE] < 8 && s[q + AGE] >= 0)) continue; const dx = s[q + SX] - s[p + X], dy = s[q + SY] - (s[p + Y] - h / 2); if (abs(dx) < 7 + hw + far && abs(dy) < 5 + h / 2 + far) { s[q + ST] = 0; s[q + OW] = i; if (s[p + HT] === 0) { s[p + AP] = 0; s[p + SD] = s[p + D]; } s[p + SQ] = .5; s[N_PICK]++; full = !C.any; } }
 }
 function launch(s, i, j, C) {
   const p = P + i * PN, q = S + j * SN, a = aim(s, i), v = THROW * (C.sv || 1), z = C.sz || 1; s[q + ST] = 1; s[q + SX] = s[p + X] + cs(a) * 7; s[q + SY] = s[p + Y] - HAND * z - sn(a) * 7; s[q + SVX] = cs(a) * v; s[q + SVY] = -sn(a) * v; s[q + AGE] = 0; s[q + BL] = C.bnc || 0; s[q + ON] = 0; s[q + HITS] = 0; s[q + SP] = 0;
-  s[p + HT] = 0; s[p + SQ] = -.6; s[N_THROW]++;
+  s[p + HT] = 0; s[p + SQ] = -.6; s[N_THROW]++; if (s[p + INV] > 40) s[p + INV] = 0; // whoever throws can be hit again
 }
 
 // ===== one sword =====
@@ -143,7 +164,7 @@ function fly(s, setup, j, m, C) {
     s[q + SVY] += FALL * (C.sg === undefined ? 1 : C.sg) * g * (C.sv ? C.sv * C.sv : 1); s[q + SVX] += s[WIND];
     if (C.back && s[q + AGE] > 34) { const p = P + s[q + OW] * PN, dx = s[p + X] - s[q + SX], dy = s[p + Y] - 9 - s[q + SY], l = sqrt(dx * dx + dy * dy) || 1; s[q + SVX] = s[q + SVX] * .94 + dx / l * .32; s[q + SVY] = s[q + SVY] * .94 + dy / l * .32; }
     if (C.home) { let b = 1e9, bx = 0, by = 0; for (let o = 0; o < setup.n; o++) { const p = P + o * PN; if (o === s[q + OW] || s[p + AL] <= 0) continue; const dx = s[p + X] - s[q + SX], dy = s[p + Y] - 9 - s[q + SY], d = dx * dx + dy * dy; if (d < b) { b = d; bx = dx; by = dy; } } if (b < 80 * 80) { const l = sqrt(b) || 1; s[q + SVX] += bx / l * .13; s[q + SVY] += by / l * .13; } }
-    if (m.vent) for (let k = 0; k < m.vent.length; k++) if (ventOn(s, k) && abs(s[q + SX] - m.vent[k][0] - m.vent[k][1] / 2) < m.vent[k][1] / 2 && s[q + SY] > 50) s[q + SVY] -= .26;
+    if (m.vent) for (let k = 0; k < m.vent.length; k++) if (ventOn(s, k) && abs(s[q + SX] - m.vent[k][0] - m.vent[k][1] / 2) < m.vent[k][1] / 2 && s[q + SY] > m.fl - 74) s[q + SVY] -= .26;
   }
   const v = sqrt(s[q + SVX] * s[q + SVX] + s[q + SVY] * s[q + SVY]), n = max(1, floor(v / 2) + 1), big = C.big || 1, z = C.sz || 1;
   for (let k = 0; k < n; k++) {
@@ -151,57 +172,60 @@ function fly(s, setup, j, m, C) {
     if (s[q + ST] === 1) for (let o = 0; o < setup.n; o++) { // did it hit somebody?
       const p = P + o * PN; if (o === s[q + OW] || s[p + AL] <= 0 || s[p + INV] > 0 || s[PH] !== 1) continue; const hx = 5 * z + 3 * big, top = s[p + Y] - 17 * z - 2 * big;
       if (x > s[p + X] - hx && x < s[p + X] + hx && y > top && y < s[p + Y] + big) { if (s[p + SH]) { s[p + SH] = 0; s[p + INV] = 40; s[N_POP]++; knock(s, q); return; } hit(s, setup, s[q + OW], o, q); return; } }
-    if (x < 3 || x > W - 3) { s[q + SX] = x < 3 ? 3 : W - 3; s[q + SY] = y0; if (s[q + ST] === 1 && s[q + BL] > 0) { s[q + BL]--; s[N_BNC]++; s[q + SVX] *= -.94; return; } if (s[q + ST] === 1) { s[q + ST] = 3; s[q + AGE] = 0; s[N_STICK]++; } s[q + SVX] *= -.3; return; } // the edge of the map: it bounces off and drops
-    const f = dy > 0 ? floorAt(s, m, x - .5, x + .5, y0, y) : [0, 0]; if (!f[1] || (s[q + AGE] < 0 && f[0] < FLOOR)) continue;
+    if (x < 3 || x > m.w - 3) { s[q + SX] = x < 3 ? 3 : m.w - 3; s[q + SY] = y0; if (s[q + ST] === 1 && s[q + BL] > 0) { s[q + BL]--; s[N_BNC]++; s[q + SVX] *= -.94; return; } if (s[q + ST] === 1) { s[q + ST] = 3; s[q + AGE] = 0; s[N_STICK]++; } s[q + SVX] *= -.3; return; } // the edge of the map: it bounces off and drops
+    const f = dy > 0 ? floorAt(s, m, x - .5, x + .5, y0, y) : [0, 0]; if (!f[1] || (s[q + AGE] < 0 && f[0] < m.fl)) continue;
     if (s[q + ST] === 1 && s[q + BL] > 0) { s[q + BL]--; s[N_BNC]++; s[q + SX] = x0; s[q + SY] = y0; s[q + SVY] *= -.94; return; }
     s[q + SY] = f[0]; if (s[q + ST] === 3) { s[q + SVX] *= .2; s[q + SVY] = 2; } stick(s, q, f[1] >= 2 ? f[1] - 1 : 0, m); return;
   }
 }
 function knock(s, q) { s[q + ST] = 3; s[q + SVX] *= -.3; s[q + SVY] = -2.6; s[q + AGE] = 0; }
 function hit(s, setup, by, who, q) {
-  const p = P + who * PN; s[SC + by]++; s[LAST] = by; s[VICT] = who; s[HX] = s[p + X]; s[HY] = s[p + Y] - 9; s[N_HIT]++; s[p + AL] = 0; s[p + DT] = 0; s[p + VX] = s[q + SVX] * .45; s[p + VY] = -3.2; s[p + G] = 0; s[q + HITS]++;
+  const p = P + who * PN; if (!standing(setup)) { s[SC + by]++; s[WON] = by; } s[LAST] = by; s[VICT] = who; s[HX] = s[p + X]; s[HY] = s[p + Y] - 9; s[N_HIT]++; s[p + AL] = 0; s[p + DT] = 0; s[p + VX] = s[q + SVX] * .45; s[p + VY] = -3.2; s[p + G] = 0; s[q + HITS]++;
   for (let j = 0; j < 8; j++) { const o = S + j * SN; if (s[o + ST] === 0 && s[o + OW] === who) { s[o + ST] = 3; s[o + SX] = s[p + X]; s[o + SY] = s[p + Y] - 12; s[o + SVX] = -s[q + SVX] * .2; s[o + SVY] = -3; s[o + AGE] = 0; } }
   knock(s, q);
 }
 
 // ===== computer players. They read the state and press the button, like everybody else =====
-const dream = new Float64Array(SIZE), ALONE = { n: 2, bots: [0, 0, 0, 0], out: [1e9, 1e9, 1e9, 1e9], map: 0, mods: 1 }, IDLE = [0, 0, 0, 0];
+const dream = new Float64Array(SIZE), ALONE = { n: 2, bots: [0, 0, 0, 0], out: [1e9, 1e9, 1e9, 1e9], map: 0, mods: 1, mode: 1 }, IDLE = [0, 0, 0, 0];
 function sure(s, n, i) { // plays the next moment ahead in its head: would this throw hit if nobody else pressed anything?
   dream.set(s); ALONE.n = n; const go = [0, 0, 0, 0]; go[i] = 1; const was = s[SC + i]; for (let t = 0; t < 62; t++) { step(dream, ALONE, t ? IDLE : go); if (dream[SC + i] > was) return true; if (dream[PH] !== 1) return false; } return false;
 }
 function fetch(s, n, i, first, twice) { // plays the next moment ahead: 2 = this brings a sword into the hand, 1 = it ends on something higher
   dream.set(s); ALONE.n = n; const go = [0, 0, 0, 0], p = P + i * PN, y = s[p + Y]; for (let t = 0; t < 64; t++) { go[i] = (t === 0 && first) || (t === 17 && twice) ? 1 : 0; step(dream, ALONE, go); if (dream[PH] !== 1 || dream[p + AL] <= 0) return 0; if (held(dream, i) >= 0) return 2; if (t > 18 && dream[p + G] > 0) return dream[p + Y] < y - 14 ? 1 : 0; } return 0;
 }
+// by level (Easy, Normal, Hard). wait: frames with a sword before the first throw, go: chance per frame to take a chance it sees, lead: how well it sees where you'll be, off: how sloppy it aims, duck: jumps over a sword that's coming, get: looks for the way to a sword
+const BOT = { wait: [0, 90, 60, 49], go: [0, .03, .05, .068], lead: [0, .35, .68, .9], off: [0, 17, 12.5, 11.5], duck: [0, .015, .042, .085], get: [0, .27, .5, .72] };
 function bot(s, setup, i, lv, m, C) {
   const p = P + i * PN; if (s[p + AL] <= 0 || s[PH] !== 1) return 0; if (s[p + BW] > 0) { s[p + BW]--; return 0; } const z = C.sz || 1, n = setup.n;
   if (held(s, i) >= 0) { // would a throw right now hit somebody?
-    if (s[p + HT] < [0, 70, 46, 42][lv]) return 0; const a = aim(s, i), v = THROW * (C.sv || 1), lead = [0, .4, .8, 1][lv], tired = max(0, s[p + HT] - 220) * .16, tol = [0, 15, 10, 10][lv] + tired; let x = s[p + X] + cs(a) * 7, y = s[p + Y] - HAND * z - sn(a) * 7, vx = cs(a) * v, vy = -sn(a) * v; const fall = FALL * (C.sg === undefined ? 1 : C.sg) * (m.g || 1) * (C.g || 1) * (C.sv ? C.sv * C.sv : 1);
-    for (let t = 1; t < 90; t++) { const y0 = y; vy += fall; vx += s[WIND]; x += vx; y += vy; if (x < 3 || x > W - 3 || (vy > 0 && floorAt(s, m, x - .5, x + .5, y0, y)[1])) break;
-      for (let k = 1; k < n; k++) { const e = P + (i + k) % n * PN; if (s[e + AL] <= 0 || s[e + INV] > t) continue; let ex = s[e + X] + s[e + VX] * t * lead; if (ex < 7) ex = 14 - ex; else if (ex > W - 7) ex = 2 * W - 14 - ex; const ey = s[e + Y] - 8 * z + (s[e + G] > 0 ? 0 : min(20, (s[e + VY] * t + GRAV * t * t / 2) * lead)); if (abs(x - ex) < tol + 2 && abs(y - ey) < tol + 3) { if (rnd(s) >= [0, .035, .07, .085][lv]) return 0; return lv < 3 || tired > 25 || sure(s, n, i) ? 1 : 0; } } }
+    if (s[p + HT] < BOT.wait[lv]) return 0; const a = aim(s, i), v = THROW * (C.sv || 1), lead = BOT.lead[lv], tired = max(0, s[p + HT] - 220) * .16, tol = BOT.off[lv] + tired; let x = s[p + X] + cs(a) * 7, y = s[p + Y] - HAND * z - sn(a) * 7, vx = cs(a) * v, vy = -sn(a) * v; const fall = FALL * (C.sg === undefined ? 1 : C.sg) * (m.g || 1) * (C.g || 1) * (C.sv ? C.sv * C.sv : 1);
+    for (let t = 1; t < 90; t++) { const y0 = y; vy += fall; vx += s[WIND]; x += vx; y += vy; if (x < 3 || x > m.w - 3 || (vy > 0 && floorAt(s, m, x - .5, x + .5, y0, y)[1])) break;
+      for (let k = 1; k < n; k++) { const e = P + (i + k) % n * PN; if (s[e + AL] <= 0 || s[e + INV] > t) continue; let ex = s[e + X] + s[e + VX] * t * lead; if (ex < 7) ex = 14 - ex; else if (ex > m.w - 7) ex = 2 * m.w - 14 - ex; const ey = s[e + Y] - 8 * z + (s[e + G] > 0 ? 0 : min(20, (s[e + VY] * t + GRAV * t * t / 2) * lead)); if (abs(x - ex) < tol + 2 && abs(y - ey) < tol + 3) { if (rnd(s) >= BOT.go[lv]) return 0; return lv < 3 || tired > 25 || sure(s, n, i) ? 1 : 0; } } }
     return lv === 1 && s[p + HT] > 80 && rnd(s) < .006 ? 1 : 0; }
-  for (let k = 0; k < 8; k++) { const q = S + k * SN; if (s[q + ST] !== 1 || s[q + OW] === i) continue; const dx = s[p + X] - s[q + SX], dy = s[p + Y] - 8 - s[q + SY]; if (abs(dx) < 50 && dx * s[q + SVX] > 0 && abs(dy + (abs(dx) / (abs(s[q + SVX]) + .5)) * -s[q + SVY]) < 18 && s[p + G] > 0 && rnd(s) < [0, .02, .06, .15][lv]) return 1; } // jump over the one that's coming
-  if ((s[F] + i) % 4 || (!s[p + G] && s[p + AJ] >= (C.dj || 1))) return 0; if (rnd(s) >= [0, .3, .6, 1][lv]) return 0; let up = 0, any = 0; for (let k = 0; k < 8; k++) { const o = S + k * SN; if (s[o + ST] > 1) { any = 1; if (s[o + SY] < s[p + Y] - 20) up = 1; } } if (!any || fetch(s, n, i, 0, 0) === 2) return 0; // walking gets there by itself
+  for (let k = 0; k < 8; k++) { const q = S + k * SN; if (s[q + ST] !== 1 || s[q + OW] === i) continue; const dx = s[p + X] - s[q + SX], dy = s[p + Y] - 8 - s[q + SY]; if (abs(dx) < 50 && dx * s[q + SVX] > 0 && abs(dy + (abs(dx) / (abs(s[q + SVX]) + .5)) * -s[q + SVY]) < 18 && s[p + G] > 0 && rnd(s) < BOT.duck[lv]) return 1; } // jump over the one that's coming
+  if ((s[F] + i) % 4 || (!s[p + G] && s[p + AJ] >= (C.dj || 1))) return 0; if (rnd(s) >= BOT.get[lv]) return 0; let up = 0, any = 0; for (let k = 0; k < 8; k++) { const o = S + k * SN; if (s[o + ST] > 1) { any = 1; if (s[o + SY] < s[p + Y] - 20) up = 1; } } if (!any || fetch(s, n, i, 0, 0) === 2) return 0; // walking gets there by itself
   let k = fetch(s, n, i, 1, 0); if (k < 2 && s[p + G] > 0) k = max(k, fetch(s, n, i, 1, 1)); return k === 2 || (k === 1 && up && rnd(s) < .7) ? 1 : 0;
 }
 
 // ===== one frame =====
 function step(s, setup, press) {
-  const n = setup.n; if (s[PH] === 3) { s[F]++; return s; } s[F]++; const m = MAPS[s[MAP]], C = card(s);
+  const n = setup.n; if (s[PH] === 3) { s[F]++; return s; } s[F]++; const m = arena(s[MAP], n), C = card(s);
   if (s[PH] === 0) { if (--s[T] <= 0) s[PH] = 1; else return s; } // everybody holds still until it starts
   if (s[PH] === 2) { s[T]--; if (s[T] > 88) return s; if (s[T] <= 0) { round(s, setup, false); return s; } } // the hit freezes the picture for a moment
   const go = [0, 0, 0, 0]; for (let i = 0; i < n; i++) { const lv = setup.bots[i] || (s[F] >= setup.out[i] ? 2 : 0); go[i] = s[PH] !== 1 ? 0 : lv ? bot(s, setup, i, lv, m, C) : press[i]; }
   for (let i = 0; i < n; i++) if (s[PH] === 1 || s[P + i * PN + AL] <= 0 || held(s, i) < 0) walk(s, setup, i, m, C, go[i]);
   const was = s[N_HIT]; for (let j = 0; j < 8; j++) fly(s, setup, j, m, C);
   for (let a = 0; a < 8; a++) for (let b = a + 1; b < 8; b++) { const p = S + a * SN, q = S + b * SN; if (s[p + ST] !== 1 || s[q + ST] !== 1 || s[p + OW] === s[q + OW]) continue; const r = 9 * (C.big || 1), dx = s[p + SX] - s[q + SX], dy = s[p + SY] - s[q + SY]; if (dx * dx + dy * dy < r * r) { s[HX] = (s[p + SX] + s[q + SX]) / 2; s[HY] = (s[p + SY] + s[q + SY]) / 2; knock(s, p); knock(s, q); s[N_CLASH]++; } }
+  const died = s[N_HIT] !== was && s[PH] === 1; let end = died && n === 2; if (died && standing(setup)) { let left = 0, who = -1; for (let i = 0; i < n; i++) if (s[P + i * PN + AL] > 0) { left++; who = i; } if (left < 2) { end = true; s[WON] = who; if (who >= 0) s[SC + who]++; } } // two swords at once can leave nobody: then nobody gets it
   let best = -1, top = -1, tie = false, all = 0; for (let i = 0; i < n; i++) { const v = s[SC + i]; all += v; if (v > top) { top = v; best = i; tie = false; } else if (v === top) tie = true; }
-  if (s[PH] === 1 && ((s[N_HIT] !== was && top >= goal(n)) || s[F] > CAP) && !tie) { s[PH] = 3; s[WINNER] = best; s[T] = 0; }
-  else if (s[N_HIT] !== was && s[PH] === 1 && (n === 2 || all % 5 === 0)) { s[PH] = 2; s[T] = 96; }
+  if (s[PH] === 1 && ((died && top >= goal(setup)) || s[F] > (n > 2 ? CAP4 : CAP)) && !tie) { s[PH] = 3; s[WINNER] = best; s[T] = 0; }
+  else if (end || (died && n > 2 && setup.mode && all % 5 === 0)) { s[PH] = 2; s[T] = 96; }
   return s;
 }
 
 // ===== a match: goes to a frame, and rewinds when a press arrives late =====
 class Match {
-  constructor(seed, setup) { this.setup = { map: -1, mods: 1, out: [1e9, 1e9, 1e9, 1e9], ...setup }; this.s = create(seed, this.setup); this.ev = [[], [], [], []]; this.saves = [Float64Array.from(this.s)]; this.rewinds = 0; } // ev[player] = the frames they pressed on, in order
+  constructor(seed, setup) { this.setup = { map: -1, mods: 1, mode: 0, out: [1e9, 1e9, 1e9, 1e9], ...setup }; this.s = create(seed, this.setup); this.ev = [[], [], [], []]; this.saves = [Float64Array.from(this.s)]; this.rewinds = 0; } // ev[player] = the frames they pressed on, in order
   get frame() { return this.s[F]; }
   to(f) { const on = [0, 0, 0, 0], at = this.ev.map(e => { let i = e.length; while (i > 0 && e[i - 1] >= this.s[F]) i--; return i; }); while (this.s[F] < f) { for (let k = 0; k < 4; k++) { on[k] = this.ev[k][at[k]] === this.s[F] ? 1 : 0; if (on[k]) at[k]++; } step(this.s, this.setup, on); if (this.s[F] % 20 === 0) this.saves[this.s[F] / 20] = Float64Array.from(this.s); } }
   back(f) { if (f >= this.s[F]) return; const i = max(0, floor(f / 20)); this.s = Float64Array.from(this.saves[i]); this.saves.length = i + 1; this.rewinds++; }
@@ -209,8 +233,8 @@ class Match {
   replace(k, list) { const old = this.ev[k]; let i = 0; while (i < old.length && i < list.length && old[i] === list[i]) i++; if (i === old.length && i === list.length) return; this.back(min(i < old.length ? old[i] : 1e9, i < list.length ? list[i] : 1e9)); this.ev[k] = list; } // the full, corrected list for one player: rewinds only if the past changed
 }
 // Online: turns raw presses into the same list on every screen. A press counts at the frame it was made, but never more than LATE frames before the server got it.
-const LATE = 60, VER = 2; // VER goes up whenever the rules of the game change (a new map or modifier too): people on different versions can't play each other
+const LATE = 60, VER = 3; // VER goes up whenever the rules of the game change (a new map or modifier too): people on different versions can't play each other
 function clean(list, t0) { const out = []; let last = -1; for (const m of list) { const got = floor((m.t - t0) * .06), f = max(floor(m.f) || 0, got - LATE, last + 1); if (f > got + 120) continue; out.push(f); last = f; } return out; }
-root.DUEL = { VER, W, H, MAPS, CARDS, LATE, SIZE, CAP, THROW, FALL, create, step, Match, clean, names, card, goal, readyTime, aim, size, held, ventOn, moveAt, sn, cs,
-  K: { F, PH, T, MAP, M1, M2, M3, WIND, LAST, WINNER, HX, HY, SC, ROUND, N_THROW, N_JUMP, N_HIT, N_STICK, N_PICK, N_CLASH, N_POP, N_BNC, VICT, P, PN, S, SN, X, Y, VX, VY, D, G, AJ, AP, AL, INV, SQ, SH, SD, HT, WL, DT, ST, OW, SX, SY, SVX, SVY, AGE, BL, ON, SKIN, SP } };
+root.DUEL = { VER, W, H, MAPS, CARDS, LATE, SIZE, CAP, arena, standing, BOT, THROW, FALL, create, step, Match, clean, names, card, goal, readyTime, aim, size, held, ventOn, moveAt, sn, cs,
+  K: { F, PH, T, MAP, M1, M2, M3, WIND, LAST, WINNER, HX, HY, SC, ROUND, N_THROW, N_JUMP, N_HIT, N_STICK, N_PICK, N_CLASH, N_POP, N_BNC, VICT, WON, P, PN, S, SN, X, Y, VX, VY, D, G, AJ, AP, AL, INV, SQ, SH, SD, HT, WL, DT, ST, OW, SX, SY, SVX, SVY, AGE, BL, ON, SKIN, SP } };
 })(typeof window === "undefined" ? module.exports : window);

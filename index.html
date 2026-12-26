@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="nova-build" content="33265ef8d853">
+<meta name="nova-build" content="88fc17b412e0">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <title>Sweepverse</title>
 <meta name="description" content="Nova: one account for every game, starting with Sweepverse, the giant Minesweeper board that everyone digs together.">
@@ -1102,7 +1102,7 @@ body.lq #rush-glow{animation:none!important}
 <div id="btns" class="panel">
   <button id="flag" data-label="Mode" title="Switch between digging and flagging">⛏️ Dig</button><button id="out" data-label="Zoom out" title="Zoom out">−</button><button id="in" data-label="Zoom in" title="Zoom in">+</button><button id="home" data-label="Start" title="Jump back to the green square">🎯</button><button id="open-stats" data-label="Leaderboard" title="All leaderboards">📊</button><button id="chat-btn" data-label="Chat" title="Global and map chat">💬</button><button id="ov-btn" data-label="Quests" title="Daily quests and the Overhaul Pass">📜</button><button id="find" data-label="Find last" title="Show the last safe squares" hidden>🔍</button><button id="tools-btn" data-label="Tools" title="Probe and Radar: see what's under a square" hidden>🧰</button><button id="ab-btn" data-label="Abilities" title="Your ability trees" hidden>🌳</button><button id="more-btn" data-label="More" title="Arcade, players, news, sound, quality, your account and all games" aria-expanded="false" aria-controls="more">☰</button>
 </div>
-<div id="more" class="panel" role="menu" aria-label="More"><button id="arc-btn" data-label="Arcade" title="Classic Minesweeper and Blitz">🕹️</button><button id="list-btn" data-label="Admin" title="Players, bug reports and admin tools" hidden>👑</button><button id="lapse-btn" data-label="Timelapse" title="Watch this map being opened, from the first dig" hidden>⏩</button><button id="theme" data-label="Theme" title="Change colors">🎨</button><button id="mute" data-label="Sound" title="Turn sound on or off"></button><button id="qual" data-label="Quality" title="Graphics quality: Auto, Low or High"></button><button id="edit" data-label="Account" title="Flags, themes, titles and password">👤</button></div>
+<div id="more" class="panel" role="menu" aria-label="More"><button id="arc-btn" data-label="Arcade" title="Classic Minesweeper and Blitz">🕹️</button><button id="list-btn" data-label="Admin" title="Players, bug reports and admin tools" hidden>👑</button><button id="lapse-btn" data-label="Timelapse" title="Watch this map being opened, from the first dig" hidden>⏩</button><button id="theme" data-label="Theme" title="Change colors">🎨</button><button id="mute" data-label="Sound" title="Turn sound on or off"></button><button id="tune" data-label="Music" title="Turn the music on or off">🎵</button><button id="qual" data-label="Quality" title="Graphics quality: Auto, Low or High"></button><button id="edit" data-label="Account" title="Flags, themes, titles and password">👤</button></div>
 <div id="rush-glow" aria-hidden="true"></div>
 <div id="rush" class="panel" data-tier="0" aria-hidden="true">
   <div class="r-top"><b>Rush</b><span id="r-name"></span></div>
@@ -1301,10 +1301,11 @@ body.lq #rush-glow{animation:none!important}
   <p><small>Squares: points equal to the number (min 1)<br>Open 25+ at once: +20 · 100+: +75<br>Correct flag: +5, x1.5 / x2 / x3 at a 5 / 10 / 25 streak<br>Every 10th flag: +25<br>Wrong flag −5 · Mine −25</small></p>
 </div></div>
 
-<script src="shared.js?b=33265ef8d853"></script>
-<script src="skylook.js?b=33265ef8d853"></script>
-<script src="lapse.js?b=33265ef8d853"></script>
-<script src="hubcards.js?b=33265ef8d853"></script>
+<script src="shared.js?b=88fc17b412e0"></script>
+<script src="music.js?b=88fc17b412e0"></script>
+<script src="skylook.js?b=88fc17b412e0"></script>
+<script src="lapse.js?b=88fc17b412e0"></script>
+<script src="hubcards.js?b=88fc17b412e0"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
@@ -5559,7 +5560,10 @@ function tap([x, y], flag) {
 const fitZoom = () => Math.min(innerWidth, innerHeight) * .95 / SIZE;
 function setZoom(f) { zoom = Math.max(Math.min(14, fitZoom()), Math.min(64, zoom * f)); draw(); }
 const muteLabel = () => $("mute").textContent = muted ? "🔇" : "🔊";
-$("mute").onclick = () => { muted = !muted; store("msMuted", muted); muteLabel(); sound("dig"); };
+const tune = NOVA_MUSIC("sv", () => audio = audio || new (window.AudioContext || window.webkitAudioContext)()); // the quiet music while you're on a board, not on the Nova page
+tune.draw = () => { $("tune").dataset.label = "Music " + (tune.on() ? "on" : "off"); $("tune").style.opacity = tune.on() ? "" : ".55"; }; tune.draw();
+$("tune").onclick = () => { const on = !tune.on(); if (on && muted) { muted = false; store("msMuted", false); muteLabel(); } tune.set(on); };
+$("mute").onclick = () => { muted = !muted; store("msMuted", muted); muteLabel(); tune.draw(); sound("dig"); };
 muteLabel();
 const QNAME = { auto: "Auto", low: "Low", high: "High" };
 function qualUi() {
@@ -5849,6 +5853,7 @@ $("play").onclick = async () => {
   me.name = name;
   store("msMe", me);
   joined = true;
+  if ($("hub").hidden) tune.mood(1);
   $("join").hidden = true;
   ovLogin();
   if (AB_ON) { abSync(); setTimeout(abIntro, 300); }
@@ -6797,7 +6802,7 @@ $("lk-body").addEventListener("click", e => {
 });
 function hubShow() {
   $("hub").hidden = false; document.body.classList.add("at-nova");
-  document.title = "Nova";
+  document.title = "Nova"; if (joined) tune.mood(-1);
   if (myConn) myConn.child("map").set("nova").catch(() => {});
   hubAcct();
   setTimeout(() => { // after the whole script has run: the news list is defined further down
@@ -6811,7 +6816,7 @@ function hubShow() {
 function hubLeave() {
   chatHome();
   $("hub").hidden = true; document.body.classList.remove("at-nova");
-  document.title = "Sweepverse";
+  document.title = "Sweepverse"; if (joined) tune.mood(1);
   if (myConn) myConn.child("map").set(MAP).catch(() => {});
 }
 // pointing at a card: its game does something bigger. Both ways, every part glides over from wherever it was, so nothing jumps
@@ -7983,10 +7988,15 @@ addEventListener("keydown", e => { if (e.key === "Escape" && !$("prof").hidden) 
 // ===== news =====
 // To post an update: add an entry at the TOP of NEWS for each game that changed, and change NEWS_VERSION to today's date.
 // g: which game it's about (nova, sv, bx, gp, sk, qs, fa, c9 or du; left out = Sweepverse). A day with several games gets a tab for each one.
-const NEWS_VERSION = "2026-12-26-d";
+const NEWS_VERSION = "2026-12-26-e";
 // Every update gets a real name (never "New moves" or "Fixes"): one per day, shown on its tab. Add a line here with each new date.
 const DAY_NAMES = { "Dec 26, 2026": "Safe Harbor", "Dec 25, 2026": "Last Well Standing", "Dec 24, 2026": "Sand and Swarm", "Dec 22, 2026": "Nova Rising" };
 const NEWS = [
+  { tab: "Safe Harbor", g: "nova", date: "Dec 26, 2026", title: "Music in every game", items: [
+    "Every game has its own quiet music now. A lute and a hand drum in Quicksand, a slow beat on the Skyhook court, a music box in Boxed In, marimba in Gridpaint, bells in Cloud Nine, a sea shanty in Duel, and something slow and wide for digging in Sweepverse.",
+    "It's softer in the menus and fills in while you play. In Skyhook and Duel it picks up when somebody is one point away.",
+    "Don't want it? Press the note at the top of any game, or Music in the More menu in Sweepverse. One switch turns it off everywhere, and you still hear the game itself.",
+  ] },
   { tab: "Safe Harbor", g: "du", date: "Dec 26, 2026", title: "New game: Duel", items: [
     "One button, one sword each. An arrow swings around you: press to throw your sword where it points. A hit is a point.",
     "Missed? The sword stays where it lands. Now the button jumps, twice if you need it, and you have to time it to get up there.",
@@ -7995,7 +8005,12 @@ const NEWS = [
     "SMALLER ARENAS, SOFTER THROWS: everything is closer together, and swords fly in a short arc. All nine arenas were rebuilt for it, and you walk in front of the rocks now, not into them.",
     "Swords that meet in the air knock each other down.",
     "RANKED 1v1: first to 5, a new arena every point, with tiers and a leaderboard.",
-    "FREE-FOR-ALL: up to four people, first to 12. Find people, or make a room for friends and fill the empty seats with bots.",
+    "LAST ONE STANDING: with three or four people, one hit and you're out until the next round. Whoever is left gets the point. First to 5. Find people, or make a room for friends and fill the empty seats with bots.",
+    "If you like it better when every hit is a point and you come back, pick Every hit. That one goes to 12.",
+    "BIGGER ARENAS FOR MORE PEOPLE: all nine grow with three people, and again with four, with more places to stand and to hide.",
+    "NO MORE SPAWN CAMPING: with more than two people everybody is safe for the first moment of a round. When you come back in Every hit, it's far from the others and nobody can hit you until you've thrown a sword.",
+    "When somebody is hit, their sword stays on the map for anybody to take. The longer you're without one, the further you can reach.",
+    "The bots aim worse and react slower than before, on every level.",
     "Play alone against one to three bots, or with somebody on the same computer. Ranked works there too when Player 2 logs in.",
     "NINE ARENAS: bouncy toadstools, steam vents, moving platforms in a clock tower, ice, low gravity on the Moon, and the roof of a night train.",
     "MODIFIERS if you want them: 21 of them, like boomerang swords, rubber blades, two swords each or lights out. Leave out the ones you don't like, or turn on Chaos for two or three at once.",
