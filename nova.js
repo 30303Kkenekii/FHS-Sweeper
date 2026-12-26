@@ -158,7 +158,12 @@ window.novaKit = function (gameTitle) {
   const bell = el("button", "nv-talk"); bell.hidden = true; // the same switch as Queue notifications in the account box on the Nova page
   const bellDraw = NOVA_SHARE.queue.draw = () => { const on = NOVA_SHARE.queue.on(); bell.textContent = on ? "🔔" : "🔕"; bell.title = `Queue notifications: ${on ? "on" : "off"}`; bell.setAttribute("aria-label", "Queue notifications"); bell.setAttribute("aria-pressed", String(on)); }; bellDraw();
   bell.onclick = () => { const on = !NOVA_SHARE.queue.on(); NOVA_SHARE.queue.set(on); toast(on ? "Queue notifications on: you'll hear when someone is looking for a match" : "Queue notifications off"); };
-  bar.append(back, title, fb, bell, talk, who);
+  // the music in the background (music.js), one switch for every game: the note in the top bar
+  const music = NOVA_MUSIC({ "Boxed In": "bx", Skyhook: "sk", Gridpaint: "gp", Quicksand: "qs", Depth: "fa", "Cloud Nine": "c9", Duel: "du" }[gameTitle] || "gp", () => audio());
+  const tune = el("button", "nv-talk nv-tune", "🎵");
+  music.draw = () => { const on = music.on(); tune.classList.toggle("off", !on); tune.title = `Music: ${on ? "on" : "off"}`; tune.setAttribute("aria-label", "Music"); tune.setAttribute("aria-pressed", String(on)); }; music.draw();
+  tune.onclick = () => { const on = !music.on(); music.set(on); toast(on ? "Music on" : "Music off. You still hear the game."); };
+  bar.append(back, title, tune, fb, bell, talk, who); music.mood(0);
   function chip() {
     if (auth && !user) { who.textContent = "🔑 Log in"; who.href = "index.html"; who.title = "Log in on the Nova page"; return; }
     who.removeAttribute("href");
@@ -215,7 +220,7 @@ window.novaKit = function (gameTitle) {
   const TONES = { tap: [[520, .05]], line: [[660, .06]], box: [[784, .08], [988, .1]], bad: [[180, .16]], win: [[523, .1], [659, .1], [784, .1], [1047, .22]], lose: [[392, .14], [311, .22]], tick: [[880, .03]],
     hop: [[300, .05], [420, .04]], bounce: [[150, .05]], rim: [[1180, .05]], grab: [[560, .03]], throw: [[480, .03], [620, .04]], steal: [[700, .04], [500, .06]], score: [[660, .08], [880, .08], [1100, .16]] };
   function beep(kind) {
-    if (load("msMuted", false)) return;
+    if (load("msMuted", false)) return; if (kind === "win" || kind === "lose") music.duck(3);
     try {
       ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
       let t = ctx.currentTime;
@@ -263,6 +268,7 @@ window.novaKit = function (gameTitle) {
   }
   const GAME = { "Boxed In": "bx", Skyhook: "sk", Gridpaint: "gp", Quicksand: "qs", Depth: "fa", "Cloud Nine": "c9", Duel: "du" }[gameTitle] || "gp";
   function status(st, extra = {}) { // st: a short code the Nova page turns into words (see crewWhat in index.html)
+    music.mood(st === "h" || st === "q" || st === "r" ? 0 : GAME === "fa" ? -1 : 1); // quieter in the menus. Depth has its own music while you dive
     const next = { st, ...extra };
     if (JSON.stringify(next) === JSON.stringify(doing)) return;
     doing = next;
@@ -365,6 +371,6 @@ window.novaKit = function (gameTitle) {
     status, player2, nameOf, couch,
     db, auth, TS, now, today, load, store, el, $, REDUCE, dark,
     user: () => user, uid: () => (user ? user.uid : ""), name: () => name, online: () => !!(db && user && !banned),
-    onUser, xp, level, iconOf, myIcon, toast, celebrate, fest: f => { fest = f; }, xpMark, xpBar, roll, ratingLine, beep, synth, audio,
+    onUser, xp, level, iconOf, myIcon, toast, celebrate, fest: f => { fest = f; }, xpMark, xpBar, roll, ratingLine, beep, synth, audio, music,
   };
 };

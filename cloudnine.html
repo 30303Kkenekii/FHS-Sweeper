@@ -2,13 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="nova-build" content="33265ef8d853">
+<meta name="nova-build" content="88fc17b412e0">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Cloud Nine · Nova</title>
 <meta name="description" content="Cloud Nine: sudoku in the sky, on Nova. Daily puzzles, one board for up to four people, fog, and races.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🪁%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="nova.css?b=33265ef8d853">
-<link rel="stylesheet" href="play.css?b=33265ef8d853">
+<link rel="stylesheet" href="nova.css?b=88fc17b412e0">
+<link rel="stylesheet" href="play.css?b=88fc17b412e0">
 <style>
 @font-face{font-family:"DynaPuff";font-display:swap;src:url(fonts/dynapuff-latin-600-normal.woff2) format("woff2")}
 @font-face{font-family:"Lexend";font-weight:100 900;font-display:swap;src:url(fonts/lexend-latin-wght-normal.woff2) format("woff2")}
@@ -22,7 +22,7 @@ html{background:#8fc7f2}body{background:none;color:var(--text)}
 #top{grid-column:1/-1;min-height:clamp(190px,30vh,280px);display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;padding:0 4px 6px;color:#fff}
 #top h1{font-size:clamp(54px,9vw,104px);line-height:.86;margin:0 0 12px;color:#fff;-webkit-text-stroke:10px var(--ink);paint-order:stroke fill;letter-spacing:-.01em}
 #alt{background:var(--ink);color:#fff;border-radius:12px;padding:9px 14px;display:flex;gap:6px 14px;align-items:baseline;flex-wrap:wrap}#alt b{font:400 24px/1 var(--head);font-variant-numeric:tabular-nums}
-.modes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .modes>button{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;min-height:104px;padding:14px 16px;text-align:left;font:400 23px/1.05 var(--head);background:var(--panel);position:relative;overflow:hidden}
 .modes>button small{font:400 14px/1.3 var(--body);opacity:1;margin-top:5px}
 .modes>button.wide{grid-column:1/-1;background:#ffcf3d;color:#2b1d00;min-height:118px;font-size:30px}
@@ -30,7 +30,7 @@ html{background:#8fc7f2}body{background:none;color:var(--text)}
 .modes .pc{position:absolute;right:10px;top:8px;width:74px;height:62px}.modes .wide .pc{width:150px;height:104px;right:16px;top:7px}
 .setup{grid-column:1/-1}.setup .tabs button{flex:1 1 110px}
 .pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}.pick button{display:flex;flex-direction:column;gap:3px;align-items:flex-start;text-align:left;padding:12px 14px}.pick small{font-weight:400;opacity:1}
-#right{display:grid;gap:14px}
+#right{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
 #me-box{display:flex;gap:12px;align-items:center}#me-kite{width:64px;height:74px;flex:none}#me-box .grow{flex:1;min-width:0}#me-box a{font-weight:700;white-space:nowrap}
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;font-variant-numeric:tabular-nums}.cal small{opacity:.7}.cal i{font-style:normal;width:36px;height:36px;margin:auto;display:grid;place-items:center;border-radius:50%;font-size:14px;color:#5b688f}.cal i.got{background:#ffcf3d;color:#2b1d00;font-weight:700}.cal i.now{box-shadow:inset 0 0 0 2px var(--accent);color:var(--text);font-weight:700}
 #lb{margin-top:10px;max-height:340px;overflow:auto}
@@ -66,7 +66,7 @@ html{background:#8fc7f2}body{background:none;color:var(--text)}
 #tug{position:absolute;left:0;right:0;bottom:-20px;height:12px;border-radius:99px;overflow:hidden;display:flex;gap:2px;background:#1d2b5c33}#tug i{background:var(--mine);flex:0 1 0;min-width:0}
 .modes>button.co{background:#1f62c9;color:#fff}.lv{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}.lv button{padding:10px 8px}.setup h3{margin-top:14px}
 .how li{margin:5px 0}.how ul{padding-left:20px;margin:0 0 12px}
-@media (max-width:860px){#stage:has(#rush:not([hidden])){margin-bottom:14px}#home{grid-template-columns:1fr}#game{grid-template-columns:1fr;gap:12px;justify-items:center}#info,#stage,#side{grid-column:1}#info{width:100%}#stage{--sz:min(calc(100vw - 30px),calc(100vh - 330px),620px)}#side{width:min(100%,620px)}#pad{grid-template-columns:repeat(var(--n),1fr);gap:4px}#pad button{min-height:54px;font-size:25px;border-radius:9px}#tools{gap:5px}#tools button{flex:1 1 60px;font-size:13px;padding:6px 4px}#stage:has(#tug:not([hidden])){margin-bottom:14px}#side{gap:7px}.crew{display:flex;flex-wrap:wrap;gap:0 14px;padding:4px 12px}.mate{padding:3px 0;font-size:14px}.emo{gap:5px}.emo button{min-height:36px}#foes .code{min-height:38px;padding:7px}.foe{grid-template-columns:44px 1fr}.foe .mini{width:44px;height:44px}#foes.many{grid-template-columns:1fr 1fr}}
+@media (max-width:860px){#stage:has(#rush:not([hidden])){margin-bottom:14px}#home{grid-template-columns:minmax(0,1fr)}#game{grid-template-columns:1fr;gap:12px;justify-items:center}#info,#stage,#side{grid-column:1}#info{width:100%}#stage{--sz:min(calc(100vw - 30px),calc(100vh - 330px),620px)}#side{width:min(100%,620px)}#pad{grid-template-columns:repeat(var(--n),1fr);gap:4px}#pad button{min-height:54px;font-size:25px;border-radius:9px}#tools{gap:5px}#tools button{flex:1 1 60px;font-size:13px;padding:6px 4px}#stage:has(#tug:not([hidden])){margin-bottom:14px}#side{gap:7px}.crew{display:flex;flex-wrap:wrap;gap:0 14px;padding:4px 12px}.mate{padding:3px 0;font-size:14px}.emo{gap:5px}.emo button{min-height:36px}#foes .code{min-height:38px;padding:7px}.foe{grid-template-columns:44px 1fr}.foe .mini{width:44px;height:44px}#foes.many{grid-template-columns:1fr 1fr}}
 @media (max-width:460px){.modes>button{font-size:20px;min-height:92px}.modes>button{min-height:122px}.modes>button:not(.wide) .pc{transform:scale(.8);transform-origin:100% 0}.modes>button.wide{font-size:26px}.modes>button.wide .pc{width:116px}#info b{font-size:17px}#info{padding-left:12px;gap:7px}#info button{padding:8px 9px}.cur b{display:none}}
 @media (prefers-reduced-motion:reduce){.pf2{transition:opacity 200ms}.pf2.off{transform:none}.bx .pf,.cur{transition:none}}
 </style>
@@ -117,12 +117,13 @@ html{background:#8fc7f2}body{background:none;color:var(--text)}
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
-<script src="shared.js?b=33265ef8d853"></script>
-<script src="nova.js?b=33265ef8d853"></script>
-<script src="party.js?b=33265ef8d853"></script>
-<script src="race.js?b=33265ef8d853"></script>
-<script src="kites.js?b=33265ef8d853"></script>
-<script src="cloudnine.js?b=33265ef8d853"></script>
+<script src="shared.js?b=88fc17b412e0"></script>
+<script src="music.js?b=88fc17b412e0"></script>
+<script src="nova.js?b=88fc17b412e0"></script>
+<script src="party.js?b=88fc17b412e0"></script>
+<script src="race.js?b=88fc17b412e0"></script>
+<script src="kites.js?b=88fc17b412e0"></script>
+<script src="cloudnine.js?b=88fc17b412e0"></script>
 <script>
 (function () {
 "use strict";

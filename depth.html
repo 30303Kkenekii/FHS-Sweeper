@@ -2,12 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="nova-build" content="33265ef8d853">
+<meta name="nova-build" content="88fc17b412e0">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Depth · Nova</title>
 <meta name="description" content="Depth: a storm under the sea. Sink into it, fight off the swarm, come back stronger. On Nova.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E⚓%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="nova.css?b=33265ef8d853">
+<link rel="stylesheet" href="nova.css?b=88fc17b412e0">
 <style>
 @font-face{font-family:"Saira Stencil One";font-display:swap;src:url(fonts/saira-stencil-one-latin-400-normal.woff2) format("woff2")}
 @font-face{font-family:"Saira Semi Condensed";font-weight:500;font-display:swap;src:url(fonts/saira-semi-condensed-latin-500-normal.woff2) format("woff2")}
@@ -146,11 +146,12 @@ kbd{display:inline-block;min-width:26px;padding:2px 8px;text-align:center;font:7
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
-<script src="shared.js?b=33265ef8d853"></script>
-<script src="nova.js?b=33265ef8d853"></script>
-<script src="depthsound.js?b=33265ef8d853"></script>
-<script src="party.js?b=33265ef8d853"></script>
-<script src="depth.js?b=33265ef8d853"></script>
+<script src="shared.js?b=88fc17b412e0"></script>
+<script src="music.js?b=88fc17b412e0"></script>
+<script src="nova.js?b=88fc17b412e0"></script>
+<script src="depthsound.js?b=88fc17b412e0"></script>
+<script src="party.js?b=88fc17b412e0"></script>
+<script src="depth.js?b=88fc17b412e0"></script>
 <script>
 (function () {
 "use strict";
@@ -677,7 +678,7 @@ document.addEventListener("visibilitychange", () => { if (!G || G.done) return; 
 cv.onpointerdown = e => { if (!G || G.split || G.done) return; const m = e.pointerType === "mouse"; if (!m) $("game").classList.add("touch"); if (!m && touch.id !== null && touch.id !== e.pointerId) return void G.run.dashNow(G.views[0].p); if (m && e.button === 2 && !G.paused) return void G.run.dashNow(G.views[0].p); if (m && e.button) return; Object.assign(touch, { id: e.pointerId, mouse: m, ox: m ? innerWidth / 2 : e.clientX, oy: m ? innerHeight / 2 : e.clientY, x: e.clientX, y: e.clientY }); if (!m) { const s = $("stick"); s.hidden = false; s.style.left = e.clientX + "px"; s.style.top = e.clientY + "px"; s.firstElementChild.style.transform = ""; } };
 addEventListener("pointermove", e => { if (e.pointerId !== touch.id) return; touch.x = e.clientX; touch.y = e.clientY; if (!touch.mouse) { let dx = touch.x - touch.ox, dy = touch.y - touch.oy; const l = hypot(dx, dy); if (l > 58) { dx *= 58 / l; dy *= 58 / l; touch.ox = touch.x - dx; touch.oy = touch.y - dy; const s = $("stick"); s.style.left = touch.ox + "px"; s.style.top = touch.oy + "px"; } $("stick").firstElementChild.style.transform = `translate(${dx}px,${dy}px)`; } });
 const lift = e => { if (e.pointerId === touch.id) { touch.id = null; $("stick").hidden = true; } }; addEventListener("pointerup", lift); addEventListener("pointercancel", lift); $("game").oncontextmenu = e => e.preventDefault();
-function pause(on = !G.paused) { if (!G || G.done || (on && $("pz"))) return; G.paused = on && !G.online; SND.hush(G.paused); held.clear(); if (!on) { if ($("pz")) $("pz").remove(); return; } const p = el("div"); p.id = "pz"; const leave = btn(G.online ? "Leave the dive" : "End the dive", () => { p.remove(); G.quit = true; if (G.online) G.leave(); finish(G); }); const back = btn(G.online ? "Back" : "Keep diving", () => pause(false), "go"); const sw = (name, on, f) => { const b = btn("", () => { f(!on()); draw(); }), draw = () => { b.textContent = `${name}: ${on() ? "on" : "off"}`; }; draw(); return b; }, snds = el("div", "tabs"); snds.append(sw("Sound", () => !load("msMuted", false), v => store("msMuted", !v)), sw("Music", () => load("faMusic", true), v => store("faMusic", v))); p.append(el("h2", "", G.online ? "Menu" : "Paused"), el("small", "", G.online ? "The dive goes on while this is open." : "If you end it now, you keep what you've collected so far. If you close the page, you can go on later."), back, leave, snds); $("game").append(p); }
+function pause(on = !G.paused) { if (!G || G.done || (on && $("pz"))) return; G.paused = on && !G.online; SND.hush(G.paused); held.clear(); if (!on) { if ($("pz")) $("pz").remove(); return; } const p = el("div"); p.id = "pz"; const leave = btn(G.online ? "Leave the dive" : "End the dive", () => { p.remove(); G.quit = true; if (G.online) G.leave(); finish(G); }); const back = btn(G.online ? "Back" : "Keep diving", () => pause(false), "go"); const sw = (name, on, f) => { const b = btn("", () => { f(!on()); draw(); }), draw = () => { b.textContent = `${name}: ${on() ? "on" : "off"}`; }; draw(); return b; }, snds = el("div", "tabs"); snds.append(sw("Sound", () => !load("msMuted", false), v => store("msMuted", !v)), sw("Music", () => load("msMusic", load("faMusic", true)), v => { store("msMusic", v); N.music.draw(); })); p.append(el("h2", "", G.online ? "Menu" : "Paused"), el("small", "", G.online ? "The dive goes on while this is open." : "If you end it now, you keep what you've collected so far. If you close the page, you can go on later."), back, leave, snds); $("game").append(p); }
 $("g-pause").onclick = () => { $("g-pause").blur(); pause(!$("pz")); };
 
 // ===== starting =====
