@@ -268,7 +268,7 @@ window.novaKit = function (gameTitle) {
   }
   const GAME = { "Boxed In": "bx", Skyhook: "sk", Gridpaint: "gp", Quicksand: "qs", Depth: "fa", "Cloud Nine": "c9", Duel: "du" }[gameTitle] || "gp";
   function status(st, extra = {}) { // st: a short code the Nova page turns into words (see crewWhat in index.html)
-    music.mood(st === "h" || st === "q" || st === "r" ? 0 : GAME === "fa" ? -1 : 1); // quieter in the menus. Depth has its own music while you dive
+    music.mood(st === "h" || st === "q" || st === "r" ? 0 : 1); // softer in the menus. In a dive depthsound.js picks the song
     const next = { st, ...extra };
     if (JSON.stringify(next) === JSON.stringify(doing)) return;
     doing = next;
@@ -336,7 +336,7 @@ window.novaKit = function (gameTitle) {
     let open = false, sub = "";
     const cards = el("div", "cp"), note = el("p", "cp-note"), err = el("p", "err"), modes = el("div", "tabs cp-pick");
     err.setAttribute("aria-live", "polite"); box.replaceChildren(cards, modes, err, note);
-    const keysOf = i => { const k = el("div", "cp-keys"); for (const x of o.keys[i]) { if (!Array.isArray(x)) { k.append(el("kbd", "", x)); continue; } const g = el("span", "cp-key"); g.append(...x[0].split(" ").map(q => el("kbd", "", q)), el("small", "", x[1])); k.append(g); } if (matchMedia("(pointer:coarse)").matches && o.touch) k.append(el("small", "", o.touch[i])); return k; };
+    const keysOf = i => { const k = el("div", "cp-keys"); for (const x of stage.phone && o.touch ? [] : o.keys[i]) { if (!Array.isArray(x)) { k.append(el("kbd", "", x)); continue; } const g = el("span", "cp-key"); g.append(...x[0].split(" ").map(q => el("kbd", "", q)), el("small", "", x[1])); k.append(g); } if (matchMedia("(pointer:coarse)").matches && o.touch) k.append(el("small", "", o.touch[i])); return k; };
     async function signIn(n, p, b) {
       C.err(""); if (!db || !user || banned) return C.err("You need to be logged in first (on the Nova page).");
       b.disabled = true; b.textContent = "Logging in…";
@@ -365,10 +365,21 @@ window.novaKit = function (gameTitle) {
     draw(); return C;
   }
 
+  // ===== a match on a phone: the game takes the whole screen =====
+  // stage.open(true) also turns it sideways: full screen locked to landscape where the browser can (Android), otherwise (iPhone, rotation lock) the page itself is drawn turned.
+  // While it's open: body.stage, plus .wide or .tall, plus .turned. stage.W x stage.H is the room there is, stage.at(e) where a finger is (0 to 1, as the player sees it).
+  const stage = { on: false, side: false, W: 0, H: 0, turned: false,
+    get phone() { return matchMedia("(pointer:coarse)").matches && Math.min(innerWidth, innerHeight) <= 540; },
+    size() { if (!stage.on) return; const w = innerWidth, h = innerHeight, t = stage.turned = stage.side && h > w, B = document.body; stage.W = t ? h : w; stage.H = t ? w : h; B.classList.toggle("turned", t); B.classList.toggle("wide", stage.W > stage.H); B.classList.toggle("tall", stage.W <= stage.H); B.style.setProperty("--sw", stage.W + "px"); B.style.setProperty("--sh", stage.H + "px"); },
+    open(side) { if (!stage.phone) return false; stage.on = true; stage.side = !!side; document.body.classList.add("stage"); scrollTo(0, 0); stage.size(); const d = document.documentElement; if (side && d.requestFullscreen && !document.fullscreenElement) d.requestFullscreen({ navigationUI: "hide" }).then(() => screen.orientation.lock("landscape")).catch(() => {}); return true; },
+    close() { if (!stage.on) return; stage.on = stage.side = stage.turned = false; document.body.classList.remove("stage", "wide", "tall", "turned"); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); },
+    at(e) { return stage.turned ? [e.clientY / innerHeight, 1 - e.clientX / innerWidth] : [e.clientX / innerWidth, e.clientY / innerHeight]; } };
+  addEventListener("resize", stage.size, true);
+
   if (document.body) mount(); else addEventListener("DOMContentLoaded", mount); // after everything it puts on the page exists
 
   return {
-    status, player2, nameOf, couch,
+    status, player2, nameOf, couch, stage,
     db, auth, TS, now, today, load, store, el, $, REDUCE, dark,
     user: () => user, uid: () => (user ? user.uid : ""), name: () => name, online: () => !!(db && user && !banned),
     onUser, xp, level, iconOf, myIcon, toast, celebrate, fest: f => { fest = f; }, xpMark, xpBar, roll, ratingLine, beep, synth, audio, music,
