@@ -229,6 +229,8 @@ window.novaKit = function (gameTitle) {
   }
 
   // for games that make their own sounds: synth(({ tone, air }) => { ... }). tone = a pitch that slides, air = a puff of filtered noise
+  // audio() gives the page's own sound engine, for a game with a lot of sound (Depth): null when it's muted or the browser has none
+  function audio() { if (load("msMuted", false)) return null; try { return ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return null; } }
   let hiss = null;
   function synth(play) {
     if (load("msMuted", false)) return;
@@ -363,6 +365,6 @@ window.novaKit = function (gameTitle) {
     status, player2, nameOf, couch,
     db, auth, TS, now, today, load, store, el, $, REDUCE, dark,
     user: () => user, uid: () => (user ? user.uid : ""), name: () => name, online: () => !!(db && user && !banned),
-    onUser, xp, level, iconOf, myIcon, toast, celebrate, fest: f => { fest = f; }, xpMark, xpBar, roll, ratingLine, beep, synth,
+    onUser, xp, level, iconOf, myIcon, toast, celebrate, fest: f => { fest = f; }, xpMark, xpBar, roll, ratingLine, beep, synth, audio,
   };
 };
