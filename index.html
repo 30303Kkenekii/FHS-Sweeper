@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="nova-build" content="e2ce9736ea8d">
+<meta name="nova-build" content="216a69f09076">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <title>Sweepverse</title>
 <meta name="description" content="Nova: one account for every game, starting with Sweepverse, the giant Minesweeper board that everyone digs together.">
@@ -1301,10 +1301,10 @@ body.lq #rush-glow{animation:none!important}
   <p><small>Squares: points equal to the number (min 1)<br>Open 25+ at once: +20 · 100+: +75<br>Correct flag: +5, x1.5 / x2 / x3 at a 5 / 10 / 25 streak<br>Every 10th flag: +25<br>Wrong flag −5 · Mine −25</small></p>
 </div></div>
 
-<script src="shared.js?b=e2ce9736ea8d"></script>
-<script src="skylook.js?b=e2ce9736ea8d"></script>
-<script src="lapse.js?b=e2ce9736ea8d"></script>
-<script src="hubcards.js?b=e2ce9736ea8d"></script>
+<script src="shared.js?b=216a69f09076"></script>
+<script src="skylook.js?b=216a69f09076"></script>
+<script src="lapse.js?b=216a69f09076"></script>
+<script src="hubcards.js?b=216a69f09076"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
@@ -7983,18 +7983,21 @@ addEventListener("keydown", e => { if (e.key === "Escape" && !$("prof").hidden) 
 // ===== news =====
 // To post an update: add an entry at the TOP of NEWS for each game that changed, and change NEWS_VERSION to today's date.
 // g: which game it's about (nova, sv, bx, gp, sk, qs, fa, c9 or du; left out = Sweepverse). A day with several games gets a tab for each one.
-const NEWS_VERSION = "2026-12-26-b";
+const NEWS_VERSION = "2026-12-26-c";
 // Every update gets a real name (never "New moves" or "Fixes"): one per day, shown on its tab. Add a line here with each new date.
 const DAY_NAMES = { "Dec 26, 2026": "Safe Harbor", "Dec 25, 2026": "Last Well Standing", "Dec 24, 2026": "Sand and Swarm", "Dec 22, 2026": "Nova Rising" };
 const NEWS = [
   { tab: "Safe Harbor", g: "du", date: "Dec 26, 2026", title: "New game: Duel", items: [
     "One button, one sword each. An arrow swings around you: press to throw your sword where it points. A hit is a point.",
-    "Missed? The sword sticks where it lands and you have to get it back. Without a sword the button jumps, twice if you need it.",
+    "Missed? The sword stays where it lands. Now the button jumps, twice if you need it, and you have to time it to get up there.",
+    "NEW MOVEMENT: you walk one way until the edge of the map, then you turn around. Nobody runs to their sword by themselves anymore.",
+    "STEAL SWORDS: a sword on the ground is for whoever gets there first. Take your opponent's and they have to go and find yours.",
+    "SMALLER ARENAS, SOFTER THROWS: everything is closer together, and swords fly in a short arc. All nine arenas were rebuilt for it, and you walk in front of the rocks now, not into them.",
     "Swords that meet in the air knock each other down.",
     "RANKED 1v1: first to 5, a new arena every point, with tiers and a leaderboard.",
     "FREE-FOR-ALL: up to four people, first to 12. Find people, or make a room for friends and fill the empty seats with bots.",
     "Play alone against one to three bots, or with somebody on the same computer. Ranked works there too when Player 2 logs in.",
-    "NINE ARENAS: bouncy toadstools, steam vents, moving platforms in a clock tower, ice, low gravity on the Moon, and gaps between train cars that drop you back in from the top.",
+    "NINE ARENAS: bouncy toadstools, steam vents, moving platforms in a clock tower, ice, low gravity on the Moon, and the roof of a night train.",
     "MODIFIERS if you want them: 21 of them, like boomerang swords, rubber blades, two swords each or lights out. Leave out the ones you don't like, or turn on Chaos for two or three at once.",
     "15 fighters and 11 swords to unlock by winning. A goose is one of them, and so is a baguette.",
   ] },
