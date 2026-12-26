@@ -22,7 +22,7 @@ const WEAPONS = {
   vortex: { n: "Vortex Jar", evo: "The Drain", need: "chart", d: "Opens a whirlpool in the swarm that drags enemies together and grinds them down.", dmg: [5, 6, 8, 10, 12, 15, 24], cnt: [1, 1, 1, 2, 2, 2, 3], cd: [190, 182, 174, 166, 156, 144, 112], rad: [85, 92, 100, 108, 118, 128, 180] },
 };
 const PASSIVES = { // name, what it does, stat per level
-  weights: ["Lead Weights", "+10% damage", { dmg: .1 }], tank: ["Spare Tank", "+15% duration, +6% bubble speed", { dur: .15 }], lens: ["Fresnel Lens", "+10% area", { area: .1 }], shell: ["Nautilus Shell", "+15% max health", { hpp: .15 }], coil: ["Copper Coil", "Weapons fire 7% faster", { cdr: .07 }],
+  weights: ["Lead Weights", "+10% damage", { dmg: .1 }], tank: ["Spare Tank", "Ink and buoys last 15% longer, Bubbles spin 6% faster", { dur: .15 }], lens: ["Fresnel Lens", "+10% weapon size", { area: .1 }], shell: ["Nautilus Shell", "+15% max health", { hpp: .15 }], coil: ["Copper Coil", "Weapons fire 7% faster", { cdr: .07 }],
   plate: ["Hull Plate", "Take 1.5 less damage per hit", { armor: 1.5 }], magnet: ["Magnetite", "+28% pickup range, +4% experience", { mag: .28, xp: .04 }], fins: ["Long Fins", "+8% swim speed", { spd: .08 }], scope: ["Brass Scope", "+6% critical hits", { crit: .06 }], kelp: ["Healing Kelp", "Heal 0.5 health a second", { regen: .5 }],
   barb: ["Barbed Line", "+4% damage, +15% critical damage", { dmg: .04, critd: .15 }], chart: ["Sea Chart", "+8% experience, +4% swim speed", { xp: .08, spd: .04 }],
 };
@@ -63,7 +63,7 @@ const SITE = { at: [38, 150, 275], r: 118, need: 6.5 * TICK, life: 48 * TICK };
 const PACTS = {
   greed: ["Heavy Pockets", "+70% salvage from this dive", "Enemies have 30% more health", {}, { sal: 1.7, hp: 1.3 }], crowd: ["Dinner Bell", "+35% experience", "A third more enemies", { xp: .35 }, { n: 1.35 }], glass: ["Cracked Visor", "+35% damage", "Hits hurt you 40% more", { dmg: .35 }, { hurt: 1.4 }],
   haste: ["Cold Blood", "Weapons fire 20% faster", "Enemies swim 15% faster", { cdr: .2 }, { sp: 1.15 }], lone: ["Cut the Line", "+15% critical hits", "Your pickup range shrinks by half", { crit: .15, mag: -.5 }, {}], split: ["Split Barrel", "+1 to weapons that shoot", "25% less max health", { cnt: 1, hpp: -.25 }, {}], tempest: ["Open the Sluice", "+2 crates if you win", "The water attacks twice as often", {}, { haz: 2, box: 2 }],
-  chum: ["Blood in the Water", "Heal 1.2 health a second", "Enemies swim 20% faster", { regen: 1.2 }, { sp: 1.2 }], iron: ["Iron Coat", "Take 6 less damage per hit", "You swim 14% slower", { armor: 6, spd: -.14 }, {}], wide: ["Fisheye", "+35% area", "Your weapons fire 12% slower", { area: .35, cdr: -.12 }, {}], bounty: ["Bounty Poster", "+1 crate if you win, +25% salvage", "Enemies hit 25% harder", {}, { box: 1, sal: 1.25, hurt: 1.25 }],
+  chum: ["Blood in the Water", "Heal 1.2 health a second", "Enemies swim 20% faster", { regen: 1.2 }, { sp: 1.2 }], iron: ["Iron Coat", "Take 6 less damage per hit", "You swim 14% slower", { armor: 6, spd: -.14 }, {}], wide: ["Fisheye", "+35% weapon size", "Your weapons fire 12% slower", { area: .35, cdr: -.12 }, {}], bounty: ["Bounty Poster", "+1 crate if you win, +25% salvage", "Enemies hit 25% harder", {}, { box: 1, sal: 1.25, hurt: 1.25 }],
 };
 // weapons that work together: hits by one leave a mark, and the others hit marked enemies harder
 const COMBO = { bubbles: ["soaked", 150], sonar: ["soaked", 150], ink: ["oiled", 90], anchor: ["cracked", 180], charges: ["cracked", 120], lamp: ["lit", 90], vortex: ["soaked", 120] };
@@ -71,6 +71,8 @@ const COMBO_ON = { eel: ["soaked", 1.7, "Shocks soaked enemies 70% harder"], tor
 const MOVES = [ // every diver's own big move (E), in the order of DIVERS
   ["Broadside", "24 harpoons in every direction"], ["Glass Shell", "Nothing can hurt you for 4 seconds"], ["Foghorn", "Stuns and throws back everything near you"], ["Carpet", "16 depth charges at once"], ["Overload", "All weapons fire three times as fast for 5 seconds"], ["Shipwreck", "8 anchors swing around you"], ["Feeding Time", "Pulls in every pearl and heals a quarter of your health"], ["Blackout", "Freezes the swarm for 4 seconds"], ["Salvo", "12 torpedoes for the toughest enemies"], ["Sunrise", "Burns away a third of everyone's health"], ["Garrison", "6 buoys at once, for 12 seconds"], ["Pull the Plug", "One giant whirlpool that drags in the whole swarm"],
 ];
+// Online the dive goes on while somebody picks an upgrade, so they sit in a bubble: nothing chases them, moves them or gets in. When it closes, everything close is thrown back
+const CALM = { r: 135, wait: 10 * TICK, inv: 90, push: 250 };
 const DASH = { t: 11, v: 9.5, inv: 20, cd: 150 };
 // how hard it is. HARD is for every dive, the rest is how fast it climbs: steeply down to 2,500 m, then slower
 const HARD = { hp: 1.4, dmg: 1.6, n: 1.3, boss: 1.6 }, climb = (d, a, b, c) => Math.pow(a, min(d, DEEP) - 1) * Math.pow(b, clamp(d - DEEP, 0, 10)) * Math.pow(c, max(0, d - 20));
@@ -88,7 +90,7 @@ class Run {
     this.players = o.players.map((p, i) => this.addPlayer(p, i));
   }
   addPlayer(o, i) {
-    const p = { ...o, i, x: (i - (this.players0 || 0)) * 60, y: 0, dx: 0, dy: 0, fx: 1, fy: 0, face: 1, w: [], pa: {}, lv: 1, xp: 0, picks: 0, choices: null, inv: 60, down: false, help: 0, kills: 0, did: {}, moved: 0, hurt: 0, dash: 0, dcd: 0, ult: 0, over: 0, pacts: 0, deal: {}, took: [], swept: 0, drones: [], gone: false, meta: { ...BASE, ...o.stats } };
+    const p = { ...o, i, x: (i - (this.players0 || 0)) * 60, y: 0, dx: 0, dy: 0, fx: 1, fy: 0, face: 1, w: [], pa: {}, lv: 1, xp: 0, picks: 0, choices: null, inv: 60, down: false, help: 0, kills: 0, did: {}, moved: 0, hurt: 0, dash: 0, dcd: 0, ult: 0, over: 0, pacts: 0, deal: {}, took: [], swept: 0, drones: [], gone: false, busy: false, meta: { ...BASE, ...o.stats } };
     p.rev = p.meta.rev; p.rr = p.meta.rr; this.learn(p, p.start || "harpoon"); this.sum(p); p.hp = p.mhp; if (p.local) for (let k = 0; k < (p.meta.head | 0); k++) p.picks++; return p;
   }
   sum(p) { // everything that makes this diver stronger, added up
@@ -111,10 +113,15 @@ class Run {
   open(p) { if (p.pacts > 0 && !p.choices) { p.choices = this.bargains(p); p.wait = 0; p.dealing = true; return p.choices; } if (p.picks > 0 && !p.choices) { p.choices = this.offer(p); p.wait = 0; } return p.choices; }
   reroll(p) { if (p.choices && !p.dealing && p.rr > 0) { p.rr--; p.choices = this.offer(p); return true; } return false; }
   pick(p, i) {
-    const c = p.choices && p.choices[i]; if (!c) return; p.choices = null; if (p.dealing) { p.dealing = false; p.pacts--; if (c.k === "calm") p.hp = min(p.mhp, p.hp + p.mhp * .35); else { const D = PACTS[c.id]; p.took.push(c.id); for (const k in D[3]) p.deal[k] = (p.deal[k] || 0) + D[3][k]; for (const k in D[4]) if (k === "box") this.mod.box += D[4][k]; else this.mod[k] *= D[4][k]; } this.sum(p); p.inv = max(p.inv, 50); return; } p.picks--;
+    const c = p.choices && p.choices[i]; if (!c) return; p.choices = null; if (p.dealing) { p.dealing = false; p.pacts--; if (c.k === "calm") p.hp = min(p.mhp, p.hp + p.mhp * .35); else { const D = PACTS[c.id]; p.took.push(c.id); for (const k in D[3]) p.deal[k] = (p.deal[k] || 0) + D[3][k]; for (const k in D[4]) if (k === "box") this.mod.box += D[4][k]; else this.mod[k] *= D[4][k]; } this.sum(p); p.inv = max(p.inv, 50); this.calmEnd(p); return; } p.picks--;
     if (c.k === "evo") { p.w.find(w => w.id === c.id).evo = true; this.ev.push({ k: "evo", p: p.i, id: c.id }); } else if (c.k === "w") this.learn(p, c.id); else if (c.k === "p") p.pa[c.id] = (p.pa[c.id] || 0) + 1; else if (c.k === "heal") p.hp = min(p.mhp, p.hp + p.mhp * .4); else this.salvage += 25 * pay(this.dive);
-    this.sum(p); p.inv = max(p.inv, 40);
+    this.sum(p); p.inv = max(p.inv, 40); this.calmEnd(p);
   }
+  calmEnd(p) { // the bubble bursts, unless there's more to pick
+    if (!this.online || p.picks > 0 || p.pacts > 0) return; p.busy = false; p.inv = max(p.inv, CALM.inv); this.fx.push({ k: "ring", x: p.x, y: p.y, r: CALM.push, t: 26, n: 26 });
+    for (const e of this.foes) { if (e.boss) continue; const dx = e.x - p.x, dy = e.y - p.y, l = sqrt(dx * dx + dy * dy) || 1; if (l < CALM.push) { const k = 24 * (1 - l / CALM.push * .6); e.kx = dx / l * k; e.ky = dy / l * k; e.stun = max(e.stun || 0, e.elite ? 20 : 40); } }
+  }
+  prey() { return this.players.filter(p => !p.down && !p.gone && !p.busy); } // who the sea goes after
   gain(n) { for (const p of this.players) if (p.local && !p.gone) { p.xp += n * (1 + p.s.xp); while (p.xp >= needXp(p.lv)) { p.xp -= needXp(p.lv); p.lv++; p.picks++; this.ev.push({ k: "level", p: p.i }); } } }
 
   // ----- the sea -----
@@ -132,19 +139,19 @@ class Run {
   }
   weather() {
     const s = this.t / TICK - STAGE[this.stage], h = this.mod.haz;
-    if (this.has("stream")) { const f = this.flow; for (const p of this.players) if (p.local && !p.down && !p.gone && this.inStream(p.x, p.y)) { p.x += f.ux * STREAM.v; p.y += f.uy * STREAM.v; } for (const e of this.foes) if (!e.boss && this.inStream(e.x, e.y)) { e.x += f.ux * STREAM.v * .7; e.y += f.uy * STREAM.v * .7; } }
+    if (this.has("stream")) { const f = this.flow; for (const p of this.players) if (p.local && !p.down && !p.gone && !p.busy && this.inStream(p.x, p.y)) { p.x += f.ux * STREAM.v; p.y += f.uy * STREAM.v; } for (const e of this.foes) if (!e.boss && this.inStream(e.x, e.y)) { e.x += f.ux * STREAM.v * .7; e.y += f.uy * STREAM.v * .7; } }
     if (this.has("strike") && s > 5 && this.t % floor(STRIKE.every * TICK / h) === 0) { // two are thrown about, every third one is meant for you
-      const list = this.alive(), p = list[floor(Math.random() * list.length)]; if (p) { const near = ++this.strikeN % 3 === 0, a = Math.random() * TAU, d = near ? 20 : 120 + Math.random() * 240; this.strikes.push({ x: p.x + cos(a) * d + (near ? p.dx * 90 : 0), y: p.y + sin(a) * d * .8 + (near ? p.dy * 90 : 0), t: 0, r: STRIKE.r }); } }
+      const list = this.prey(), p = list[floor(Math.random() * list.length)]; if (p) { const near = ++this.strikeN % 3 === 0, a = Math.random() * TAU, d = near ? 20 : 120 + Math.random() * 240; this.strikes.push({ x: p.x + cos(a) * d + (near ? p.dx * 90 : 0), y: p.y + sin(a) * d * .8 + (near ? p.dy * 90 : 0), t: 0, r: STRIKE.r }); } }
     for (let i = this.strikes.length - 1; i >= 0; i--) { const q = this.strikes[i]; if (++q.t < STRIKE.warn) continue; if (q.t === STRIKE.warn) { this.ev.push({ k: "strike", x: q.x, y: q.y, r: q.r }); const me = this.players.find(p => p.local);
         this.near(q.x, q.y, q.r, e => { e.hit = 6; if (e.boss) return; e.hp -= e.mhp * (e.elite ? .08 : .7); if (e.hp <= 0) this.kill(e, me); }); for (const p of this.players) if (p.local && !p.down && !p.gone && p.inv <= 0 && (p.x - q.x) ** 2 + (p.y - q.y) ** 2 < (q.r + 6) ** 2) this.bite(p, p.mhp * .17 + p.s.armor); }
       if (q.t > STRIKE.warn + 14) this.strikes.splice(i, 1); }
-    if (this.has("mine") && s > 4 && this.mines.length < 14 && this.t % floor(MINE.every * TICK / h) === 0) { const p = this.alive().find(p => p.local); if (p) { const a = Math.atan2(p.dy, p.dx) + (Math.random() - .5) * (p.dx || p.dy ? 2.6 : TAU), d = 330 + Math.random() * 190; this.mines.push({ x: p.x + cos(a) * d, y: p.y + sin(a) * d * .85, t: 0, age: 0, r: MINE.r }); } }
-    for (let i = this.mines.length - 1; i >= 0; i--) { const q = this.mines[i]; q.age++; q.y += sin(q.age * .03 + q.x) * .12; if (!q.t) { if (q.age > 30 && this.players.some(p => p.local && !p.down && !p.gone && (p.x - q.x) ** 2 + (p.y - q.y) ** 2 < MINE.near ** 2)) { q.t = 1; this.ev.push({ k: "tick" }); } else if (q.age > MINE.life) this.mines.splice(i, 1); continue; } // it hurts the swarm even more
+    if (this.has("mine") && s > 4 && this.mines.length < 14 && this.t % floor(MINE.every * TICK / h) === 0) { const p = this.prey().find(p => p.local); if (p) { const a = Math.atan2(p.dy, p.dx) + (Math.random() - .5) * (p.dx || p.dy ? 2.6 : TAU), d = 330 + Math.random() * 190; this.mines.push({ x: p.x + cos(a) * d, y: p.y + sin(a) * d * .85, t: 0, age: 0, r: MINE.r }); } }
+    for (let i = this.mines.length - 1; i >= 0; i--) { const q = this.mines[i]; q.age++; q.y += sin(q.age * .03 + q.x) * .12; if (!q.t) { if (q.age > 30 && this.players.some(p => p.local && !p.down && !p.gone && !p.busy && (p.x - q.x) ** 2 + (p.y - q.y) ** 2 < MINE.near ** 2)) { q.t = 1; this.ev.push({ k: "tick" }); } else if (q.age > MINE.life) this.mines.splice(i, 1); continue; } // it hurts the swarm even more
       if (++q.t < MINE.fuse) continue; this.mines.splice(i, 1); this.fx.push({ k: "boom", x: q.x, y: q.y, r: q.r, t: 20, n: 20, evo: true }); this.ev.push({ k: "strike", x: q.x, y: q.y, r: q.r }); const me = this.players.find(p => p.local); this.near(q.x, q.y, q.r, e => { e.hit = 6; if (e.boss) return; e.hp -= e.mhp * (e.elite ? .12 : .85); if (e.hp <= 0) this.kill(e, me); });
       for (const o of this.mines) if (!o.t && (o.x - q.x) ** 2 + (o.y - q.y) ** 2 < (q.r + 40) ** 2) o.t = MINE.fuse - 14; for (const p of this.players) if (p.local && !p.down && !p.gone && p.inv <= 0 && (p.x - q.x) ** 2 + (p.y - q.y) ** 2 < (q.r + 6) ** 2) this.bite(p, p.mhp * .24 + p.s.armor); }
     if (this.has("whirl")) { const n = floor((s - WHIRL.first) / (WHIRL.every / h)); if (!this.whirl && n >= 0 && this.whirlN !== n) { this.whirlN = n; const R = rng(this.seed + n * 7919 + 31), a = R() * TAU, [x, y] = this.mid(); this.whirl = { x: x + cos(a) * 330, y: y + sin(a) * 260, t: 0 }; this.ev.push({ k: "whirl" }); }
       const w = this.whirl; if (w) { if (++w.t > WHIRL.last * TICK) this.whirl = null; else { const pw = min(1, w.t / 90), pull = (o, k) => { const dx = w.x - o.x, dy = w.y - o.y, l = sqrt(dx * dx + dy * dy) || 1; if (l > WHIRL.r) return l; const v = k * pw * (1.25 - l / WHIRL.r); o.x += (dx / l + dy / l * .75) * v; o.y += (dy / l - dx / l * .75) * v; return l; };
-        for (const e of this.foes) if (!e.boss) { if (pull(e, 2.6) < 46 && this.t % 12 === 0) { e.hp -= e.mhp * .2; e.hit = 6; if (e.hp <= 0) this.kill(e, this.players.find(p => p.local)); } } for (const g of this.gems) pull(g, 1.6); for (const p of this.players) if (p.local && !p.down && !p.gone && pull(p, 1.7) < 46 && p.inv <= 0 && pw === 1) this.bite(p, p.mhp * .12 + p.s.armor); } } }
+        for (const e of this.foes) if (!e.boss) { if (pull(e, 2.6) < 46 && this.t % 12 === 0) { e.hp -= e.mhp * .2; e.hit = 6; if (e.hp <= 0) this.kill(e, this.players.find(p => p.local)); } } for (const g of this.gems) pull(g, 1.6); for (const p of this.players) if (p.local && !p.down && !p.gone && !p.busy && pull(p, 1.7) < 46 && p.inv <= 0 && pw === 1) this.bite(p, p.mhp * .12 + p.s.armor); } } }
   }
   wreck() { // a sunken safe: stay close until it opens
     const s = this.t / TICK; if (!this.site && this.sites < SITE.at.length && s >= SITE.at[this.sites]) { const p = this.alive().find(p => p.local); if (p) { const a = Math.random() * TAU; this.sites++; this.site = { x: p.x + cos(a) * 430, y: p.y + sin(a) * 340, t: 0, age: 0 }; this.ev.push({ k: "safe" }); } }
@@ -191,7 +198,7 @@ class Run {
     if (!this.boss || s < BOSS + 1) this.spawnAcc += (1.9 + s * .0195) * mult / TICK * (this.boss ? .35 : 1); else this.spawnAcc += .9 * mult / TICK;
     while (this.spawnAcc >= 1) { this.spawnAcc--; if (this.foes.length >= cap) continue; const i = min(open - 1, floor(Math.pow(Math.random(), 1.35) * open)); this.add(z[i], ...this.spot()); }
     if (this.t % (42 * TICK) === 0 && !this.boss) { // a school closes in from every side
-      const list = this.alive(), p = list[floor(Math.random() * list.length)], k = min(60, 16 + floor(s / 9)); if (p) { for (let i = 0; i < k; i++) this.add(z[0], p.x + cos(i / k * TAU) * 560, p.y + sin(i / k * TAU) * 470, { xp: .6 }); this.ev.push({ k: "school" }); } }
+      const list = this.prey(), p = list[floor(Math.random() * list.length)], k = min(60, 16 + floor(s / 9)); if (p) { for (let i = 0; i < k; i++) this.add(z[0], p.x + cos(i / k * TAU) * 560, p.y + sin(i / k * TAU) * 470, { xp: .6 }); this.ev.push({ k: "school" }); } }
     if (this.elite < ELITES.length && s >= ELITES[this.elite]) { const e = this.add(z[min(z.length - 1, 1 + this.elite)], ...this.spot(), { size: 1.9, hp: 15 + this.elite * 5, dmg: 1.4, sp: .9, xp: 8, set: { elite: true } }); this.elite++; this.ev.push({ k: "elite", kind: e.kind }); }
     if (!this.boss && s >= BOSS) {
       const [name, kind, moves] = bossOf(this.dive), p = this.alive()[0] || this.players[0]; this.boss = this.add(kind, p.x + 420, p.y - 120, { size: 3.1, hp: 1, dmg: 1.5, sp: 1.05, xp: 30, set: { boss: true, moves, mv: -1, mt: 150 } });
@@ -213,11 +220,12 @@ class Run {
   }
   shoot(e, a, v, k = .8) { if (this.bullets.length < 260) this.bullets.push({ x: e.x, y: e.y, vx: cos(a) * v, vy: sin(a) * v, d: e.dmg * k, t: 260, r: 7 }); }
   moveFoes() {
-    const live = this.alive(), T = this.t; this.grid.clear();
+    const live = this.prey(), calm = this.alive().filter(p => p.busy), T = this.t; this.grid.clear();
     for (let i = this.foes.length - 1; i >= 0; i--) { const e = this.foes[i]; if (e.hp <= 0) { this.foes[i] = this.foes[this.foes.length - 1]; this.foes.pop(); continue; } const k = floor(e.x / 80) * 4096 + floor(e.y / 80), c = this.grid.get(k); if (c) c.push(e); else this.grid.set(k, [e]); }
     for (const e of this.foes) {
       let p = null, bd = 1e9; for (const q of live) { const d = (q.x - e.x) ** 2 + (q.y - e.y) ** 2; if (d < bd) { bd = d; p = q; } } e.t++; if (e.hit) e.hit--; if (e.slow) e.slow--; if (e.fire > 0 && --e.fire % 15 === 0) { this.hurt(e, e.fd, e.fp, "fire"); if (e.hp <= 0) continue; } if (e.stun > 0) { e.stun--; e.x += e.kx; e.y += e.ky; e.kx *= .82; e.ky *= .82; continue; }
-      if (!p) { e.x += cos(e.id) * .4; e.y += sin(e.id) * .4; continue; }
+      let near = false; if (!e.boss) for (const q of calm) { const dx = e.x - q.x, dy = e.y - q.y, l = sqrt(dx * dx + dy * dy) || 1, d = CALM.r + e.r - l; if (l < 1050) near = true; if (d > 0) { const v = min(7, 1.5 + d * .12); e.x += dx / l * v; e.y += dy / l * v; } }
+      if (!p) { e.x += cos(e.id) * .4 + e.kx; e.y += sin(e.id) * .4 + e.ky; e.kx *= .82; e.ky *= .82; continue; }
       const D = sqrt(bd) || 1, ux = (p.x - e.x) / D, uy = (p.y - e.y) / D; let v = e.sp * (e.slow ? .55 : 1), vx = ux * v, vy = uy * v;
       if (e.boss) [vx, vy] = this.bossTurn(e, p, D, ux, uy, v);
       else if (e.kind === "jelly") { const q = .35 + 1.3 * max(0, sin(e.t * .06)); vx *= q; vy *= q; }
@@ -229,7 +237,7 @@ class Run {
       else if (e.kind === "shark") { const c = e.t % 170; if (c > 118 && c < 136) { vx = vy = 0; e.cx = ux; e.cy = uy; } else if (c >= 136) { vx = (e.cx || ux) * v * 4; vy = (e.cy || uy) * v * 4; } else { vx += -uy * v * .5; vy += ux * v * .5; } }
       else if (e.kind === "nautilus") { if (D < 260) { vx *= -.3; vy *= -.3; } if (D < 440 && e.t % 190 < 40 && e.t % 8 === 0) this.shoot(e, atan2(uy, ux) + (e.t % 190 - 20) * .035, 2.1, .55); }
       else if (e.kind === "gulper") { if (D < 270) for (const q of live) if (q.local && q === p && q.dash <= 0) { const k = .75 * (1 - D / 330); q.x -= ux * k; q.y -= uy * k; } }
-      if (bd > 1050 * 1050 && !e.boss) { [e.x, e.y] = this.spot(); continue; } if (e.boss && bd > 900 * 900) { e.x += ux * 6; e.y += uy * 6; }
+      if (bd > 1050 * 1050 && !e.boss && !near) { [e.x, e.y] = this.spot(); continue; } if (e.boss && bd > 900 * 900) { e.x += ux * 6; e.y += uy * 6; }
       e.x += vx + e.kx; e.y += vy + e.ky; e.kx *= .82; e.ky *= .82; if (abs(vx) > .15) e.face = vx > 0 ? 1 : -1;
       const c = this.grid.get(floor(e.x / 80) * 4096 + floor(e.y / 80)); // they push each other apart a little
       if (c && !e.boss) for (let j = 0, n = min(c.length, 9); j < n; j++) { const o = c[(j + e.id) % c.length]; if (o === e || o.boss) continue; const dx = e.x - o.x, dy = e.y - o.y, q = (e.r + o.r) * .8, dd = dx * dx + dy * dy; if (dd < q * q && dd > .01) { const l = sqrt(dd), f = (q - l) * .08; e.x += dx / l * f; e.y += dy / l * f; } }
@@ -285,7 +293,7 @@ class Run {
       if (gone) { this.shots[i] = this.shots[this.shots.length - 1]; this.shots.pop(); }
     }
     for (let i = this.pools.length - 1; i >= 0; i--) { const q = this.pools[i]; if (--q.t <= 0) { this.pools.splice(i, 1); continue; } if ((this.t + i * 3) % 15 === 0) this.near(q.x, q.y, q.r, e => { e.slow = 24; if ((e.im["i" + q.p.i] || 0) > this.t) return; e.im["i" + q.p.i] = this.t + 14; this.hurt(e, q.dmg, q.p, "ink"); }); }
-    for (let i = this.bullets.length - 1; i >= 0; i--) { const b = this.bullets[i]; b.x += b.vx; b.y += b.vy; let gone = --b.t <= 0; for (const p of this.players) if (p.local && !p.down && !p.gone && (p.x - b.x) ** 2 + (p.y - b.y) ** 2 < 18 ** 2) { if (p.inv <= 0) this.bite(p, b.d); gone = true; } if (gone) { this.bullets[i] = this.bullets[this.bullets.length - 1]; this.bullets.pop(); } }
+    for (let i = this.bullets.length - 1; i >= 0; i--) { const b = this.bullets[i]; b.x += b.vx; b.y += b.vy; let gone = --b.t <= 0; for (const p of this.players) if (p.busy && !p.gone && (p.x - b.x) ** 2 + (p.y - b.y) ** 2 < CALM.r ** 2) gone = true; for (const p of this.players) if (p.local && !p.down && !p.gone && (p.x - b.x) ** 2 + (p.y - b.y) ** 2 < 18 ** 2) { if (p.inv <= 0) this.bite(p, b.d); gone = true; } if (gone) { this.bullets[i] = this.bullets[this.bullets.length - 1]; this.bullets.pop(); } }
   }
   pickups() {
     for (let i = this.gems.length - 1; i >= 0; i--) {
@@ -301,12 +309,12 @@ class Run {
   tick() {
     if (this.over) return; this.t++; const P = this.players;
     for (const p of P) {
-      if (p.gone) continue; if (p.inv > 0) p.inv--; if (p.hurt > 0) p.hurt--;
+      if (p.gone) continue; if (p.local) { p.busy = this.online && !p.down && !!p.choices; if (p.busy) { p.dx = p.dy = 0; p.swept = 0; } } if (p.inv > 0) p.inv--; if (p.hurt > 0) p.hurt--;
       if (!p.local) { p.x += ((p.tx ?? p.x) + p.dx * p.speed * (p.age || 0) - p.x) * .14; p.y += ((p.ty ?? p.y) + p.dy * p.speed * (p.age || 0) - p.y) * .14; p.age = min(40, (p.age || 0) + 1); }
       if (p.down) { // someone swims over and stays for three seconds
         if (p.local) { p.help = P.some(q => q !== p && !q.down && !q.gone && (q.x - p.x) ** 2 + (q.y - p.y) ** 2 < 95 ** 2) ? p.help + 1 : max(0, p.help - .5); if (p.help >= 180) { p.down = false; p.hp = p.mhp * .4; p.inv = 150; this.ev.push({ k: "up", p: p.i }); } } continue; }
       if (p.dcd > 0) p.dcd--; if (p.shell > 0) p.shell--; p.ult = min(1, p.ult + 1 / 4200); const rush = p.over > 0 ? (p.over--, 3) : 1; if (p.dash > 0) { p.dash--; p.x += p.ax * DASH.v; p.y += p.ay * DASH.v; } if (p.swept > 0 && this.wave) { const k = p.swept-- / 40 * 7.5; p.x += this.wave.ux * k; p.y += this.wave.uy * k; }
-      if (p.local) { const l = sqrt(p.dx * p.dx + p.dy * p.dy); if (l > .05) { const v = p.dash > 0 ? 0 : p.speed * min(1, l); p.x += p.dx / l * v; p.y += p.dy / l * v; p.fx = p.dx / l; p.fy = p.dy / l; p.moved++; } p.hp = min(p.mhp, p.hp + p.s.regen / TICK); if (p.choices && this.online) { p.inv = max(p.inv, 3); if (++p.wait > 600) this.pick(p, p.dealing ? 2 : 0); } }
+      if (p.local) { const l = sqrt(p.dx * p.dx + p.dy * p.dy); if (l > .05) { const v = p.dash > 0 ? 0 : p.speed * min(1, l); p.x += p.dx / l * v; p.y += p.dy / l * v; p.fx = p.dx / l; p.fy = p.dy / l; p.moved++; } p.hp = min(p.mhp, p.hp + p.s.regen / TICK); if (p.busy) { p.inv = max(p.inv, 3); if (++p.wait > CALM.wait) this.pick(p, p.dealing ? 2 : 0); } }
       else if (p.dx || p.dy) { const l = sqrt(p.dx * p.dx + p.dy * p.dy) || 1; p.fx = p.dx / l; p.fy = p.dy / l; }
       if (abs(p.fx) > .2) p.face = p.fx > 0 ? 1 : -1; for (const w of p.w) for (let k = 0; k < rush; k++) this.fire(p, w);
     }
@@ -316,9 +324,9 @@ class Run {
     if (P.every(p => p.down || p.gone)) { if (++this.downAll > (this.online ? 150 : 50)) { this.over = "lost"; this.ev.push({ k: "lost" }); } } else this.downAll = 0;
   }
   // ----- co-op: what one diver tells the others -----
-  say(p, full) { let s = [p.x, p.y, p.dx * 9, p.dy * 9, p.hp / p.mhp * 100].map(Math.round).join() + "," + (p.down ? 1 : 0) + "," + p.lv; if (full) s += "|" + p.w.map(w => w.id + "." + (w.evo ? 7 : w.lv)).join() + "|" + ["dmg", "area", "cdr", "cnt", "dur", "crit", "critd", "spd", "boss"].map(k => +(p.s[k] || 0).toFixed(2)).join(); return s; }
+  say(p, full) { let s = [p.x, p.y, p.dx * 9, p.dy * 9, p.hp / p.mhp * 100].map(Math.round).join() + "," + (p.down ? 1 : p.busy ? 2 : 0) + "," + p.lv; if (full) s += "|" + p.w.map(w => w.id + "." + (w.evo ? 7 : w.lv)).join() + "|" + ["dmg", "area", "cdr", "cnt", "dur", "crit", "critd", "spd", "boss"].map(k => +(p.s[k] || 0).toFixed(2)).join(); return s; }
   hear(p, s) { // numbers from another player are checked before they're used
-    const [a, w, st] = String(s).split("|"), n = a.split(",").map(Number); if (n.length < 7 || n.some(v => !Number.isFinite(v))) return; const first = p.tx === undefined; p.tx = n[0]; p.ty = n[1]; p.dx = clamp(n[2] / 9, -1, 1); p.dy = clamp(n[3] / 9, -1, 1); p.age = 0; if (first || (p.x - p.tx) ** 2 + (p.y - p.ty) ** 2 > 500 ** 2) { p.x = p.tx; p.y = p.ty; } p.hp = clamp(n[4], 0, 100) / 100 * p.mhp; p.down = n[5] === 1; p.lv = clamp(n[6] | 0, 1, 999);
+    const [a, w, st] = String(s).split("|"), n = a.split(",").map(Number); if (n.length < 7 || n.some(v => !Number.isFinite(v))) return; const first = p.tx === undefined; p.tx = n[0]; p.ty = n[1]; p.dx = clamp(n[2] / 9, -1, 1); p.dy = clamp(n[3] / 9, -1, 1); p.age = 0; if (first || (p.x - p.tx) ** 2 + (p.y - p.ty) ** 2 > 500 ** 2) { p.x = p.tx; p.y = p.ty; } p.hp = clamp(n[4], 0, 100) / 100 * p.mhp; p.down = n[5] === 1; p.busy = n[5] === 2; p.lv = clamp(n[6] | 0, 1, 999);
     if (w) { const list = w.split(",").map(x => x.split(".")).filter(x => WEAPONS[x[0]]).slice(0, 7); for (const [id, l] of list) { const lv = clamp(l | 0, 1, 7), q = p.w.find(x => x.id === id); if (q) { q.lv = min(6, lv); q.evo = lv === 7; } else p.w.push({ id, lv: min(6, lv), evo: lv === 7, t: 20, a: 0 }); } p.w = p.w.filter(x => list.some(l => l[0] === x.id)); }
     if (st) { const v = st.split(",").map(Number), top = [40, 3, 6, 6, 4, 1, 6, 1, 6]; ["dmg", "area", "cdr", "cnt", "dur", "crit", "critd", "spd", "boss"].forEach((k, i) => { if (Number.isFinite(v[i])) p.s[k] = clamp(v[i], 0, top[i]); }); p.cd = 1 / (1 + p.s.cdr); p.speed = 2.35 * (1 + min(.8, p.s.spd)); }
   }
@@ -377,5 +385,5 @@ const rankOf = xp => { let l = 1, n = 60; while (xp >= n) { xp -= n; l++; n = 60
 // Gear has no luck in it: a crate holds a fixed number of parts, and parts build an item or raise it a grade. STEP[r] = the parts to get from grade r-1 to r (0: build it).
 // worth(r) = everything that went into an item of grade r, which is also what you get back for taking it apart
 const STEP = [10, 15, 50, 150, 450, 1350, 4050], worth = r => STEP.slice(0, r + 1).reduce((a, b) => a + b, 0), crateParts = d => floor(10 + 1.4 * min(9, max(0, d - 1)) + .6 * max(0, d - 10)); // about as fast as the random crates used to be
-root.FA = { TICK, LAST, WEAPONS, PASSIVES, PMAX, WMAX, WAVE, DASH, FOES, ZONES, LINE, DEEP, MIX, BOSSES, tripOf, bossOf, LEG, STREAM, STRIKE, WHIRL, MINE, SITE, PACTS, COMBO, COMBO_ON, MOVES, STAGE, ELITES, BOSS, Run, zoneOf, meters, needXp, pay, VER: 5, RARE, SLOTS, GEAR, STAT, DOCK, DIVERS, LOG, TASKS, fresh, mend, stats, power, wants, slotPrice, dockPrice, gearStats, mastLv, rankOf, crateParts, STEP, worth, topRar };
+root.FA = { TICK, LAST, WEAPONS, PASSIVES, PMAX, WMAX, WAVE, DASH, CALM, FOES, ZONES, LINE, DEEP, MIX, BOSSES, tripOf, bossOf, LEG, STREAM, STRIKE, WHIRL, MINE, SITE, PACTS, COMBO, COMBO_ON, MOVES, STAGE, ELITES, BOSS, Run, zoneOf, meters, needXp, pay, VER: 5, RARE, SLOTS, GEAR, STAT, DOCK, DIVERS, LOG, TASKS, fresh, mend, stats, power, wants, slotPrice, dockPrice, gearStats, mastLv, rankOf, crateParts, STEP, worth, topRar };
 })(typeof window !== "undefined" ? window : globalThis);
