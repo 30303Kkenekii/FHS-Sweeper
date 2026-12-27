@@ -2,12 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="nova-build" content="194126845b8c">
+<meta name="nova-build" content="f8037c92232f">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Quicksand · Nova</title>
 <meta name="description" content="Quicksand: falling blocks that crumble into sand, on Nova.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E⏳%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="nova.css?b=194126845b8c">
+<link rel="stylesheet" href="nova.css?b=f8037c92232f">
 <style>
 @font-face{font-family:"Caprasimo";font-display:swap;src:url(fonts/caprasimo-latin-400-normal.woff2) format("woff2")}
 @font-face{font-family:"Figtree";font-weight:300 900;font-display:swap;src:url(fonts/figtree-latin-wght-normal.woff2) format("woff2")}
@@ -107,7 +107,7 @@ kbd{display:inline-block;min-width:26px;padding:2px 8px;text-align:center;font:7
     <div id="modes">
       <button data-m="ranked" class="go">Ranked<small>1v1 online, for rating</small></button>
       <button data-m="royale">Battle royale<small>4 to 8 wells, one winner</small></button>
-      <button data-m="solo">Solo<small>Five ways to play</small></button>
+      <button data-m="solo">Solo<small>Six ways to play</small></button>
       <button data-m="bots">Bots<small>1v1, three levels</small></button>
       <button data-m="local">Same computer<small>1v1 on one keyboard</small></button>
       <button data-m="online">With a friend<small>1v1 with a code</small></button>
@@ -142,12 +142,13 @@ kbd{display:inline-block;min-width:26px;padding:2px 8px;text-align:center;font:7
     <div id="s-rules" hidden><h3>Speed</h3><div class="tabs" id="o-speed"></div><h3>Colors</h3><div class="tabs" id="o-colors"></div><p id="mult"></p></div>
     <div class="tabs" id="tabs" style="margin-bottom:10px"><button data-t="lb" class="on">Leaderboards</button><button data-t="how">How to play</button></div>
     <div class="panel">
-      <div id="t-lb"><div class="tabs lbs" id="lbs"><button data-v="pl">Ranked</button><button data-v="endless">Endless</button><button data-v="rush">Two minutes</button><button data-v="storm">Sandstorm</button><button data-v="dig">Buried</button><button data-v="royale">Battles won</button></div><div id="lb" class="rows"></div></div>
+      <div id="t-lb"><div class="tabs lbs" id="lbs"><button data-v="pl">Ranked</button><button data-v="endless">Endless</button><button data-v="rush">Two minutes</button><button data-v="storm">Sandstorm</button><button data-v="dig">Buried</button><button data-v="flip">Hourglass</button><button data-v="royale">Battles won</button></div><div id="lb" class="rows"></div></div>
       <div id="t-how" hidden>
         <p><b>Blocks fall as one solid piece and turn to sand when they land.</b> The sand runs a short way and then holds. <b>Dark blocks with a bolt in the middle are solid:</b> they never turn to sand. They settle onto whatever is under them, sink when it goes away (a square with nothing under it comes loose and drops), and count as their color. They're rare. When sand of one color touches both the left and the right wall, all of it that's connected disappears. Diagonals count.</p>
         <p><b>Where you drop it matters:</b> one block never covers the whole floor. Build a color from one wall to the other by putting blocks next to their own color. Drop everything in the middle and you get a tower that fills up your well.</p>
         <p><b>Chains:</b> clear again with your very next block and it's worth more. Two colors in the same moment is a bonus too.</p>
         <p><b>Buried:</b> a solo mode. Gold relics lie in ash at the bottom of the well. Clear right above them to blow the ash away and free them. Free them all and you drop to the next, deeper layer.</p>
+        <p><b>Hourglass:</b> a solo mode. Every 24 seconds the well turns upside down, right after the block you're steering is down. Everything falls again, so what was at the bottom ends up on top.</p>
         <h3>Matches</h3>
         <p>First to clear 12,000 grains wins. Every clear also throws gray ash into the other well.</p>
         <p><b>Gray ash:</b> it only comes from other players' clears. Bigger clears and chains throw more. You get about two seconds of warning, and it always waits until the block you're steering is down. Then it rains across your whole well, up to 260 grains (about 3 rows) at a time. Ash is dead weight: it never connects. Clear right next to it to blow it away. Clearing also cancels ash that's still on its way to you, and only what's left over goes to the other side. Falling ash doesn't touch the block you're steering.</p>
@@ -176,11 +177,11 @@ kbd{display:inline-block;min-width:26px;padding:2px 8px;text-align:center;font:7
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
-<script src="shared.js?b=194126845b8c"></script>
-<script src="music.js?b=194126845b8c"></script>
-<script src="nova.js?b=194126845b8c"></script>
-<script src="party.js?b=194126845b8c"></script>
-<script src="quicksand.js?b=194126845b8c"></script>
+<script src="shared.js?b=f8037c92232f"></script>
+<script src="music.js?b=f8037c92232f"></script>
+<script src="nova.js?b=f8037c92232f"></script>
+<script src="party.js?b=f8037c92232f"></script>
+<script src="quicksand.js?b=f8037c92232f"></script>
 <script>
 (function () {
 "use strict";
@@ -280,10 +281,10 @@ for (const b of $("modes").children) b.onclick = () => {
 };
 $("wait-cancel").onclick = () => PARTY.cancel();
 // speed and colors, shared by every setup screen
-const OPT = Object.assign({ mode: "endless", speed: 1, colors: 4, bot: 1 }, load("qsOpt", {})), about = { endless: "It gets faster as you clear. Play until your well is full.", rush: "Score as much as you can in two minutes.", storm: "A gust pours sand of one color into your well every 16 seconds. Use it.", dig: "Gold relics are buried in ash at the bottom. Every clear blows away the ash around it. Free all the relics and you go down a layer.", zen: "No game over, no speeding up, no score to beat." };
+const OPT = Object.assign({ mode: "endless", speed: 1, colors: 4, bot: 1 }, load("qsOpt", {})), about = { endless: "It gets faster as you clear. Play until your well is full.", rush: "Score as much as you can in two minutes.", storm: "A gust pours sand of one color into your well every 16 seconds. Use it.", dig: "Gold relics are buried in ash at the bottom. Every clear blows away the ash around it. Free all the relics and you go down a layer.", flip: "Every 24 seconds the well turns upside down and all the sand falls again. Your floor becomes your ceiling.", zen: "No game over, no speeding up, no score to beat." };
 const optSave = () => { store("qsOpt", OPT); optDraw(); };
 function choices(box, list, get, set) { $(box).replaceChildren(...list.map(([v, t, sub]) => { const b = el("button", "", t); b.dataset.v = v; if (sub) b.append(el("small", "", sub)); b.onclick = () => { set(v); optSave(); }; return b; })); return () => { for (const b of $(box).children) b.classList.toggle("on", b.dataset.v === String(get())); }; }
-const drawOpts = [choices("o-mode", ["endless", "rush", "storm", "dig", "zen"].map(m => [m, MODES[m]]), () => OPT.mode, v => { OPT.mode = v; }), choices("o-speed", SPEEDS.map((s, i) => [i, s[0], `score ×${s[2]}`]), () => OPT.speed, v => { OPT.speed = v; }),
+const drawOpts = [choices("o-mode", ["endless", "rush", "storm", "dig", "flip", "zen"].map(m => [m, MODES[m]]), () => OPT.mode, v => { OPT.mode = v; }), choices("o-speed", SPEEDS.map((s, i) => [i, s[0], `score ×${s[2]}`]), () => OPT.speed, v => { OPT.speed = v; }),
   choices("o-colors", [3, 4, 5, 6].map(c => [c, c + " colors", `score ×${COLOR_MULT[c]}`]), () => OPT.colors, v => { OPT.colors = v; })];
 for (const b of $("o-bot").children) b.onclick = () => { OPT.bot = +b.dataset.v; optSave(); };
 function optDraw() {
@@ -343,7 +344,7 @@ const snd = {
   turn: () => N.synth(({ tone }) => tone(420, 470, .04, .03, "triangle")), move: () => N.synth(({ tone }) => tone(260, 240, .025, .02, "triangle")),
   land: () => { if (performance.now() - lastHiss < 60) return; lastHiss = performance.now(); N.synth(({ tone, air }) => { air(3200, .7, .2, .09); tone(130, 70, .08, .09); }); },
   clear: n => N.synth(({ tone, air }) => { const k = Math.min(8, n); [0, 4, 7, 12].forEach((s, i) => tone(330 * Math.pow(2, (s + k * 2) / 12), 330 * Math.pow(2, (s + k * 2) / 12) * 1.01, .22, .06, "triangle", i * .055)); air(5200, .5, .5, .06, .1); }),
-  ash: () => N.synth(({ tone, air }) => { air(700, .6, .5, .16); tone(90, 45, .35, .12); }), hold: () => N.synth(({ tone }) => tone(520, 700, .05, .04, "sine")), spill: () => N.synth(({ tone, air }) => { air(900, .4, .9, .2); tone(220, 55, .7, .12, "sawtooth"); }), storm: () => N.synth(({ air }) => air(1200, .8, 1.2, .14)), beep: () => N.synth(({ tone }) => tone(600, 600, .08, .06, "triangle")),
+  ash: () => N.synth(({ tone, air }) => { air(700, .6, .5, .16); tone(90, 45, .35, .12); }), hold: () => N.synth(({ tone }) => tone(520, 700, .05, .04, "sine")), spill: () => N.synth(({ tone, air }) => { air(900, .4, .9, .2); tone(220, 55, .7, .12, "sawtooth"); }), flip: () => N.synth(({ tone, air }) => { tone(190, 70, .5, .1, "triangle"); air(1500, .6, .9, .16, .22); }), storm: () => N.synth(({ air }) => air(1200, .8, 1.2, .14)), beep: () => N.synth(({ tone }) => tone(600, 600, .08, .06, "triangle")),
 };
 
 // ===== one player's side of the screen =====
@@ -368,6 +369,7 @@ class Side {
         const mid = e.cells[e.cells.length >> 1]; this.pops.push({ x: W / 2, y: Math.max(26, Math.min(H - 24, Math.floor(mid / W) - 6)), t: 70, a: "+" + fmt(this.goal ? Math.round(e.n * (1 + (e.chain - 1) * .2)) : e.pts), b: e.chain > 1 ? `Chain ×${e.chain}` : "" }); snd.clear(e.chain);
       } else if (e.k === "color") { if (me) N.toast("A new color joins in"); } else if (e.k === "land" || e.k === "slam") { if (me) snd.land(); if (e.k === "slam" && !CALM()) this.shake = Math.max(this.shake, 1.6); }
       else if (e.k === "turn" || e.k === "move" || e.k === "hold") { if (me) snd[e.k](); }
+      else if (e.k === "flip") { snd.flip(); this.pops.push({ x: W / 2, y: H * .4, t: 80, a: "Turn!", b: "" }); }
       else if (e.k === "rise") { snd.ash(); if (!CALM()) this.shake = Math.max(this.shake, 5); }
       else if (e.k === "ash" || e.k === "storm") { snd[e.k](); if (!CALM()) this.shake = Math.max(this.shake, 3); }
       else if (e.k === "relic") { snd.clear(3); this.pops.push({ x: Math.max(18, Math.min(W - 18, e.at % W)), y: Math.min(H - 24, Math.floor(e.at / W)), t: 80, a: "Relic!", b: "+" + fmt(e.pts) }); if (!CALM()) for (let i = 0; i < 26; i++) this.bits.push({ x: e.at % W, y: Math.floor(e.at / W), vx: (Math.random() - .5) * 2, vy: -Math.random() * 1.8, t: 34 + Math.random() * 24, wait: 0, c: 3 }); }
@@ -381,7 +383,7 @@ class Side {
     const G = this.game, pts = G ? G.points : this.points | 0;
     const txt = G && G.mode === "royale" ? (this.ko ? `${this.ko} KO` : "") : this.goal ? `${fmt(pts)} / ${fmt(GOAL)}` : G.mode === "zen" ? `${fmt(G.grains)} grains` : fmt(G.score); if (this.num.t !== txt) { this.num.textContent = this.num.t = txt; if (this.bar) this.bar.style.transform = `scaleX(${Math.min(1, pts / GOAL)})`; }
     if (!G) return; this.mini(this.hc, [G.hold], [38]); this.mini(this.nc, G.next, [36, 102, 164]);
-    const left = Math.max(0, Math.ceil((QS.RUSH - G.t) / QS.TICK)), a = G.mode === "rush" ? ["Time", `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`] : G.mode === "storm" ? ["Next gust", Math.ceil((QS.STORM - G.t % QS.STORM) / QS.TICK) + "s"] : G.mode === "dig" ? [`Layer ${G.layer}`, `${G.relics} left`] : G.mode === "zen" ? ["Clears", G.clears] : ["Level", G.level], s = a.join("|");
+    const left = Math.max(0, Math.ceil((QS.RUSH - G.t) / QS.TICK)), a = G.mode === "rush" ? ["Time", `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`] : G.mode === "storm" ? ["Next gust", Math.ceil((QS.STORM - G.t % QS.STORM) / QS.TICK) + "s"] : G.mode === "dig" ? [`Layer ${G.layer}`, `${G.relics} left`] : G.mode === "flip" ? ["Turns in", G.turning ? "now" : G.t >= G.nextFlip ? "next block" : Math.ceil((G.nextFlip - G.t) / QS.TICK) + "s"] : G.mode === "zen" ? ["Clears", G.clears] : ["Level", G.level], s = a.join("|");
     if (G.mode === "royale") { this.st.hidden = true; return; }
     if (this.st.t !== s) { this.st.t = s; this.st.replaceChildren(el("small", "", a[0]), el("b", "", String(a[1]))); }
   }
@@ -393,10 +395,13 @@ class Side {
     c.setTransform(1, 0, 0, 1, 0, 0); c.imageSmoothingEnabled = false; c.fillStyle = PAL.pit; c.fillRect(0, 0, this.cv.width, this.cv.height);
     c.fillStyle = "#ffffff08"; for (let x = 1; x < W / B; x += 2) c.fillRect(x * B * k, 0, B * k, H * k);
     if (this.shake > .3) { c.translate((Math.random() - .5) * this.shake * k * .5, (Math.random() - .5) * this.shake * k * .5); this.shake *= .84; }
-    c.drawImage(this.off, 0, 0, W * k, H * k);
+    if (G && G.turning && !CALM()) { // Hourglass: the well turns around its middle. The sand in it is already the other way up, so it starts half a turn back
+      const q = 1 - G.turning / QS.TURN, e = q < .5 ? 4 * q * q * q : 1 - Math.pow(2 - 2 * q, 3) / 2, z = 1 - .48 * Math.sin(Math.PI * e); c.save(); c.translate(W * k / 2, H * k / 2); c.rotate(Math.PI * (e - 1)); c.scale(z, z);
+      c.drawImage(this.off, -W * k / 2, -H * k / 2, W * k, H * k); c.strokeStyle = PAL.gold; c.lineWidth = 2 * k; c.strokeRect(-W * k / 2, -H * k / 2, W * k, H * k); c.restore();
+    } else c.drawImage(this.off, 0, 0, W * k, H * k);
     const rise = G ? G.floor : this.floor | 0; if (rise) { const r = rock(); c.drawImage(r, 0, 0, W, rise, 0, (H - rise) * k, W * k, rise * k); }
     if (G && G.mode === "royale" && !G.over) { const n = QS.nextRise(G.t); if (n >= 0 && n < 3 * QS.TICK) { c.fillStyle = CALM() || Math.floor(n / 15) % 2 ? "#ff8a3d" : "#ffd23d"; c.fillRect(0, (H - rise - B) * k, W * k, 1.2 * k); } }
-    if (G && G.p && !G.over) {
+    if (G && G.p && !G.over && !G.turning) {
       const p = G.p, q = SHAPES[p.s].t[p.r], gy = G.ghost(); c.strokeStyle = colOf(this.sand, p.c); c.lineWidth = Math.max(1, k * .7); c.globalAlpha = .75;
       if (gy > p.y + 4) for (const [x, y] of q) { const X = (p.x + x * B) * k, Y = (gy + y * B) * k, z = B * k, has = (a, b) => q.some(o => o[0] === x + a && o[1] === y + b); c.beginPath(); if (!has(0, -1)) { c.moveTo(X, Y); c.lineTo(X + z, Y); } if (!has(0, 1)) { c.moveTo(X, Y + z); c.lineTo(X + z, Y + z); } if (!has(-1, 0)) { c.moveTo(X, Y); c.lineTo(X, Y + z); } if (!has(1, 0)) { c.moveTo(X + z, Y); c.lineTo(X + z, Y + z); } c.stroke(); }
       c.globalAlpha = 1; for (const [x, y] of q) c.drawImage(brick(this.sand, p.c, p.h, Math.max(8, Math.round(B * k))), (p.x + x * B) * k, Math.round((p.y + p.f + y * B) * k), B * k, B * k);
@@ -576,7 +581,7 @@ function battle(o) {
     const left = alive(); if (left.length === 1) { if (net) net.end(left[0].i); else over(left[0].i); }
   }
   let given = false; function paid(place) { // once per battle: Nova XP by how far you got, and wins against people for the leaderboard
-    if (given) return; given = true; const won = place === 1, beat = (size - place) / (size - 1); S.gr += game.grains; if (won) S.brw = (S.brw | 0) + 1;
+    if (given) return; given = true; const won = place === 1, beat = (size - place) / (size - 1); S.gr += game.grains; if (won) S.brw = (S.brw | 0) + 1; if (place <= 4) N.did("qs.win");
     dayXp((people > 1 ? 60 : [0, 25, 40, 55][lv]) * (.25 + .75 * beat * beat), won ? "Battle won" : "Battle royale");
     if (won && people > 1) { const s = S.best.royale = (S.best.royale | 0) + 1; N.db.ref("qs/b/royale/" + N.uid()).set({ n: clip(N.name()), s, i: iconNo(), t: N.TS() }).then(() => { delete lbSeen.royale; }).catch(e => console.error(e)); } sSave();
   }
@@ -631,7 +636,7 @@ function rankOne(won, theirs) {
 }
 function finish(g, w, why = "") { // w: 0 = left side (you), 1 = the other side
   if (g.done) return; g.done = true; NOVA_SHARE.hold(false); if (g.online) netOff();
-  const a = g.sides[0].game, b = g.sides[1], won = w === 0, pts = [a.points, b ? (b.game ? b.game.points : b.points | 0) : 0], had = S.gr; let line = "", head = "", sub = "", cheer = false; S.gr += a.grains;
+  const a = g.sides[0].game, b = g.sides[1], won = w === 0, pts = [a.points, b ? (b.game ? b.game.points : b.points | 0) : 0], had = S.gr; let line = "", head = "", sub = "", cheer = false; S.gr += a.grains; if (g.kind === "solo") N.did("qs.clr", a.clears); else if (won && why !== "noshow") N.did("qs.win");
   if (g.kind === "solo") {
     const mode = a.mode, best = S.best[mode] || 0; head = a.why === "time" ? "Time!" : mode === "zen" ? "All done" : "The well is full"; cheer = mode !== "zen" && a.score > best && a.score > 0 && best > 0;
     sub = mode === "zen" ? `${fmt(a.grains)} grains cleared` : fmt(a.score) + " points"; line = `${a.clears} clears · longest chain ×${a.maxChain} · biggest ${fmt(a.best)} grains` + (cheer ? ". New best!" : best && mode !== "zen" ? ` · best ${fmt(best)}` : "");

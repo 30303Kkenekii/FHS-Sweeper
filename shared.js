@@ -121,7 +121,29 @@ function bevel(panel, edge, shade, text) {
   return [contrast(E, P) < 1.6 && contrast(D, P) < 1.6 ? fix(E, 2.4) : contrast(E, P) < 1.25 ? fix(E, 1.6) : edge, contrast(D, P) < 1.45 ? fix(D, 1.7) : shade];
 }
 
-window.NOVA_SHARE = { party,
+// ===== today's three: three small things to do, each in another game, the same for everybody. Each one pays Nova XP, all three keep a streak going =====
+// Games report with N.did(key, how much) (nova.js) or novaDid (index.html). localStorage nvQ_<uid> = { d day, v [done of each], s streak, l last day with all three }, a copy in nq/<uid>
+const TRIO = (() => {
+  const GAMES = { sv: "Sweepverse", qs: "Quicksand", fa: "Depth", sk: "Skyhook", du: "Duel", bx: "Boxed In", gp: "Gridpaint", c9: "Cloud Nine" };
+  const POOL = { sv: [["sv.dig", "Open 200 squares on any map", 200], ["sv.arc", "Win an Arcade board", 1]], qs: [["qs.clr", "Clear sand 20 times on your own", 20], ["qs.win", "Win a match, or make the top 4 of a battle", 1]], fa: [["fa.k", "Defeat 500 enemies", 500], ["fa.day", "Sink 300 m in the dive of the day", 300]],
+    sk: [["sk.hot", "Score 10 points in Hot Hand", 10], ["sk.win", "Win a game, bots count", 1]], du: [["du.gt", "Beat 2 fighters in the Gauntlet", 2], ["du.win", "Win a duel, bots count", 1]], bx: [["bx.pz", "Solve a puzzle", 1], ["bx.win", "Win a game, bots count", 1]], gp: [["gp.mu", "Paint 40 squares of the mural", 40], ["gp.pic", "Finish a picture of your own", 1]], c9: [["c9.n", "Write 30 right numbers", 30], ["c9.all", "Finish a sudoku", 1]] };
+  const EACH = 60, ALL = 120, key = u => "nvQ_" + (u || ""), get = u => { try { return JSON.parse(localStorage.getItem(key(u))) || {}; } catch (e) { return {}; } }, put = (u, s) => { try { localStorage.setItem(key(u), JSON.stringify(s)); } catch (e) {} };
+  const before = d => { const t = new Date(d + "T12:00:00"); t.setDate(t.getDate() - 1); return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`; };
+  const day = () => { const t = new Date(); return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`; };
+  function list(d = day()) { let h = 2166136261; for (const c of "three" + d) h = Math.imul(h ^ c.charCodeAt(0), 16777619); const roll = n => { h = Math.imul(h ^ (h >>> 15), 2246822519) + 0x6d2b79f5 | 0; return ((h ^ (h >>> 13)) >>> 0) % n; }, g = Object.keys(GAMES), out = []; while (out.length < 3) { const k = g.splice(roll(g.length), 1)[0], t = POOL[k][roll(POOL[k].length)]; out.push({ g: k, game: GAMES[k], key: t[0], text: t[1], n: t[2] }); } return out; }
+  function state(u) { const s = get(u), d = day(); return { d, v: s.d === d && Array.isArray(s.v) ? [0, 1, 2].map(i => Math.max(0, Number(s.v[i]) || 0)) : [0, 0, 0], s: s.l === d || s.l === before(d) ? s.s | 0 : 0, l: s.l || "" }; } // a missed day ends the streak
+  function did(u, k, n = 1) { // says what to pay: [{ xp, text }], and saves
+    const L = list(), i = L.findIndex(t => t.key === k), s = state(u); if (i < 0 || !(n > 0) || s.v[i] >= L[i].n) return []; s.v[i] = Math.min(L[i].n, s.v[i] + n); const out = [], left = L.filter((t, j) => s.v[j] < t.n).length;
+    if (s.v[i] >= L[i].n) { out.push({ xp: EACH, text: `Today's three: ${3 - left} of 3` }); if (!left && s.l !== s.d) { s.s++; s.l = s.d; out.push({ xp: ALL + 10 * Math.min(10, s.s), text: s.s > 1 ? `All three, ${s.s} days in a row` : "All three done" }); } } put(u, s); s.done = out.length > 0; T.sent(u, s); return out;
+  }
+  function join(u, o) { // what another device of yours saved
+    if (!o || typeof o.v !== "string") return; const s = state(u), v = o.v.split(",").map(Number), L = list(); if (o.d === s.d) L.forEach((t, i) => { if (v[i] > s.v[i]) s.v[i] = Math.min(t.n, v[i]); }); if (String(o.l || "") > s.l) { s.l = String(o.l); s.s = o.s | 0; } put(u, s);
+  }
+  let timer = 0; const T = { GAMES, list, state, did, join, EACH, ALL, sent() {}, // sent: replaced once there's a database
+    link(db, u, ts) { const w = () => { const s = state(u); clearTimeout(timer); timer = 0; db.ref("nq/" + u).set({ d: s.d, v: s.v.join(), s: s.s, l: s.l, t: ts }).catch(e => console.warn(e)); }; T.sent = (x, s) => { if (x !== u) return; if (s.done) w(); else if (!timer) timer = setTimeout(w, 10000); }; addEventListener("pagehide", () => { if (timer) w(); }); return db.ref("nq/" + u).get().then(q => join(u, q.val())).catch(e => console.warn(e)); } };
+  return T;
+})();
+window.NOVA_SHARE = { party, trio: TRIO,
   bevel,
   // a game calls hold(true) during a ranked match or a timed try, so an update waits for it (10 minutes at most)
   hold: on => { holdUntil = on ? Date.now() + 600000 : 0; },

@@ -15,7 +15,8 @@ const SHAPES = [["....", "####", "....", "...."], ["##", "##"], [".#.", "###", "
 });
 const SPEEDS = [["Slow", .17, 1], ["Normal", .29, 1.3], ["Fast", .52, 1.8], ["Blazing", .9, 2.6]]; // name, grains per tick, score multiplier
 const COLOR_MULT = { 3: 1, 4: 1.5, 5: 2.4, 6: 3.6 };
-const MODES = { endless: "Endless", rush: "Two minutes", storm: "Sandstorm", zen: "Zen", vs: "Versus", dig: "Buried", royale: "Battle royale" };
+const MODES = { endless: "Endless", rush: "Two minutes", storm: "Sandstorm", zen: "Zen", vs: "Versus", dig: "Buried", flip: "Hourglass", royale: "Battle royale" };
+const FLIP = 24 * TICK, TURN = 40; // Hourglass: how often the well turns over, and how long the turn takes
 const RUSH = 120 * TICK, STORM = 16 * TICK, FLASH = 26, GOAL = 12000, SPILL = 2000, MORE = 1000, // a match: first to GOAL grains; overflowing empties your well and costs SPILL, and MORE on top for every time before (so filling it up again and again is no plan)
   LOCK = 3, RAMP = .17, GROW = 5, RELIC = 1500, DEEPER = 2500, REACH_DIG = 9, SOLID = .06, BEND = 3; // ticks a block rests before it turns to sand; how much faster each level is
 
@@ -109,7 +110,7 @@ class Game {
     this.br = BATTLE[this.lv] || BATTLE[2]; this.grow = 1 + GROW; this.g = new Uint8Array(W * H); this.solids = []; this.t = 0; this.bag = []; this.cbag = []; this.next = []; this.hold = null; this.held = false;
     this.score = 0; this.clears = 0; this.grains = 0; this.best = 0; this.chain = 0; this.maxChain = 0; this.last = -9999; this.pieces = 0; this.level = 1; this.over = false; this.why = "";
     this.flash = null; this.pend = 0; this.pour = 0; this.pourX = W / 2; this.dirty = false; this.warn = 0; this.rest = 0; this.stormy = 0; this.jam = 0; this.late = null; this.keys = { l: 0, r: 0, d: 0 }; this.ev = []; this.out = 0; this.still = 0; this.floor = 0; this.boost = 1; this.points = 0; this.spills = 0;
-    this.layer = 0; this.found = 0; if (this.mode === "dig") this.bury();
+    this.nextFlip = FLIP; this.turning = 0; this.flips = 0; this.layer = 0; this.found = 0; if (this.mode === "dig") this.bury();
     while (this.next.length < 3) this.next.push(this.draw());
     this.spawn();
   }
@@ -151,7 +152,7 @@ class Game {
   }
   // a grain with air close below it is still on its way down (ash, a gust): blocks go straight through those, or a single one would stop them in mid-air
   flies(i) { const g = this.g; if (g[i] >= HARD) return false; for (let k = 1; k <= 4; k++) { i += W; if (i >= W * H || g[i] >= HARD) return false; if (!g[i]) return true; } return false; }
-  can() { return !this.over && !this.flash && this.p; }
+  can() { return !this.over && !this.flash && !this.turning && this.p; }
   shift(d) { const p = this.p; for (let i = 0; i < Math.abs(d); i++) { if (this.hits(p.x + Math.sign(d), Math.floor(p.y), p.r)) return i > 0; p.x += Math.sign(d); p.lock = 0; } return true; }
   turn(d = 1) {
     if (!this.can()) return false; const p = this.p, r = (p.r + d + 4) % 4, y = Math.floor(p.y);
@@ -172,8 +173,14 @@ class Game {
       this.g[yy * W + xx] = p.c | (p.h ? solidShade(i, j) << 3 | HARD : shadeOf(i, j, bx, by) << 3); if (p.h) { body.push(yy * W + xx); part.set(xx, bx); }
     }
     if (p.h) { const s = new Set(body); s.part = part; this.solids.push(s); } this.pour += under; // ash the block landed on in flight comes down again, so none of it is lost
-    this.pieces++; this.dirty = true; this.still = 0; this.held = false; this.ev.push({ k: "land", h: p.h, c: p.c, x: p.x, y }); this.rain(); this.spawn();
+    this.pieces++; this.dirty = true; this.still = 0; this.held = false; this.ev.push({ k: "land", h: p.h, c: p.c, x: p.x, y }); this.rain(); if (this.mode === "flip" && this.t >= this.nextFlip) this.over2(); this.spawn();
   }
+  over2() { // Hourglass: the whole well turns upside down (half a turn, so the page can show it as one), and rested sand runs again. It waits for the block you are steering, like ash does
+    const g = this.g, N = W * H; g.reverse(); for (let i = 0; i < N; i++) if (g[i] && g[i] < HARD) g[i] &= ~TIRED;
+    this.solids = this.solids.map(s => { const n = new Set(); for (const i of s) n.add(N - 1 - i); if (s.part) { n.part = new Map(); for (const [x, q] of s.part) n.part.set(W - 1 - x, q); } n.cut = s.cut; return n; });
+    this.turning = TURN; this.jam = -90; this.flips++; this.nextFlip = this.t + TURN + FLIP; this.dirty = true; this.still = 0; this.ev.push({ k: "flip" });
+  }
+
   rain() { // a block is down: ash that has waited long enough comes now. In a battle also only every few blocks (rest = the block count from which it may)
     const br = this.mode === "royale"; if (!(this.pend > 0) || this.pour > 0 || this.warn <= 110 || br && this.pieces < this.rest) return;
     this.pour = Math.min(this.pend, br ? this.br.load + this.floor * this.br.more : LOAD); this.pend -= this.pour; this.warn = 0; if (br) this.rest = this.pieces + this.br.gap; this.ev.push({ k: "ash", n: this.pour });
@@ -204,7 +211,7 @@ class Game {
   mult() { return SPEEDS[this.speed][2] * COLOR_MULT[this.colors]; }
   gift(n) { this.pend += Math.round(n); if (this.mode === "royale") this.pend = this.t < this.br.calm ? 0 : Math.min(HEAP, this.pend); } // ash on its way from the other side
   tick() {
-    if (this.over) return; this.t++;
+    if (this.over) return; this.t++; if (this.turning > 0) { this.turning--; return; }
     if (this.flash) { // everything stops while a bridge flashes, then it's gone
       if (--this.flash.n > 0) return;
       const near = this.flash.cells, dig = this.mode === "dig", R = dig ? REACH_DIG : this.mode === "royale" ? 7 : BLAST, hit = dig ? new Set() : null; let ash = 0;
@@ -239,7 +246,7 @@ class Game {
     const pts = Math.round(n * this.mult() * (1 + (this.chain - 1) * .75) * (b.length > 1 ? 1.5 : 1));
     this.score += pts; this.clears += b.length; this.grains += n; this.best = Math.max(this.best, n); this.flash = { cells, n: FLASH, c: b[0].c };
     if (this.mode !== "zen" && this.mode !== "vs" && this.mode !== "royale") this.level = 1 + Math.floor(this.clears / 4);
-    if ((this.mode === "endless" || this.mode === "storm") && this.colors < 6 && this.level >= this.grow) { this.grow += GROW; this.colors++; this.ev.push({ k: "color", c: this.colors }); } // flowing sand is kind, so another color joins in
+    if ((this.mode === "endless" || this.mode === "storm" || this.mode === "flip") && this.colors < 6 && this.level >= this.grow) { this.grow += GROW; this.colors++; this.ev.push({ k: "color", c: this.colors }); } // flowing sand is kind, so another color joins in
     if (this.mode === "vs" || this.mode === "royale") this.points += Math.round(n * (1 + (this.chain - 1) * .2));
     if (this.mode === "vs" && this.points >= GOAL) this.end("goal");
     if (this.mode === "vs" || this.mode === "royale") { // a clear first cancels ash coming at you, the rest goes over
@@ -329,5 +336,5 @@ function herdBox(post) {
     },
   };
 }
-root.QS = { W, H, B, ASH, TICK, SHAPES, SPEEDS, COLOR_MULT, MODES, RUSH, STORM, FLASH, GOAL, SPILL, VER: 11, HARD, shadeOf, solidShade, Game, Bot, Herd, herdBox, floorAt, nextRise, HEAP, botLevel, RISES, KO, unpack, bridges, fall };
+root.QS = { W, H, B, ASH, TICK, SHAPES, SPEEDS, COLOR_MULT, MODES, RUSH, STORM, FLIP, TURN, FLASH, GOAL, SPILL, VER: 11, HARD, shadeOf, solidShade, Game, Bot, Herd, herdBox, floorAt, nextRise, HEAP, botLevel, RISES, KO, unpack, bridges, fall };
 })(typeof window !== "undefined" ? window : globalThis);

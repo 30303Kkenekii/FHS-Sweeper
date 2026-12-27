@@ -2,12 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="nova-build" content="194126845b8c">
+<meta name="nova-build" content="f8037c92232f">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Boxed In · Nova</title>
 <meta name="description" content="Boxed In: quick 1v1 dots-and-boxes duels on Nova.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🔲%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="nova.css?b=194126845b8c">
+<link rel="stylesheet" href="nova.css?b=f8037c92232f">
 <style>
 @font-face{font-family:"Gochi Hand";font-display:swap;src:url(fonts/gochi-hand-latin-400-normal.woff2) format("woff2")}
 @font-face{font-family:"Patrick Hand";font-display:swap;src:url(fonts/patrick-hand-latin-400-normal.woff2) format("woff2")}
@@ -114,6 +114,7 @@ main .pc.turn{border-color:var(--pc);background:color-mix(in srgb,var(--pc) 9%,#
 @keyframes nv-fade-in{from{opacity:0}}
 @media (max-width:640px){main.wrap{padding:16px 12px 24px;margin:6px;border-radius:8px;background:linear-gradient(#a9c6ea66 1px,#0000 1px) 0 0/24px 24px,linear-gradient(90deg,#a9c6ea66 1px,#0000 1px) 0 0/24px 24px,#fdfefe}
   #cover{grid-template-columns:1fr 128px;gap:8px}#cover .big-btns{grid-column:1/-1}.big-btns button{flex:1;font-size:20px;padding:11px 8px}.pc .tally{display:none}main .pc{padding:4px 12px 9px}#vs{gap:6px}.pc .nm{font-size:17px}}
+#pz-pick{display:flex;align-items:center;justify-content:center;gap:16px;font-size:30px;margin:4px 0}#pz-pick b{min-width:170px;text-align:center}#pz-sub{text-align:center}.ln.tip .lv{stroke:#15803d!important;opacity:1;stroke-dasharray:7 7}
 </style>
 </head>
 <body>
@@ -122,7 +123,7 @@ main .pc.turn{border-color:var(--pc);background:color-mix(in srgb,var(--pc) 9%,#
     <div id="cover">
       <h1>Boxed In<svg viewBox="0 0 330 22" aria-hidden="true"><path d="M4 10C70 3 160 5 322 7M26 18C110 11 200 12 300 15" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/></svg></h1>
       <svg id="demo" class="brd" role="img" aria-label="Two pens playing a small game"></svg>
-      <div class="big-btns" style="grid-column:1/-1;margin-top:0"><button id="ranked" class="go">Ranked match</button><button id="prac-btn">Practice or play here</button></div>
+      <div class="big-btns" style="grid-column:1/-1;margin-top:0"><button id="ranked" class="go">Ranked match</button><button id="pz-btn">Puzzles</button><button id="prac-btn">Practice or play here</button></div>
     </div>
     <div id="me-box" class="panel">
       <span id="me-ic">👤</span>
@@ -133,6 +134,12 @@ main .pc.turn{border-color:var(--pc);background:color-mix(in srgb,var(--pc) 9%,#
         <small id="me-sub"></small>
       </div>
       <a class="locker" href="index.html#locker" title="Change your pen in the Nova Locker"><svg viewBox="0 0 60 60" aria-hidden="true"><g id="me-pen"></g></svg><span id="me-pen-n"></span></a>
+    </div>
+    <div id="puzzles" class="panel" hidden>
+      <p>The last lines of a game, and it's your turn. There is a way to win, but your opponent never makes a mistake. Taking every box you can is usually the trap.</p>
+      <div id="pz-pick"><button id="pz-prev" aria-label="One puzzle back">◀</button><b id="pz-no"></b><button id="pz-next" aria-label="Next puzzle">▶</button></div>
+      <p id="pz-sub"></p>
+      <div class="tabs"><button id="pz-go" class="go">Play</button></div>
     </div>
     <div id="practice" class="panel" hidden>
       <b>Play against</b>
@@ -145,14 +152,16 @@ main .pc.turn{border-color:var(--pc);background:color-mix(in srgb,var(--pc) 9%,#
       <div class="tabs" style="margin-top:10px"><button id="p-go" class="go">Start</button></div>
       <small class="bot">Practice never changes your rating. Bot wins still count toward pens.</small><small id="p-duo">Take turns on this screen, just for fun.</small>
     </div>
-    <div class="tabs" id="tabs"><button data-t="lb" class="on">Leaderboard</button><button data-t="how">How to play</button></div>
+    <div class="tabs" id="tabs"><button data-t="lb" class="on">Ranked</button><button data-t="pz">Puzzles</button><button data-t="how">How to play</button></div>
     <div class="panel">
       <div id="t-lb" class="rows"></div>
+      <div id="t-pz" class="rows" hidden></div>
       <div id="t-how" hidden>
         <p><b>Take turns drawing one line</b> between two dots next to each other.</p>
         <p><b>Close the fourth side of a box</b> and it's yours. You also <b>go again</b>.</p>
         <p>When every box is taken, <b>most boxes wins</b>. Try not to draw the third side of a box: that hands it to your opponent.</p>
         <p>In practice you can also turn on <b>gold boxes</b> (worth 3), start on an <b>ink spill</b>, or play a friend on this computer.</p>
+        <p><b>Leave the last two.</b> When you take a long row of boxes, stop two before the end and draw the line at its far side. Your opponent gets those two, but has to open the next row for you. Most puzzles are about that.</p>
         <p>Ranked matches use a 5×5 board and a <b>30 second</b> turn timer. If time runs out, a line is drawn for you. Wins raise your rating; your tier goes Bronze, Silver, Gold, Platinum, Diamond, Nova.</p>
       </div>
     </div>
@@ -173,7 +182,7 @@ main .pc.turn{border-color:var(--pc);background:color-mix(in srgb,var(--pc) 9%,#
     </div>
     <svg id="bd" class="brd" role="img" aria-label="Dots and boxes board"></svg>
     <p id="msg"></p>
-    <div id="g-foot"><button id="resign">Resign</button></div>
+    <div id="g-foot"><button id="pz-back" hidden>Take back</button><button id="pz-hint" hidden>Hint</button><button id="resign">Resign</button></div>
   </section>
 
   <section id="review" class="screen" hidden>
@@ -209,10 +218,10 @@ main .pc.turn{border-color:var(--pc);background:color-mix(in srgb,var(--pc) 9%,#
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
-<script src="shared.js?b=194126845b8c"></script>
-<script src="music.js?b=194126845b8c"></script>
-<script src="nova.js?b=194126845b8c"></script>
-<script src="boxeval.js?b=194126845b8c"></script>
+<script src="shared.js?b=f8037c92232f"></script>
+<script src="music.js?b=f8037c92232f"></script>
+<script src="nova.js?b=f8037c92232f"></script>
+<script src="boxeval.js?b=f8037c92232f"></script>
 <script>
 (function () {
 "use strict";
@@ -227,7 +236,7 @@ const nextTier = r => TIERS.find(t => t[0] > r);
 
 // ===== your stats (per account; rating also saved online) =====
 let S = null;
-const fresh = () => ({ r: 1000, w: 0, l: 0, bw: 0, bwh: 0, bl: 0, pen: 0, xpd: "", xpb: 0, done: [] });
+const fresh = () => ({ r: 1000, w: 0, l: 0, bw: 0, bwh: 0, bl: 0, pz: 0, ps: 0, pen: 0, xpd: "", xpb: 0, done: [] });
 function sKey() { return "bxS_" + N.uid(); }
 function sSave() { store(sKey(), S); }
 const winsForPens = () => S.w + S.bwh;
@@ -257,7 +266,7 @@ function show(id) {
   window.scrollTo(0, 0);
   // what the Crew list on the Nova page says you're doing
   if (id === "wait") N.status("q");
-  else if (id === "game" && G) N.status(G.online ? "m" : "p", G.online ? { w: String(G.names[1 - G.me] || "").slice(0, 16) } : G.duo ? { b: 3 } : { b: G.bot });
+  else if (id === "game" && G) N.status(G.online ? "m" : "p", G.pz ? { b: 2 } : G.online ? { w: String(G.names[1 - G.me] || "").slice(0, 16) } : G.duo ? { b: 3 } : { b: G.bot });
   else if (id !== "review") { N.status("h"); demoStart(); }
 }
 function homeDraw() {
@@ -278,8 +287,8 @@ function homeDraw() {
 }
 for (const b of $("tabs").children) b.onclick = () => {
   for (const x of $("tabs").children) x.classList.toggle("on", x === b);
-  for (const k of ["lb", "how"]) $("t-" + k).hidden = b.dataset.t !== k;
-  if (b.dataset.t === "lb") lbDraw();
+  for (const k of ["lb", "pz", "how"]) $("t-" + k).hidden = b.dataset.t !== k;
+  if (b.dataset.t === "lb") lbDraw(); if (b.dataset.t === "pz") pzLb();
 };
 let lbAt = 0;
 async function lbDraw() {
@@ -427,6 +436,7 @@ function tally(svg, n, col) { // the score in tally marks
 const sound = made => N.synth(({ tone, air }) => { air(3400, 1.1, .1, .07); air(4300, 1.4, .09, .05, .08); if (made) { for (let i = 0; i < 5; i++) air(2500 + (i % 2) * 900, 1.2, .07, .06, .16 + i * .055); tone(620, 930, .12, .05, "triangle", .2); } });
 let shown = null; // the last drawn score
 function buildBoard() {
+  pzFoot();
   N.xpMark();
   B = makeBoard($("bd"), G.n, tryMove); shown = null; goldMarks($("bd"), B, G); inHand(G.me);
 }
@@ -483,6 +493,7 @@ function timerDraw() { // the bar under the player whose turn it is runs down ov
 function msgDraw() {
   const g = G;
   if (!g || g.over) { $("msg").textContent = ""; return; }
+  if (g.pz && g.lost) return void ($("msg").textContent = "This can't be won any more. Take back your line.");
   const secs = g.online ? ` · ${Math.max(0, Math.ceil((g.deadline - N.now()) / 1000))}s` : "";
   if (g.online && !g.oppReady) $("msg").textContent = "Waiting for your opponent to connect…";
   else if (g.chain && (g.duo || g.turn === g.me)) $("msg").textContent = `${g.chain > 1 ? g.chain + " boxes" : "Box"}! Go again` + secs;
@@ -493,6 +504,7 @@ function msgDraw() {
 function tryMove(l) {
   const g = G;
   if (!g || g.over || (!g.duo && g.turn !== g.me) || g.lines[l] >= 0) return;
+  if (g.pz) g.undo.push(clone(g));
   if (g.duo) return localMove(l, g.turn);
   if (g.online) {
     if (!g.oppReady) return;
@@ -503,7 +515,7 @@ function tryMove(l) {
 }
 function localMove(l, p) {
   const made = play(G, l, p);
-  if (made === null) return;
+  if (made === null) return; if (G.pz) pzSaw();
   sound(made);
   render();
   if (G.over) return finish();
@@ -511,7 +523,7 @@ function localMove(l, p) {
 }
 function botTurn() {
   if (!G || G.over || G.online || G.duo || G.turn === G.me) return;
-  localMove(botMove(G, G.bot), G.turn);
+  localMove(G.pz ? pzMove() : botMove(G, G.bot), G.turn);
 }
 
 // ===== practice =====
@@ -526,7 +538,7 @@ function practiceDraw() {
 for (const b of $("p-bd").children) b.onclick = () => { store("bxPBd", pBd = b.dataset.v); practiceDraw(); };
 for (const b of $("p-lv").children) b.onclick = () => { pLv = +b.dataset.v; store("bxPLv", pLv); practiceDraw(); };
 for (const b of $("p-sz").children) b.onclick = () => { pSz = +b.dataset.v; store("bxPSz", pSz); practiceDraw(); };
-$("prac-btn").onclick = () => { $("practice").hidden = !$("practice").hidden; $("prac-btn").classList.toggle("on", !$("practice").hidden); practiceDraw(); };
+$("prac-btn").onclick = () => { $("practice").hidden = !$("practice").hidden; $("puzzles").hidden = true; $("pz-btn").classList.remove("on"); $("prac-btn").classList.toggle("on", !$("practice").hidden); practiceDraw(); };
 function startPractice() {
   if (pLv === 3) { // two people, one computer: whoever's turn it is draws
     G = dress(newGame(pSz, { me: 0, duo: true, names: [N.name(), "Guest"], pens: [S.pen, S.pen === 1 ? 0 : 1], icons: [N.myIcon(), -1], online: false, turn: Math.random() < .5 ? 0 : 1 }), pBd);
@@ -542,6 +554,43 @@ function startPractice() {
   if (G.turn !== me) setTimeout(botTurn, 800);
 }
 $("p-go").onclick = startPractice;
+
+// ===== puzzles (made and judged by boxeval.js). S.pz = how many you've solved in a row, S.ps = how many of those without help =====
+let pzNo = 0;
+function pzDraw() { const top = S.pz + 1; pzNo = Math.max(1, Math.min(top, pzNo || top)); $("pz-no").textContent = `Puzzle ${pzNo}`; $("pz-sub").textContent = pzNo <= S.pz ? "Solved." : S.pz ? `${S.pz} solved, ${S.ps} without help.` : "They get harder as you go."; $("pz-prev").disabled = pzNo < 2; $("pz-next").disabled = pzNo >= top; }
+$("pz-btn").onclick = () => { const p = $("puzzles"); p.hidden = !p.hidden; $("pz-btn").classList.toggle("on", !p.hidden); if (!p.hidden) { $("practice").hidden = true; $("prac-btn").classList.remove("on"); pzDraw(); } };
+$("pz-prev").onclick = () => { pzNo--; pzDraw(); }; $("pz-next").onclick = () => { pzNo++; pzDraw(); };
+$("pz-go").onclick = () => startPuzzle(pzNo);
+function startPuzzle(no) {
+  const p = BXE.puzzle(no); if (!p) return N.toast("That puzzle couldn't be made.", "#ef4444"); pzNo = no;
+  const g = newGame(p.n, { me: 0, names: [N.name(), "Teacher"], pens: [S.pen, S.pen === 1 ? 0 : 1], icons: [N.myIcon(), 8], online: false, pz: no, undo: [], help: 0, lost: false }); g.lines.set(p.lines); g.boxes.set(p.boxes);
+  g.sc = [0, 1].map(k => p.boxes.filter(b => b === k).length); g.left -= g.sc[0] + g.sc[1]; g.sol = BXE.solver(p.n, p.lines.map(l => (l >= 0 ? 1 : 0)));
+  G = g; shown = null; buildBoard(); render(); show("game"); $("resign").textContent = "Quit"; pzFoot();
+}
+const pzMargin = g => { const v = g.sol.value(g.sol.leftOf(g.lines)); return g.sc[0] - g.sc[1] + (g.turn === 0 ? v : -v); }; // how it ends with perfect play from here
+function pzSaw() { G.lost = pzMargin(G) <= 0; pzFoot(); }
+function pzFoot() { const on = !!G && !!G.pz; $("pz-back").hidden = $("pz-hint").hidden = !on; if (on) { $("pz-back").disabled = !G.undo.length || G.turn !== 0; $("pz-hint").disabled = G.lost || G.over || G.turn !== 0; $("pz-back").classList.toggle("go", G.lost); } }
+function pzMove() { // the opponent: perfect, and when several lines are equally good, the one that is hardest to answer
+  const g = G, S0 = g.sol, left = S0.leftOf(g.lines), o = S0.free.map((l, i) => i).filter(i => left >> i & 1), top = Math.max(...o.map(i => S0.after(left, i)));
+  const hard = i => { const l = left & ~(1 << i); if (S0.made(left, i) || !l) return 0; const a = S0.free.map((x, k) => k).filter(k => l >> k & 1), m = Math.max(...a.map(k => S0.after(l, k))); return -a.filter(k => S0.after(l, k) === m).length / a.length; };
+  return S0.free[o.filter(i => S0.after(left, i) === top).sort((a, b) => hard(b) - hard(a) || a - b)[0]];
+}
+$("pz-back").onclick = () => { const g = G; if (!g || !g.pz || !g.undo.length || g.turn !== 0 && !g.over) return; const u = g.undo.pop(); for (const k of ["lines", "boxes", "sc", "left", "turn", "last", "chain", "over"]) g[k] = u[k]; g.help++; g.lost = pzMargin(g) <= 0; $("end").hidden = true; render(); pzFoot(); };
+$("pz-hint").onclick = () => { const g = G; if (!g || !g.pz || g.turn !== 0 || g.over || g.lost) return; const left = g.sol.leftOf(g.lines), i = g.sol.free.map((l, i) => i).filter(i => left >> i & 1).find(i => g.sc[0] - g.sc[1] + g.sol.after(left, i) > 0); g.help++; if (i !== undefined) { const e = B.lines[g.sol.free[i]]; e.classList.add("tip"); setTimeout(() => e.classList.remove("tip"), 2600); } };
+function pzEnd(g) { // the result of a puzzle
+  const win = g.sc[0] > g.sc[1], fresh = win && g.pz > S.pz; let line = ""; if (win) N.did("bx.pz");
+  if (fresh) { S.pz = g.pz; if (!g.help) S.ps++; const day = N.today(); if (S.xpd !== day) { S.xpd = day; S.xpb = 0; } const give = Math.max(0, Math.min(g.help ? 12 : 25, BOT_XP_DAY - S.xpb)); S.xpb += give; if (give) N.xp(give, "Puzzle solved"); else line = "Today's Nova XP from practice and puzzles is used up."; if (N.online()) N.db.ref("bx/b/puzzles/" + N.uid()).set({ n: N.name().slice(0, 16), s: S.pz, i: N.myIcon() ?? -1, t: N.TS() }).catch(e => console.error(e)); }
+  sSave(); if (win) { N.fest({ kind: "paper", cols: [penCol(g.pens[0]), "#ffe873", "#fdfefe", "#e8536b"] }); N.beep("win"); N.celebrate("SOLVED!", penCol(g.pens[0])); } else N.beep("lose");
+  setTimeout(() => { if (G !== g || !g.over) return; $("end-h").textContent = win ? `Puzzle ${g.pz} solved` : "Not this time"; $("end-s").textContent = `${g.sc[0]} – ${g.sc[1]} boxes${win ? (g.help ? "" : ", without any help") : ""}`; N.ratingLine($("end-r"), line); $("end-xp").replaceChildren(N.xpBar()); $("stars").replaceChildren(); $("grade").lastElementChild.textContent = win ? (g.help ? "A" : "A+") : "D"; $("end-again").textContent = win ? "Next puzzle" : "Try again"; $("end-rev").hidden = true; $("end").hidden = false; $("end-again").focus(); }, win ? 1500 : 600);
+  homeDraw();
+}
+async function pzLb() {
+  const box = $("t-pz"); if (!N.db) return box.replaceChildren(el("small", "", "The leaderboard needs the internet.")); if (!box.children.length) box.replaceChildren(el("small", "", "Loading…"));
+  try {
+    const list = Object.entries((await N.db.ref("bx/b/puzzles").orderByChild("s").limitToLast(25).get()).val() || {}).filter(([, p]) => p && Number.isFinite(p.s) && typeof p.n === "string").sort((a, b) => b[1].s - a[1].s);
+    box.replaceChildren(...(list.length ? list.map(([id, p], i) => { const r = el("div", "row" + (id === N.uid() ? " me" : "")); r.append(el("span", "", `${i + 1}.`), el("b", "", N.iconOf(p.i) + N.nameOf(id, p.n)), el("span", "muted", ""), el("span", "", `${p.s} solved`), el("small", "", "")); return r; }) : [el("small", "", "Nobody has solved one yet.")]));
+  } catch (e) { box.replaceChildren(el("small", "", "Couldn't load the leaderboard.")); }
+}
 
 // ===== ranked: find an opponent =====
 let waitClock = 0, searching = false, waitRef = null, ptrRef = null, waitBeat = 0;
@@ -674,7 +723,7 @@ $("resign").onclick = () => {
 function finish() {
   const g = G;
   if (!g || g.done) return;
-  g.done = true;
+  g.done = true; if (g.pz) { g.done = false; return pzEnd(g); }
   let win;
   if (g.ended) win = g.ended.w === g.uids[g.me] ? true : g.ended.w === g.uids[1 - g.me] ? false : null;
   else win = g.sc[g.me] > g.sc[1 - g.me];
@@ -693,10 +742,10 @@ function finish() {
       rLine = `Rating ${change >= 0 ? "+" : ""}${change} → ${Math.round(S.r)}`;
       const after = tierOf(S.r)[1];
       if (after !== before && win) setTimeout(() => { N.celebrate(after.toUpperCase(), "#a5b4fc"); N.toast(`New tier: ${after}`, "#a5b4fc"); }, 900);
-      N.xp(win ? 80 : 30, win ? "Ranked win" : "Ranked game");
+      if (win) N.did("bx.win"); N.xp(win ? 80 : 30, win ? "Ranked win" : "Ranked game");
     } else if (noshow) rLine = "Your opponent didn't connect. No rating change.";
   } else if (!g.duo) {
-    if (win) { S.bw++; if (g.bot > 0) S.bwh++; } else S.bl++;
+    if (win) { S.bw++; if (g.bot > 0) S.bwh++; N.did("bx.win"); } else S.bl++;
     const day = N.today();
     if (S.xpd !== day) { S.xpd = day; S.xpb = 0; }
     const want = win ? [15, 30, 50][g.bot] : 10, give = Math.max(0, Math.min(want, BOT_XP_DAY - S.xpb));
@@ -783,8 +832,8 @@ $("rv-bad").onclick = () => { const m = RV.moves, bad = i => m[i].p === RV.g.me 
 $("rv-g").onclick = e => { const r = $("rv-g").getBoundingClientRect(); rvGo(Math.round(((e.clientX - r.left) / r.width * 640 - 40) / 590 * RV.moves.length)); };
 addEventListener("keydown", e => { if ($("review").hidden || $("rv").hidden || /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return; const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (d) { e.preventDefault(); rvGo(RV.at + d); } });
 $("rv-again").onclick = () => $("end-again").click(); $("rv-home").onclick = () => $("end-home").click();
-$("end-again").onclick = () => { $("end").hidden = true; if (G && G.online) findMatch(); else startPractice(); };
-$("end-home").onclick = () => { $("end").hidden = true; G = null; show("home"); lbAt = 0; lbDraw(); };
+$("end-again").onclick = () => { $("end").hidden = true; if (G && G.pz) startPuzzle(G.sc[0] > G.sc[1] ? G.pz + 1 : G.pz); else if (G && G.online) findMatch(); else startPractice(); };
+$("end-home").onclick = () => { $("end").hidden = true; if (G && G.pz) { pzNo = 0; if (!$("puzzles").hidden) pzDraw(); } G = null; show("home"); lbAt = 0; lbDraw(); };
 
 // ===== start =====
 N.onUser(async () => {

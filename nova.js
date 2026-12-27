@@ -101,6 +101,7 @@ window.novaKit = function (gameTitle) {
     }, 1300);
     chip();
   }
+  function did(key, n = 1) { NOVA_SHARE.trio.did(user ? user.uid : "", key, n).forEach((p, i) => setTimeout(() => xp(p.xp, p.text), 700 + i * 900)); } // a step toward today's three (shared.js)
   function onUser(cb) { waiters.push(cb); if (ready) cb(user); }
   async function gotUser(u) {
     user = u; banned = false;
@@ -116,6 +117,7 @@ window.novaKit = function (gameTitle) {
     await nvLoad(u ? u.uid : "");
     ready = true; chip();
     if (banned) toast("This account was removed by the admin.", "#ef4444");
+    if (u && db && !banned) NOVA_SHARE.trio.link(db, u.uid, TS());
     if (u && db && !banned) { presenceStart(); chatStart(); bell.hidden = false; NOVA_SHARE.queue.start({ db, uid: u.uid, now, name: nameOf, beep: () => beep("grab"), quiet: () => ["q", "m", "r", "t"].includes(doing.st), playing: () => doing.st !== "h" }); }
     waiters.forEach(f => f(user));
   }
@@ -385,6 +387,6 @@ window.novaKit = function (gameTitle) {
     status, player2, nameOf, couch, stage,
     db, auth, TS, now, today, load, store, el, $, REDUCE, dark,
     user: () => user, uid: () => (user ? user.uid : ""), name: () => name, online: () => !!(db && user && !banned),
-    onUser, xp, level, iconOf, myIcon, toast, celebrate, fest: f => { fest = f; }, xpMark, xpBar, roll, ratingLine, beep, synth, audio, music,
+    onUser, xp, did, level, iconOf, myIcon, toast, celebrate, fest: f => { fest = f; }, xpMark, xpBar, roll, ratingLine, beep, synth, audio, music,
   };
 };
