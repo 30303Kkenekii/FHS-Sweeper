@@ -1,4 +1,5 @@
 // Finding people to play with, for Quicksand and Depth: a ranked queue (one waiting slot) and rooms with a 4-letter code.
+// Optional: fill(settings, k) = what sits in the k-th empty seat, solo(settings) = an open room may start with one person after 20 s
 // novaParty(N, { key, ver, max, seat: () => ({ k, r, x }), onMatch: id => {}, onRoom: room or null, onWait: seconds or -1, onErr: text })
 // Database: <key>/wait, /p/<uid> = match id, /m/<id>, /r/<code> = { h host, t, q open to anyone, o settings number, go match id, s/<seat> }, /open
 window.novaParty = function (N, o) {
@@ -39,6 +40,7 @@ window.novaParty = function (N, o) {
   function cancel() { stop(false); o.onWait(-1); }
 
   // ===== rooms =====
+  const solo = v => !!(o.solo && o.solo(int(v.o, 0)) && !P.room.played); // an open room that also starts with one person (Depth: bots take the empty seats). Only the first time, so it never goes on without you
   const P = { find, cancel, make, join, leave, start, quick, link, set, room: null }, ABC = "ABCDEFGHJKLMNPQRSTUVWXYZ"; // no I or O
   let ref = null, timer = 0;
   const order = Array.from({ length: o.max }, (_, i) => i);
@@ -85,7 +87,7 @@ window.novaParty = function (N, o) {
     timer = setInterval(() => { // the host keeps the room alive, and an open room starts by itself
       const R = P.room; if (!R || !R.v || R.v.h !== me) return;
       if (N.now() - (R.v.t || 0) > 14000) { r.child("t").set(N.TS()).catch(() => {}); if (R.v.q && P.people().length < o.max && !R.busy) at("open").set({ c: code, u: me, t: N.TS() }).catch(() => {}); }
-      if (R.v.q && !(o.playing && o.playing())) { const n = P.people().length; if (n < 2) R.since = 0; else if (!R.since) R.since = Date.now(); R.left = R.since ? Math.max(0, 15 - Math.floor((Date.now() - R.since) / 1000)) : 0; if (n === o.max || (n > 1 && !R.left)) { R.since = 0; start(); } else o.onRoom(R); }
+      if (R.v.q && !(o.playing && o.playing())) { const n = P.people().length, one = n < 2 && solo(R.v); if (n < 2 && !one) R.since = 0; else if (!R.since) R.since = Date.now(); R.left = R.since ? Math.max(0, (one ? 20 : 15) - Math.floor((Date.now() - R.since) / 1000)) : 0; if (n === o.max || ((n > 1 || one) && !R.left)) { R.since = 0; start(); } else o.onRoom(R); }
     }, 1000);
   }
   function set(settings) { if (P.host()) ref.child("o").set(settings).catch(e => console.error(e)); }
@@ -105,11 +107,11 @@ window.novaParty = function (N, o) {
   async function link() { const u = location.href.split(/[?#]/)[0] + `?${o.param || "room"}=` + P.room.code; try { await navigator.clipboard.writeText(u); N.toast("Link copied"); } catch (e) { prompt("Copy this link:", u); } }
   // the room as it looks on screen: code, people, and what happens next (each game styles it)
   P.draw = box => {
-    const R = P.room, { el } = N; if (!R || !R.v) return; const v = R.v, host = P.host(), n = P.people().length, rows = order.map(i => {
-      const p = v.s[i], r = el("div", "pr-seat" + (p ? "" : " empty")); r.append(el("span", "", p ? (N.iconOf(p.i) || "👤").trim() : "＋"), el("b", "", p ? N.nameOf(p.u, p.n) + (p.u === N.uid() ? " (you)" : "") : o.empty || "Empty"), el("small", "", p ? (p.u === v.h ? "Host" : "Ready") : "")); return r; });
+    const R = P.room, { el } = N; if (!R || !R.v) return; const v = R.v, host = P.host(), n = P.people().length; let free = 0; const rows = order.map(i => {
+      const p = v.s[i], fill = !p && o.fill ? o.fill(int(v.o, 0), free++) : "", r = el("div", "pr-seat" + (p || fill ? "" : " empty")); if (fill) { r.append(el("span", "", "🤖"), el("b", "", fill), el("small", "", "Bot")); return r; } r.append(el("span", "", p ? (N.iconOf(p.i) || "👤").trim() : "＋"), el("b", "", p ? N.nameOf(p.u, p.n) + (p.u === N.uid() ? " (you)" : "") : o.empty || "Empty"), el("small", "", p ? (p.u === v.h ? "Host" : "Ready") : "")); return r; });
     const seats = el("div", "pr-seats"), copy = el("button", "", "Copy invite link"), go = el("button", "go", o.go || "Start"), out = el("button", "", "Leave"), row = el("div", "tabs last"); seats.append(...rows);
     copy.onclick = link; go.onclick = () => start(); out.onclick = () => { leave(); o.onRoom(null); }; go.hidden = !host; go.id = "room-go"; out.id = "room-leave"; const alone = typeof o.alone === "function" ? o.alone(int(v.o, 0)) : o.alone; go.disabled = n < 2 && !alone; row.append(go, out);
-    const msg = host ? (n < 2 ? o.lone || "Send a friend the code or the link." : v.q && R.left ? `Starting in ${R.left}…` : "Ready when you are.") : v.q && n > 1 ? "Starting soon…" : "Waiting for the host to start.";
+    const msg = host ? (n < 2 && v.q && R.left ? `Nobody yet. Bots join in ${R.left}…` : n < 2 ? o.lone || "Send a friend the code or the link." : v.q && R.left ? `Starting in ${R.left}…` : "Ready when you are.") : v.q && n > 1 ? "Starting soon…" : "Waiting for the host to start.";
     box.replaceChildren(el("small", "", v.q ? "Open room: anyone can drop in" : "Private room"), el("div", "pr-code", R.code), copy, seats, ...(o.settings ? [o.settings(int(v.o, 0), host ? set : null)] : []), el("p", "", msg), row);
   };
   return P;

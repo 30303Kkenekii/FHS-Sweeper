@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="nova-build" content="ab57030eba18">
+<meta name="nova-build" content="194126845b8c">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <title>Sweepverse</title>
 <meta name="description" content="Nova: one account for every game, starting with Sweepverse, the giant Minesweeper board that everyone digs together.">
@@ -1302,11 +1302,11 @@ body.lq #rush-glow{animation:none!important}
   <p><small>Squares: points equal to the number (min 1)<br>Open 25+ at once: +20 · 100+: +75<br>Correct flag: +5, x1.5 / x2 / x3 at a 5 / 10 / 25 streak<br>Every 10th flag: +25<br>Wrong flag −5 · Mine −25</small></p>
 </div></div>
 
-<script src="shared.js?b=ab57030eba18"></script>
-<script src="music.js?b=ab57030eba18"></script>
-<script src="skylook.js?b=ab57030eba18"></script>
-<script src="lapse.js?b=ab57030eba18"></script>
-<script src="hubcards.js?b=ab57030eba18"></script>
+<script src="shared.js?b=194126845b8c"></script>
+<script src="music.js?b=194126845b8c"></script>
+<script src="skylook.js?b=194126845b8c"></script>
+<script src="lapse.js?b=194126845b8c"></script>
+<script src="hubcards.js?b=194126845b8c"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
@@ -7988,10 +7988,19 @@ addEventListener("keydown", e => { if (e.key === "Escape" && !$("prof").hidden) 
 // ===== news =====
 // To post an update: add an entry at the TOP of NEWS for each game that changed, and change NEWS_VERSION to today's date.
 // g: which game it's about (nova, sv, bx, gp, sk, qs, fa, c9 or du; left out = Sweepverse). A day with several games gets a tab for each one.
-const NEWS_VERSION = "2026-12-26-g";
+const NEWS_VERSION = "2026-12-27-a";
 // Every update gets a real name (never "New moves" or "Fixes"): one per day, shown on its tab. Add a line here with each new date.
-const DAY_NAMES = { "Dec 26, 2026": "Safe Harbor", "Dec 25, 2026": "Last Well Standing", "Dec 24, 2026": "Sand and Swarm", "Dec 22, 2026": "Nova Rising" };
+const DAY_NAMES = { "Dec 27, 2026": "Sunken Treasure", "Dec 26, 2026": "Safe Harbor", "Dec 25, 2026": "Last Well Standing", "Dec 24, 2026": "Sand and Swarm", "Dec 22, 2026": "Nova Rising" };
 const NEWS = [
+  { tab: "Sunken Treasure", g: "fa", date: "Dec 27, 2026", title: "Treasures, bots and a meaner sea", items: [
+    "22 TREASURES: every time you keep sinking you choose one of three. A gun that also shoots behind you, lightning in a bottle, flippers that cut, a shield that eats a hit. You find each only once a run.",
+    "WEAPON PARTS: a weapon at level 6 isn't finished anymore. Give it up to three parts: bigger, faster, burning, bursting, chilling and more. And every further depth makes room for one more weapon and one more tool.",
+    "GOING ON IS A REAL RISK NOW: every depth in one run is harder than the last. The swarm is bigger, faster and tougher, and cold and stuns can't hold it still forever.",
+    "BOTS: let 1 to 3 of them take the empty seats of a room, or of Find a team, which then starts after 20 seconds even if nobody comes. Or dive with just bots, no login needed. They help you up when you go down.",
+    "REBALANCED: weak weapons like Bubble Ring, Remora, Frost Breath, Ink Trail, Sonar and Scattergun hit a lot harder, and the strongest evolutions a bit less. Armor always lets some damage through.",
+    "SOFTER SOUNDS: Sonar is a quiet, low pulse now, and every weapon gets quieter the more often it fires.",
+    "Fixed: floating in one place for a few seconds online no longer looks like you left the dive.",
+  ] },
   { tab: "Safe Harbor", g: "nova", date: "Dec 26, 2026", title: "Music in every game", items: [
     "ALL NEW MUSIC: the beeping is gone. Every game has a real piece now, played with recorded instruments: a felt piano and a cello in Sweepverse, an oud and a frame drum in Quicksand, a lazy beat with an electric piano in Skyhook, a sailors' fiddle in Duel, strings and a clarinet in Boxed In, a small bossa in Gridpaint, and a harp in Cloud Nine.",
     "Depth has three of its own: one on the boat, one for the dive and one for the boss.",
