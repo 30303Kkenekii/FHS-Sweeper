@@ -1460,7 +1460,7 @@
           "p": {
             "$i": {
               ".write": "auth != null && !root.child('banned').child(auth.uid).exists() && newData.exists() && root.child('fa/m/'+$mid+'/s/'+$i+'/u').val() === auth.uid",
-              ".validate": "newData.isString() && newData.val().length <= 700"
+              ".validate": "newData.isString() && newData.val().length <= 2400"
             }
           },
           "d": {

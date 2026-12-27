@@ -1,11 +1,12 @@
 // Everything you hear in Depth: the weapons, the water, a heartbeat.
 // DEPTH_SOUND(N) gives { on(e) one thing that happened, mood(n) 0 calm, 1 early, 2 busy, 3 boss, low(yes) health is low, start(), stop(), hush(yes) while paused }
+// Weapons get quieter the more often they fire, and what other divers and bots do (e.soft) is quieter than what you do.
 // Off when Nova's sound is off (msMuted). The music itself is in music.js.
 (function () {
 "use strict";
 window.DEPTH_SOUND = function (N) {
-  const { load } = N, { min, max, pow, random } = Math, last = {}, hz = n => 55 * pow(2, n / 12);
-  let c = null, bus, wet, hiss = null, on = false, timer = 0, feel = 1, heart = false, beatAt = 0, gems = 0, quiet = false;
+  const { load } = N, { min, max, pow, exp, random } = Math, last = {}, rep = {}, hz = n => 55 * pow(2, n / 12);
+  let c = null, bus, wet, hiss = null, on = false, timer = 0, feel = 1, heart = false, beatAt = 0, gems = 0, quiet = false, loud = 1;
   const SCALE = [0, 3, 5, 7, 10]; // A minor, like the music, so picking up pearls always fits
   function ready() {
     if (load("msMuted", false)) return false; const a = N.audio(); if (!a) return false; if (a.state === "suspended") a.resume().catch(() => {}); if (c) return true; c = a;
@@ -18,16 +19,16 @@ window.DEPTH_SOUND = function (N) {
   const out = (g, o) => { g.connect(o.to || bus); if (o.wet) { const w = c.createGain(); w.gain.value = o.wet; g.connect(w).connect(wet); } };
   // a note that slides from f0 to f1. o: type, at, a = seconds to swell up, lp = [from, to] a filter that closes, wet = echo
   function tone(f0, f1, len, vol, o = {}) {
-    const t = (o.t || c.currentTime) + (o.at || 0), s = c.createOscillator(), g = c.createGain(); s.type = o.type || "sine"; s.frequency.setValueAtTime(f0, t); s.frequency.exponentialRampToValueAtTime(max(1, f1), t + len); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + (o.a || .004)); g.gain.exponentialRampToValueAtTime(.0001, t + len + (o.a || 0));
+    const t = (o.t || c.currentTime) + (o.at || 0), s = c.createOscillator(), g = c.createGain(); s.type = o.type || "sine"; s.frequency.setValueAtTime(f0, t); s.frequency.exponentialRampToValueAtTime(max(1, f1), t + len); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol * loud, t + (o.a || .004)); g.gain.exponentialRampToValueAtTime(.0001, t + len + (o.a || 0));
     if (o.lp) { const b = c.createBiquadFilter(); b.type = "lowpass"; b.Q.value = o.q || 1; b.frequency.setValueAtTime(o.lp[0], t); b.frequency.exponentialRampToValueAtTime(o.lp[1], t + len); s.connect(b).connect(g); } else s.connect(g); out(g, o); s.start(t); s.stop(t + len + (o.a || 0) + .02);
   }
   // a rush of water or air: noise through a filter that moves from f0 to f1
   function air(f0, f1, len, vol, o = {}) {
-    const t = (o.t || c.currentTime) + (o.at || 0), s = c.createBufferSource(), b = c.createBiquadFilter(), g = c.createGain(); s.buffer = hiss; s.loop = true; b.type = o.type || "bandpass"; b.Q.value = o.q || .8; b.frequency.setValueAtTime(f0, t); b.frequency.exponentialRampToValueAtTime(f1, t + len); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + (o.a || .006)); g.gain.exponentialRampToValueAtTime(.0001, t + len); s.connect(b).connect(g); out(g, o); s.start(t, random() * 1.5); s.stop(t + len + .02);
+    const t = (o.t || c.currentTime) + (o.at || 0), s = c.createBufferSource(), b = c.createBiquadFilter(), g = c.createGain(); s.buffer = hiss; s.loop = true; b.type = o.type || "bandpass"; b.Q.value = o.q || .8; b.frequency.setValueAtTime(f0, t); b.frequency.exponentialRampToValueAtTime(f1, t + len); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol * loud, t + (o.a || .006)); g.gain.exponentialRampToValueAtTime(.0001, t + len); s.connect(b).connect(g); out(g, o); s.start(t, random() * 1.5); s.stop(t + len + .02);
   }
   const bell = (n, vol, at = 0, o = {}) => { const f = hz(n); tone(f, f, .7, vol, { at, wet: .5, ...o }); tone(f * 2.76, f * 2.76, .22, vol * .35, { at, ...o }); }, chord = (ns, vol, gap, o) => ns.forEach((n, i) => bell(n, vol, i * gap, o)), any = (a, b) => a + random() * (b - a);
   const FIRE = { // [shortest time between two, the sound]
-    harpoon: [90, () => { air(3400, 900, .09, .11); tone(any(520, 600), 190, .07, .05, { type: "triangle" }); }], sonar: [280, () => { tone(840, 815, .7, .07, { wet: .8 }); tone(1680, 1640, .25, .015, { wet: .5 }); }], eel: [150, () => { for (let i = 0; i < 3; i++) air(any(3500, 6500), 2000, .04, .1, { at: i * .035, q: 3 }); tone(1500, 180, .11, .025, { type: "sawtooth" }); }],
+    harpoon: [90, () => { air(3400, 900, .09, .11); tone(any(520, 600), 190, .07, .05, { type: "triangle" }); }], sonar: [900, () => { tone(220, 165, .42, .034, { a: .035, wet: .3 }); tone(440, 330, .16, .007, { a: .02, wet: .3 }); }], eel: [150, () => { for (let i = 0; i < 3; i++) air(any(3500, 6500), 2000, .04, .1, { at: i * .035, q: 3 }); tone(1500, 180, .11, .025, { type: "sawtooth" }); }],
     anchor: [240, () => { tone(148, 140, .5, .07, { type: "triangle", wet: .3 }); tone(397, 390, .3, .025, { wet: .3 }); air(300, 900, .4, .06); }], torpedo: [160, () => { air(260, 1400, .4, .1); tone(90, 170, .3, .05, { type: "sawtooth", lp: [300, 900] }); }], buoy: [120, () => { tone(290, 150, .06, .06, { type: "square", lp: [1400, 300] }); air(1800, 700, .05, .05); }], vortex: [350, () => { air(300, 1100, .9, .1, { a: .3, q: 2 }); tone(70, 130, .8, .05, { a: .2 }); }],
     saw: [200, () => { tone(310, 240, .28, .035, { type: "sawtooth", lp: [2600, 700] }); air(5200, 3300, .22, .045, { q: 3 }); }], frost: [260, () => { air(7200, 3000, .4, .06, { a: .06, wet: .4 }); tone(2300, 2900, .2, .012, { wet: .6 }); }], spine: [200, () => tone(240, 330, .05, .035, { type: "triangle" })], charges: [200, () => tone(200, 110, .1, .05)],
     scatter: [110, () => { air(2600, 300, .2, .24, { type: "lowpass" }); air(5200, 1800, .07, .1); tone(150, 48, .16, .16); }], rivet: [70, () => { tone(any(330, 380), 120, .05, .07, { type: "triangle" }); air(2900, 1300, .045, .1); }], thumper: [200, () => { tone(120, 38, .26, .24); air(700, 120, .24, .2, { type: "lowpass", wet: .3 }); }],
@@ -48,9 +49,11 @@ window.DEPTH_SOUND = function (N) {
     kill: [45, () => { const f = any(240, 380); tone(f, f * any(2.2, 3), .07, .06); }], mag: [0, () => { tone(200, 900, .4, .07, { wet: .4 }); }],
   };
   DO.air = DO.revive = DO.up; DO.pack = [0, () => { for (let i = 0; i < 4; i++) air(1400, 4200, .11, .1, { at: i * .1, q: 3 }); tone(140, 210, .5, .08, { type: "triangle" }); }]; DO.medusa = [0, () => { bell(33, .05); bell(39, .05, .14); tone(180, 170, .9, .05, { a: .2, wet: .7 }); }]; DO.gold = [0, () => chord([48, 52, 55, 60], .045, .06)]; DO["gold got"] = DO.crate; DO["gold gone"] = [0, () => { bell(43, .05); bell(38, .05, .12); }];
+  DO.relic = [0, () => { air(2600, 7600, .7, .05, { a: .2, wet: .7 }); chord([31, 38, 43, 50, 55], .07, .09); }]; DO.skin = [0, () => { chord([55, 60], .035, .05); air(5200, 2600, .16, .07, { wet: .4 }); }];
   function say(k, gap, f) { const t = performance.now(); if (t - (last[k] || -1e9) < gap || !ready()) return; last[k] = t; try { f(); } catch (e) { console.warn(e); } }
-  function hear(e) {
-    if (e.k === "fire") { const f = FIRE[e.id]; if (f) say("f" + e.id, f[0], f[1]); } else if (e.k === "gadget") { if (GEAR[e.id]) say("gadget", 40, GEAR[e.id]); }
+  function hear(e) { loud = e.soft ? .5 : 1; heard(e); loud = 1; }
+  function heard(e) {
+    if (e.k === "fire") { const f = FIRE[e.id], k = "f" + e.id, t = performance.now(); if (!f || t - (last[k] || -1e9) < f[0]) return; rep[e.id] = (rep[e.id] || 0) * exp(-(t - (last[k] || t)) / 12000) + 1; loud = max(.38, 1 / (1 + (rep[e.id] - 1) * .11)) * (e.soft ? .45 : 1); say(k, f[0], f[1]); loud = 1; } else if (e.k === "gadget") { if (GEAR[e.id]) say("gadget", 40, GEAR[e.id]); }
     else if (e.k === "gem") { const t = performance.now(); if (t - (last.gem || 0) < 55) return; gems = t - (last.gem || 0) > 600 ? 0 : min(17, gems + 1); say("gem", 0, () => { const n = 36 + SCALE[gems % 5] + 12 * Math.floor(gems / 5); tone(hz(n), hz(n), .1, .03, { type: "triangle", wet: .15 }); }); }
     else if (e.k === "kill" && (e.boss || e.big > 1.5)) say("big", 200, () => { tone(160, 36, .5, .2); air(1200, 140, .5, .16, { type: "lowpass", wet: .4 }); }); else if (e.k === "kill" && e.quiet) say("kill", 45, DO.kill[1]); else if (DO[e.k]) say(e.k, DO[e.k][0], DO[e.k][1]);
   }
