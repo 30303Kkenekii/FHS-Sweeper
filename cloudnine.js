@@ -2,7 +2,7 @@
 // with logic, foggy boards, and the race bot. No drawing, no network. The same seed gives the same puzzle on every screen: raise VER when that changes.
 window.C9 = (function () {
 "use strict";
-const VER = 2;
+const VER = 3;
 const rng = s => { let a = (s ^ 0x5bd1e995) >>> 0; return () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
 const shuffle = (a, r) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const bits = m => { let n = 0; while (m) { m &= m - 1; n++; } return n; }, low = m => 31 - Math.clz32(m & -m), list = m => { const a = []; while (m) { a.push(low(m)); m &= m - 1; } return a; };
@@ -43,13 +43,20 @@ function solved(S, r) {
 
 // ===== thinking like a person =====
 // one step from the board g and its candidates c: { t technique, at + d a number to write, or cut: [[cell, mask]] candidates that go away, why: cells to show, say }
-const NAMES = { box: "Only spot in a box", line: "Only spot in a line", one: "Only one number fits", lock: "Locked in a line", pair: "A pair", hpair: "A hidden pair", trio: "A trio", wing: "X-wing", ywing: "Y-wing" };
-const LEVEL = { box: 1, line: 2, one: 2, lock: 3, pair: 3, hpair: 4, trio: 4, wing: 4, ywing: 4 };
+const NAMES = { box: "Only spot in a box", line: "Only spot in a line", one: "Only one number fits", lock: "Locked in a line", pair: "A pair", hpair: "A hidden pair", trio: "A trio", wing: "X-wing", ywing: "Y-wing", air: "Follow the wind" };
+const LEVEL = { box: 1, line: 2, one: 2, air: 2, lock: 3, pair: 3, hpair: 4, trio: 4, wing: 4, ywing: 4 };
 function marks(S, g) { const c = new Int32Array(S.N); for (let i = 0; i < S.N; i++) { if (g[i]) continue; let m = S.full; for (const j of S.peers[i]) if (g[j]) m &= ~(1 << g[j]); c[i] = m; } return c; }
-function step(S, g, c, max = 4) {
+function step(S, g, c, max = 4, air = null) { // air: winds, lists of cells whose numbers only go up
   const cut = (cells, mask) => cells.filter(i => c[i] & mask).map(i => [i, mask]);
   for (const boxes of [1, 0]) for (let u = boxes ? 2 * S.n : 0; u < (boxes ? 3 * S.n : 2 * S.n); u++) for (let d = 1; d <= S.n; d++) { let at = -1, k = 0; for (const i of S.units[u]) { if (g[i] === d) { k = 9; break; } if (c[i] & (1 << d)) { k++; at = i; } } if (k === 1) return { t: boxes ? "box" : "line", at, d, why: S.units[u], say: `This is the only spot left for a ${d} in this ${S.names[u]}.` }; }
   for (let i = 0; i < S.N; i++) if (!g[i] && bits(c[i]) === 1) return { t: "one", at: i, d: low(c[i]), why: S.peers[i].filter(j => g[j]), say: `Every other number is already in its row, column or box. Only ${low(c[i])} fits.` };
+  if (air) for (const w of air) { // along a wind every number is higher than the one before it
+    const lo = i => (g[i] ? g[i] : low(c[i])), hi = i => (g[i] ? g[i] : 31 - Math.clz32(c[i])), q = []; let k = 0;
+    for (const i of w) { const m = c[i] & ((1 << (k + 1)) - 1); if (!g[i] && m) q.push([i, m]); k = Math.max(k + 1, g[i] || !c[i] ? lo(i) : low(c[i] & ~m) > 0 && c[i] & ~m ? low(c[i] & ~m) : k + 1); }
+    if (q.length) return { t: "air", cut: q, why: w, say: `Numbers climb along this wind. So the cells further along can't be as low as ${31 - Math.clz32(q[0][1])}.` };
+    k = S.n + 1; for (const i of [...w].reverse()) { const m = c[i] & ~((1 << k) - 1); if (!g[i] && m) q.push([i, m]); const rest = c[i] & ~m; k = Math.min(k - 1, g[i] || !c[i] ? hi(i) : rest ? 31 - Math.clz32(rest) : k - 1); }
+    if (q.length) return { t: "air", cut: q, why: w, say: `Numbers climb along this wind, and there has to be room for the ones after it. So these cells can't be as high as ${low(q[0][1])}.` };
+  }
   if (max < 3) return null;
   for (let u = 0; u < S.units.length; u++) for (let d = 1; d <= S.n; d++) { // all spots for d in this unit share another unit
     const at = S.units[u].filter(i => c[i] & (1 << d)); if (at.length < 2 || at.length > 3) continue;
@@ -64,11 +71,11 @@ function step(S, g, c, max = 4) {
   return null;
 }
 function apply(S, g, c, s) { if (s.cut) { for (const [i, m] of s.cut) c[i] &= ~m; } else { g[s.at] = s.d; c[s.at] = 0; for (const j of S.peers[s.at]) c[j] &= ~(1 << s.d); } }
-function grade(S, puz, max = 4) { const g = Uint8Array.from(puz), c = marks(S, g); let top = 0, hard = 0, left = g.filter(v => !v).length; while (left) { const s = step(S, g, c, max); if (!s) return null; const l = LEVEL[s.t]; if (l > top) top = l; if (l > 2) hard++; apply(S, g, c, s); if (!s.cut) left--; } return { top, hard }; }
+function grade(S, puz, max = 4, air = null) { const g = Uint8Array.from(puz), c = marks(S, g); let top = 0, hard = 0, left = g.filter(v => !v).length; while (left) { const s = step(S, g, c, max, air); if (!s) return null; const l = LEVEL[s.t]; if (l > top) top = l; if (l > 2) hard++; apply(S, g, c, s); if (!s.cut) left--; } return { top, hard }; }
 // the next number a person could write, and how to see it
-function hint(n, g) { // in the fog, g only has what you can see
+function hint(n, g, air) { // in the fog, g only has what you can see
   const S = SHAPE[n], b = Uint8Array.from(g), c = marks(S, b); let first = null;
-  for (let k = 0; k < 60; k++) { const s = step(S, b, c); if (!s) return null; if (!s.cut) return { ...s, name: NAMES[(first || s).t], first }; first = first || s; apply(S, b, c, s); }
+  for (let k = 0; k < 60; k++) { const s = step(S, b, c, 4, air); if (!s) return null; if (!s.cut) return { ...s, name: NAMES[(first || s).t], first }; first = first || s; apply(S, b, c, s); }
   return null;
 }
 
@@ -101,6 +108,24 @@ function fog(seed, level = 1) {
   return { ...base, open: Array.from(open) };
 }
 
+// ===== updraft: winds blow over the board, and numbers only go up along them. That says a lot, so far fewer numbers are given =====
+const WIND = { 1: { max: 2, left: 24, n: 9, len: 4 }, 2: { max: 3, left: 14, n: 9, len: 5 }, 3: { max: 4, left: 6, n: 7, len: 6 } };
+function updraft(seed, level = 1) {
+  const S = SHAPE[9], r = rng(seed ^ 0x71d5), want = WIND[level]; let best = null;
+  for (let t = 0; t < (level > 2 ? 9 : 6); t++) {
+    const sol = solved(S, r), used = new Uint8Array(S.N), air = [], links = new Set();
+    for (const i of shuffle([...Array(S.N).keys()], r)) { // a wind starts at a low number and walks to higher ones next to it
+      if (air.length >= want.n || used[i] || sol[i] > 4) continue; const w = [i], len = 3 + Math.floor(r() * (want.len - 2)); used[i] = 1;
+      while (w.length < len) { const a = w[w.length - 1], ax = a % 9, ay = Math.floor(a / 9), go = near(S, a).filter(j => !used[j] && sol[j] > sol[a] && sol[j] - sol[a] < 5 && !links.has([ax + j % 9, ay + Math.floor(j / 9)].join())); if (!go.length) break; const j = go[Math.floor(r() * go.length)]; links.add([ax + j % 9, ay + Math.floor(j / 9)].join()); used[j] = 1; w.push(j); } // two winds never cross
+      if (w.length < 3) { for (const j of w) used[j] = 0; } else air.push(w);
+    }
+    const g = Uint8Array.from(sol); let left = S.N; if (!grade(S, g, 1, air)) continue;
+    for (const i of shuffle([...Array(S.N).keys()], r)) { if (left <= want.left) break; const j = S.N - 1 - i; if (!g[i]) continue; const a = g[i], b = g[j]; g[i] = g[j] = 0; if (grade(S, g, want.max, air)) left -= b && i !== j ? 2 : 1; else { g[i] = a; g[j] = b; } }
+    const p = { n: 9, level, puz: Array.from(g), sol: Array.from(sol), left, air, ...grade(S, g, want.max, air) }; p.f = (level > 1 ? Math.min(12, p.hard) * level : 0) - left; if (!best || p.f > best.f) best = p; if (left <= want.left + 2 && p.top >= want.max) break;
+  }
+  return best || updraft(seed + 1, level);
+}
+
 // ===== the race: small boards, one after the other. Everyone gets the same ones =====
 const RACE = 2, race = seed => [make(seed, 1, 6), make(seed + 101, 3, 6)];
 const raceTotal = boards => boards.reduce((s, b) => s + b.puz.filter(v => !v).length, 0);
@@ -108,5 +133,5 @@ const raceTotal = boards => boards.reduce((s, b) => s + b.puz.filter(v => !v).le
 const PACE = [0, 5200, 3300, 2100];
 function bot(seed, level, total) { const r = rng(seed ^ 0xb07), at = []; let t = 2200; for (let k = 0; k < total; k++) { t += PACE[level] * (.45 + r() * 1.1) * (1.35 - .7 * (k % 20) / 20); at.push(Math.round(t)); } return at; }
 
-return { VER, SHAPE, NAMES, LEVEL, RACE, rng, make, fog, near: (n, i) => near(SHAPE[n], i), hint, grade, count, marks, bits, list, race, raceTotal, bot };
+return { VER, SHAPE, NAMES, LEVEL, RACE, rng, make, fog, updraft, near: (n, i) => near(SHAPE[n], i), hint, grade, count, marks, bits, list, race, raceTotal, bot };
 })();

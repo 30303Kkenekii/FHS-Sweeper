@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="nova-build" content="194126845b8c">
+<meta name="nova-build" content="f8037c92232f">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <title>Sweepverse</title>
 <meta name="description" content="Nova: one account for every game, starting with Sweepverse, the giant Minesweeper board that everyone digs together.">
@@ -318,13 +318,16 @@ body.lq .hg-art *{animation:none!important}
 @media (max-width:350px){#hub-qs .hg-t b{font-size:25px!important}}
 @media (max-width:480px){#hub-ms .hg-t b{font-size:22px;letter-spacing:-1px}}
 @media (max-width:420px){#hub-gp .hg-modes,#hub-ms .hg-modes{font-size:11px}}
+#hub .hg-day{position:absolute;left:0;top:0;z-index:2;max-width:62%;padding:3px 9px 4px 7px;background:#ffc83d;color:#1a1300;font:700 12.5px/1.25 Onest,system-ui,sans-serif;text-shadow:none;text-transform:none;letter-spacing:0;text-align:left}#hub .hg-day.ok{background:#1f8f5f;color:#fff}
+#hub .crew.wide b{flex:1;max-width:none}@media (min-width:900px) and (max-height:640px){#hub .hub-game:has(.hg-day) .hg-t{padding-top:15px}#hub .hg-day{font-size:11.5px;padding:2px 8px 3px 6px}}@media (min-width:900px) and (max-width:1150px){#hub .hub-tabs button{font-size:11.5px;letter-spacing:-.02em;white-space:nowrap;padding:9px 0}}
+#hub .dy-h{font:800 21px/1.15 "Archivo Wide",Onest,sans-serif;margin:4px 0 4px}#hub .dy-p{margin:0 0 10px;font-size:14px;line-height:1.4;color:var(--n-dim)}#hub .dy-t{display:grid;grid-template-columns:1fr auto;gap:1px 10px;width:100%;margin:0 0 7px;padding:10px 12px;text-align:left;font-weight:400;background:var(--n-btn)}#hub .dy-t b{font-size:12.5px;color:var(--n-dim)}#hub .dy-t>span{grid-column:1;font-size:15px;font-weight:600}#hub .dy-t em{grid-column:2;grid-row:1/3;align-self:center;font-style:normal;font-weight:700;font-variant-numeric:tabular-nums;color:#ffc83d}#hub .dy-t .dy-b{grid-column:1/3;height:4px;margin-top:7px;background:#8884;overflow:hidden}#hub .dy-b i{display:block;height:100%;background:#ffc83d;transform-origin:left}#hub .dy-t.ok{opacity:.75}#hub .dy-s{margin:2px 0 6px;font-weight:700}
 .hg-t{display:flex;flex-direction:column;gap:3px;flex:1;min-width:0}
 .hg-t b{font-size:20px}
 .hg-live{font-weight:bold;font-size:13px;min-height:1.2em}
 .hg-modes{font-size:12px;opacity:.7}
 .hg-go{flex:none;width:42px;height:42px;display:grid;place-items:center;background:#000080;color:#fff;font-size:18px}
 .hub-side{position:static!important;box-shadow:none!important;padding:0!important;display:flex;flex-direction:column;height:min(560px,calc(100vh - 150px));min-height:380px}
-.hub-tabs{display:grid;grid-template-columns:repeat(3,1fr);border-bottom:3px solid #808080}
+.hub-tabs{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:3px solid #808080}
 .hub-tabs button{margin:0;padding:8px 4px;font-size:13px;border-width:0 0 0 0;border-right:1px solid #8886;position:relative;background:transparent}
 .hub-tabs button[aria-selected=true]{background:#fff6;box-shadow:inset 0 -3px 0 #4f46e5}
 .hub-row button.fresh::before{content:"";position:absolute;top:3px;right:5px;width:8px;height:8px;background:#ef4444;border:1px solid #fff}
@@ -1184,8 +1187,8 @@ body.lq #rush-glow{animation:none!important}
   <p><button id="ov-close">Back to game</button></p>
 </div></div>
 <div id="arc-page" class="page" hidden><div class="wrap">
-  <h2>🕹️ Arcade</h2><p><small>Classic Minesweeper, Blitz and Descent, just for you. Best times go on the Arcade leaderboard, and wins pay coins and pass XP.</small></p>
-  <div id="arc-modes" class="ov-tabs" role="tablist"><button data-m="b">Beginner</button><button data-m="i">Intermediate</button><button data-m="e">Expert</button><button data-m="z">⚡ Blitz</button><button data-m="c">⛏️ Descent</button><button data-m="d">📅 Daily</button></div>
+  <h2>🕹️ Arcade</h2><p><small>Classic Minesweeper, Blitz, a honeycomb and Descent, just for you. Best times go on the Arcade leaderboard, and wins pay coins and pass XP.</small></p>
+  <div id="arc-modes" class="ov-tabs" role="tablist"><button data-m="b">Beginner</button><button data-m="i">Intermediate</button><button data-m="e">Expert</button><button data-m="z">⚡ Blitz</button><button data-m="h">🐝 Hive</button><button data-m="c">⛏️ Descent</button><button data-m="d">📅 Daily</button></div>
   <div id="arc-top"><b id="arc-hud-l"></b><button id="arc-face" aria-label="New game">🙂</button><b id="arc-hud-r"></b></div>
   <div id="arc-scroll"><canvas id="arc-cv"></canvas></div>
   <p id="arc-msg"></p>
@@ -1302,11 +1305,11 @@ body.lq #rush-glow{animation:none!important}
   <p><small>Squares: points equal to the number (min 1)<br>Open 25+ at once: +20 · 100+: +75<br>Correct flag: +5, x1.5 / x2 / x3 at a 5 / 10 / 25 streak<br>Every 10th flag: +25<br>Wrong flag −5 · Mine −25</small></p>
 </div></div>
 
-<script src="shared.js?b=194126845b8c"></script>
-<script src="music.js?b=194126845b8c"></script>
-<script src="skylook.js?b=194126845b8c"></script>
-<script src="lapse.js?b=194126845b8c"></script>
-<script src="hubcards.js?b=194126845b8c"></script>
+<script src="shared.js?b=f8037c92232f"></script>
+<script src="music.js?b=f8037c92232f"></script>
+<script src="skylook.js?b=f8037c92232f"></script>
+<script src="lapse.js?b=f8037c92232f"></script>
+<script src="hubcards.js?b=f8037c92232f"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
@@ -4584,7 +4587,7 @@ function allStats() { // lifetime totals across every map, dailies included
   total.abil = abE;
   total.miss = (la.miss || 0) + (S.miss || 0); total.ults = (la.ults || 0) + (S.ults || 0); total.acts = (la.acts || 0) + (S.acts || 0); total.curls = (la.curls || 0) + (S.curls || 0); total.qperf = (la.qperf || 0) + (S.qperf || 0); total.qtes = (la.qtes || 0) + (S.qtes || 0); total.duelW = (duelStats && duelStats.w) | 0; total.duelBest = (duelStats && duelStats.best) | 0; total.duelFw = (duelStats && duelStats.fw) | 0; total.duelTw = (duelStats && duelStats.tw) | 0; total.rebirths = rb ? rb.n : 0;
   total.quests = OV ? OV.quests | 0 : 0; total.login = OV ? OV.best | 0 : 0; total.plv = OV ? ovLevel().lv : 1;
-  total.arcW = OV ? OV.arcW | 0 : 0; total.ew = OV ? OV.ew | 0 : 0; total.blitz = OV && OV.arc ? OV.arc.z | 0 : 0; total.descent = OV && OV.arc ? OV.arc.c | 0 : 0; total.tres = OV ? OV.tres | 0 : 0; total.coinsT = OV ? OV.coinsT | 0 : 0;
+  total.arcW = OV ? OV.arcW | 0 : 0; total.ew = OV ? OV.ew | 0 : 0; total.blitz = OV && OV.arc ? OV.arc.z | 0 : 0; total.descent = OV && OV.arc ? OV.arc.c | 0 : 0; total.hive = OV && OV.arc && OV.arc.h ? (OV.arc.h < 90000 ? 2 : 1) : 0; total.tres = OV ? OV.tres | 0 : 0; total.coinsT = OV ? OV.coinsT | 0 : 0;
   total.adw = OV ? OV.adw | 0 : 0; total.fin = OV ? OV.fin | 0 : 0; total.mcp = OV ? OV.mcp | 0 : 0;
   total.ht = OV ? OV.ht | 0 : 0; total.tu = OV ? OV.tu | 0 : 0; total.gg = OV ? OV.gg | 0 : 0;
   return total;
@@ -4711,6 +4714,8 @@ const ACHIEVEMENTS = [
   { title: "Arcade Legend", how: "Win 100 Arcade games", ok: p => p.arcW >= 100 },
   { title: "Tycoon", how: "Earn 50,000 coins", ok: p => p.coinsT >= 50000 },
   { title: "Blitz God", how: "Score 500 in Blitz", ok: p => p.blitz >= 500 },
+  { title: "Beekeeper", how: "Clear the Hive in the Arcade", ok: p => p.hive >= 1 },
+  { title: "Queen Bee", how: "Clear the Hive in under 90 seconds", ok: p => p.hive >= 2 },
   { title: "Spelunker", how: "Clear 5 floors in Descent", ok: p => p.descent >= 5 },
   { title: "Bedrock", how: "Clear 10 floors in Descent", ok: p => p.descent >= 10 },
   { title: "Center of the Earth", how: "Clear 16 floors in Descent", ok: p => p.descent >= 16 },
@@ -6078,7 +6083,7 @@ function crewWhat(t) {
   if (t.map === "du") return "⚔️ Duel" + ({ q: " · looking for a match", m: " · vs " + who(t.w), t: " · in a free-for-all", b: " · fighting bots", l: " · same-computer game", r: " · in a room" }[t.st] || "");
   if (t.map === "c9") return "🪁 Cloud Nine" + ({ q: " · looking for a race", m: " · racing " + who(t.w), t: t.w ? " · sharing a board with " + who(t.w) : " · on a shared board", b: ` · against the ${bot} bot`, r: " · in a room", d: ` · Daily #${n}`, s: " · solving" }[t.st] || "");
   if (t.map === "sk") return "🏀 Skyhook" + ({ q: " · looking for a match", m: " · vs " + who(t.w), b: ` · vs ${["", "Easy", "Normal", "Hard"][t.b] || "a"} bot`, l: " · same-computer game", r: " · in a 2v2 room", t: " · 2v2" }[t.st] || "");
-  if (t.map === "gp") return "🎨 Gridpaint" + ({ mu: ` · Mural #${n}`, d: ` · Daily #${n}`, qk: " · quick puzzle", bk: " · sketchbook" }[t.st] || "");
+  if (t.map === "gp") return "🎨 Gridpaint" + ({ mu: ` · Mural #${n}`, d: ` · Daily #${n}`, qk: " · quick puzzle", bk: " · sketchbook", cp: " · in color" }[t.st] || "");
   return "💣 Sweepverse" + (SV[t.map] ? " · " + (t.map === "easy" || t.map === "medium" || t.map === "daily" ? mapLabel(t.map) || SV[t.map] : SV[t.map]) : "");
 }
 $("list-btn").onclick = async () => { $("people-page").hidden = false; showPeople(); await loadOthers(); showPeople(); };
@@ -6457,7 +6462,7 @@ async function novaLoad(uid) {
   const best = [local, remote].filter(v => v && Number.isFinite(Number(v.xp))).sort((a, b) => b.xp - a.xp)[0] || { xp: seed, ic: 0 };
   NV = { xp: Math.max(0, Math.round(Number(best.xp) || 0)), ic: Number.isInteger(best.ic) ? best.ic : 0 };
   novaSave(!remote || remote.xp !== NV.xp || remote.ic !== NV.ic);
-  hubAcct();
+  hubAcct(); if (ref && uid) NOVA_SHARE.trio.link(firebase.database(), uid, firebase.database.ServerValue.TIMESTAMP).then(() => { if (!$("hub").hidden) { hubStars(); hubToday(); hubTabsDraw(); } });
 }
 function novaSave(now) {
   if (!NV) return;
@@ -6555,10 +6560,10 @@ function hubAcct() {
 // ===== the tabs beside the games: Crew, Chat, News, Locker =====
 var hubTab = "", hubMural = 0;
 var newsBox = $("news-list"); // kept, because it leaves the page while another tab is open
-const HUB_TABS = [["crew", "🟢 Online"], ["chat", "💬 Chat"], ["news", "📰 News"]];
+const HUB_TABS = [["day", "⭐ Today"], ["crew", "🟢 Online"], ["chat", "💬 Chat"], ["news", "📰 News"]];
 function hubTabsDraw() {
   $("hub-tabs").replaceChildren(...HUB_TABS.map(([k, label]) => {
-    const b = abEl("button", k === "news" && newsUnseen() ? "dot" : "", label);
+    const b = abEl("button", (k === "news" && newsUnseen()) || (k === "day" && hubLeft()) ? "dot" : "", label);
     b.setAttribute("role", "tab"); b.setAttribute("aria-selected", String(k === hubTab));
     b.onclick = () => hubTabSet(k);
     return b;
@@ -6586,8 +6591,27 @@ function hubTabSet(k) {
     newsSel = 0; renderNews();
     pane.replaceChildren(bug, newsBox);
     store("msNews", NEWS_VERSION); $("nova-btn").classList.remove("fresh");
-  } else hubCrew();
+  } else if (k === "day") hubToday();
+  else hubCrew();
   hubTabsDraw();
+}
+// today's three (shared.js): one small thing to do in three different games, the same for everybody
+const hubTrio = () => NOVA_SHARE.trio.state(lkUid()), hubLeft = () => { const s = hubTrio(); return NOVA_SHARE.trio.list().filter((t, i) => s.v[i] < t.n).length; };
+const hubCard = g => $("hub-" + (g === "sv" ? "ms" : g));
+function novaDid(key, n) { NOVA_SHARE.trio.did(lkUid(), key, n).forEach((p, i) => setTimeout(() => { novaXp(p.xp); toast(`⭐ ${p.text} · +${p.xp} ✦ Nova XP`, "#ffc83d"); }, 900 + i * 900)); }
+function hubStars() { // a gold tag on the cards of today's games
+  const s = hubTrio(); document.querySelectorAll(".hub-game .hg-day").forEach(e => e.remove());
+  NOVA_SHARE.trio.list().forEach((t, i) => { const e = abEl("span", "hg-day" + (s.v[i] >= t.n ? " ok" : ""), s.v[i] >= t.n ? "★ Done" : "★ " + t.text); hubCard(t.g).append(e); });
+}
+function hubToday() {
+  if (hubTab !== "day" || $("hub").hidden) return; hubStars();
+  const T = NOVA_SHARE.trio, s = hubTrio(), L = T.list(), left = hubLeft(), kids = [abEl("div", "dy-h", left ? "Today's three" : "All three done")];
+  kids.push(abEl("p", "dy-p", left ? `Three games, one thing to do in each. ${T.EACH} Nova XP for every one, ${T.ALL + 10 * Math.min(10, s.s + 1)} more for all three.` : "Three new ones come at midnight."));
+  L.forEach((t, i) => { const b = abEl("button", "dy-t" + (s.v[i] >= t.n ? " ok" : "")), bar = abEl("span", "dy-b"), f = abEl("i"); f.style.transform = `scaleX(${s.v[i] / t.n})`; bar.append(f); b.append(abEl("b", "", t.game), abEl("span", "", t.text), abEl("em", "", s.v[i] >= t.n ? "★" : t.n > 1 ? `${Math.floor(s.v[i])}/${t.n}` : "▶"), bar); b.onclick = () => hubCard(t.g).click(); kids.push(b); });
+  if (s.s) kids.push(abEl("div", "dy-s", `🔥 ${s.s} ${s.s === 1 ? "day" : "days in a row"}` + (left && s.l !== s.d ? ". Finish all three to keep it" : "")));
+  kids.push(abEl("div", "crew-h", "NEW EVERY DAY")); const d = NOVA_SHARE.trio.state("").d, u = lkUid(), got = (k, f) => { try { return !!f(load(k + u, {}) || {}); } catch (e) { return false; } };
+  for (const [g, t, ok] of [["fa", "Depth: dive of the day", got("faS_", x => x.dd && x.dd.d === d)], ["c9", "Cloud Nine: daily sudoku", got("c9S_", x => x.days && x.days[d])], ["gp", "Gridpaint: daily picture", got("gpS_", x => x.d && x.d[d])], ["sv", `Sweepverse: Daily #${dailyNo(d)}`, false]]) { const b = abEl("button", "crew wide"); b.append(abEl("b", "", t), abEl("i", "", ok ? "★" : "")); b.onclick = () => hubCard(g).click(); kids.push(b); }
+  $("hub-pane").replaceChildren(...kids);
 }
 // Crew: who is on right now and what they're doing, then who was on lately
 function hubCrew() {
@@ -6636,7 +6660,7 @@ function hubLive() {
   live("c9", signed ? (n.c9 ? [wait.c9 && `🟢 ${wait.c9} waiting to play`, n.c9 - wait.c9 && `🟢 ${n.c9 - wait.c9} solving`].filter(Boolean).join(" · ") : "Clear skies.") : "");
   live("du", signed ? (n.du ? [wait.du && `🟢 ${wait.du} looking for a fight`, n.du - wait.du && `🟢 ${n.du - wait.du} fighting`].filter(Boolean).join(" · ") : "Nobody has drawn a sword yet.") : "");
   live("gp", (hubMural ? `Mural #${hubMural}` : "") + (signed && n.gp ? ` · 🟢 ${n.gp} painting` : ""));
-  hubCrew();
+  hubCrew(); hubStars();
 }
 // ===== the Locker: everything you can wear, in every game (a page of its own above the hub) =====
 // Sweepverse's own pickers (flag colors and shapes, click effects, titles) are borrowed from its Account card
@@ -6806,7 +6830,7 @@ function hubShow() {
   if (myConn) myConn.child("map").set("nova").catch(() => {});
   hubAcct();
   setTimeout(() => { // after the whole script has run: the news list is defined further down
-    hubTabSet(newsUnseen() ? "news" : hubTab || "crew");
+    hubTabSet(newsUnseen() ? "news" : hubTab || (hubLeft() ? "day" : "crew"));
     if (location.hash === "#locker") lockerOpen();
     if (location.hash === "#feedback") openBug("idea");
     if (location.hash) history.replaceState(null, "", location.pathname + location.search);
@@ -6935,7 +6959,7 @@ if (ref) firebase.auth().onAuthStateChanged(u => {
   if (u) { flagLoad(u.uid); if (!me.name) me.name = u.email.split("@")[0]; novaLoad(u.uid); startPresence(); }
   else { NV = null; novaUid = ""; hubAcct(); }
   $("list-btn").hidden = !isAdmin(); // players and admin tools: only the admin needs them inside Sweepverse
-  if (!$("hub").hidden) { hubTabSet(hubTab || "crew"); hubLive(); }
+  if (!$("hub").hidden) { hubTabSet(hubTab || (hubLeft() ? "day" : "crew")); hubLive(); }
 });
 else novaLoad("");
 if ((!auto && !new URLSearchParams(location.search).has("map")) || location.hash === "#locker" || location.hash === "#feedback") hubShow();
@@ -7203,6 +7227,7 @@ function ovTrack(tiles, flags, gain, booms, streak) { // called by save() for ev
   if (myHouse() !== null && tiles) { OV.ht = (OV.ht | 0) + tiles; ovBump("house", tiles); }
   goalAdd(tiles);
   OV.clean = booms ? 0 : OV.clean + tiles;
+  if (tiles) novaDid("sv.dig", tiles);
   ovBump("tiles", tiles); ovBump("flags", flags); ovBump("gain", AB_ON ? Math.round(gain / AB_DIV) : gain); // the ability map's points are huge, so a tenth counts here
   ovBump("streak", streak, 1); ovBump("clean", OV.clean, 1); ovBump("maps", Object.keys(OV.maps).length, 1);
   ovBump("daily", MAP === "daily" ? tiles : 0); ovBump("abil", AB_ON ? tiles : 0); ovBump("big", tiles >= 25 ? 1 : 0);
@@ -7434,10 +7459,11 @@ const ARC_MODES = { // [label, columns, rows, mines, coins, XP]
   e: ["Expert", 30, 16, 99, 100, 200],
   z: ["⚡ Blitz", 16, 16, 52, 0, 0],
   c: ["⛏️ Descent", 9, 9, 10, 0, 0], // floor after floor on three hearts, with a pick after every floor (dscNew)
+  h: ["🐝 Hive", 12, 12, 28, 60, 120], // six-sided squares: every one touches six others, not eight
   d: ["📅 Daily", 16, 16, 40, 60, 120], // the same board for everyone today, one scored try
 };
 const arcDay = () => ovKey(new Date(evClock()));
-const ARC_REAL = { b: 500, i: 5000, e: 20000, d: 5000, z: 1500, c: 200 }; // fastest real times (ms; world records are about 0.5 s, 7 s and 26 s) and the most a Blitz can score
+const ARC_REAL = { b: 500, i: 5000, e: 20000, d: 5000, h: 3000, z: 1500, c: 200 }; // fastest real times (ms; world records are about 0.5 s, 7 s and 26 s) and the most a Blitz can score
 const arcReal = (m, v) => m === "z" || m === "c" ? v <= ARC_REAL[m] : v >= ARC_REAL[m];
 const arcBest = m => !OV ? 0 : m === "d" ? (OV.arc.dk === arcDay() ? OV.arc.d | 0 : 0) : OV.arc[m];
 const ARC_BLITZ_MS = 90000, ARC_COIN_CAP = 300, ARC_XP_CAP = 500; // Arcade rewards stop for the day at these
@@ -7447,6 +7473,7 @@ function arcNew(mode = arcMode) {
   arcMode = mode;
   const [, w, h, m] = ARC_MODES[mode];
   arc = { w, h, m, mine: new Uint8Array(w * h), st: new Uint8Array(w * h), cnt: new Int8Array(w * h), laid: false, open: 0, flags: 0, t0: 0, ms: 0, over: false, won: false, score: 0, pen: 0, boards: 0, boom: -1 };
+  arc.hex = mode === "h";
   clearInterval(arcIv); $("arc-pick").replaceChildren();
   if (mode === "c") { arc.run = { floor: 0, hp: 3, peek: 1, less: 0, wide: 0, luck: 0 }; dscFloor(); }
   if (mode === "d") { // a fixed board: the middle square is always empty and opened for you; the clock starts on your first click
@@ -7454,12 +7481,17 @@ function arcNew(mode = arcMode) {
     arcLay(((h >> 1) * w) + (w >> 1), ovRnd(strHash("arcd|" + arc.dk))); arcOpen(((h >> 1) * w) + (w >> 1));
   }
   arcSize(); arcDraw(); arcHud(); arcModesUi();
-  if (mode === "c") return arcMsg("⛏️ DESCENT: you have 3 hearts. Clear a floor to go down to the next one, which has more mines. After every floor you pick something to help.");
+  if (mode === "c") return arcMsg("⛏️ DESCENT: you have 3 hearts. Clear a floor to go down to the next one, which has more mines, and every 4th floor is a honeycomb. After every floor you pick something to help.");
   arcMsg(mode === "z" ? "⚡ BLITZ: open as many squares as you can in 90 seconds. A mine costs you 5 seconds. Clear the board for +25 and a fresh one."
     : mode === "d" ? (arc.counts ? `📅 DAILY ARCADE #${dailyNo(arc.dk)}: the same board for everyone. You get ONE scored try, and the clock starts on your first click.` : OV ? "📅 You've had today's scored try. This run is practice and doesn't count. New board tomorrow!" : "📅 Join the game to post a Daily time.")
+    : mode === "h" ? "🐝 HIVE: every cell touches six others, so numbers go up to 6. The first click is always safe."
     : "Click any square to start. The first click is always safe.");
 }
-function arcAround(i, f) { const { w, h } = arc, x = i % w, y = (i / w) | 0; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { if (!dx && !dy) continue; const a = x + dx, b = y + dy; if (a >= 0 && b >= 0 && a < w && b < h) f(b * w + a); } }
+function arcAround(i, f) {
+  const { w, h } = arc, x = i % w, y = (i / w) | 0;
+  if (arc.hex) { const k = y & 1; for (const [dx, dy] of [[-1, 0], [1, 0], [k - 1, -1], [k, -1], [k - 1, 1], [k, 1]]) { const a = x + dx, b = y + dy; if (a >= 0 && b >= 0 && a < w && b < h) f(b * w + a); } return; } // odd rows sit half a cell to the right
+  for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { if (!dx && !dy) continue; const a = x + dx, b = y + dy; if (a >= 0 && b >= 0 && a < w && b < h) f(b * w + a); }
+}
 // Descent: how big a floor is and how full of mines. It gets bigger until floor 9 and fuller forever (up to 26%)
 const DSC_SIZE = [[9, 9], [10, 10], [12, 10], [12, 12], [14, 12], [14, 14], [16, 14], [16, 16], [18, 16]];
 const DSC_PICKS = [
@@ -7468,7 +7500,7 @@ const DSC_PICKS = [
   ["🍀 Second chance", r => { r.luck = Math.min(.45, r.luck + .15); }, "15% chance a mine costs nothing", r => r.luck < .44] ];
 function dscFloor() { // the next floor down
   const r = arc.run, k = ++r.floor, [w, h] = DSC_SIZE[Math.min(k, DSC_SIZE.length) - 1], full = Math.min(.26, .115 + k * .0125) * (1 - r.less);
-  Object.assign(arc, { w, h, m: Math.max(6, Math.round(w * h * full)), mine: new Uint8Array(w * h), st: new Uint8Array(w * h), cnt: new Int8Array(w * h), laid: false, open: 0, flags: 0, boom: -1, wait: false });
+  Object.assign(arc, { w, h, m: Math.max(6, Math.round(w * h * full)), mine: new Uint8Array(w * h), st: new Uint8Array(w * h), cnt: new Int8Array(w * h), laid: false, open: 0, flags: 0, boom: -1, wait: false, hex: k % 4 === 0 });
   $("arc-pick").replaceChildren(dscPeekBtn());
 }
 function dscPeekBtn() { const b = abEl("button", "", ""); b.id = "dsc-peek"; b.onclick = dscPeek; return b; }
@@ -7486,7 +7518,7 @@ function dscHit() { // a mine: it's marked for you and costs a heart
   const n = r.floor - 1; let line = `💀 That was your last heart. You cleared ${n} floor${n === 1 ? "" : "s"}.`;
   if (OV && n) {
     if (n > (OV.arc.c | 0)) { OV.arc.c = n; line += " 🏆 NEW BEST!"; megaCelebrate(`${n} FLOOR${n === 1 ? "" : "S"} DEEP`, "#fb923c", 1); sound("tier"); }
-    if (n >= 3) { OV.arcW++; ovBump("arcade", 1); }
+    if (n >= 3) { OV.arcW++; ovBump("arcade", 1); novaDid("sv.arc", 1); }
     arcReward(n * 12, n * 25, `⛏️ Descent, ${n} floor${n === 1 ? "" : "s"}`); ovLater();
   }
   $("arc-pick").replaceChildren(); arcMsg(line); arcBoardUi();
@@ -7496,7 +7528,7 @@ function dscCleared() { // pick one of three, then down
   if (!REDUCE.matches) { const b = acv.getBoundingClientRect(); fxFirework(b.left + b.width / 2, b.top + b.height / 2, 24); }
   arcMsg(`✅ Floor ${r.floor} cleared! Pick one, then you go down.`);
   const list = DSC_PICKS.filter(p => !p[3] || p[3](r)); shuffle(list);
-  $("arc-pick").replaceChildren(...list.slice(0, 3).map(([t, f, sub]) => { const b = abEl("button", "", t); if (sub) b.append(abEl("small", "", sub)); b.onclick = () => { if (!arc.run || !arc.wait) return; f(r); dscFloor(); arcSize(); arcDraw(); arcHud(); arcMsg(`⛏️ Floor ${r.floor}: ${arc.w} × ${arc.h} with ${arc.m} mines.`); }; return b; }));
+  $("arc-pick").replaceChildren(...list.slice(0, 3).map(([t, f, sub]) => { const b = abEl("button", "", t); if (sub) b.append(abEl("small", "", sub)); b.onclick = () => { if (!arc.run || !arc.wait) return; f(r); dscFloor(); arcSize(); arcDraw(); arcHud(); arcMsg(`⛏️ Floor ${r.floor}: ${arc.w} × ${arc.h} with ${arc.m} mines.${arc.hex ? " 🐝 A honeycomb: six neighbors each." : ""}`); }; return b; }));
 }
 function arcLay(first, rnd) { // the mines go down after your first click, never on or next to it (rnd: a seeded board)
   const { w, h } = arc, fx = first % w, fy = (first / w) | 0, spots = [], safe = 1 + (arc.run ? arc.run.wide : 0);
@@ -7576,7 +7608,7 @@ function arcCleared() {
   if (arcMode === "d") { // only your first try of the day counts
     if (arc.counts) {
       OV.arc.d = ms; OV.arc.dk = arc.dk; OV.arcW++; OV.adw = (OV.adw | 0) + 1;
-      arcReward(coins, xp, "📅 Daily Arcade win"); ovBump("arcade", 1); ovLater();
+      arcReward(coins, xp, "📅 Daily Arcade win"); ovBump("arcade", 1); novaDid("sv.arc", 1); ovLater();
       line += " That's your time on today's board."; sound("tier"); megaCelebrate("DAILY CLEARED", "#4ade80", 1);
     } else line += " (practice, it doesn't count)";
     if (OV) { ovBump("adaily", 1); ovLater(); }
@@ -7587,7 +7619,7 @@ function arcCleared() {
     if (nb) { OV.arc[arcMode] = ms; line += " 🏆 NEW BEST!"; }
     OV.arcW++; if (arcMode === "e") OV.ew++;
     arcReward(coins, xp, `🕹️ ${label} win`);
-    ovBump("arcade", 1); ovLater();
+    ovBump("arcade", 1); novaDid("sv.arc", 1); ovLater();
     if (nb || arcMode === "e") { sound("tier"); megaCelebrate(nb ? "NEW BEST!" : "EXPERT!", "#4ade80", 1); }
   } else line += " Join the game to save your bests and earn coins.";
   sound("found");
@@ -7643,14 +7675,35 @@ function arcModesUi() {
 }
 function arcSize() {
   const room = Math.max(200, Math.min(($("arc-page").querySelector(".wrap").clientWidth || 340) - 4, 760));
-  arcCell = Math.max(16, Math.min(32, Math.floor(room / arc.w)));
-  const dpr = Math.min(2, devicePixelRatio || 1);
-  acv.width = arc.w * arcCell * dpr; acv.height = arc.h * arcCell * dpr;
-  acv.style.width = arc.w * arcCell + "px"; acv.style.height = arc.h * arcCell + "px";
+  arcCell = Math.max(16, Math.min(arc.hex ? 40 : 32, Math.floor(room / (arc.w + (arc.hex ? .5 : 0)))));
+  const dpr = Math.min(2, devicePixelRatio || 1), cw = Math.ceil(arc.w * arcCell + (arc.hex ? arcCell / 2 : 0)), ch = Math.ceil(arc.hex ? arcCell * ((arc.h - 1) * HEX_ROW + HEX_R * 2) : arc.h * arcCell);
+  acv.width = cw * dpr; acv.height = ch * dpr;
+  acv.style.width = cw + "px"; acv.style.height = ch + "px";
   ag.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+// a honeycomb: arcCell = how wide a cell is, rows are HEX_ROW of that apart, and a corner is HEX_R of it away from the middle
+const HEX_ROW = Math.sqrt(3) / 2, HEX_R = 1 / Math.sqrt(3), hexAt = i => { const y = (i / arc.w) | 0; return [arcCell * (i % arc.w + .5 + (y & 1) / 2), arcCell * (HEX_R + y * HEX_ROW)]; };
+function hexDraw() {
+  const s = arcCell, R = s * HEX_R, e = Math.max(2, s * .09), light = T.light || "#fff", shade = T.shade || "#808080";
+  const pt = (x, y, k, r) => [x + r * Math.sin(k * Math.PI / 3), y - r * Math.cos(k * Math.PI / 3)], cell = (x, y, r, col) => { ag.fillStyle = col; ag.beginPath(); for (let k = 0; k < 6; k++) ag.lineTo(...pt(x, y, k, r)); ag.fill(); };
+  const edge = (x, y, a, b, col) => { ag.strokeStyle = col; ag.lineWidth = e; ag.lineJoin = "round"; ag.beginPath(); for (let k = a; k <= b; k++) ag.lineTo(...pt(x, y, k, R - e * .75)); ag.stroke(); };
+  ag.fillStyle = T.grid; ag.fillRect(0, 0, acv.width, acv.height); ag.textAlign = "center"; ag.textBaseline = "middle"; ag.font = `bold ${Math.round(s * .54)}px Tahoma, Verdana, sans-serif`;
+  for (let i = 0; i < arc.w * arc.h; i++) {
+    const [x, y] = hexAt(i), st = arc.st[i];
+    if (st === 0 || st === 2) {
+      cell(x, y, R - .5, T.hidden); if (i === arcPress && st === 0) continue;
+      edge(x, y, 1, 4, shade); edge(x, y, 4, 7, light);
+      if (st === 2) { const f = s * .74; drawFlag(ag, x - f / 2, y - f / 2, f, myFlag()); if (arc.over && !arc.won && !arc.mine[i]) { const q = s * .24; ag.strokeStyle = "#dc2626"; ag.lineWidth = 2; ag.beginPath(); ag.moveTo(x - q, y - q); ag.lineTo(x + q, y + q); ag.moveTo(x + q, y - q); ag.lineTo(x - q, y + q); ag.stroke(); } }
+      continue;
+    }
+    cell(x, y, R - .8, st === 3 ? "#f00" : T.open);
+    if (st >= 3) { ag.fillStyle = "#000"; ag.beginPath(); ag.arc(x, y, s * .24, 0, 6.283); ag.fill(); ag.fillStyle = "#fff"; ag.fillRect(x - s * .11, y - s * .13, s * .09, s * .09); }
+    else if (arc.cnt[i]) { ag.fillStyle = T.nums[arc.cnt[i]]; ag.fillText(arc.cnt[i], x, y + 1); }
+  }
 }
 function arcDraw() { // the little board, in your theme's colors
   if (!arc) return;
+  if (arc.hex) return hexDraw();
   const s = arcCell, light = T.light || "#fff", shade = T.shade || "#808080";
   ag.textAlign = "center"; ag.textBaseline = "middle";
   ag.font = `bold ${Math.round(s * .62)}px Tahoma, Verdana, sans-serif`;
@@ -7674,6 +7727,10 @@ function arcDraw() { // the little board, in your theme's colors
   }
 }
 function arcIndex(e) {
+  if (arc && arc.hex) { // the cell whose middle is closest
+    const r = acv.getBoundingClientRect(), px = e.clientX - r.left - acv.clientLeft, py = e.clientY - r.top - acv.clientTop; let best = -1, near = arcCell * arcCell * .36;
+    for (let i = 0; i < arc.w * arc.h; i++) { const [x, y] = hexAt(i), d = (x - px) ** 2 + (y - py) ** 2; if (d < near) { near = d; best = i; } } return best;
+  }
   const r = acv.getBoundingClientRect(), x = Math.floor((e.clientX - r.left - acv.clientLeft) / arcCell), y = Math.floor((e.clientY - r.top - acv.clientTop) / arcCell);
   return arc && x >= 0 && y >= 0 && x < arc.w && y < arc.h ? y * arc.w + x : -1;
 }
@@ -7960,7 +8017,7 @@ function profDraw(id, a) {
   grid(MC_ON ? mapLabel(MAP).toUpperCase() : "THIS MAP", [cell((here.score | 0).toLocaleString(), "score"), cell((here.tiles | 0).toLocaleString(), "tiles"), cell((here.flags | 0).toLocaleString(), "flags")]);
   if (ov) {
     grid("OVERHAUL", [cell(ovLevel(ov.xp | 0).lv, "pass level"), cell(ov.best | 0, "best day streak"), cell(ov.quests | 0, "quests done"), cell(ov.tres | 0, "treasures"), cell((ov.coinsT | 0).toLocaleString(), "coins earned"), cell(ov.mcp | 0, "maps finished")]);
-    grid("ARCADE", [cell(ov.arcW | 0, "wins"), cell(secs(arc.b), "Beginner"), cell(secs(arc.i), "Intermediate"), cell(secs(arc.e), "Expert"), cell(arc.z | 0, "Blitz best"), cell(arc.c | 0, "Descent floors"), cell(arc.dk === arcDay() ? secs(arc.d) : "–", "today's Daily")]);
+    grid("ARCADE", [cell(ov.arcW | 0, "wins"), cell(secs(arc.b), "Beginner"), cell(secs(arc.i), "Intermediate"), cell(secs(arc.e), "Expert"), cell(secs(arc.h), "Hive"), cell(arc.z | 0, "Blitz best"), cell(arc.c | 0, "Descent floors"), cell(arc.dk === arcDay() ? secs(arc.d) : "–", "today's Daily")]);
   }
   if (a && a.duel) grid("DUELS", [cell(a.duel.w | 0, "wins"), cell(a.duel.best | 0, "best streak"), cell(a.duel.echoes | 0, "embers")]);
   if (!ov && ref && !a) out.push(abEl("p", "pf-sec", "Loading…"));
@@ -7988,11 +8045,49 @@ addEventListener("keydown", e => { if (e.key === "Escape" && !$("prof").hidden) 
 // ===== news =====
 // To post an update: add an entry at the TOP of NEWS for each game that changed, and change NEWS_VERSION to today's date.
 // g: which game it's about (nova, sv, bx, gp, sk, qs, fa, c9 or du; left out = Sweepverse). A day with several games gets a tab for each one.
-const NEWS_VERSION = "2026-12-27-a";
+const NEWS_VERSION = "2026-12-27-b";
 // Every update gets a real name (never "New moves" or "Fixes"): one per day, shown on its tab. Add a line here with each new date.
-const DAY_NAMES = { "Dec 27, 2026": "Sunken Treasure", "Dec 26, 2026": "Safe Harbor", "Dec 25, 2026": "Last Well Standing", "Dec 24, 2026": "Sand and Swarm", "Dec 22, 2026": "Nova Rising" };
+const DAY_NAMES = { "Dec 27, 2026": "The Grand Tour", "Dec 26, 2026": "Safe Harbor", "Dec 25, 2026": "Last Well Standing", "Dec 24, 2026": "Sand and Swarm", "Dec 22, 2026": "Nova Rising" };
 const NEWS = [
-  { tab: "Sunken Treasure", g: "fa", date: "Dec 27, 2026", title: "Treasures, bots and a meaner sea", items: [
+  { tab: "The Grand Tour", g: "nova", date: "Dec 27, 2026", title: "Something new in every game", items: [
+    "TODAY'S THREE: every day there are three small things to do, each in a different game, the same for everybody. Every one pays Nova XP, all three pay a lot more, and doing them day after day grows your streak.",
+    "They're in the new Today tab, next to Online and Chat, and their games wear a gold star. Whatever you do counts by itself.",
+  ] },
+  { tab: "The Grand Tour", g: "sv", date: "Dec 27, 2026", title: "Hive", items: [
+    "A new Arcade board made of honeycomb. Every cell has six neighbors instead of eight, so what you know about minesweeper only half works.",
+    "Every fourth floor of Descent is honeycomb now too.",
+    "Two new titles to earn: Beekeeper and Queen Bee.",
+  ] },
+  { tab: "The Grand Tour", g: "qs", date: "Dec 27, 2026", title: "Hourglass", items: [
+    "A new way to play alone: every 24 seconds the whole well turns upside down and all your sand falls again.",
+    "Colors that were far apart suddenly touch. Plan for the turn, or watch it bury you.",
+  ] },
+  { tab: "The Grand Tour", g: "sk", date: "Dec 27, 2026", title: "Hot Hand, two courts, four modifiers", items: [
+    "HOT HAND: just you and the hoop. It moves after every basket and things get weirder. A swish counts double, five in a row win back a miss, and three misses end it.",
+    "Two new courts: the night fair and the farm.",
+    "Four new modifiers: Pinball puts bumpers in the air, the Snowball grows, the Short court moves the hoops in, and Espresso speeds everybody up.",
+  ] },
+  { tab: "The Grand Tour", g: "du", date: "Dec 27, 2026", title: "The Gauntlet", items: [
+    "Ten fighters in a row, each with their own arena, sword and dirty trick. You have three hearts. Beat the tenth and strangers keep coming until you're out.",
+    "Two new arenas: the Shrine and the Sunken ship.",
+    "Four new modifiers: Round trip, About turn, Kickback and Blast blades.",
+  ] },
+  { tab: "The Grand Tour", g: "bx", date: "Dec 27, 2026", title: "Puzzles", items: [
+    "The board is half full and it's your move. There's always a way to win, and your opponent doesn't make mistakes.",
+    "They start small and never run out. Take a line back or ask for a hint whenever you like.",
+    "How to play now explains the trick behind most of them: leaving the last two boxes on purpose.",
+  ] },
+  { tab: "The Grand Tour", g: "gp", date: "Dec 27, 2026", title: "Pictures in color", items: [
+    "A color book with 16 pictures. The numbers have colors, and two runs may touch if their colors are different.",
+    "Never any guessing, like everywhere in Gridpaint. Finished ones hang in full color.",
+  ] },
+  { tab: "The Grand Tour", g: "c9", date: "Dec 27, 2026", title: "Updraft", items: [
+    "Winds blow over the sudoku, and along each one the numbers only go up. That tells you so much that very few numbers are given.",
+    "Three levels, on your own or up to four people on one board. Hints explain the new trick.",
+    "The daily sudoku is an Updraft on Wednesdays.",
+  ] },
+  { tab: "The Grand Tour", g: "fa", date: "Dec 27, 2026", title: "Treasures, bots and a meaner sea", items: [
+    "DIVE OF THE DAY: the same place, the same diver and the same strength for everyone, whatever you own. How far down you get is all that counts, and you can try as often as you like. Your first one every day brings in cores and parts.",
     "22 TREASURES: every time you keep sinking you choose one of three. A gun that also shoots behind you, lightning in a bottle, flippers that cut, a shield that eats a hit. You find each only once a run.",
     "WEAPON PARTS: a weapon at level 6 isn't finished anymore. Give it up to three parts: bigger, faster, burning, bursting, chilling and more. And every further depth makes room for one more weapon and one more tool.",
     "GOING ON IS A REAL RISK NOW: every depth in one run is harder than the last. The swarm is bigger, faster and tougher, and cold and stuns can't hold it still forever.",

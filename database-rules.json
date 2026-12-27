@@ -416,6 +416,34 @@
       }
     },
     "bx": {
+      "b": {
+        "$mode": {
+          ".read": true,
+          ".indexOn": [
+            "s"
+          ],
+          ".validate": "$mode.matches(/^(puzzles)$/)",
+          "$uid": {
+            ".write": "auth != null && !root.child('banned').child(auth.uid).exists() && auth.uid === $uid && newData.exists()",
+            ".validate": "newData.hasChildren(['n','s','t']) && (!data.exists() || newData.child('s').val() >= data.child('s').val())",
+            "n": {
+              ".validate": "newData.isString() && newData.val().length <= 16"
+            },
+            "s": {
+              ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 100000"
+            },
+            "i": {
+              ".validate": "newData.isNumber() && newData.val() >= -1 && newData.val() <= 99"
+            },
+            "t": {
+              ".validate": "newData.val() === now"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        }
+      },
       "wait": {
         ".read": "auth != null",
         ".write": "auth != null && !root.child('banned').child(auth.uid).exists()",
@@ -636,6 +664,34 @@
       }
     },
     "sk": {
+      "b": {
+        "$mode": {
+          ".read": true,
+          ".indexOn": [
+            "s"
+          ],
+          ".validate": "$mode.matches(/^(hot)$/)",
+          "$uid": {
+            ".write": "auth != null && !root.child('banned').child(auth.uid).exists() && auth.uid === $uid && newData.exists()",
+            ".validate": "newData.hasChildren(['n','s','t']) && (!data.exists() || newData.child('s').val() >= data.child('s').val())",
+            "n": {
+              ".validate": "newData.isString() && newData.val().length <= 16"
+            },
+            "s": {
+              ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 100000"
+            },
+            "i": {
+              ".validate": "newData.isNumber() && newData.val() >= -1 && newData.val() <= 99"
+            },
+            "t": {
+              ".validate": "newData.val() === now"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        }
+      },
       "wait": {
         ".read": "auth != null",
         ".write": "auth != null && !root.child('banned').child(auth.uid).exists()",
@@ -1172,7 +1228,7 @@
           ".indexOn": [
             "s"
           ],
-          ".validate": "$mode.matches(/^(endless|rush|storm|dig|royale)$/)",
+          ".validate": "$mode.matches(/^(endless|rush|storm|dig|flip|royale)$/)",
           "$uid": {
             ".write": "auth != null && !root.child('banned').child(auth.uid).exists() && auth.uid === $uid && newData.exists()",
             ".validate": "newData.hasChildren(['n','s','t']) && (!data.exists() || newData.child('s').val() >= data.child('s').val())",
@@ -1616,6 +1672,33 @@
             ".validate": false
           }
         }
+      },
+      "day": {
+        "$day": {
+          ".read": true,
+          ".indexOn": [
+            "s"
+          ],
+          "$uid": {
+            ".write": "auth != null && !root.child('banned').child(auth.uid).exists() && auth.uid === $uid && newData.exists() && $day.matches(/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/)",
+            ".validate": "newData.hasChildren(['n','s','i','t']) && (!data.exists() || newData.child('s').val() >= data.child('s').val())",
+            "n": {
+              ".validate": "newData.isString() && newData.val().length <= 16"
+            },
+            "s": {
+              ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 20000000"
+            },
+            "i": {
+              ".validate": "newData.isNumber() && newData.val() >= -1 && newData.val() <= 99"
+            },
+            "t": {
+              ".validate": "newData.val() === now"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        }
       }
     },
     "c9": {
@@ -1672,7 +1755,7 @@
               "$other": {
                 ".validate": false
               },
-              ".write": "auth != null && !root.child('banned').child(auth.uid).exists() && newData.exists() && !data.exists() && newData.child('u').val() === auth.uid && root.child('c9/m/'+$mid+'/k').val() === 2 && root.child('c9/m/'+$mid+'/o').val() >= 1 && root.child('c9/m/'+$mid+'/o').val() <= 6 && !root.child('c9/m/'+$mid+'/end').exists()"
+              ".write": "auth != null && !root.child('banned').child(auth.uid).exists() && newData.exists() && !data.exists() && newData.child('u').val() === auth.uid && root.child('c9/m/'+$mid+'/k').val() === 2 && root.child('c9/m/'+$mid+'/o').val() >= 1 && root.child('c9/m/'+$mid+'/o').val() <= 9 && !root.child('c9/m/'+$mid+'/end').exists()"
             }
           },
           "hb": {
@@ -1950,6 +2033,34 @@
       }
     },
     "du": {
+      "b": {
+        "$mode": {
+          ".read": true,
+          ".indexOn": [
+            "s"
+          ],
+          ".validate": "$mode.matches(/^(gauntlet)$/)",
+          "$uid": {
+            ".write": "auth != null && !root.child('banned').child(auth.uid).exists() && auth.uid === $uid && newData.exists()",
+            ".validate": "newData.hasChildren(['n','s','t']) && (!data.exists() || newData.child('s').val() >= data.child('s').val())",
+            "n": {
+              ".validate": "newData.isString() && newData.val().length <= 16"
+            },
+            "s": {
+              ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 100000"
+            },
+            "i": {
+              ".validate": "newData.isNumber() && newData.val() >= -1 && newData.val() <= 99"
+            },
+            "t": {
+              ".validate": "newData.val() === now"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        }
+      },
       "p": {
         "$uid": {
           ".read": "auth != null && auth.uid === $uid",
@@ -2206,6 +2317,31 @@
           "$other": {
             ".validate": false
           }
+        }
+      }
+    },
+    "nq": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid && !root.child('banned').child(auth.uid).exists() && newData.exists()",
+        ".validate": "newData.hasChildren(['d','v','s','l','t'])",
+        "d": {
+          ".validate": "newData.isString() && newData.val().matches(/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/)"
+        },
+        "v": {
+          ".validate": "newData.isString() && newData.val().length <= 40"
+        },
+        "s": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 10000"
+        },
+        "l": {
+          ".validate": "newData.isString() && newData.val().length <= 10"
+        },
+        "t": {
+          ".validate": "newData.val() === now"
+        },
+        "$other": {
+          ".validate": false
         }
       }
     }

@@ -94,5 +94,37 @@ async function review(n, log, tell) {
   const acc = [0, 1].map(p => { const m = moves.filter(x => x.p === p); return m.length ? Math.max(0, Math.min(100, Math.round(103.2 * Math.exp(-4.35 * m.reduce((a, x) => a + x.loss, 0) / m.length) - 3.2))) : 0; });
   return { w, moves, acc };
 }
-root.BXE = { review, judge, setup, board, chance, openV };
+// ===== puzzles: an endgame that can be won, but only with the right line =====
+// exact play for a position with few lines left (up to about 18): value(left) = boxes whoever moves gets minus the other's, with perfect play. left = bits of the lines still open
+function solver(n, on) {
+  const q = board(n), free = []; for (let l = 0; l < q.L; l++) if (!on[l]) free.push(l);
+  const F = free.length, at = new Map(free.map((l, i) => [l, i])), need = q.BL.map(b => b.reduce((m, l) => m | (at.has(l) ? 1 << at.get(l) : 0), 0)), touch = free.map(l => q.LB[l].map(b => need[b])), memo = new Int8Array(1 << F).fill(99);
+  const made = (left, i) => { let c = 0; for (const m of touch[i]) if (!(left & m & ~(1 << i))) c++; return c; };
+  function value(left) { if (!left) return 0; let v = memo[left]; if (v !== 99) return v; v = -99; for (let i = 0; i < F; i++) if (left >> i & 1) { const c = made(left, i), w = value(left & ~(1 << i)), x = c ? c + w : -w; if (x > v) v = x; } return memo[left] = v; }
+  const after = (left, i) => { const c = made(left, i), w = value(left & ~(1 << i)); return c ? c + w : -w; };
+  const leftOf = lines => free.reduce((m, l, i) => m | (lines[l] < 0 ? 1 << i : 0), 0); // lines as the game keeps them: -1 = not drawn
+  return { free, value, after, made, leftOf, all: F ? (1 << F) - 1 : 0 };
+}
+const STEPS = [[4, 3, 6, 1], [10, 3, 8, 2], [20, 3, 10, 2], [32, 4, 10, 2], [50, 4, 12, 2], [80, 4, 14, 2], [1e9, 4, 16, 2]]; // up to puzzle number, size, open lines, how many of the easy ways have to fail
+function puzzle(no) { // always the same one for a number: { n, lines, boxes, lead: your boxes minus theirs }
+  const [, n, F] = STEPS.find(x => no <= x[0]), q = board(n); let r = (no * 7919 + 13) | 0; const rnd = () => { r = (r + 0x6D2B79F5) | 0; let t = Math.imul(r ^ (r >>> 15), 1 | r); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  let spare = null;
+  for (let t = 0; t < 400; t++) {
+    const on = new Uint8Array(q.L), sd = new Uint8Array(n * n), want = F + Math.floor(rnd() * 2), put = l => { on[l] = 1; for (const b of q.LB[l]) sd[b]++; }; let open = q.L;
+    const pick = ok => { const a = []; for (let l = 0; l < q.L; l++) if (!on[l] && ok(l)) a.push(l); return a.length ? a[Math.floor(rnd() * a.length)] : -1; };
+    while (open > want) { let l = pick(x => q.LB[x].every(b => sd[b] < 2)); if (l < 0) l = pick(x => q.LB[x].some(b => sd[b] === 3)); if (l < 0) l = pick(() => true); put(l); open--; }
+    const S = solver(n, on), V = S.value(S.all), done = [...sd].filter(x => x === 4).length; let lead = 1 - V; if ((lead + done) % 2) lead++; // just enough boxes that perfect play wins
+    if (Math.abs(lead) > done) continue;
+    const wins = S.free.map((l, i) => i).filter(i => lead + S.after(S.all, i) > 0); if (!wins.length || wins.length > (no < 5 ? 2 : 1) || S.free.length < 5) continue;
+    // somebody who always takes what's there and otherwise gives away as little as possible has to lose
+    let left = S.all, mine = lead, turn = 1; while (left) { const o = S.free.map((l, i) => i).filter(i => left >> i & 1); let b; if (turn > 0) { b = o.find(i => S.made(left, i)); if (b === undefined) b = o.map(i => [greed(S, left, i), i]).sort((x, y) => x[0] - y[0])[0][1]; } else b = o.map(i => [-S.after(left, i), i]).sort((x, y) => x[0] - y[0])[0][1]; const c = S.made(left, b); left &= ~(1 << b); mine += c * turn; if (!c) turn = -turn; }
+    const boxes = new Int8Array(n * n).fill(-1), full = [...sd.keys()].filter(b => sd[b] === 4); for (let i = full.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [full[i], full[j]] = [full[j], full[i]]; }
+    full.forEach((b, i) => { boxes[b] = i < (done + lead) / 2 ? 0 : 1; }); const lines = Int8Array.from(on, x => (x ? Math.floor(rnd() * 2) : -1)), out = { no, n, lines, boxes, lead, left: S.free.length };
+    if (mine > 0) { if (no < 5) return out; spare = spare || out; continue; }
+    return out;
+  }
+  return spare;
+}
+function greed(S, left, i) { left &= ~(1 << i); let c = 0; for (let k = 0; k < S.free.length; k++) if (left >> k & 1 && S.made(left, k)) { c += S.made(left, k); left &= ~(1 << k); k = -1; } return c; }
+root.BXE = { puzzle, solver, review, judge, setup, board, chance, openV };
 })(typeof window === "undefined" ? module.exports : window);

@@ -2,12 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="nova-build" content="194126845b8c">
+<meta name="nova-build" content="f8037c92232f">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Gridpaint · Nova</title>
 <meta name="description" content="Gridpaint: picture logic puzzles on Nova. Paint a giant mural together, race the daily picture, or solve quick ones.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🎨%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="nova.css?b=194126845b8c">
+<link rel="stylesheet" href="nova.css?b=f8037c92232f">
 <style>
 @font-face{font-family:"Bagel Fat One";font-display:swap;src:url(fonts/bagel-fat-one-latin-400-normal.woff2) format("woff2")}
 @font-face{font-family:"Rubik";font-weight:600;font-display:swap;src:url(fonts/rubik-latin-600-normal.woff2) format("woff2")}
@@ -27,7 +27,7 @@
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .wrap #go-mural{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;margin:10px 0;padding:15px 20px;border-radius:18px;font:400 25px/1.1 var(--fat);text-align:left}
 #go-mural small{font:600 14px/1.3 var(--ui);opacity:1;text-align:right}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.two{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:10px}
 .wrap .card{display:grid;grid-template-columns:84px 1fr;gap:0 14px;align-content:center;text-align:left;padding:12px;border-radius:18px;background:var(--panel);box-shadow:inset 0 0 0 2px var(--line)}
 .card canvas{grid-row:1/3;width:84px;height:84px;border-radius:10px;image-rendering:pixelated;background:#fff}
 .card b{font:400 21px/1.1 var(--fat);align-self:end}.card span{font-size:14px;line-height:1.35;margin-top:4px}
@@ -42,7 +42,7 @@
 #gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:12px}
 #gal figure{margin:0;text-align:center;font-size:13px;cursor:pointer;border-radius:12px}
 #gal canvas{width:100%;image-rendering:pixelated;border-radius:12px;background:#f3f5f8;padding:8px;margin-bottom:4px}
-#t-book p{margin:0 0 10px;line-height:1.45}#bk{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}.wrap .bk-p{display:block;margin:0;padding:8px;border-radius:14px;text-align:center;font-size:14px}.bk-p canvas{display:block;width:100%;aspect-ratio:1;margin-bottom:6px;border-radius:8px;background:#fff;image-rendering:pixelated}
+#t-book p,#t-hue p{margin:0 0 10px;line-height:1.45}#bk,#hu{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}.wrap .bk-p{display:block;margin:0;padding:8px;border-radius:14px;text-align:center;font-size:14px}.bk-p canvas{display:block;width:100%;aspect-ratio:1;margin-bottom:6px;border-radius:8px;background:#fff;image-rendering:pixelated}
 #t-how p{margin:8px 0;line-height:1.5;font-family:Tahoma,Verdana,sans-serif}
 /* playing */
 #p-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
@@ -58,6 +58,8 @@
 .pz .cc{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;font:600 12px/1.15 var(--ui);padding-bottom:5px;border-radius:8px 8px 0 0;transition:opacity 200ms var(--ease-out)}
 .pz .rc{display:flex;justify-content:flex-end;align-items:center;gap:5px;font:600 12px var(--ui);padding-right:7px;white-space:nowrap;border-radius:8px 0 0 8px;transition:opacity 200ms var(--ease-out)}
 .pz .done{opacity:.4}
+.pz .hu{min-width:15px;height:15px;margin-top:2px;padding:0 2px;font-size:11.5px;font-weight:700;line-height:15px;text-align:center;border-radius:4px}.pz .rc .hu{margin:0 -2px 0 0}
+#pal{display:flex;gap:8px;justify-content:center;margin:0 0 10px}#pal[hidden]{display:none}#pal button{width:46px;height:42px;padding:0;background:var(--c);border:3px solid #0000;border-radius:12px;font:700 15px var(--ui);box-shadow:0 2px 0 #0004;transition:transform 140ms var(--ease-out)}#pal button.on{border-color:#fff;transform:translateY(-3px);box-shadow:0 5px 0 #0004}#pal button.used{opacity:.35}
 .pz .c{width:var(--cs);height:var(--cs);background:#f3f5f8;box-shadow:inset -1px -1px 0 #c9d0dc;position:relative;cursor:pointer}
 .pz .c.b5r{box-shadow:inset -2px 0 0 #8793aa,inset 0 -1px 0 #c9d0dc}.pz .c.b5b{box-shadow:inset 0 -2px 0 #8793aa,inset -1px 0 0 #c9d0dc}.pz .c.b5r.b5b{box-shadow:inset -2px -2px 0 #8793aa}
 .pz .c.k1{border-top-left-radius:9px}.pz .c.k2{border-top-right-radius:9px}.pz .c.k3{border-bottom-right-radius:9px}.pz .c.k4{border-bottom-left-radius:9px}
@@ -75,14 +77,15 @@
 .pz .hl{background-color:#ffffff24}.pz.big .cc.hl,.pz.big .rc.hl{background:color-mix(in srgb,var(--wall) 82%,#fff)}
 .pz .c.hl{background-color:#fff0c2}
 .pz.solved .hl{background-color:transparent}
-.pz.solved .c{box-shadow:none;background-color:#f3f5f8;cursor:default}
+.pz.solved .c{box-shadow:none;background-color:var(--bg,#f3f5f8);cursor:default}
 .pz.solved .c.x::after{opacity:0}
 .drop{position:absolute;border-radius:50%;pointer-events:none;z-index:2}
 #p-foot{display:flex;justify-content:center;gap:8px;margin-top:12px;flex-wrap:wrap}
 #mural-info{display:flex;gap:6px 16px;flex-wrap:wrap;justify-content:center;font-size:14px;margin-top:10px}
 @media (prefers-reduced-motion:reduce){.screen{animation-name:nv-fade-in}.pz .cc,.pz .rc{transition:none}}
 @keyframes nv-fade-in{from{opacity:0}}
-@media (max-width:620px){.two{grid-template-columns:1fr}.wrap{padding:8px}#pz-wrap{padding:8px 6px;border-radius:14px}.wrap #go-mural{font-size:21px;padding:13px 16px}.pz .cc,.pz .rc{font-size:11px}#tool{width:100%}#tool button{flex:1;justify-content:center}}
+@media (max-width:760px){.two{grid-template-columns:1fr}}
+@media (max-width:620px){.wrap{padding:8px}#pal{gap:6px}#pz-wrap{padding:8px 6px;border-radius:14px}.wrap #go-mural{font-size:21px;padding:13px 16px}.pz .cc,.pz .rc{font-size:11px}#tool{width:100%}#tool button{flex:1;justify-content:center}}
 .nv-big b{font:400 clamp(44px,11vw,120px)/1 "Bagel Fat One","Arial Black",sans-serif;--fest-ink:#16284a}
 #fr{position:fixed;inset:0;z-index:20;display:grid;place-items:center;align-content:center;overflow:auto;padding:14px;background:#1b2c4df2;color:#fff;text-align:center;animation:fr-bg 200ms var(--ease-out) both}
 #fr .in{width:min(400px,100%)}
@@ -104,6 +107,7 @@
     <div class="two">
       <button class="card" id="go-daily"><canvas id="c-daily" width="15" height="15"></canvas><b id="m-daily">Daily</b><span id="s-daily"></span></button>
       <button class="card" id="go-quick"><canvas id="c-quick" width="10" height="10"></canvas><b>Quick puzzle</b><span id="s-quick"></span></button>
+      <button class="card" id="go-hue"><canvas id="c-hue" width="15" height="15"></canvas><b>In color</b><span id="s-hue"></span></button>
     </div>
     <div id="me-box" class="panel">
       <span id="me-ic">👤</span>
@@ -115,15 +119,17 @@
       </div>
       <a class="locker" href="index.html#locker" title="Change your ink in the Nova Locker"><i id="me-ink"></i><span id="me-ink-n"></span></a>
     </div>
-    <div class="tabs" id="tabs"><button data-t="lb" class="on">Daily times</button><button data-t="book">Sketchbook</button><button data-t="gal">Gallery</button><button data-t="how">How to play</button></div>
+    <div class="tabs" id="tabs"><button data-t="lb" class="on">Daily times</button><button data-t="book">Sketchbook</button><button data-t="hue">Color book</button><button data-t="gal">Gallery</button><button data-t="how">How to play</button></div>
     <div class="panel">
       <div id="t-lb" class="rows"></div>
       <div id="t-book" hidden><p><b id="bk-n"></b> Big pictures to paint on your own. No clock to beat, and each one pays Nova XP the first time.</p><div id="bk"></div></div>
+      <div id="t-hue" hidden><p><b id="hu-n"></b> The numbers have colors here. Pick a paint, and paint each run in the color of its number.</p><div id="hu"></div></div>
       <div id="t-gal" hidden><small>Every finished mural. Tap one to see who painted the most, and to watch it being painted.</small><div id="gal" style="margin-top:8px"></div><p id="gal-who"></p><button id="gal-lapse" hidden></button></div>
       <div id="t-how" hidden>
         <p>Each picture is hidden in a grid. The <b>numbers</b> by each row and column tell you the runs of painted squares in that line, in order. "3 1" means a run of 3, then at least one gap, then a run of 1.</p>
         <p>Use logic to work out which squares to <b>paint</b>. Mark squares you know are empty with <b>✕</b> (switch to Mark, or right-click). Drag to paint several in a row. If the mural is bigger than your screen, use <b>Move</b> or two fingers to look around.</p>
         <p>Once a square is known to be right, it's locked: paint can't be removed, and neither can the ✕ marks on a finished line. You can still take back your own ✕ on a line you haven't finished.</p>
+        <p><b>In color:</b> every number is a run in its own color. Two runs of the <b>same</b> color have a gap between them, runs of <b>different</b> colors can touch. Pick a paint with the buttons or the keys 1 to 5. The wrong color costs 10 seconds too.</p>
         <p>Your progress is saved as you go. Refresh or leave, and you carry on where you were. The clock keeps running on timed puzzles.</p>
         <p>Every picture can be solved with logic alone, no guessing. A few squares start filled in to make sure of that.</p>
         <p>Painting a wrong square costs you: <b>+10 seconds</b> in puzzles, and a <b>2 second</b> pause on the mural.</p>
@@ -138,6 +144,7 @@
       <div id="tool"><button id="t-fill" class="on" title="Paint squares"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="14" height="6" rx="2" fill="currentColor"/><path d="M17 6h4v5h-9v3"/><path d="M12 15v6" stroke-width="4"/></svg>Paint</button><button id="t-mark" title="Mark empty squares (or right-click)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>Mark</button><button id="t-move" hidden title="Drag the picture around (or use two fingers)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></svg>Move</button></div>
     </div>
     <p id="p-sub"><small></small></p>
+    <div id="pal" hidden role="group" aria-label="Paints"></div>
     <div id="pz-wrap"><div class="pz" id="pz"></div></div>
     <div id="mural-info" hidden></div>
     <div id="p-foot"><button id="p-back">Back</button><button id="p-lapse" hidden>Timelapse</button><button id="p-next" class="go" hidden></button></div>
@@ -153,10 +160,10 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
-<script src="shared.js?b=194126845b8c"></script>
-<script src="music.js?b=194126845b8c"></script>
-<script src="lapse.js?b=194126845b8c"></script>
-<script src="nova.js?b=194126845b8c"></script>
+<script src="shared.js?b=f8037c92232f"></script>
+<script src="music.js?b=f8037c92232f"></script>
+<script src="lapse.js?b=f8037c92232f"></script>
+<script src="nova.js?b=f8037c92232f"></script>
 <script>
 (function () {
 "use strict";
@@ -401,6 +408,45 @@ function solveGrid(w, h, rows, cols, g) {
   }
   return g;
 }
+// ===== color pictures: [name, the color behind it, the paints, 15 rows]. Add new ones at the end: S.cb keeps the solved ones by number =====
+const HUES = [
+  ["Watermelon", "#cfeee6", { r: "#e8394f", k: "#2a1c22", w: "#f4f0cf", g: "#2f8f46" }, ".............../............g../...........gwg./..........rwwg./.........rrrwg./........rkrrwg./.......rrrrrwg./......rrrkrrwg./.....rkrrrrwwg./....rrrrrkrwg../...rrrkrrrwwg../..rrrrrrwwwg.../.gwwwwwwwggg.../..gggggggg...../..............."],
+  ["Mushroom", "#bfe3f2", { r: "#dc3b34", w: "#fff6e4", s: "#e9c79b", g: "#4c9a45" }, ".....rrrrr...../...rrrrwwrrr.../..rrwwrwwrrrr../.rrrwwrrrrrwrr./.rrrrrrrrrrwrr./rrwwrrrwwrrrrrr/rrwwrrrwwrrwwrr/rrrrrrrrrrrwwrr/.rrrrrrrrrrrrr./....wsswssw..../....wwwwwss..../....wwwwwss..../g...wwwwwss...g/gg.gwwwwwsssggg/ggggggggggggggg"],
+  ["Rubber duck", "#e6f6fb", { y: "#fdc62f", o: "#ef7d23", k: "#25303d", b: "#3a9fd8", s: "#e39e16" }, ".............../.....yyyyy...../....yyyyyyy..../....ykyyyyy..../..ooykyyyyy..../.ooooyyyyyy..../..oooyyyyyy...y/.....yyyyy...yy/....yyyyyyyyyyy/..yyyyysssssyyy/..yyyysyyyysyyy/..yyyyyssssyyy./b..yyyyyyyyyy.b/bbbbbbbbbbbbbbb/bb.bbbb.bbbb.bb"],
+  ["Rocket", "#232a55", { w: "#eef1f7", r: "#e8434b", b: "#49b4e6", o: "#ff9d2e", y: "#ffe15a" }, ".......r......./......rrr....../.....rrrrr...../.....wwwww...../....wwwwwww..../....wwbbbww..../....wbbbbbw..../....wwbbbww..../....wwwwwww..../...rwwwwwwwr.../..rrwwwwwwwrr../..rrrwwwwwrrr../..rr..ooo..rr../......oyo....../.......y......."],
+  ["Fox", "#d5ead0", { o: "#ee7a2b", w: "#fff7ea", k: "#33262b", d: "#c4551b" }, "o.............o/oo...........oo/oko.........oko/okko.......okko/okkooooooookkko/ooooooooooooooo/ooooooooooooooo/ookkooooooookko/ookkooooooookko/wwoooooooooooww/wwwwoooooowwwww/.wwwwwokowwwww./..wwwwkkkwwww../....wwwkwww..../......www......"],
+  ["Cactus", "#fbe3c4", { g: "#3f9455", l: "#7cc56e", p: "#ee5c96", t: "#c9633c", d: "#94401f" }, "......ppp....../.......p......./......ggl....../......ggl....../..gl..ggl....../..gl..ggl..gl../..gl..ggl..gl../..ggggggl..gl../...gggggggggl../......gggggl.../......ggl....../...ddddddddd.../...ttttttttt.../....ttttttt..../....ttttttt...."],
+  ["Ice cream", "#cdeff0", { r: "#d92b45", p: "#f79ab9", c: "#fff0cc", b: "#d99a4e", d: "#a8682a" }, ".......rr....../.......rr....../.....ppppp...../...ppppppppp.../...ppppppppp.../..cccpppppccc../..ccccccccccc../..ccccccccccc../..c.ccccc.ccc../...bdbbdbbdb.../....bbdbbdb..../....bdbbdbb..../.....bbdbb...../......bdb....../.......b......."],
+  ["Penguin", "#bfe0f2", { k: "#273247", w: "#f8fbff", o: "#f29a2e", r: "#d9404a" }, ".....kkkkk...../....kkkkkkk..../....kwwkwwk..../....kwkwkwk..../....kwooowk..../....kkoookk..../...rrrrrrrrr.../..kkkwwwrrkkk../.kkkwwwwrrwkkk./.kkwwwwwrrwwkk./.kkwwwwwwwwwkk./.k.wwwwwwwww.k./...kwwwwwwwk.../....kwwwwwk..../...ooo...ooo..."],
+  ["Hot air balloon", "#a9dcf5", { r: "#e5484d", y: "#ffcf3f", w: "#fff6e4", b: "#8a5a33" }, ".....rrwrr...../...yrrwwwrry.../..yyrrwwwrryy../.yyrrwwwwwrryy./.yyrrwwwwwrryy./.yyrrwwwwwrryy./.yyrrwwwwwrryy./..yyrrwwwrryy../...yyrwwwryy.../....yrrwrry..../.....yrwry...../.....b...b...../.....b...b...../.....bbbbb...../......bbb......"],
+  ["Lighthouse", "#f7c9a4", { r: "#d63c3e", w: "#fff7ea", y: "#ffd23f", k: "#3a3550", b: "#2c86b8" }, ".......k......./......kkk....../.....kkkkk...../yyyy.kyyyk.yyyy/yyyy.kyyyk.yyyy/....kkkkkkk..../.....wwwww...../.....rrrrr...../.....rrrrr...../.....wwkww...../....wwwkwww..../....rrrrrrr..../....rrrrrrr..../bbbbwwwkwwwbbbb/bbbbbbbbbbbbbbb"],
+  ["Frog", "#d9f0f5", { g: "#56a83c", d: "#2f7430", w: "#fffbe8", k: "#22301f", p: "#ef7f92" }, "..ggg.....ggg../.gwwwg...gwwwg./.gwkwgggggwkwg./.gwkwgggggwkwg./.ggggggggggggg./ggggggkgkgggggg/ggggggggggggggg/gkggggggggggkgg/ggkkkkkkkkkkkgg/gggppppppppgggg/.gggggggggggg../..dgggggggggd../.ddgggggggggdd./dddggdgggdggddd/ddd.dd...dd.ddd"],
+  ["Burger", "#ffe6a8", { b: "#df9240", s: "#fff2d0", g: "#5fae3e", r: "#dd4336", m: "#6b3a22" }, ".............../....bbbbbbb..../..bbbsbbbsbbb../.bbsbbbbbbbbsb./.bbbbbsbbsbbbb./.bbbbbbbbbbbbb./ggggggggggggggg/gg.ggg.ggg.ggg./.rrrrrrrrrrrrr./.mmmmmmmmmmmmm./.mmmmmmmmmmmmm./sssssssssssssss/.bbbbbbbbbbbbb./..bbbbbbbbbbb../..............."],
+  ["Pineapple", "#ffd9d2", { g: "#3c9a4c", y: "#fbbf2c", b: "#c97a16" }, "...g...g...g.../...gg..g..gg.../....gg.g.gg..../.gg..ggggg..gg./..ggggggggggg../....ggggggg..../....ybyyyby..../...yyybybyyy.../...ybyybyyby.../...byyybyyyb.../...ybybybyby.../...yybyyybyy.../...ybybybyby.../....yyybyyy..../.....ybyby....."],
+  ["Whale", "#fdf0cf", { b: "#2f78b7", l: "#a9d8ee", k: "#1c2c44", w: "#5fc4e8" }, "....w...w....../.....w.w......./......w......../......w......b./...........bbb./...bbbbbb...bbb/..bbbbbbbbb..bb/.bbbbbbbbbbb.bb/.bbbbbbbbbbbbbb/bbkbbbbbbbbbbb./bbkbbbbbbbbbbb./lbbbbblllbbbb../lllllllllbbb.../.llllllllbb..../..............."],
+  ["Tulip", "#dff3e4", { r: "#e24a6e", p: "#f9a3b8", g: "#3d8f4a", l: "#77bd5d" }, "...r...r...r.../...rr.rrr.rr.../...rrrrprrrr.../...rprrprrpr.../...rprrprrpr.../...rpprprppr.../....rrrrrrr..../.....rrrrr...../.......g......./..g....g....l../..gg...g...ll../..ggg..g..lll../...ggg.g.lll.../....gggglll..../......ggl......"],
+  ["Robot", "#ffe0ec", { b: "#4aa3c7", d: "#2b4e66", y: "#ffd23f", r: "#e8505b", w: "#eef6f8" }, ".......r......./.......d......./...bbbbbbbbb.../..bbbbbbbbbbb../.dbwwwbbbwwwbd./.dbwywbbbwywbd./.dbwwwbbbwwwbd./..bbbbbbbbbbb../..bbddddddddb../...bbbbbbbbb.../.....ddddd...../..bbbbbbbbbbb../.bb.bryryrb.bb./.dd.bbbbbbb.dd./....dd...dd...."],
+];
+const hueSol = i => { const p = HUES[i], k = Object.keys(p[2]); return Uint8Array.from([...p[3].replaceAll("/", "")], c => (c === "." ? 0 : k.indexOf(c) + 1)); };
+// Color clues are [length, color]. Two runs of the same color need a gap between them, different colors can touch. can[i] = bits of what square i may still be (bit 0 empty, bit c color c)
+const hueRuns = line => { const r = []; line.forEach((v, i) => { if (!v) return; if (i && line[i - 1] === v) r[r.length - 1][0]++; else r.push([1, v]); }); return r; };
+function hueLine(can, runs) {
+  const L = can.length, k = runs.length, memo = new Int8Array((L + 1) * (k + 1)).fill(-1), out = new Uint8Array(L);
+  const step = (i, j) => { const [n, c] = runs[j]; if (i + n > L) return -1; for (let x = i; x < i + n; x++) if (!(can[x] >> c & 1)) return -1; const e = i + n; if (j + 1 < k && runs[j + 1][1] === c) return e < L && can[e] & 1 ? e + 1 : -1; return e; }; // where the next run could start
+  function ok(i, j) { if (i === L) return j === k; const q = i * (k + 1) + j; if (memo[q] >= 0) return memo[q] === 1; let r = (can[i] & 1) && ok(i + 1, j); if (!r && j < k) { const e = step(i, j); r = e >= 0 && ok(e, j + 1); } memo[q] = r ? 1 : 0; return !!r; }
+  if (!ok(0, 0)) return null;
+  const seen = new Uint8Array((L + 1) * (k + 1)); seen[0] = 1;
+  for (let i = 0; i < L; i++) for (let j = 0; j <= k; j++) { if (!seen[i * (k + 1) + j]) continue; if (can[i] & 1 && ok(i + 1, j)) { out[i] |= 1; seen[(i + 1) * (k + 1) + j] = 1; } if (j < k) { const e = step(i, j); if (e >= 0 && ok(e, j + 1)) { const [n, c] = runs[j]; for (let x = i; x < i + n; x++) out[x] |= 1 << c; if (e > i + n) out[i + n] |= 1; seen[e * (k + 1) + j + 1] = 1; } } }
+  return out;
+}
+function huePuzzle(i) {
+  const w = 15, sol = hueSol(i), rows = [], cols = [], n = Object.keys(HUES[i][2]).length, can = new Uint8Array(w * w).fill((2 << n) - 1), given = new Uint8Array(w * w), rnd = rng(31000 + i);
+  for (let k = 0; k < w; k++) { rows.push(hueRuns(Array.from(sol.subarray(k * w, k * w + w)))); cols.push(hueRuns(Array.from({ length: w }, (_, y) => sol[y * w + k]))); }
+  const settle = () => { for (let go = true; go;) { go = false; for (let k = 0; k < w; k++) for (const [ids, runs] of [[Array.from({ length: w }, (_, x) => k * w + x), rows[k]], [Array.from({ length: w }, (_, y) => y * w + k), cols[k]]]) { const o = hueLine(ids.map(q => can[q]), runs); ids.forEach((q, x) => { if (o[x] !== can[q]) { can[q] = o[x]; go = true; } }); } } };
+  settle(); for (;;) { const open = []; can.forEach((v, q) => { if (v & (v - 1)) open.push(q); }); if (!open.length) break; const q = open[Math.floor(rnd() * open.length)]; can[q] = 1 << sol[q]; given[q] = sol[q] ? 1 : 2; settle(); } // stuck: one square is given away
+  return { w, h: w, sol, rows, cols, given, hues: Object.values(HUES[i][2]) };
+}
+
 function makePuzzle(sol, w, h, seed) {
   const rows = [], cols = [];
   for (let y = 0; y < h; y++) rows.push(runsOf(Array.from({ length: w }, (_, x) => sol[y * w + x])));
@@ -423,13 +469,13 @@ function makePuzzle(sol, w, h, seed) {
 let S = null;
 const sKey = () => "gpS_" + N.uid();
 function sLoad() {
-  S = Object.assign({ cells: 0, solved: 0, qBest: 0, qd: "", qn: 0, d: {}, ink: 0, mp: {}, mx: {}, bk: {} }, load(sKey(), {}));
+  S = Object.assign({ cells: 0, solved: 0, qBest: 0, qd: "", qn: 0, d: {}, ink: 0, mp: {}, mx: {}, bk: {}, cb: {} }, load(sKey(), {}));
   if (!inkOk(S.ink)) S.ink = 0;
 }
 const sSave = () => store(sKey(), S);
 const inkOk = i => INKS[i] && (S ? S.cells : 0) >= INKS[i][2];
 function homeDraw() {
-  if (!$("t-book").hidden) bookDraw();
+  if (!$("t-book").hidden) bookDraw(); if (!$("t-hue").hidden) hueDraw();
   const rk = rankOf(S.cells), nx = nextRank(S.cells);
   $("me-ic").textContent = (N.iconOf(N.myIcon()) || "👤").trim();
   $("me-name").textContent = N.name();
@@ -446,6 +492,9 @@ function homeDraw() {
   $("go-mural").disabled = !N.db;
   thumb("c-daily", 15, i => (mine ? dailyPuzzle().pz.sol[i] : going ? going.st[i] === "1" : (i * 7 + (i / 15 | 0) * 3) % 11 === 0 ? 2 : 0), INKS[S.ink][1]);
   thumb("c-quick", 10, i => (quick ? quick.st[i] === "1" : QUICK_ART[i]), INKS[S.ink][1]);
+  const hg = run("hue"), hi = hg ? hg.seed : hueNext(), hs = hueSol(hi), hc = Object.values(HUES[hi][2]), hx = $("c-hue").getContext("2d"); hx.clearRect(0, 0, 15, 15); // the clues' colors, but not the picture
+  for (let i = 0; i < 225; i++) { const on = hg ? hg.st[i] === "1" : S.cb[hi]; if (on ? !hs[i] : (i * 7 + (i / 15 | 0) * 3) % 11) continue; hx.fillStyle = on ? hc[hs[i] - 1] : hc[i % hc.length]; hx.fillRect(i % 15, Math.floor(i / 15), 1, 1); }
+  $("s-hue").textContent = hg ? "Started. Carry on" : `${hueN()} of ${HUES.length} painted`;
   const ink = INKS[S.ink] || INKS[0];
   $("me-ink").style.background = ink[1] === "rainbow" ? "linear-gradient(90deg,#ef4444,#f59e0b,#22c55e,#3b82f6,#a855f7)" : ink[1];
   $("me-ink-n").textContent = ink[0];
@@ -456,23 +505,24 @@ function thumb(id, w, on, ink) { // the little pictures on the cards: what you'v
 }
 for (const b of $("tabs").children) b.onclick = () => {
   for (const x of $("tabs").children) x.classList.toggle("on", x === b);
-  for (const k of ["lb", "book", "gal", "how"]) $("t-" + k).hidden = b.dataset.t !== k;
+  for (const k of ["lb", "book", "hue", "gal", "how"]) $("t-" + k).hidden = b.dataset.t !== k;
   if (b.dataset.t === "lb") lbDraw();
   if (b.dataset.t === "gal") galDraw();
   if (b.dataset.t === "book") bookDraw();
+  if (b.dataset.t === "hue") hueDraw();
 };
 function show(id) {
   for (const s of ["home", "play"]) $(s).hidden = s !== id;
   window.scrollTo(0, 0);
   // what the Crew list on the Nova page says you're doing
-  if (id === "play" && P) N.status(P.mode === "mural" ? "mu" : P.mode === "daily" ? "d" : P.mode === "book" ? "bk" : "qk", P.mode === "mural" ? { n: P.n } : P.mode === "daily" ? { n: dailyNo() } : {});
+  if (id === "play" && P) N.status(P.mode === "mural" ? "mu" : P.mode === "daily" ? "d" : P.mode === "book" ? "bk" : P.mode === "hue" ? "cp" : "qk", P.mode === "mural" ? { n: P.n } : P.mode === "daily" ? { n: dailyNo() } : {});
   else { N.status("h"); wallStart(); }
 }
 
 // ===== a puzzle in progress is saved after every square, so a refresh carries on where you were =====
 const runKey = m => `gpRun_${m}_${N.uid()}`;
 function run(mode) { // the saved one, if it still counts
-  const v = load(runKey(mode), null), len = mode === "daily" ? 225 : mode === "book" ? 625 : QUICK * QUICK;
+  const v = load(runKey(mode), null), len = mode === "daily" || mode === "hue" ? 225 : mode === "book" ? 625 : QUICK * QUICK;
   return v && typeof v.st === "string" && v.st.length === len && (mode !== "daily" || v.day === N.today()) ? v : null;
 }
 function runSave() {
@@ -492,6 +542,7 @@ function runLoad(v) { // puts a saved puzzle back on the board
   P.bad = Math.max(0, v.bad | 0);
   for (let y = 0; y < h; y++) lineCheck(y, -1);
   for (let x = 0; x < w; x++) lineCheck(-1, x);
+  if (P.pz.hues) palLeft();
   if (P.start) NOVA_SHARE.hold(true);
   statDraw();
 }
@@ -502,31 +553,32 @@ let P = null; // { pz, mode, state: Uint8Array (0, 1 painted, 2 marked), cellEls
 let tool = "fill";
 for (const k of ["fill", "mark", "move"]) $("t-" + k).onclick = () => { tool = k; for (const b of $("tool").children) b.classList.toggle("on", b.id === "t-" + k); $("pz-wrap").classList.toggle("move", k === "move"); };
 function inkFor(i) {
-  const ink = P.ink;
+  const ink = P.ink; if (P.pz.hues) return P.pz.hues[P.pz.sol[i] - 1];
   if (ink !== "rainbow") return ink;
   return `hsl(${Math.round((Math.floor(i / P.pz.w) / P.pz.h) * 300)} 70% 45%)`;
 }
 function build(pz, opts) {
   const { w, h } = pz, box = $("pz");
   const longRow = Math.max(1, ...pz.rows.map(r => r.length)), longCol = Math.max(1, ...pz.cols.map(c => c.length));
-  const small = innerWidth <= 620, avail = Math.min(innerWidth - (small ? 28 : 48), 812) - (longRow * (small ? 13 : 14) + 10); // 812: the wall's width inside .wrap
+  const small = innerWidth <= 620, avail = Math.min(innerWidth - (small ? 28 : 48), 812) - (longRow * (pz.hues ? 18 : small ? 13 : 14) + 10); // 812: the wall's width inside .wrap
   const fit = Math.floor(avail / w), big = fit < 15, cs = big ? 24 : Math.min(34, fit); // too many squares for this screen: bigger squares, and you move the picture around
   box.style.setProperty("--cs", cs + "px");
   box.style.gridTemplateColumns = `auto repeat(${w}, ${cs}px)`;
   box.className = "pz" + (big ? " big" : ""); $("t-move").hidden = !big; if (!big && tool === "move") $("t-fill").click();
   const wrap = $("pz-wrap"); wrap.classList.toggle("big", big); wrap.scrollTop = wrap.scrollLeft = 0;
   P = Object.assign({ pz, state: new Uint8Array(w * h), lock: new Uint8Array(w * h), wrong: new Uint8Array(w * h), cellEls: [], rowEls: [], colEls: [], bad: 0, solved: false, start: 0, lockUntil: 0 }, opts);
-  if (P.ink !== "rainbow") box.style.setProperty("--ink", P.ink);
+  if (P.ink !== "rainbow") box.style.setProperty("--ink", P.ink); box.style.setProperty("--bg", pz.hues ? P.bg : "#f3f5f8"); palette();
+  const clue = n => { if (!pz.hues || !n) return el("span", "", String(n)); const e = el("span", "hu", String(n[0])); e.style.background = pz.hues[n[1] - 1]; e.style.color = dark(pz.hues[n[1] - 1]) ? "#fff" : "#1b2536"; return e; };
   const kids = [el("div")];
   for (let x = 0; x < w; x++) {
     const c = el("div", "cc");
-    c.style.minHeight = (longCol * 14 + 8) + "px";
-    for (const n of pz.cols[x].length ? pz.cols[x] : [0]) c.append(el("span", "", String(n)));
+    c.style.minHeight = (longCol * (pz.hues ? 17 : 14) + 8) + "px";
+    for (const n of pz.cols[x].length ? pz.cols[x] : [0]) c.append(clue(n));
     kids.push(c); P.colEls.push(c);
   }
   for (let y = 0; y < h; y++) {
     const r = el("div", "rc");
-    for (const n of pz.rows[y].length ? pz.rows[y] : [0]) r.append(el("span", "", String(n)));
+    for (const n of pz.rows[y].length ? pz.rows[y] : [0]) r.append(clue(n));
     kids.push(r); P.rowEls.push(r);
     for (let x = 0; x < w; x++) {
       const i = y * w + x, c = el("div", "c" + (y === 0 && x === 0 ? " k1" : y === 0 && x === w - 1 ? " k2" : y === h - 1 && x === w - 1 ? " k3" : y === h - 1 && x === 0 ? " k4" : "") + ((x + 1) % 5 === 0 && x < w - 1 ? " b5r" : "") + ((y + 1) % 5 === 0 && y < h - 1 ? " b5b" : ""));
@@ -540,6 +592,14 @@ function build(pz, opts) {
   for (let y = 0; y < h; y++) lineCheck(y, -1);
   for (let x = 0; x < w; x++) lineCheck(-1, x);
 }
+const dark = h => { const v = parseInt(h.slice(1), 16); return (v >> 16) * .3 + (v >> 8 & 255) * .59 + (v & 255) * .11 < 150; };
+function palette() { // the paints of a color picture
+  const hs = P.pz.hues; $("pal").hidden = !hs; if (!hs) return; P.pick = 1;
+  $("pal").replaceChildren(...hs.map((h, k) => { const b = el("button", k ? "" : "on", String(k + 1)); b.style.setProperty("--c", h); b.style.color = dark(h) ? "#fff" : "#1b2536"; b.setAttribute("aria-label", `Paint ${k + 1}`); b.onclick = () => pickHue(k + 1); return b; }));
+}
+function pickHue(k) { if (!P || !P.pz.hues || !P.pz.hues[k - 1]) return; P.pick = k; [...$("pal").children].forEach((b, i) => b.classList.toggle("on", i === k - 1)); if (tool !== "fill") $("t-fill").click(); }
+addEventListener("keydown", e => { if (P && P.pz.hues && !P.solved && !$("play").hidden && !/^(INPUT|TEXTAREA)$/.test(e.target.tagName) && e.key >= "1" && e.key <= "9") pickHue(+e.key); });
+function palLeft() { P.pz.hues.forEach((_, k) => $("pal").children[k].classList.toggle("used", P.pz.sol.every((v, i) => v !== k + 1 || P.state[i] === 1))); } // a paint with nothing left to paint
 function round(i) { // paint that touches flows together: only corners with nothing next to them are round
   if (P.state[i] !== 1) return;
   const { w, h } = P.pz, x = i % w, y = Math.floor(i / w), on = (X, Y) => X >= 0 && Y >= 0 && X < w && Y < h && P.state[Y * w + X] === 1;
@@ -550,7 +610,7 @@ function paintEl(i, pop) {
   const c = P.cellEls[i], s = P.state[i], w = P.pz.w;
   c.classList.toggle("f", s === 1); c.classList.toggle("x", s === 2);
   if (s === 1) {
-    if (P.ink === "rainbow") c.style.setProperty("--ink", inkFor(i));
+    if (P.ink === "rainbow" || P.pz.hues) c.style.setProperty("--ink", inkFor(i));
     round(i); if (i >= w) round(i - w); if (i + w < P.state.length) round(i + w); if (i % w) round(i - 1); if (i % w < w - 1) round(i + 1);
   }
   if (pop && s === 1 && !N.REDUCE.matches) { c.animate([{ transform: "scale(1.22)" }, { transform: "none" }], { duration: 180, easing: EASE }); splash(c, inkFor(i)); }
@@ -580,7 +640,7 @@ const lineSound = () => N.synth(({ tone }) => [523, 659, 784].forEach((f, i) => 
 const splat = () => N.synth(({ tone, air }) => { tone(190, 70, .2, .16); air(320, .8, .16, .14); });
 const doneSound = () => N.synth(({ tone, air }) => { [392, 523, 659, 784, 1047].forEach((f, i) => tone(f, f, .5, .07, "triangle", i * .075)); air(2400, .6, .5, .03, .1); });
 function painted() { let n = 0; for (let i = 0; i < P.state.length; i++) if (P.state[i] === 1) n++; return n; }
-const totalInk = pz => pz.sol.reduce((s, v) => s + v, 0);
+const totalInk = pz => pz.sol.reduce((s, v) => s + (v ? 1 : 0), 0);
 
 // ===== moving a board that doesn't fit: the Move tool, or two fingers with any tool =====
 { const wrap = $("pz-wrap"), pts = new Map(); let last = null;
@@ -642,8 +702,12 @@ function apply(i) {
   if (P.mode === "mural" && !N.online()) { if (!P.warned) N.toast("Log in on the Nova page to paint the mural.", "#ef4444"); P.warned = true; return; }
   if (P.mode === "mural" && Date.now() < P.lockUntil) return;
   if (!P.start) { P.start = Date.now(); if (P.mode !== "mural") NOVA_SHARE.hold(true); } // a new version waits until you finish
+  if (P.pz.hues && P.pz.sol[i] && P.pz.sol[i] !== P.pick) { // there is paint here, but not this one
+    splat(); if (!N.REDUCE.matches) P.cellEls[i].animate([{ transform: "translateX(-3px)" }, { transform: "translateX(3px)" }, { transform: "none" }], { duration: 160, easing: EASE });
+    stroke = { act: "none" }; P.bad++; statDraw(); runSave(); return void ($("p-sub").firstChild.textContent = "Wrong color. +10 seconds.");
+  }
   if (P.pz.sol[i]) {
-    P.state[i] = 1; P.lock[i] = 1; paintEl(i, true); plop(stroke.n++);
+    P.state[i] = 1; P.lock[i] = 1; paintEl(i, true); plop(stroke.n++); if (P.pz.hues) palLeft();
     const { w } = P.pz, y = Math.floor(i / w), row = lineCheck(y, -1), col = lineCheck(-1, i % w);
     if (row || col) lineDone(row ? y : -1, col ? i % w : -1);
     runSave();
@@ -676,8 +740,9 @@ function solved() {
   $("pz").classList.add("solved");
   reveal();
   statDraw();
+  if (P.mode !== "mural") N.did("gp.pic");
   if (P.mode === "daily") dailyDone(P.final);
-  else if (P.mode === "quick") quickDone(P.final); else if (P.mode === "book") bookDone(P.final);
+  else if (P.mode === "quick") quickDone(P.final); else if (P.mode === "book") bookDone(P.final); else if (P.mode === "hue") hueDone(P.final);
 }
 function reveal() { // the finished picture: a quick wave across it (rare, so it gets a moment)
   doneSound();
@@ -694,9 +759,9 @@ function reveal() { // the finished picture: a quick wave across it (rare, so it
 function hang(head, line, btns) {
   const p = P, { w, h, sol } = p.pz, ink = p.col || p.ink || "#1b2536", cv = $("fr-cv"), c = cv.getContext("2d"), z = Math.floor(600 / w);
   N.fest({ kind: "drop", n: 130, cols: [ink, "#ffc933", "#ff6f91", "#5ee0b0", "#7cc7ff"] }); N.celebrate(head, "#ffc933");
-  cv.width = w * z; cv.height = h * z; c.fillStyle = ink;
+  cv.width = w * z; cv.height = h * z; if (p.pz.hues) { c.fillStyle = p.bg; c.fillRect(0, 0, cv.width, cv.height); } c.fillStyle = ink;
   const on = (x, y) => x >= 0 && y >= 0 && x < w && y < h && sol[y * w + x];
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (on(x, y)) { const q = z * .42, u = on(x, y - 1), d = on(x, y + 1), l = on(x - 1, y), r = on(x + 1, y); c.beginPath(); if (c.roundRect) c.roundRect(x * z, y * z, z + (r ? .6 : 0), z + (d ? .6 : 0), [u || l ? 0 : q, u || r ? 0 : q, d || r ? 0 : q, d || l ? 0 : q]); else c.rect(x * z, y * z, z + .6, z + .6); c.fill(); }
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (on(x, y)) { if (p.pz.hues) c.fillStyle = p.pz.hues[sol[y * w + x] - 1]; const q = z * .42, u = on(x, y - 1), d = on(x, y + 1), l = on(x - 1, y), r = on(x + 1, y); c.beginPath(); if (c.roundRect) c.roundRect(x * z, y * z, z + (r ? .6 : 0), z + (d ? .6 : 0), [u || l ? 0 : q, u || r ? 0 : q, d || r ? 0 : q, d || l ? 0 : q]); else c.rect(x * z, y * z, z + .6, z + .6); c.fill(); }
   cv.setAttribute("aria-label", p.name || "The finished picture");
   $("fr-n").textContent = p.name || head; $("fr-l").textContent = line; $("fr-n").hidden = !p.name;
   $("fr-b").replaceChildren(...btns.map(([t, f], i) => { const b = el("button", i ? "" : "go", t); b.onclick = () => { $("fr").hidden = true; if (f) f(); }; return b; }));
@@ -774,6 +839,24 @@ function bookDraw() { // finished ones in color, the rest still blank pages
     b.append(c, el("span", "", done ? p[0] : half ? "Carry on" : `Sketch ${i + 1}`)); b.onclick = () => startBook(i); return b;
   }));
 }
+
+// ===== in color: 15 by 15, every clue has a color. S.cb = { number: best time } =====
+const HUE_XP = 70, hueN = () => Object.keys(S.cb).filter(i => HUES[i]).length, hueNext = () => { const i = HUES.findIndex((_, k) => !S.cb[k]); return i < 0 ? (S.cbAt | 0) % HUES.length : i; };
+function startHue(i) {
+  let v = run("hue"); if (i === undefined) i = v ? v.seed : hueNext(); if (v && v.seed !== i) { if (!confirm("You have another color picture started. Start this one instead?")) return; v = null; runDrop("hue"); }
+  const p = HUES[i]; if (!p) return; S.cbAt = i + 1; openPlay(huePuzzle(i), { mode: "hue", ink: "#1f2937", bg: p[1], seed: i }, `In color ${i + 1}`, S.cb[i] ? `You painted this one in ${fmt(S.cb[i])}.` : "Pick a paint, then paint the runs in the color of their number.");
+  P.name = p[0]; P.col = Object.values(p[2])[0]; at("hue"); if (v) runLoad(v);
+}
+function hueDone(ms) {
+  const i = P.seed, first = !S.cb[i]; S.cb[i] = first ? ms : Math.min(S.cb[i], ms); S.solved++; sSave(); if (first) N.xp(HUE_XP, `In color: ${P.name}`); $("pal").hidden = true;
+  $("p-sub").firstChild.textContent = `It's a ${P.name.toLowerCase()}!`; const next = HUES.findIndex((_, k) => !S.cb[k]);
+  hang(next < 0 && first ? "Color book full!" : "Picture done!", `Painted in ${fmt(ms)}. ${hueN()} of ${HUES.length} in your color book`, [next < 0 ? ["Back to the color book", () => { $("p-back").click(); tabOpen("hue"); }] : ["Next picture", () => startHue(next)], ["Look at it"]]);
+}
+function hueDraw() {
+  const going = run("hue"); $("hu-n").textContent = `${hueN()} of ${HUES.length} painted.`;
+  $("hu").replaceChildren(...HUES.map((p, i) => { const b = el("button", "bk-p"), c = el("canvas"), done = S.cb[i], half = going && going.seed === i, x = c.getContext("2d"); c.width = c.height = 15; if (done || half) { const sol = hueSol(i), hs = Object.values(p[2]); if (done) { x.fillStyle = p[1]; x.fillRect(0, 0, 15, 15); } sol.forEach((v, k) => { if (v && (done || going.st[k] === "1")) { x.fillStyle = hs[v - 1]; x.fillRect(k % 15, Math.floor(k / 15), 1, 1); } }); } b.append(c, el("span", "", done ? p[0] : half ? "Carry on" : `Picture ${i + 1}`)); b.onclick = () => startHue(i); return b; }));
+}
+$("go-hue").onclick = () => startHue();
 
 // ===== quick =====
 function startQuick(fresh) {
@@ -888,7 +971,7 @@ function muralPaint(i) {
 function flush() {
   if (!S || !N.online()) return;
   const q = qLoad(), list = Object.keys(q.c).filter(i => !sending.has(q.n + "/" + i));
-  if (newN) { N.xp(newN * 2); newN = 0; }
+  if (newN) { N.did("gp.mu", newN); N.xp(newN * 2); newN = 0; }
   if (list.length) qSend(q.n, list, true);
 }
 function qSend(n, list, retry) {
@@ -1057,7 +1140,7 @@ addEventListener("pagehide", () => { flush(); runSave(); });
 let first = true;
 N.onUser(() => {
   sLoad(); homeDraw(); lbDraw(); qResume(); wallStart();
-  if (first) { first = false; const w = at(); if (w === "daily" && run("daily")) startDaily(); else if (w === "quick" && run("quick")) startQuick(); else if (w === "book" && run("book")) startBook(); else if (w === "mural" && N.db) N.db.ref("gp/mn").once("value").then(async s => { const v = Number(s.val()) || 1; await muralKind(v); muralN = v; if (!P) startMural(); }).catch(() => {}); } // you refreshed: back to where you were
+  if (first) { first = false; const w = at(); if (w === "daily" && run("daily")) startDaily(); else if (w === "quick" && run("quick")) startQuick(); else if (w === "book" && run("book")) startBook(); else if (w === "hue" && run("hue")) startHue(); else if (w === "mural" && N.db) N.db.ref("gp/mn").once("value").then(async s => { const v = Number(s.val()) || 1; await muralKind(v); muralN = v; if (!P) startMural(); }).catch(() => {}); } // you refreshed: back to where you were
 });
 })();
 </script>
