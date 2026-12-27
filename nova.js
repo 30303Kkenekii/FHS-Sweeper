@@ -158,11 +158,14 @@ window.novaKit = function (gameTitle) {
   const bell = el("button", "nv-talk"); bell.hidden = true; // the same switch as Queue notifications in the account box on the Nova page
   const bellDraw = NOVA_SHARE.queue.draw = () => { const on = NOVA_SHARE.queue.on(); bell.textContent = on ? "🔔" : "🔕"; bell.title = `Queue notifications: ${on ? "on" : "off"}`; bell.setAttribute("aria-label", "Queue notifications"); bell.setAttribute("aria-pressed", String(on)); }; bellDraw();
   bell.onclick = () => { const on = !NOVA_SHARE.queue.on(); NOVA_SHARE.queue.set(on); toast(on ? "Queue notifications on: you'll hear when someone is looking for a match" : "Queue notifications off"); };
-  // the music in the background (music.js), one switch for every game: the note in the top bar
+  // the music in the background (music.js), one switch and one slider for every game: the note in the top bar opens them
   const music = NOVA_MUSIC({ "Boxed In": "bx", Skyhook: "sk", Gridpaint: "gp", Quicksand: "qs", Depth: "fa", "Cloud Nine": "c9", Duel: "du" }[gameTitle] || "gp", () => audio());
-  const tune = el("button", "nv-talk nv-tune", "🎵");
-  music.draw = () => { const on = music.on(); tune.classList.toggle("off", !on); tune.title = `Music: ${on ? "on" : "off"}`; tune.setAttribute("aria-label", "Music"); tune.setAttribute("aria-pressed", String(on)); }; music.draw();
-  tune.onclick = () => { const on = !music.on(); music.set(on); toast(on ? "Music on" : "Music off. You still hear the game."); };
+  const tune = el("button", "nv-talk nv-tune", "🎵"), tunes = el("div", "nv-mpop"); tunes.append(music.slider()); tune.setAttribute("aria-expanded", "false");
+  music.draw = () => { const on = music.on(); tune.classList.toggle("off", !on); tune.title = `Music: ${on ? "on" : "off"}`; tune.setAttribute("aria-label", "Music"); }; music.draw();
+  const tuneSet = open => { if (open) { const r = tune.getBoundingClientRect(); tunes.style.top = r.bottom + 6 + "px"; tunes.style.right = Math.max(8, Math.min(innerWidth - 300, innerWidth - r.right)) + "px"; } tunes.classList.toggle("open", open); tune.setAttribute("aria-expanded", String(open)); };
+  tune.onclick = () => { if (!tunes.isConnected) { document.body.append(tunes); tunes.offsetWidth; } tuneSet(!tunes.classList.contains("open")); };
+  document.addEventListener("pointerdown", e => { if (tunes.classList.contains("open") && !tunes.contains(e.target) && !tune.contains(e.target)) tuneSet(false); }, true);
+  addEventListener("keydown", e => { if (e.key === "Escape" && tunes.classList.contains("open")) { tuneSet(false); tune.focus(); } }); addEventListener("resize", () => tuneSet(false));
   bar.append(back, title, tune, fb, bell, talk, who); music.mood(0);
   function chip() {
     if (auth && !user) { who.textContent = "🔑 Log in"; who.href = "index.html"; who.title = "Log in on the Nova page"; return; }
