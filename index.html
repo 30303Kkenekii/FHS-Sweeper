@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="nova-build" content="5e05cc6edc19">
+<meta name="nova-build" content="ab57030eba18">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <title>Sweepverse</title>
 <meta name="description" content="Nova: one account for every game, starting with Sweepverse, the giant Minesweeper board that everyone digs together.">
@@ -148,6 +148,7 @@ body[data-custom] .page{background:var(--bg)}
 #more button{margin:0;padding:8px 6px 5px;font-size:18px;min-width:0;white-space:nowrap;position:relative}
 #more button::after{content:attr(data-label);display:block;font:11px Tahoma,Verdana,sans-serif;margin-top:3px}
 #more button[hidden]{display:none}
+#tune{grid-column:1/-1;padding:4px 6px 2px}#more .nv-mus button{font-size:13px;padding:7px 8px}#more .nv-mus button::after{content:none}
 #more-btn{position:relative}
 #flag{display:none!important} /* the big DIG / FLAG button does the same thing */
 #more-btn.fresh::before,#more .fresh::before{content:"";position:absolute;top:3px;right:6px;width:9px;height:9px;background:#ef4444;border:1px solid #fff}
@@ -1102,7 +1103,7 @@ body.lq #rush-glow{animation:none!important}
 <div id="btns" class="panel">
   <button id="flag" data-label="Mode" title="Switch between digging and flagging">⛏️ Dig</button><button id="out" data-label="Zoom out" title="Zoom out">−</button><button id="in" data-label="Zoom in" title="Zoom in">+</button><button id="home" data-label="Start" title="Jump back to the green square">🎯</button><button id="open-stats" data-label="Leaderboard" title="All leaderboards">📊</button><button id="chat-btn" data-label="Chat" title="Global and map chat">💬</button><button id="ov-btn" data-label="Quests" title="Daily quests and the Overhaul Pass">📜</button><button id="find" data-label="Find last" title="Show the last safe squares" hidden>🔍</button><button id="tools-btn" data-label="Tools" title="Probe and Radar: see what's under a square" hidden>🧰</button><button id="ab-btn" data-label="Abilities" title="Your ability trees" hidden>🌳</button><button id="more-btn" data-label="More" title="Arcade, players, news, sound, quality, your account and all games" aria-expanded="false" aria-controls="more">☰</button>
 </div>
-<div id="more" class="panel" role="menu" aria-label="More"><button id="arc-btn" data-label="Arcade" title="Classic Minesweeper and Blitz">🕹️</button><button id="list-btn" data-label="Admin" title="Players, bug reports and admin tools" hidden>👑</button><button id="lapse-btn" data-label="Timelapse" title="Watch this map being opened, from the first dig" hidden>⏩</button><button id="theme" data-label="Theme" title="Change colors">🎨</button><button id="mute" data-label="Sound" title="Turn sound on or off"></button><button id="tune" data-label="Music" title="Turn the music on or off">🎵</button><button id="qual" data-label="Quality" title="Graphics quality: Auto, Low or High"></button><button id="edit" data-label="Account" title="Flags, themes, titles and password">👤</button></div>
+<div id="more" class="panel" role="menu" aria-label="More"><button id="arc-btn" data-label="Arcade" title="Classic Minesweeper and Blitz">🕹️</button><button id="list-btn" data-label="Admin" title="Players, bug reports and admin tools" hidden>👑</button><button id="lapse-btn" data-label="Timelapse" title="Watch this map being opened, from the first dig" hidden>⏩</button><button id="theme" data-label="Theme" title="Change colors">🎨</button><button id="mute" data-label="Sound" title="Turn sound on or off"></button><button id="qual" data-label="Quality" title="Graphics quality: Auto, Low or High"></button><button id="edit" data-label="Account" title="Flags, themes, titles and password">👤</button><div id="tune"></div></div>
 <div id="rush-glow" aria-hidden="true"></div>
 <div id="rush" class="panel" data-tier="0" aria-hidden="true">
   <div class="r-top"><b>Rush</b><span id="r-name"></span></div>
@@ -1301,11 +1302,11 @@ body.lq #rush-glow{animation:none!important}
   <p><small>Squares: points equal to the number (min 1)<br>Open 25+ at once: +20 · 100+: +75<br>Correct flag: +5, x1.5 / x2 / x3 at a 5 / 10 / 25 streak<br>Every 10th flag: +25<br>Wrong flag −5 · Mine −25</small></p>
 </div></div>
 
-<script src="shared.js?b=5e05cc6edc19"></script>
-<script src="music.js?b=5e05cc6edc19"></script>
-<script src="skylook.js?b=5e05cc6edc19"></script>
-<script src="lapse.js?b=5e05cc6edc19"></script>
-<script src="hubcards.js?b=5e05cc6edc19"></script>
+<script src="shared.js?b=ab57030eba18"></script>
+<script src="music.js?b=ab57030eba18"></script>
+<script src="skylook.js?b=ab57030eba18"></script>
+<script src="lapse.js?b=ab57030eba18"></script>
+<script src="hubcards.js?b=ab57030eba18"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
@@ -5561,9 +5562,8 @@ const fitZoom = () => Math.min(innerWidth, innerHeight) * .95 / SIZE;
 function setZoom(f) { zoom = Math.max(Math.min(14, fitZoom()), Math.min(64, zoom * f)); draw(); }
 const muteLabel = () => $("mute").textContent = muted ? "🔇" : "🔊";
 const tune = NOVA_MUSIC("sv", () => audio = audio || new (window.AudioContext || window.webkitAudioContext)()); // the quiet music while you're on a board, not on the Nova page
-tune.draw = () => { $("tune").dataset.label = "Music " + (tune.on() ? "on" : "off"); $("tune").style.opacity = tune.on() ? "" : ".55"; }; tune.draw();
-$("tune").onclick = () => { const on = !tune.on(); if (on && muted) { muted = false; store("msMuted", false); muteLabel(); } tune.set(on); };
-$("mute").onclick = () => { muted = !muted; store("msMuted", muted); muteLabel(); tune.draw(); sound("dig"); };
+tune.draw = () => { if (muted && tune.on()) { muted = false; muteLabel(); } }; const tuneBox = tune.slider(); $("tune").append(tuneBox); // music on means sound on
+$("mute").onclick = () => { muted = !muted; store("msMuted", muted); muteLabel(); tuneBox.draw(); sound("dig"); };
 muteLabel();
 const QNAME = { auto: "Auto", low: "Low", high: "High" };
 function qualUi() {
@@ -6916,7 +6916,7 @@ function moreSet(open) {
   m.classList.toggle("open", open); b.classList.toggle("on", open); b.setAttribute("aria-expanded", String(open));
 }
 $("more-btn").onclick = e => { e.stopPropagation(); moreSet(!$("more").classList.contains("open")); };
-$("more").addEventListener("click", e => { if (e.target.closest("button")) setTimeout(() => moreSet(false)); });
+$("more").addEventListener("click", e => { if (e.target.closest("button") && !e.target.closest("#tune")) setTimeout(() => moreSet(false)); });
 document.addEventListener("pointerdown", e => { if ($("more").classList.contains("open") && !e.target.closest("#more,#more-btn")) moreSet(false); });
 addEventListener("keydown", e => { if (e.key === "Escape" && $("more").classList.contains("open")) moreSet(false); });
 $("nova-btn").onclick = e => { e.stopPropagation(); hubShow(); }; // it sits in the score box, which folds when you tap it on a phone
@@ -7988,14 +7988,14 @@ addEventListener("keydown", e => { if (e.key === "Escape" && !$("prof").hidden) 
 // ===== news =====
 // To post an update: add an entry at the TOP of NEWS for each game that changed, and change NEWS_VERSION to today's date.
 // g: which game it's about (nova, sv, bx, gp, sk, qs, fa, c9 or du; left out = Sweepverse). A day with several games gets a tab for each one.
-const NEWS_VERSION = "2026-12-26-f";
+const NEWS_VERSION = "2026-12-26-g";
 // Every update gets a real name (never "New moves" or "Fixes"): one per day, shown on its tab. Add a line here with each new date.
 const DAY_NAMES = { "Dec 26, 2026": "Safe Harbor", "Dec 25, 2026": "Last Well Standing", "Dec 24, 2026": "Sand and Swarm", "Dec 22, 2026": "Nova Rising" };
 const NEWS = [
   { tab: "Safe Harbor", g: "nova", date: "Dec 26, 2026", title: "Music in every game", items: [
     "ALL NEW MUSIC: the beeping is gone. Every game has a real piece now, played with recorded instruments: a felt piano and a cello in Sweepverse, an oud and a frame drum in Quicksand, a lazy beat with an electric piano in Skyhook, a sailors' fiddle in Duel, strings and a clarinet in Boxed In, a small bossa in Gridpaint, and a harp in Cloud Nine.",
     "Depth has three of its own: one on the boat, one for the dive and one for the boss.",
-    "Don't want it? Press the note at the top of any game, or Music in the More menu in Sweepverse. One switch turns it off everywhere, and you still hear the game itself.",
+    "QUIETER, WITH A SLIDER: all the music is much softer now. Press the note at the top of any game to set how loud you want it, or to turn it off. In Sweepverse it's in the More menu, in Depth also in the pause menu. One setting counts for every game.",
   ] },
   { tab: "Safe Harbor", g: "sk", date: "Dec 26, 2026", title: "Skyhook on a phone", items: [
     "The game fills the whole screen, upright or sideways, and the camera stays closer to the ball.",

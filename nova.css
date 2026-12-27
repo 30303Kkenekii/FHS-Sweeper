@@ -50,6 +50,8 @@ button.go{background:var(--accent);color:#fff}
 /* the chat drawer: slides in from the right edge it lives on */
 .nv-talk{position:relative;padding:4px 8px;font-size:16px}
 .nv-tune.off{color:#0000;text-shadow:0 0 0 #8888}.nv-tune.off::before{content:"";position:absolute;left:5px;right:5px;top:50%;height:2px;background:var(--text);transform:rotate(-40deg)}
+.nv-mpop{position:fixed;z-index:21;width:284px;box-sizing:border-box;padding:9px 11px;background:var(--panel);color:var(--text);border:2px solid var(--shade);box-shadow:0 6px 18px #0005;font:14px Tahoma,Verdana,sans-serif;transform-origin:85% 0;transform:scale(.97);opacity:0;visibility:hidden;transition:transform 160ms var(--ease-out),opacity 160ms var(--ease-out),visibility 0s linear 160ms}
+.nv-mpop.open{transform:none;opacity:1;visibility:visible;transition-delay:0s}
 .nv-fb{padding:2px 6px;font-size:16px;text-decoration:none}
 .nv-talk.dot::after{content:"";position:absolute;top:2px;right:2px;width:9px;height:9px;background:#ef4444;border:1px solid #fff}
 .nv-chat{position:fixed;right:0;top:0;bottom:0;z-index:20;width:min(360px,100vw);display:flex;flex-direction:column;gap:6px;padding:10px;background:var(--panel);border-left:3px solid var(--shade);box-shadow:-6px 0 18px #0003;
@@ -64,6 +66,7 @@ button.go{background:var(--accent);color:#fff}
 @media (prefers-reduced-motion:reduce){
   .nv-chat{transform:none;opacity:0;transition:opacity 160ms ease,visibility 0s linear 160ms}
   .nv-chat.open{opacity:1}
+  .nv-mpop{transform:none}
   button,.nv-toast,.nv-bar i{transition:none}
   button:active:not(:disabled){transform:none}
   .nv-big span{animation-name:nv-fade;animation-delay:0ms!important}.nv-big.off{transform:none}
