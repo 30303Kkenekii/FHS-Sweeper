@@ -1,4 +1,4 @@
-// Shared by every Nova page (index.html and the game pages): the chat word filter and the game cosmetics the Locker shows.
+// Shared by every page (Nova = index.html, and the games): the chat word filter, Nova Levels, today's three, queue notifications and the game cosmetics the Locker shows.
 (function () {
 "use strict";
 // ANYWHERE words are caught even inside longer words; WHOLE words only on their own
@@ -122,15 +122,15 @@ function bevel(panel, edge, shade, text) {
 }
 
 // ===== today's three: three small things to do, each in another game, the same for everybody. Each one pays Nova XP, all three keep a streak going =====
-// Games report with N.did(key, how much) (nova.js) or novaDid (index.html). localStorage nvQ_<uid> = { d day, v [done of each], s streak, l last day with all three }, a copy in nq/<uid>
+// Games report with N.did(key, how much) (nova.js) or novaDid (sweepverse.html). localStorage nvQ_<uid> = { d day, v [done of each], s streak, l last day with all three }, a copy in nq/<uid>
 const TRIO = (() => {
-  const GAMES = { sv: "Sweepverse", qs: "Quicksand", fa: "Depth", sk: "Skyhook", du: "Duel", bx: "Boxed In", gp: "Gridpaint", c9: "Cloud Nine" };
+  const GAMES = { sv: "Sweepverse", qs: "Quicksand", fa: "Depth", sk: "Skyhook", du: "Duel", bx: "Boxed In", gp: "Gridpaint", c9: "Cloud Nine", dw: "Duckworks" };
   const POOL = { sv: [["sv.dig", "Open 200 squares on any map", 200], ["sv.arc", "Win an Arcade board", 1]], qs: [["qs.clr", "Clear sand 20 times on your own", 20], ["qs.win", "Win a match, or make the top 4 of a battle", 1]], fa: [["fa.k", "Defeat 500 enemies", 500], ["fa.day", "Sink 300 m in the dive of the day", 300]],
-    sk: [["sk.hot", "Score 10 points in Hot Hand", 10], ["sk.win", "Win a game, bots count", 1]], du: [["du.gt", "Beat 2 fighters in the Gauntlet", 2], ["du.win", "Win a duel, bots count", 1]], bx: [["bx.pz", "Solve a puzzle", 1], ["bx.win", "Win a game, bots count", 1]], gp: [["gp.mu", "Paint 40 squares of the mural", 40], ["gp.pic", "Finish a picture of your own", 1]], c9: [["c9.n", "Write 30 right numbers", 30], ["c9.all", "Finish a sudoku", 1]] };
+    sk: [["sk.hot", "Score 10 points in Hot Hand", 10], ["sk.win", "Win a game, bots count", 1]], du: [["du.gt", "Beat 2 fighters in the Gauntlet", 2], ["du.win", "Win a duel, bots count", 1]], bx: [["bx.pz", "Solve a puzzle", 1], ["bx.win", "Win a game, bots count", 1]], gp: [["gp.mu", "Paint 40 squares of the mural", 40], ["gp.pic", "Finish a picture of your own", 1]], c9: [["c9.n", "Write 30 right numbers", 30], ["c9.all", "Finish a sudoku", 1]], dw: [["dw.duck", "Press 300 ducks", 300], ["dw.catch", "Catch 3 rare ducks", 3]] };
   const EACH = 60, ALL = 120, key = u => "nvQ_" + (u || ""), get = u => { try { return JSON.parse(localStorage.getItem(key(u))) || {}; } catch (e) { return {}; } }, put = (u, s) => { try { localStorage.setItem(key(u), JSON.stringify(s)); } catch (e) {} };
   const before = d => { const t = new Date(d + "T12:00:00"); t.setDate(t.getDate() - 1); return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`; };
   const day = () => { const t = new Date(); return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`; };
-  function list(d = day()) { let h = 2166136261; for (const c of "three" + d) h = Math.imul(h ^ c.charCodeAt(0), 16777619); const roll = n => { h = Math.imul(h ^ (h >>> 15), 2246822519) + 0x6d2b79f5 | 0; return ((h ^ (h >>> 13)) >>> 0) % n; }, g = Object.keys(GAMES), out = []; while (out.length < 3) { const k = g.splice(roll(g.length), 1)[0], t = POOL[k][roll(POOL[k].length)]; out.push({ g: k, game: GAMES[k], key: t[0], text: t[1], n: t[2] }); } return out; }
+  function list(d = day()) { let h = 2166136261; for (const c of "three" + d) h = Math.imul(h ^ c.charCodeAt(0), 16777619); const roll = n => { h = Math.imul(h ^ (h >>> 15), 2246822519) + 0x6d2b79f5 | 0; return ((h ^ (h >>> 13)) >>> 0) % n; }, g = Object.keys(GAMES).filter(k => k !== "dw" || d > "2026-12-28"), out = []; while (out.length < 3) { const k = g.splice(roll(g.length), 1)[0], t = POOL[k][roll(POOL[k].length)]; out.push({ g: k, game: GAMES[k], key: t[0], text: t[1], n: t[2] }); } return out; }
   function state(u) { const s = get(u), d = day(); return { d, v: s.d === d && Array.isArray(s.v) ? [0, 1, 2].map(i => Math.max(0, Number(s.v[i]) || 0)) : [0, 0, 0], s: s.l === d || s.l === before(d) ? s.s | 0 : 0, l: s.l || "" }; } // a missed day ends the streak
   function did(u, k, n = 1) { // says what to pay: [{ xp, text }], and saves
     const L = list(), i = L.findIndex(t => t.key === k), s = state(u); if (i < 0 || !(n > 0) || s.v[i] >= L[i].n) return []; s.v[i] = Math.min(L[i].n, s.v[i] + n); const out = [], left = L.filter((t, j) => s.v[j] < t.n).length;
@@ -143,7 +143,27 @@ const TRIO = (() => {
     link(db, u, ts) { const w = () => { const s = state(u); clearTimeout(timer); timer = 0; db.ref("nq/" + u).set({ d: s.d, v: s.v.join(), s: s.s, l: s.l, t: ts }).catch(e => console.warn(e)); }; T.sent = (x, s) => { if (x !== u) return; if (s.done) w(); else if (!timer) timer = setTimeout(w, 10000); }; addEventListener("pagehide", () => { if (timer) w(); }); return db.ref("nq/" + u).get().then(q => join(u, q.val())).catch(e => console.warn(e)); } };
   return T;
 })();
-window.NOVA_SHARE = { party, trio: TRIO,
+// Nova Levels, one per account across every game: [level needed, icon], and the XP from one level to the next. Only add icons at the end
+const ICONS = [[1, "🙂"], [2, "😎"], [3, "🐱"], [5, "🦊"], [6, "🐸"], [7, "🐼"], [9, "👻"], [10, "👾"], [13, "🤖"], [15, "🐙"], [16, "🐉"],
+  [20, "🦄"], [22, "🔥"], [25, "👑"], [28, "🎩"], [30, "🌟"], [35, "🧠"], [40, "☄️"], [45, "🛸"], [50, "🪐"]];
+const need = l => 400 + 50 * Math.min(l - 1, 40), info = xp => { let l = 1; xp = Math.max(0, xp || 0); while (xp >= need(l)) { xp -= need(l); l++; } return { lv: l, into: xp, need: need(l) }; };
+// What somebody is doing, in words, from their presence tab (N.status in nova.js; Sweepverse writes the name of the map). bad(text) = the word filter, map(m) = a better name for a Sweepverse map
+function doing(t, bad, map) {
+  const n = Number(t.n) || 0, who = w => (typeof w === "string" && w && !bad(w) ? w : "someone"), bot = ["", "Easy", "Normal", "Hard"][t.b] || "a", pick = (o, or = "") => (Object.hasOwn(o, t.st || "") ? o[t.st] : or);
+  if (t.map === "nova") return "✦ in the lobby";
+  if (t.map === "bx") return "🔲 Boxed In" + pick({ q: " · looking for a match", m: " · vs " + who(t.w), p: t.b === 3 ? " · same-computer game" : ` · practice vs ${["Easy", "Normal", "Hard"][t.b] || "a"} bot` });
+  if (t.map === "qs") return "⏳ Quicksand" + pick({ q: " · looking for a match", m: t.br ? " · in a battle royale" : " · vs " + who(t.w), b: t.br ? " · battle royale with bots" : ` · vs ${bot} bot`, l: " · same-computer game", r: " · in a room", s: " · solo" });
+  if (t.map === "fa") return "⚓ Depth" + pick({ r: " · in a room", c: ` · dive ${n | 0} with a team`, l: ` · dive ${n | 0}, split screen`, s: ` · dive ${n | 0}` }, " · on the boat");
+  if (t.map === "dw") return "🦆 Duckworks";
+  if (t.map === "du") return "⚔️ Duel" + pick({ q: " · looking for a match", m: " · vs " + who(t.w), t: " · in a free-for-all", b: " · fighting bots", l: " · same-computer game", r: " · in a room" });
+  if (t.map === "c9") return "🪁 Cloud Nine" + pick({ q: " · looking for a race", m: " · racing " + who(t.w), t: t.w ? " · sharing a board with " + who(t.w) : " · on a shared board", b: ` · against the ${bot} bot`, r: " · in a room", d: ` · Daily #${n}`, s: " · solving" });
+  if (t.map === "sk") return "🏀 Skyhook" + pick({ q: " · looking for a match", m: " · vs " + who(t.w), b: ` · vs ${bot} bot`, l: " · same-computer game", r: " · in a 2v2 room", t: " · 2v2" });
+  if (t.map === "gp") return "🎨 Gridpaint" + pick({ mu: ` · Mural #${n}`, d: ` · Daily #${n}`, qk: " · quick puzzle", bk: " · sketchbook", cp: " · in color" });
+  const SV = { easy: "Easy", medium: "Medium", hard: "Hard map", daily: "Daily", ability: "Ability map", duel: "a duel" }, m = Object.hasOwn(SV, t.map || "") ? (map && map(t.map)) || SV[t.map] : "";
+  return "💣 Sweepverse" + (m ? " · " + m : "");
+}
+window.NOVA_SHARE = { party, trio: TRIO, ICONS, info, doing,
+  NEWS: "2026-12-28", // raise it with every post in news.js: it lights the red dot
   bevel,
   // a game calls hold(true) during a ranked match or a timed try, so an update waits for it (10 minutes at most)
   hold: on => { holdUntil = on ? Date.now() + 600000 : 0; },
@@ -200,7 +220,7 @@ window.NOVA_SHARE = { party, trio: TRIO,
     const ok = v => v && typeof v === "object" && typeof v.u === "string" && v.u !== o.uid;
     for (const [g, n, page] of WAITS) listen(g + "/wait", v => (ok(v) ? [{ k: g + v.u, u: v.u, n: v.n, t: v.t, say: `is looking for a ${n} match`, go: page + "#ranked" }] : []));
     for (const [g, say, page, param] of ROOMS) listen(g + "/open", v => (ok(v) && /^[A-Z]{4}$/.test(v.c) ? [{ k: g + "o" + v.u, u: v.u, t: v.t, say, go: `${page}?${param || "room"}=${v.c}` }] : []));
-    listen("duel/q", v => Object.entries(v || {}).filter(([u, e]) => u !== o.uid && e).map(([u, e]) => ({ k: "d" + u, u, n: e.n, t: e.h, say: e.k === "t" ? "is looking for players for a 2v2 duel in Sweepverse" : "is looking for a duel in Sweepverse", go: "index.html?map=duel#" + (e.k === "t" ? "find2" : "find") })));
+    listen("duel/q", v => Object.entries(v || {}).filter(([u, e]) => u !== o.uid && e).map(([u, e]) => ({ k: "d" + u, u, n: e.n, t: e.h, say: e.k === "t" ? "is looking for players for a 2v2 duel in Sweepverse" : "is looking for a duel in Sweepverse", go: "sweepverse.html?map=duel#" + (e.k === "t" ? "find2" : "find") })));
     let card = null, gone = 0, last = 0; const quiet = () => { const now = Date.now(), q = get("msQSeen", {}); for (const k in q) if (!(q[k] > now)) delete q[k]; return q; };
     const mute = (k, ms) => { const q = quiet(); q[k] = Date.now() + ms; put("msQSeen", q); };
     function close() { if (!card) return; const c = card.el; clearTimeout(gone); card = null; last = Date.now(); c.classList.add("off"); setTimeout(() => c.remove(), 240); }

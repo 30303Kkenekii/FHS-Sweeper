@@ -1,9 +1,7 @@
-// Shared code for the Nova game pages (boxedin, gridpaint, skyhook, quicksand, depth): Firebase, the logged-in account,
-// Nova Levels, the theme picked in Sweepverse, the top bar, toasts, sounds, the Nova-wide chat and
-// "what you're doing" for the Online list on the Nova page (presence). Needs shared.js loaded first.
-// Sweepverse (index.html) keeps its own copy of the Nova parts (NOVA_ICONS, novaNeed): change both together.
+// Shared code for the Nova page (index.html) and its games: Firebase, the logged-in account, Nova Levels, the theme, the top bar, toasts, sounds,
+// the Nova-wide chat and "what you're doing" for the Online list (presence). Needs shared.js and music.js loaded first. Only Sweepverse doesn't use it: it is older and has its own.
 // A game calls novaKit() once and keeps the result inside its own closure, so none of it is left on the page.
-window.novaKit = function (gameTitle) {
+window.novaKit = function (gameTitle, hub) { // hub: the Nova page itself, which has its own header, chat tab and news
   delete window.novaKit;
   const CONFIG = {
     apiKey: "AIzaSyAuseSiV3dTf8PhHyOgCa9OPLLz5ZekKeM",
@@ -14,8 +12,7 @@ window.novaKit = function (gameTitle) {
     messagingSenderId: "1046052052827",
     appId: "1:1046052052827:web:8ffbbfba9543ca81f1847e",
   };
-  const ICONS = [[1, "🙂"], [2, "😎"], [3, "🐱"], [5, "🦊"], [6, "🐸"], [7, "🐼"], [9, "👻"], [10, "👾"], [13, "🤖"], [15, "🐙"], [16, "🐉"],
-    [20, "🦄"], [22, "🔥"], [25, "👑"], [28, "🎩"], [30, "🌟"], [35, "🧠"], [40, "☄️"], [45, "🛸"], [50, "🪐"]];
+  const ICONS = NOVA_SHARE.ICONS, info = NOVA_SHARE.info, HUB = !!hub;
   const $ = id => document.getElementById(id);
   const load = (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } };
   const store = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
@@ -24,11 +21,14 @@ window.novaKit = function (gameTitle) {
   const pad = n => String(n).padStart(2, "0");
   const today = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 
-  // ===== the theme you picked in Sweepverse or on the Nova page =====
-  const th = load("msThemeCss", null);
+  // ===== the theme, picked in the Locker or in Sweepverse. Nobody picked one = dark (the same as START in themes.js) =====
+  const DARK = { n: "dark", bg: "#222222", panel: "#333333", text: "#eeeeee", edge: "#555555", accent: "#6ea8ff", shade: "#111111", hid: "#444", open: "#2b2b2b", dark: true, fx: null };
+  const th = (load("msTheme", null) && load("msThemeCss", null)) || DARK;
+  if (!load("msTheme", null)) store("msThemeCss", DARK); // Quicksand paints its canyon from this
   if (th && typeof th.edge === "string" && typeof th.shade === "string") [th.edge, th.shade] = NOVA_SHARE.bevel(th.panel, th.edge, th.shade, th.text);
-  if (th) for (const k of ["bg", "panel", "text", "edge", "shade", "accent", "hid", "open"]) if (typeof th[k] === "string") document.documentElement.style.setProperty("--" + k, th[k]);
+  if (!HUB) for (const k of ["bg", "panel", "text", "edge", "shade", "accent", "hid", "open"]) if (typeof th[k] === "string") document.documentElement.style.setProperty("--" + k, th[k]);
   const dark = !!(th && th.dark);
+  { const m = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(th.accent || ""); if (m && !HUB) document.documentElement.style.setProperty("--on", .299 * parseInt(m[1], 16) + .587 * parseInt(m[2], 16) + .114 * parseInt(m[3], 16) > 140 ? "#0b1526" : "#fff"); } // the text on a button in the accent color
   function themeFx() {
     if (!th || !Array.isArray(th.fx) || REDUCE.matches || load("msLQ", false)) return;
     const box = el("div"); box.id = "nv-fx"; box.setAttribute("aria-hidden", "true");
@@ -59,8 +59,6 @@ window.novaKit = function (gameTitle) {
   let names = {}, badWords = [];
   const nameOf = (uid, saved) => { const n = String((uid && names[uid]) || saved || "player").slice(0, 16); return NOVA_SHARE.isBad(n, badWords) ? "Player" : n; };
   const waiters = [];
-  const need = l => 400 + 50 * Math.min(l - 1, 40);
-  const info = xp => { let l = 1; xp = Math.max(0, xp || 0); while (xp >= need(l)) { xp -= need(l); l++; } return { lv: l, into: xp, need: need(l) }; };
   const level = () => info(NV ? NV.xp : 0).lv;
   const iconOf = i => Number.isInteger(i) && ICONS[i] ? ICONS[i][1] + " " : ""; // only a known icon number, never text from another player
   const myIcon = () => NV && Number.isInteger(NV.ic) && ICONS[NV.ic] && level() >= ICONS[NV.ic][0] ? NV.ic : null;
@@ -101,6 +99,7 @@ window.novaKit = function (gameTitle) {
     }, 1300);
     chip();
   }
+  function setIcon(i) { if (NV) { NV.ic = i; nvSave(true); chip(); } }
   function did(key, n = 1) { NOVA_SHARE.trio.did(user ? user.uid : "", key, n).forEach((p, i) => setTimeout(() => xp(p.xp, p.text), 700 + i * 900)); } // a step toward today's three (shared.js)
   function onUser(cb) { waiters.push(cb); if (ready) cb(user); }
   async function gotUser(u) {
@@ -152,23 +151,26 @@ window.novaKit = function (gameTitle) {
   else setTimeout(() => gotUser(null));
 
   // ===== the top bar =====
+  let lastErr = ""; // goes with a bug report
+  addEventListener("error", e => { lastErr = String(e.message || "").slice(0, 300); }); addEventListener("unhandledrejection", e => { const r = e.reason; lastErr = String((r && r.message) || r || "").slice(0, 300); });
   const bar = el("header", "nv-top"), back = el("a", "", "← Nova"), title = el("div", "t", gameTitle), who = el("a", "nv-chip"), talk = el("button", "nv-talk", "💬");
   back.href = "index.html"; back.title = "Back to all games";
   talk.title = "Chat with everyone on Nova"; talk.setAttribute("aria-label", "Chat"); talk.hidden = true;
   const fb = el("a", "nv-fb", "💡"); // feedback goes to the admin's inbox on the Nova page
-  fb.href = "index.html#feedback"; fb.title = "Feedback: bugs, ideas, concerns"; fb.setAttribute("aria-label", "Send feedback");
+  fb.href = "index.html#feedback"; fb.title = "Feedback: bugs, ideas, concerns"; fb.onclick = () => { try { sessionStorage.setItem("msFb", JSON.stringify({ from: gameTitle, err: lastErr })); } catch (e) {} }; fb.setAttribute("aria-label", "Send feedback");
   const bell = el("button", "nv-talk"); bell.hidden = true; // the same switch as Queue notifications in the account box on the Nova page
   const bellDraw = NOVA_SHARE.queue.draw = () => { const on = NOVA_SHARE.queue.on(); bell.textContent = on ? "🔔" : "🔕"; bell.title = `Queue notifications: ${on ? "on" : "off"}`; bell.setAttribute("aria-label", "Queue notifications"); bell.setAttribute("aria-pressed", String(on)); }; bellDraw();
   bell.onclick = () => { const on = !NOVA_SHARE.queue.on(); NOVA_SHARE.queue.set(on); toast(on ? "Queue notifications on: you'll hear when someone is looking for a match" : "Queue notifications off"); };
   // the music in the background (music.js), one switch and one slider for every game: the note in the top bar opens them
-  const music = NOVA_MUSIC({ "Boxed In": "bx", Skyhook: "sk", Gridpaint: "gp", Quicksand: "qs", Depth: "fa", "Cloud Nine": "c9", Duel: "du" }[gameTitle] || "gp", () => audio());
+  const GAME = { Nova: "nova", "Boxed In": "bx", Skyhook: "sk", Gridpaint: "gp", Quicksand: "qs", Depth: "fa", "Cloud Nine": "c9", Duel: "du", Duckworks: "dw" }[gameTitle] || "gp";
+  const music = NOVA_MUSIC(HUB ? "sv" : GAME, () => audio()); // quiet on the Nova page: its mood stays at -1
   const tune = el("button", "nv-talk nv-tune", "🎵"), tunes = el("div", "nv-mpop"); tunes.append(music.slider()); tune.setAttribute("aria-expanded", "false");
   music.draw = () => { const on = music.on(); tune.classList.toggle("off", !on); tune.title = `Music: ${on ? "on" : "off"}`; tune.setAttribute("aria-label", "Music"); }; music.draw();
   const tuneSet = open => { if (open) { const r = tune.getBoundingClientRect(); tunes.style.top = r.bottom + 6 + "px"; tunes.style.right = Math.max(8, Math.min(innerWidth - 300, innerWidth - r.right)) + "px"; } tunes.classList.toggle("open", open); tune.setAttribute("aria-expanded", String(open)); };
   tune.onclick = () => { if (!tunes.isConnected) { document.body.append(tunes); tunes.offsetWidth; } tuneSet(!tunes.classList.contains("open")); };
   document.addEventListener("pointerdown", e => { if (tunes.classList.contains("open") && !tunes.contains(e.target) && !tune.contains(e.target)) tuneSet(false); }, true);
   addEventListener("keydown", e => { if (e.key === "Escape" && tunes.classList.contains("open")) { tuneSet(false); tune.focus(); } }); addEventListener("resize", () => tuneSet(false));
-  bar.append(back, title, tune, fb, bell, talk, who); music.mood(0);
+  bar.append(back, title, tune, fb, bell, talk, who); if (!HUB) music.mood(0);
   function chip() {
     if (auth && !user) { who.textContent = "🔑 Log in"; who.href = "index.html"; who.title = "Log in on the Nova page"; return; }
     who.removeAttribute("href");
@@ -177,7 +179,7 @@ window.novaKit = function (gameTitle) {
   }
   chip();
   const toasts = el("div"); toasts.id = "nv-toasts"; toasts.setAttribute("aria-live", "polite");
-  function mount() { document.body.prepend(bar); document.body.append(toasts, chatBox); themeFx(); }
+  function mount() { if (HUB) return document.body.append(toasts); document.body.prepend(bar); document.body.append(toasts, chatBox); themeFx(); }
 
   function toast(text, col = "#facc15") {
     const t = el("div", "nv-toast off", text);
@@ -271,8 +273,7 @@ window.novaKit = function (gameTitle) {
       } catch (e) { console.error(e); }
     });
   }
-  const GAME = { "Boxed In": "bx", Skyhook: "sk", Gridpaint: "gp", Quicksand: "qs", Depth: "fa", "Cloud Nine": "c9", Duel: "du" }[gameTitle] || "gp";
-  function status(st, extra = {}) { // st: a short code the Nova page turns into words (see crewWhat in index.html)
+  function status(st, extra = {}) { // st: a short code the Nova page turns into words (see doing in shared.js)
     music.mood(st === "h" || st === "q" || st === "r" ? 0 : 1); // softer in the menus. In a dive depthsound.js picks the song
     const next = { st, ...extra };
     if (JSON.stringify(next) === JSON.stringify(doing)) return;
@@ -290,7 +291,8 @@ window.novaKit = function (gameTitle) {
   const sendRow = el("div", "nv-send"); sendRow.append(chatIn, chatSend);
   chatBox.append(chatHead, chatList, chatNote, sendRow);
   let words = [], mutes = {}, lastSent = 0, chatLoaded = false;
-  const hidden = () => new Set(load("msHidden", []));
+  const hidden = () => new Set(load("msHidden", [])), admin = () => !!user && user.email === "realfish@sweeper.example"; // the database rules decide what the admin may do, not this
+  const chat = { box: chatBox, open: v => chatOpen(v), say: t => { chatNote.textContent = t; }, fresh: null }; // the Nova page shows it in a tab
   function chatOpen(open) {
     chatBox.classList.toggle("open", open); chatBox.setAttribute("aria-hidden", String(!open));
     talk.classList.toggle("on", open); talk.classList.remove("dot");
@@ -310,10 +312,12 @@ window.novaKit = function (gameTitle) {
       const bad = NOVA_SHARE.isBad, row = el("div"), who = el("b", "", nameOf(m.u, m.n) + ": ");
       row.dataset.key = snap.key;
       row.append(who, bad(m.m, words) ? "(message removed)" : String(m.m));
+      if (m.u !== user.uid) { who.title = "Hide this player's messages"; who.style.cursor = "pointer"; who.onclick = () => { if (!confirm(`Hide messages from ${nameOf(m.u, m.n)}?`)) return; store("msHidden", [...hidden(), m.u]); for (const r of [...chatList.children]) if (r.dataset.u === m.u) r.remove(); }; } row.dataset.u = m.u;
+      if (admin()) { const x = el("button", "nv-del", "🗑"); x.setAttribute("aria-label", "Delete this message"); x.onclick = () => db.ref("chat/global/" + snap.key).remove().catch(() => {}); row.append(x); }
       chatList.append(row);
       while (chatList.children.length > 60) chatList.firstChild.remove();
       chatList.scrollTop = chatList.scrollHeight;
-      if (chatLoaded && !chatBox.classList.contains("open") && m.u !== user.uid) talk.classList.add("dot");
+      if (chatLoaded && !chatBox.classList.contains("open") && m.u !== user.uid) { talk.classList.add("dot"); if (chat.fresh) chat.fresh(); }
     }, () => { chatNote.textContent = "Chat is unavailable right now."; });
     room.on("child_removed", snap => { const r = chatList.querySelector(`[data-key="${snap.key}"]`); if (r) r.remove(); });
     setTimeout(() => { chatLoaded = true; }, 1500); // old messages don't light the dot
@@ -384,7 +388,7 @@ window.novaKit = function (gameTitle) {
   if (document.body) mount(); else addEventListener("DOMContentLoaded", mount); // after everything it puts on the page exists
 
   return {
-    status, player2, nameOf, couch, stage,
+    status, player2, nameOf, couch, stage, chat, admin, setIcon, CONFIG, banned: () => banned, nv: () => NV, bad: t => NOVA_SHARE.isBad(t, badWords), err: () => lastErr,
     db, auth, TS, now, today, load, store, el, $, REDUCE, dark,
     user: () => user, uid: () => (user ? user.uid : ""), name: () => name, online: () => !!(db && user && !banned),
     onUser, xp, did, level, iconOf, myIcon, toast, celebrate, fest: f => { fest = f; }, xpMark, xpBar, roll, ratingLine, beep, synth, audio, music,

@@ -153,6 +153,28 @@ def c9():  # Cloud Nine, "Above the Weather": harp, thumb piano, soft voices, a 
     harp(A, t, .9); pad(S, A, t, 51, 44); pad(O, A, t, 60, 42, k=3); lead(s, K, t, m1, A, 64); [G.add(t + 3 + i * 8, n(x), 3, 42) for i, x in enumerate(["Bb6", "G6", "Eb6", "F6"])]
     return s, t + 32, dict(room=3.4, bright=3800)
 
+def dw():  # Duckworks, "Payday at the Pond": a tuba that means well, plucked strings, a bassoon, a marimba and a clock that keeps the shift
+    s = Song(112, 23, swing=.12, grid=.5); T = s.part(58, .62, -.05, .2, hi=1500, late=.012); Z = s.part(45, 1.05, .22, .3, hi=5000); F = s.part(70, .52, -.22, .35, hi=3200); M = s.part(12, .74, .35, .35, hi=4600); C = s.part(71, .42, .15, .45, hi=4200); K = s.part(0, .62, .1, .3, drums=True, hi=6500, late=.005); H = s.part(60, .22, -.3, .6, hi=2000)
+    A = bars("G6 | G6 | Am7 | D7 | G6 | E7 | Am7 D7 | G6"); Q = bars("C6 | Cm6 | G6 | E7 | Am7 | D7 | G6 | Am7 D7"); R = bars("Em | B7 | Em | A7 | C6 | Cm6 | G6 E7 | Am7 D7")
+    def oom(ch, t, v=70, full=True):
+        for a, d, c in each(ch, t):
+            r = c.bass(31); f = r + (7 if r < 38 else -5); T.add(a, r, .7, v); (T.add(a + 2, f, .7, v - 8) if d > 3 else 0)
+            for o in ([1, 3] if d > 3 else [1]): [Z.add(a + o + u * .006, y, .4, 58 + 3 * full) for u, y in enumerate(c.close(57, 3, True))]
+    def clock(t, k, big=True):
+        for b in range(k): a = t + b * 4; hits(K, 76, a, "x...o...x...o...", 40); hits(K, 77, a, "..o...o...o...o.", 32); (hits(K, 69, a, "..x...x...x...xo", 28), hits(K, 36, a, "x.......x.......", 42)) if big else 0; (hits(K, 81, a + 3, "x...", 26) if b % 8 == 7 else 0)
+    def mar(ch, t, v=50):
+        for a, d, c in each(ch, t): q = c.close(67, 4); [M.add(a + i * .5, q[[0, 2, 1, 3, 2, 1, 2, 0][i % 8] % len(q)], .45, v + (6 if i % 4 == 0 else 0)) for i in range(int(d * 2)) if i % 8 != 6]
+    m1 = "D3/1 G3/.5 B3/.5 E4/1 D4/1 | B3/.5 D4/.5 B3/.5 G3/.5 E3/1 r/1 | C4/1 E4/.5 C4/.5 A3/1 G3/1 | F#3/.5 A3/.5 C4/1 A3/1 r/1 | D3/1 G3/.5 B3/.5 E4/1 D4/1 | B3/.5 D4/.5 E4/.5 D4/.5 B3/1 G#3/1 | A3/.5 C4/.5 E4/1 D4/.5 C4/.5 A3/1 | G3/2 r/2"
+    m2 = "E5/1.5 D5/.5 C5/1 A4/1 | G4/1 A4/.5 C5/.5 Eb5/2 | D5/1.5 E5/.5 D5/1 B4/1 | G#4/1 B4/1 E5/2 | C5/1 E5/.5 C5/.5 A4/1 G4/1 | F#4/1 A4/1 D5/2 | B4/.5 D5/.5 B4/.5 G4/.5 E4/1 D4/1 | E4/1 A4/1 F#4/2"
+    m3 = "G4/2 B4/1 E5/1 | D#5/2 B4/2 | E5/1 G5/1 E5/1 B4/1 | C#5/2 A4/2 | C5/1 E5/1 G5/1 E5/1 | Eb5/2 C5/2 | B4/1 D5/1 G#4/1 B4/1 | A4/1 C5/1 A4/2"
+    t = 0; oom(A, t, 62, False); clock(t, 8, False); t += 32
+    oom(A, t); clock(t, 8); lead(s, F, t, m1, A, 80, legato=.8); t += 32
+    oom(Q, t); clock(t, 8); lead(s, C, t, m2, Q, 74, legato=.88); mar(Q, t, 42); t += 32
+    oom(A, t); clock(t, 8); lead(s, F, t, m1, A, 78, legato=.8); [M.add(t + 14 + b * 16 + i * .5, n(x), .5, 56) for b in range(2) for i, x in enumerate(["D5", "F#5", "A5"] if b == 0 else ["G5", "D5", "G5"])]; t += 32
+    oom(R, t, 64); clock(t, 8, False); lead(s, C, t, m3, R, 72); pad(H, R, t, 50, 46, k=3); mar(R, t, 40); t += 32
+    oom(A, t, 72); clock(t, 8); lead(s, M, t, m1, A, 70, 24, legato=.8); lead(s, F, t + 16, " | ".join(m1.split(" | ")[4:]), A[4:], 66, legato=.8)
+    return s, t + 32, dict(room=1.3, bright=5200)
+
 # Depth: one tune for the whole game. On the boat a cello plays it alone, in the water it gets a pulse, against a boss it's all brass and drums.
 DA = bars("Am | F | C/G | Em | Am | Dm | F | E7sus E"); DB = bars("F | G | Am | Am/G | F | C/E | Dm | E")
 THEME = "A3/3 B3/1 | C4/3 A3/1 | G3/2 E4/2 | B3/4 | A3/2 C4/1 E4/1 | F4/3 D4/1 | C4/2 A3/2 | A3/2 G#3/2"
@@ -196,7 +218,7 @@ def dive(boss):
     return s, t + 32, dict(room=2.2, bright=3000)
 def fa_dive(): return dive(False)
 def fa_boss(): return dive(True)
-ALL = dict(sv=sv, qs=qs, sk=sk, du=du, bx=bx, gp=gp, c9=c9, fa=fa, dive=fa_dive, boss=fa_boss)
+ALL = dict(sv=sv, qs=qs, sk=sk, du=du, bx=bx, gp=gp, c9=c9, dw=dw, fa=fa, dive=fa_dive, boss=fa_boss)
 def make(k):
     LINT.clear(); s, beats, o = ALL[k](); L, g = s.render(beats, out=os.path.join(os.environ.get("OUT", "/tmp"), k), **o); return k, round(L, 3), round(g, 1), list(LINT)
 if __name__ == "__main__":
