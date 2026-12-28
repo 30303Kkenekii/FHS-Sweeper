@@ -20,24 +20,43 @@ def hits(p, note, t, text, v, step=.25):  # "x.o." = loud, soft, nothing
     for i, x in enumerate(text.replace(" ", "")):
         if x != ".": p.add(t + i * step, note, step * .9, {"x": v, "o": v * .62, "g": v * .38, "X": min(127, v * 1.2)}[x])
 
-def sv():  # Sweepverse, "Open Field": a felt piano, a cello, a few strings far away
-    s = Song(74, 3); P = s.part(0, 1., -.08, .34, hi=3000, wide=.15); L = s.part(0, 1.17, -.02, .3, hi=1900); C = s.part(42, .71, .22, .5, hi=5000); S = s.part(49, .38, .0, .7, hi=3600); H = s.part(46, .48, -.35, .55); G = s.part(8, .80, .4, .8)
-    A = bars("Dadd9 | A/C# | Bm7 | Gmaj7 | Dadd9/F# | Gadd9 | Em7 | A7sus A"); B = bars("Bm7 | F#m7 | Gmaj7 | Dadd9 | Em9 | Bm7 | Gadd9 | A7sus A"); t = 0
-    m1 = "F#5/1.5 E5/.5 D5 A4 | E5/3 C#5/1 | D5/1.5 C#5/.5 B4 F#4 | A4/3 r/1 | F#5/1.5 G5/.5 A5 F#5 | D5/2 B4/2 | G4 A4 B4 D5 | D5/2 C#5/2"
-    m2 = "F#5/1.5 E5/.5 D5 A5 | E5/3 A5/1 | F#5/1.5 E5/.5 D5 B4 | D5/3 E5/1 | F#5/1.5 A5/.5 D6 A5 | B5/2 A5/2 | G5 F#5 E5 D5 | D5/2 E5/2"
-    m3 = "D5/2 F#5/2 | C#5/2 A4/2 | B4 D5 F#5 A5 | F#5/3 E5/1 | G5/2 F#5/2 | D5/2 B4/2 | A4 B4 D5 G5 | E5/2 C#5/2"
-    def left(ch, t, busy=1):
-        for a, d, c in each(ch, t):
-            q = c.spread(38); pat = [0, 1, 2, 3, 2, 1, 2, 1] if busy else [0, 1, 2, 1]; st = .5 if busy else 1
-            for i in range(int(d / st)): L.add(a + i * st, q[pat[i] % len(q)], d - i * st if i < 3 else st * 1.6, 60 if i == 0 else 42 + (i % 2) * 4)
-            L.pedal(a, d); P.pedal(a, d)
-    left(A, t, 0); lead(s, P, t, m1, A, 70); t += 32
-    left(A, t); lead(s, P, t, m2, A, 76); pad(S, A, t, 50, 46); t += 32
-    left(B, t); lead(s, P, t, m3, B, 72); lead(s, C, t, "F#3/4 | A3/2 C#4/2 | D4/3 B3/1 | A3/4 | B3/2 G3/2 | F#3/2 D4/2 | D4/2 B3/2 | E4/2 C#4/2", B, 74); [C.swell(t + i * 8, 8, 55, 100, 60) for i in range(4)]; pad(S, B, t, 50, 50); t += 32
-    left(A, t); lead(s, P, t, m1, A, 66); pad(S, A, t, 54, 44); lead(s, C, t, "A3/4 | A3/4 | B3/3 D4/1 | D4/4 | A3/4 | B3/2 G3/2 | B3/2 G3/2 | A3/4", A, 60)
-    for a, d, c in each(A, t): [H.add(a + 2 + i * .25, x, 3, 44 + i * 2) for i, x in enumerate(c.close(62)[:4])]
-    for i, x in enumerate(["A6", "F#6", "D6", "E6"]): G.add(t + 7 + i * 6, n(x), 3, 40)
-    return s, t + 32, dict(room=2.6, bright=4200)
+def sv():  # Sweepverse, "Watch Your Step": a piano trio on tiptoe. Upright bass, brushes, a jazz guitar that answers
+    s = Song(126, 31, swing=.3, grid=.5); P = s.part(0, 1., -.12, .22, hi=5200, wide=.15, late=.006); L = s.part(0, .8, -.2, .2, hi=3200); B = s.part(32, 1.08, .05, .08, hi=1900, late=.007); D = s.part(40, .74, .1, .22, drums=True, hi=9500, late=.005); G = s.part(26, .92, .3, .28, hi=3400, late=.01); V = s.part(11, .5, .4, .5, hi=4200)
+    A = bars("Dm6 | Em7b5 A7b9 | Dm6 | Em7b5 A7b9 | Gm7 | C9 | Fmaj7 | Em7b5 A7b9"); A2 = bars("Dm6 | Em7b5 A7b9 | Dm6 | Em7b5 A7b9 | Bbmaj7 | Em7b5 A7b9 | Dm6 | Dm6"); Q = bars("Gm7 | C9 | Fmaj7 | D7b9 | Gm7 | C9 | Fmaj7 | Em7b5 A7b9")
+    def walk(ch, t, v=76, two=False):  # a walking bass: root, two notes of the chord, a step into the next root
+        seq = list(each(ch, t))
+        for k, (a, d, c) in enumerate(seq):
+            r = c.bass(31); nx = (seq[k + 1][2] if k + 1 < len(seq) else ch[0][0]).bass(31); f = r + (6 if 6 in c.iv else 7); th = r + c.iv[1]
+            if two: B.add(a, r, d * .45, v); (B.add(a + 2, f if f < 44 else f - 12, 1.7, v - 8) if d > 3 else 0); continue
+            into = nx + (1 if (k % 2 == 0) == (nx < 40) else -1); line = [r, into] if d < 3 else [[r, th, f, into], [r, f, th, into], [r, r + 12 if r < 36 else f, f, into]][k % 3]
+            for i, y in enumerate(line): B.add(a + i, y, .92, v + (4 if i == 0 else -2 if i % 2 else 0))
+            if k % 5 == 3: B.add(a + d - .5, line[-1], .3, v - 22)
+    def brush(t, k, ride=False, lift=True):
+        for b in range(k):
+            a = t + b * 4; hits(D, 40, a, "x.......x.......", 34); hits(D, 38, a, "....x.......x...", 40); hits(D, 44, a, "....x.......x...", 40); (hits(D, 51, a, "x...x.o.x...x.o.", 34) if ride else hits(D, 38, a, "x.....o.x.....o.", 24)); hits(D, 36, a, "x.......o.......", 26)
+            if lift and b % 8 == 7: hits(D, 38, a, "........o.x.x.x.", 40)
+    def comp(ch, t, v=46, p=0):  # the left hand says little
+        for k, (a, d, c) in enumerate(each(ch, t)):
+            q = c.close(50, 4, True)[:3]
+            for o, l in ([(0, .3), (1.5, .9)] if d > 3 and (k + p) % 2 == 0 else [(.5 * 3, .3), (2.5 + .5, .6)] if d > 3 else [(.5, .8)]): [L.add(a + o + u * .004, y, l, v + (3 if o else 0)) for u, y in enumerate(q)]
+    h1 = "r/.5 A4/.5 C#5/.5 D5/.5 F5/.6 r/1.4 | r/.5 D5/.5 E5/.5 G5/.5 Bb4/.6 r/1.4 | r/.5 A4/.5 C#5/.5 D5/.5 A5/.6 r/1.4 | G5/.5 F5/.5 E5/.5 D5/.5 C#5/1 r/1 | r/.5 D5/.5 F5/.5 G5/.5 Bb5/1 A5/.5 G5/.5 | E5/1.5 D5/.5 C5/1 r/1 | r/.5 C5/.5 E5/.5 G5/.5 A5/1 G5/.5 E5/.5 | D5/.5 Bb4/.5 G4/.5 Bb4/.5 A4/1 r/1"
+    h2 = " | ".join(h1.split(" | ")[:4]) + " | r/.5 D5/.5 F5/.5 A5/.5 D6/1 A5/1 | G5/.5 E5/.5 D5/1 C#5/.5 E5/.5 G5/1 | F5/.5 E5/.5 D5/1.5 r/1.5 | r/1.5 A4/.5 F4/.5 E4/.5 D4/.6 r/.4"
+    b1 = "Bb4/1.5 D5/.5 F5/1 D5/1 | E5/1.5 D5/.5 Bb4/1 G4/1 | A4/1.5 C5/.5 E5/1 C5/1 | F#5/1 Eb5/1 C5/1 A4/1 | Bb4/1.5 D5/.5 F5/1 A5/1 | G5/1.5 E5/.5 D5/1 Bb4/1 | A4/1 C5/1 E5/1 G5/1 | Bb5/.5 G5/.5 E5/1 C#5/.5 Bb4/.5 A4/1"
+    g1 = "r/1 A4/.5 B4/.5 D5/1 F5/.5 E5/.5 | D5/.5 Bb4/.5 G4/1 r/.5 C#5/.5 E5/1 | F5/1.5 D5/.5 A4/1 r/1 | r/.5 G4/.5 Bb4/.5 D5/.5 C#5/.5 Bb4/.5 G4/1 | F4/.5 G4/.5 Bb4/.5 D5/.5 F5/1 D5/1 | E5/.5 D5/.5 C5/.5 Bb4/.5 G4/1 r/1 | A4/.5 C5/.5 E5/1 G5/.5 E5/.5 C5/1 | Bb4/1 G4/1 C#5/1 E5/1"
+    g2 = "D5/1.5 A4/.5 F4/1 r/1 | r/.5 E4/.5 G4/.5 Bb4/.5 C#5/1 A4/1 | B4/.5 D5/.5 F5/1 A5/1.5 F5/.5 | E5/.5 D5/.5 Bb4/1 A4/.5 G4/.5 E4/1 | F4/.5 A4/.5 D5/.5 F5/.5 A5/1 F5/1 | E5/.5 G5/.5 E5/.5 D5/.5 C#5/1 Bb4/1 | A4/2 F4/1 D4/1 | r/4"
+    p1 = "r/.5 G5/.5 F5/.5 D5/.5 Bb4/1 r/1 | r/.5 E5/.5 D5/.5 Bb4/.5 G4/1 C5/1 | E5/.5 G5/.5 A5/.5 C6/.5 A5/1 r/1 | F#5/.5 A5/.5 Eb5/.5 C5/.5 A4/1 r/1 | D5/1 F5/.5 G5/.5 Bb5/1 G5/1 | E5/.5 G5/.5 D5/.5 E5/.5 C5/2 | A5/1.5 G5/.5 E5/1 C5/1 | D5/.5 E5/.5 G5/1 E5/.5 C#5/.5 A4/1"
+    def answer(t):  # the guitar fills the holes of the tune
+        for a, x in ((2.5, "A3 D4 F4"), (6.5, "C#4 G4"), (10.5, "D4 F4 A4"), (14.5, "G3 C#4 E4")): [G.add(t + a + i * .5, n(y), .4, 56) for i, y in enumerate(x.split())]
+    t = 0; walk(A[:4], t, 74, True); brush(t, 4); answer(t); t += 16
+    walk(A, t, 74, True); brush(t, 8); comp(A, t, 42); lead(s, P, t, h1, A, 74, legato=.8); t += 32
+    walk(A2, t); brush(t, 8); comp(A2, t, 44, 1); lead(s, P, t, h2, A2, 78, legato=.8); answer(t); t += 32
+    walk(Q, t); brush(t, 8, True); comp(Q, t, 42); lead(s, P, t, b1, Q, 74); lead(s, G, t, b1, Q, 50, -12); t += 32
+    walk(A2, t); brush(t, 8, True); comp(A2, t, 42, 1); lead(s, P, t, h2, A2, 76, legato=.8); answer(t); t += 32
+    walk(A, t); brush(t, 8, True); comp(A, t, 38); lead(s, G, t, g1, A, 78, legato=.9); t += 32
+    walk(A2, t); brush(t, 8, True); comp(A2, t, 40, 1); lead(s, G, t, g2, A2, 80, legato=.9); t += 32
+    walk(Q, t); brush(t, 8, True); comp(Q, t, 42); lead(s, P, t, p1, Q, 78, legato=.88); [V.add(a, y, d * .9, 40) for a, d, c in each(Q, t) for y in c.close(65, 4, True)[:2]]; t += 32
+    walk(A2, t, 72, True); brush(t, 8); comp(A2, t, 40); lead(s, P, t, h2, A2, 70, legato=.8); answer(t); [V.add(t + 28 + i * .5, n(x), 2.5, 44) for i, x in enumerate(["A4", "D5", "F5", "A5"])]
+    return s, t + 32, dict(room=1.1, bright=5600)
 
 def qs():  # Quicksand, "Caravan of Glass": an oud, a frame drum and a reed flute in the desert mode Hijaz
     s = Song(88, 5); O = s.part(24, 1.05, -.18, .3, hi=4200, late=.012); O2 = s.part(25, .75, .3, .3, hi=3800); N = s.part(77, .46, .2, .65, hi=4200); D = s.part(48, 1., 0, .3, drums=True, hi=6500); K = s.part(42, .67, .05, .4, hi=1600); Z = s.part(15, 1.34, .4, .5, hi=5000); X = s.part(0, 1.59, .3, .4, drums=True, lo=2000, hi=9000)

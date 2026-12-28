@@ -2,13 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="nova-build" content="f82241cabf4d">
+<meta name="nova-build" content="791bc06230d0">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Cloud Nine · Nova</title>
 <meta name="description" content="Cloud Nine: sudoku in the sky, on Nova. Daily puzzles, one board for up to four people, fog, and races.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🪁%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="nova.css?b=f82241cabf4d">
-<link rel="stylesheet" href="play.css?b=f82241cabf4d">
+<link rel="stylesheet" href="nova.css?b=791bc06230d0">
+<link rel="stylesheet" href="play.css?b=791bc06230d0">
 <style>
 @font-face{font-family:"DynaPuff";font-display:swap;src:url(fonts/dynapuff-latin-600-normal.woff2) format("woff2")}
 @font-face{font-family:"Lexend";font-weight:100 900;font-display:swap;src:url(fonts/lexend-latin-wght-normal.woff2) format("woff2")}
@@ -68,7 +68,7 @@ html{background:#8fc7f2}body{background:none;color:var(--text)}
 .modes>button.co{background:#1f62c9;color:#fff}.lv{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}.lv button{padding:10px 8px}.setup h3{margin-top:14px}
 .raw{display:flex;gap:10px;align-items:flex-start;margin:12px 0;cursor:pointer}.raw input{width:20px;height:20px;margin:0;flex:none}.raw b{font-weight:600}#t-raw{grid-column:1/-1}
 .how li{margin:5px 0}.how ul{padding-left:20px;margin:0 0 12px}
-@media (max-width:860px){#stage:has(#rush:not([hidden])){margin-bottom:14px}#home{grid-template-columns:minmax(0,1fr)}#game{grid-template-columns:1fr;gap:12px;justify-items:center}#info,#stage,#side{grid-column:1}#info{width:100%}#stage{--sz:min(calc(100vw - 30px),calc(100vh - 330px),620px)}#side{width:min(100%,620px)}#pad{grid-template-columns:repeat(var(--n),1fr);gap:4px}#pad button{min-height:54px;font-size:25px;border-radius:9px}#tools{gap:5px}#tools button{flex:1 1 60px;font-size:13px;padding:6px 4px}#stage:has(#tug:not([hidden])){margin-bottom:14px}#side{gap:7px}.crew{display:flex;flex-wrap:wrap;gap:0 14px;padding:4px 12px}.mate{padding:3px 0;font-size:14px}.emo{gap:5px}.emo button{min-height:36px}#foes .code{min-height:38px;padding:7px}.foe{grid-template-columns:44px 1fr}.foe .mini{width:44px;height:44px}#foes.many{grid-template-columns:1fr 1fr}}
+@media (max-width:860px){#stage:has(#rush:not([hidden])){margin-bottom:14px}#home{grid-template-columns:minmax(0,1fr)}#game{grid-template-columns:minmax(0,1fr);gap:12px;justify-items:center}#info,#stage,#side{grid-column:1}#info{width:100%}#stage{--sz:min(calc(100vw - 30px),calc(100vh - 330px),620px)}#side{width:min(100%,620px)}#pad{grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:4px}#pad small{letter-spacing:-.03em;white-space:nowrap}#pad button{min-height:54px;font-size:25px;border-radius:9px}#tools{gap:5px}#tools button{flex:1 1 60px;font-size:13px;padding:6px 4px}#stage:has(#tug:not([hidden])){margin-bottom:14px}#side{gap:7px}.crew{display:flex;flex-wrap:wrap;gap:0 14px;padding:4px 12px}.mate{padding:3px 0;font-size:14px}.emo{gap:5px}.emo button{min-height:36px}#foes .code{min-height:38px;padding:7px}.foe{grid-template-columns:44px 1fr}.foe .mini{width:44px;height:44px}#foes.many{grid-template-columns:1fr 1fr}}
 @media (max-width:460px){.modes>button{font-size:20px;min-height:92px}.modes>button{min-height:122px}.modes>button:not(.wide) .pc{transform:scale(.8);transform-origin:100% 0}.modes>button.wide{font-size:26px}.modes>button.wide .pc{width:116px}#info b{font-size:17px}#info{padding-left:12px;gap:7px}#info button{padding:8px 9px}.cur b{display:none}}
 @media (prefers-reduced-motion:reduce){.pf2{transition:opacity 200ms}.pf2.off{transform:none}.bx .pf,.cur{transition:none}}
 </style>
@@ -90,10 +90,10 @@ html{background:#8fc7f2}body{background:none;color:var(--text)}
         <button data-m="race"><canvas class="pc" data-k="race"></canvas>Race<small>Two small boards, first one done wins</small></button>
         <div class="panel setup" id="s-co" hidden><p>Everyone fills in the same sudoku. You start right away and people drop in whenever they like.</p><div class="lv" id="p-co"></div><label class="raw"><input type="checkbox"><span><b>Notes by hand</b> No Fill notes button, and nothing erases a note for you</span></label>
           <div class="tabs"><button class="go" id="co-open">Start, anyone can join</button><button id="co-mine">Start, friends only</button></div><h3>Join a friend</h3><div class="fld"><input maxlength="4" placeholder="ABCD" aria-label="Room code" autocomplete="off" style="text-transform:uppercase;letter-spacing:4px"><button>Join</button></div><p class="err" aria-live="polite"></p></div>
-        <div class="panel setup" id="s-fight" hidden><p>Whoever writes a number first gets the square: 1 point. Finish a row, column or box for 3 more, and clouds roll over everyone else. A wrong number stops you for 3 seconds.</p><div class="lv" id="p-fight"></div><label class="raw"><input type="checkbox"><span><b>Notes by hand</b> No Fill notes button, and nothing erases a note for you</span></label>
+        <div class="panel setup" id="s-fight" hidden><p>Whoever writes a number first gets the square: 1 point. Finish a row, column or box for 3 more, and clouds roll over everyone else. A wrong number costs 2 points and stops you for 3 seconds.</p><div class="lv" id="p-fight"></div><label class="raw"><input type="checkbox"><span><b>Notes by hand</b> No Fill notes button, and nothing erases a note for you</span></label>
           <div class="tabs"><button data-b="1">Easy bot</button><button data-b="2">Normal bot</button><button data-b="3">Hard bot</button></div><h3>With friends (2 to 4)</h3><div class="tabs" style="margin-bottom:8px"><button class="go" id="fi-open">Room for anyone</button><button id="fi-mine">Friends only</button></div><div class="fld"><input maxlength="4" placeholder="ABCD" aria-label="Room code" autocomplete="off" style="text-transform:uppercase;letter-spacing:4px"><button>Join</button></div><p class="err" aria-live="polite"></p></div>
-        <div class="panel setup" id="s-classic" hidden><div class="pick" id="p-classic"></div><label class="raw"><input type="checkbox" id="o-check"><span>Tell me right away when a number is wrong</span></label><label class="raw"><input type="checkbox"><span><b>Notes by hand</b> No Fill notes button, and nothing erases a note for you</span></label></div>
-        <div class="panel setup" id="s-fog" hidden><p>You only see the numbers under a clear sky. Every right number blows the clouds away around it. You never have to guess.</p><div class="pick" id="p-fog"></div><label class="raw"><input type="checkbox"><span><b>Notes by hand</b> No Fill notes button, and nothing erases a note for you</span></label></div>
+        <div class="panel setup" id="s-classic" hidden><div class="pick" id="p-classic"></div><label class="raw"><input type="checkbox" id="o-check"><span><b>Tell me when a number is wrong</b> No best times, and your kite climbs half as far</span></label><label class="raw"><input type="checkbox"><span><b>Notes by hand</b> No Fill notes button, and nothing erases a note for you</span></label></div>
+        <div class="panel setup" id="s-fog" hidden><p>You only see the numbers under a clear sky. Every right number blows the clouds away around it, a wrong one costs 20 seconds. You never have to guess.</p><div class="pick" id="p-fog"></div><label class="raw"><input type="checkbox"><span><b>Notes by hand</b> No Fill notes button, and nothing erases a note for you</span></label></div>
         <div class="panel setup" id="s-air" hidden><p>Winds blow over this board. Along each one the numbers only go up, from the round end to the arrow. That tells you a lot, so very few numbers are given.</p><div class="pick" id="p-air"></div><label class="raw"><input type="checkbox"><span><b>Notes by hand</b> No Fill notes button, and nothing erases a note for you</span></label></div>
         <div class="panel setup" id="s-race" hidden>
           <p>Everyone gets the same two 6×6 boards. Finish a row, column or box and you blow clouds over the others' boards.</p>
@@ -121,13 +121,13 @@ html{background:#8fc7f2}body{background:none;color:var(--text)}
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
-<script src="shared.js?b=f82241cabf4d"></script>
-<script src="music.js?b=f82241cabf4d"></script>
-<script src="nova.js?b=f82241cabf4d"></script>
-<script src="party.js?b=f82241cabf4d"></script>
-<script src="race.js?b=f82241cabf4d"></script>
-<script src="kites.js?b=f82241cabf4d"></script>
-<script src="cloudnine.js?b=f82241cabf4d"></script>
+<script src="shared.js?b=791bc06230d0"></script>
+<script src="music.js?b=791bc06230d0"></script>
+<script src="nova.js?b=791bc06230d0"></script>
+<script src="party.js?b=791bc06230d0"></script>
+<script src="race.js?b=791bc06230d0"></script>
+<script src="kites.js?b=791bc06230d0"></script>
+<script src="cloudnine.js?b=791bc06230d0"></script>
 <script>
 (function () {
 "use strict";
@@ -136,7 +136,7 @@ for (const k of ["bg", "panel", "text", "edge", "shade", "accent", "hid", "open"
 const LQ = () => load("msLQ", false), CALM = () => N.REDUCE.matches, LV = ["", "Easy", "Normal", "Hard"], LEVELS = ["", "Easy", "Medium", "Hard", "Expert"], COLS = ["#ff5d4a", "#2f7de0", "#12a08a", "#b0569e"];
 N.fest({ cols: ["#ff5d4a", "#ffcf3d", "#ffffff", "#2f7de0", "#8fd3ff"], kind: "strip" });
 let G = null, screen = "home", pend = null, carry = null; // pend: start the board as soon as the room is there (a seed, or true). carry: a solo puzzle that becomes a shared one
-const R = novaRace(N, { key: "c9", ver: C9.VER, max: 4, go: "Start", alone: set => set % 100 > 0 && set % 100 < 10, settings: roomSet, busy: () => screen === "game", stats: { alt: 0, kite: 0, best: {}, n: {}, days: {}, check: true, rush: 0, bw: 0, fw: 0, co: 0 },
+const R = novaRace(N, { key: "c9", ver: C9.VER, max: 4, go: "Start", alone: set => set % 100 > 0 && set % 100 < 10, settings: roomSet, busy: () => screen === "game", stats: { alt: 0, kite: 0, best: {}, n: {}, days: {}, tell: false, rush: 0, bw: 0, fw: 0, co: 0 },
   seat: () => ({ k: R.S.kite | 0 }), begin: raceBegin, state: raceState, foe: raceFoe, hit: (n, from, t) => (n > 89 ? coSay(n - 90, from, t) : G && G.co && !G.fight ? coPing(n - 1, from, t) : gust(n, from, t)), joined: coJoined, over: raceOver, home: () => show(R.party.room ? "room" : "home"),
   room: (r, why) => { if (!r) { if (why) N.toast(screen === "game" && G && !G.done ? "The host left. You can keep going." : why); if (screen === "game" && G && !G.done) return void (G.co && coBox()); return show("home"); }
     if (pend !== null && R.party.host()) { const x = pend; pend = null; r.late = true; return R.party.start(x); }
@@ -186,7 +186,7 @@ function homeDraw() {
   $("p-classic").replaceChildren(...[1, 2, 3, 4].map(l => { const b = el("button", "", LEVELS[l]), run = load(`c9Run_classic${l}_${N.uid()}`, null), best = s.best["c" + l]; b.append(el("small", "", run ? "Continue" : best ? "Best " + R.clock(best) : ["", "Relaxed", "A bit of thinking", "Pairs and lines", "Trios and wings"][l])); b.onclick = () => startClassic(l); return b; }));
   $("p-fog").replaceChildren(...[1, 2].map(l => { const b = el("button", "", ["", "Light fog", "Thick fog"][l]), best = s.best["f" + l]; b.append(el("small", "", load(`c9Run_fog${l}_${N.uid()}`, null) ? "Continue" : best ? "Best " + R.clock(best) : ["", "Simple steps", "Trickier, and you see less"][l])); b.onclick = () => startFog(l); return b; }));
   $("p-air").replaceChildren(...[1, 2, 3].map(l => { const b = el("button", "", AIRS[l]), best = s.best["a" + l]; b.append(el("small", "", load(`c9Run_air${l}_${N.uid()}`, null) ? "Continue" : best ? "Best " + R.clock(best) : ["", "Simple steps", "Few numbers, long winds", "Every trick you know"][l])); b.onclick = () => startAir(l); return b; }));
-  $("o-check").checked = !!s.check; cal();
+  $("o-check").checked = !!s.tell; cal();
   A.kites = [flyer(s.kite, { tx: innerWidth < 860 ? .8 : .62, ty: innerWidth < 860 ? .2 : .19, bx: .4, s: innerWidth < 860 ? 34 : 50 })]; A.want = Math.min(1, .16 + Math.pow(s.alt / 42000, .55) * .84); A.upTo = Math.min(1.6, s.alt / 2600); A.land = 1; document.title = "Cloud Nine · Nova";
 }
 function cal() {
@@ -207,10 +207,10 @@ function icons() { // little pictures on the mode buttons
 }
 let open = ""; function setup(m) { open = m; document.querySelectorAll(".setup .err").forEach(e => { e.textContent = ""; }); for (const k of ["co", "fight", "classic", "fog", "air", "race"]) $("s-" + k).hidden = k !== m; $("modes").querySelectorAll("[data-m]").forEach(b => b.classList.toggle("sel", b.dataset.m === m)); }
 $("modes").querySelectorAll("[data-m]").forEach(b => { b.onclick = () => { const m = b.dataset.m; if (m === "daily") return startDaily(); if (m === "rush") return startRush(); setup(open === m ? "" : m); }; });
-$("o-check").onchange = e => { S().check = e.target.checked; R.save(); };
+$("o-check").onchange = e => { S().tell = e.target.checked; R.save(); };
 let lbNow = "day"; function lbDraw(v = lbNow) {
   lbNow = v; $("lbs").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.v === v)); const box = $("lb"), show = { day: () => R.table(box, "d/" + N.today(), { by: "ms", low: true, show: x => R.clock(x.ms), empty: "Nobody has finished today's sudoku yet." }), pl: () => R.table(box, "pl", { by: "r", show: x => `${R.tierOf(x.r)[1]} ${Math.round(x.r)}` }), rush: () => R.table(box, "b/rush", { by: "s", show: x => fmt(x.s) }), alt: () => R.table(box, "b/alt", { by: "s", show: x => fmt(x.s) + " m" }) }[v]; if (show) return show();
-  box.innerHTML = `<div class="how"><p style="margin-top:10px">Every row, every column and every cloud holds each number once.</p><ul><li><b>Daily:</b> the same puzzle for everyone. It gets harder through the week, and Sunday is foggy. A wrong number costs 20 seconds.</li><li><b>Fog:</b> clouds hide most of the board. Right numbers clear the sky around them.</li><li><b>Updraft:</b> numbers go up along every wind, from the round end to the arrow. They don't have to be next to each other: 2, 5, 9 is fine. Wednesdays the daily is one of these.</li><li><b>Tailwind:</b> small boards, one after the other. Right numbers win you time, fast ones build a streak.</li><li><b>Together:</b> up to 4 people on one board. Everyone sees the same numbers and notes, in everyone's own color. Friends can join while you play. Press Invite in a puzzle of your own to get help with it.</li><li><b>Kite Fight:</b> one board, everyone for themselves. First right number gets the square.</li><li><b>Race:</b> two 6×6 boards. A finished row, column or box sends clouds to the others. A wrong number stops you for 2 seconds.</li></ul><p>Everything you solve lifts your kite, and new kites wait higher up. Pick one in the Locker.</p><p><kbd>1</kbd>–<kbd>9</kbd> write · <kbd>N</kbd> notes, or hold <kbd>Shift</kbd> · <kbd>⌫</kbd> erase · <kbd>Z</kbd> undo · <kbd>H</kbd> hint · <kbd>L</kbd> look here (Together)</p></div>`;
+  box.innerHTML = `<div class="how"><p style="margin-top:10px">Every row, every column and every cloud holds each number once. You can write any number you like: you only hear about mistakes once the board is full.</p><ul><li><b>Daily:</b> the same puzzle for everyone. It gets harder through the week, and Sunday is foggy. Filling the board with a mistake in it costs 20 seconds.</li><li><b>Fog:</b> clouds hide most of the board. Right numbers clear the sky around them. A wrong one next to a cloud costs 20 seconds.</li><li><b>Updraft:</b> numbers go up along every wind, from the round end to the arrow. They don't have to be next to each other: 2, 5, 9 is fine. Wednesdays the daily is one of these.</li><li><b>Tailwind:</b> small boards, one after the other. Numbers win you time, fast ones build a streak, and the points are yours once the board is right.</li><li><b>Together:</b> up to 4 people on one board. Everyone sees the same numbers and notes, in everyone's own color. Friends can join while you play. Press Invite in a puzzle of your own to get help with it.</li><li><b>Kite Fight:</b> one board, everyone for themselves. First right number gets the square, a wrong one costs 2 points.</li><li><b>Race:</b> two 6×6 boards. A finished row, column or box sends clouds to the others. Filling a board with a mistake in it stops you for 3 seconds.</li></ul><p>Everything you solve lifts your kite, and new kites wait higher up. Pick one in the Locker.</p><p><kbd>1</kbd>–<kbd>9</kbd> write · <kbd>N</kbd> notes, or hold <kbd>Shift</kbd> · <kbd>⌫</kbd> erase · <kbd>Z</kbd> undo · <kbd>H</kbd> hint · <kbd>L</kbd> look here (Together)</p></div>`;
 }
 $("lbs").querySelectorAll("button").forEach(b => { b.onclick = () => lbDraw(b.dataset.v); });
 function show(s) {
@@ -236,8 +236,10 @@ function winds() { // updraft: a ribbon per wind, laid over the cells so the num
   if (!B.width) return; g.wd = g.air.map(w => { const p = w.map(at), n = p.length, [ex, ey] = p[n - 1], a = Math.atan2(ey - p[n - 2][1], ex - p[n - 2][0]), e = svg("g", {}), tip = k => [ex + Math.cos(a) * 24 + Math.cos(a + k) * 34, ey + Math.sin(a) * 24 + Math.sin(a + k) * 34].map(Math.round).join(" "); e.append(svg("circle", { cx: p[0][0], cy: p[0][1], r: 38 }), svg("path", { d: "M" + p.map(q => q.map(Math.round).join(" ")).join("L") + `L${Math.round(ex + Math.cos(a) * 16)} ${Math.round(ey + Math.sin(a) * 16)}` }), svg("path", { class: "hd", d: `M${tip(2.4)}L${Math.round(ex + Math.cos(a) * 34)} ${Math.round(ey + Math.sin(a) * 34)}L${tip(-2.4)}` })); s.append(e); return e; }); box.append(s);
 }
 const seen = i => !G.open || G.open[i] || G.v[i], fixed = i => G.puz[i] && seen(i) && (!G.open || G.open[i]), wrongAt = i => G.v[i] && G.v[i] !== G.sol[i];
+// You may write any number. Until the board is full nothing here may give away whether it's right: use fits() and whole() (no number twice), never g.sol, for anything a player can see or hear
+const fits = i => !C9.SHAPE[G.n].peers[i].some(j => G.v[j] === G.v[i] && seen(j)), whole = u => C9.SHAPE[G.n].units[u].every(i => G.v[i] && seen(i) && fits(i));
 function draw() {
-  const g = G; if (!g) return; const Z = C9.SHAPE[g.n], at = g.at, d = at >= 0 && seen(at) ? g.v[at] : 0, look = d || g.dig || 0, peers = at >= 0 ? new Set(Z.peers[at]) : new Set(), clash = new Set(); // same number twice in a unit: shown even when "tell me right away" is off
+  const g = G; if (!g) return; const Z = C9.SHAPE[g.n], at = g.at, d = at >= 0 && seen(at) ? g.v[at] : 0, look = d || g.dig || 0, peers = at >= 0 ? new Set(Z.peers[at]) : new Set(), clash = new Set(); // same number twice in a unit
   for (let i = 0; i < Z.N; i++) if (g.v[i] && seen(i)) for (const j of Z.peers[i]) if (g.v[j] === g.v[i] && seen(j)) clash.add(i);
   for (let i = 0; i < Z.N; i++) {
     const c = cells[i], v = seen(i) ? g.v[i] : 0, bad = v && !fixed(i) && ((g.check && wrongAt(i)) || clash.has(i)), nt = !v && g.nt[i] ? g.nt[i] : 0;
@@ -246,10 +248,10 @@ function draw() {
     if (g.co) { const o = g.who[i] >= 0 && !fixed(i) ? String(g.who[i]) : ""; if (c.dataset.o !== o) c.dataset.o = o; }
     c.setAttribute("aria-label", `Row ${Math.floor(i / g.n) + 1} column ${i % g.n + 1}: ${v || (g.open && !g.open[i] ? "cloud" : "empty")}`);
   }
-  if (g.wd) g.air.forEach((w, k) => { const in_ = w.every(i => g.v[i] === g.sol[i]), e = g.wd[k], was = e.classList.contains("in"); e.classList.toggle("in", in_); e.classList.toggle("off", !in_ && w.some((i, j) => j && g.v[i] && w.slice(0, j).some(q => g.v[q] >= g.v[i]))); if (in_ && !was && g.wdOk && !g.co) { w.forEach((i, j) => pop(i, j * 45, 1.12)); snd.gust(); } }); g.wdOk = true;
-  boxes.forEach((b, k) => b.classList.toggle("done", Z.units[2 * g.n + k].every(i => g.v[i] === g.sol[i] && seen(i))));
+  if (g.wd) g.air.forEach((w, k) => { const in_ = w.every((i, j) => g.v[i] && seen(i) && (!j || g.v[i] > g.v[w[j - 1]])), e = g.wd[k], was = e.classList.contains("in"); e.classList.toggle("in", in_); e.classList.toggle("off", !in_ && w.some((i, j) => j && g.v[i] && w.slice(0, j).some(q => g.v[q] >= g.v[i]))); if (in_ && !was && g.wdOk && !g.co) { w.forEach((i, j) => pop(i, j * 45, 1.12)); snd.gust(); } }); g.wdOk = true;
+  boxes.forEach((b, k) => b.classList.toggle("done", whole(2 * g.n + k)));
   pads.forEach((b, k) => { const left = g.n - g.v.filter((v, i) => v === k + 1 && seen(i)).length; b.lastChild.textContent = left > 0 ? left + " left" : "done"; b.classList.toggle("full", left <= 0); b.classList.toggle("on", look === k + 1); });
-  $("t-note").classList.toggle("on", !!g.pen); $("t-note").setAttribute("aria-pressed", !!g.pen); $("g-miss").textContent = g.miss && g.check ? `${g.miss} wrong` : ""; if (g.co && g.m && g.sent !== g.at) { g.sent = g.at; g.m.post(); }
+  $("t-note").classList.toggle("on", !!g.pen); $("t-note").setAttribute("aria-pressed", !!g.pen); $("g-miss").textContent = g.miss && (g.check || g.open) ? `${g.miss} wrong` : ""; if (g.co && g.m && g.sent !== g.at) { g.sent = g.at; g.m.post(); }
 }
 function pick(i) { const g = G; if (!g || g.done || g.stop) return; g.at = i; if (g.v[i] && seen(i)) g.dig = 0; draw(); }
 const pop = (i, late = 0, big = 1.18) => { if (!CALM()) cells[i].animate([{ transform: "none" }, { transform: `scale(${big})`, offset: .35 }, { transform: "none" }], { duration: 260, delay: late, easing: "cubic-bezier(.23,1,.32,1)" }); };
@@ -258,26 +260,28 @@ const snd = { put: d => N.synth(({ tone, air }) => { tone(NOTE[d], NOTE[d] * 1.0
 function hold2(ms) { G.stop = performance.now() + ms; $("stage").style.opacity = .55; setTimeout(() => { if (G) G.stop = 0; $("stage").style.opacity = ""; }, ms); }
 function type(d, note = G && G.pen) {
   const g = G; if (!g || g.done || g.stop || g.paused || performance.now() < g.t0) return; const i = g.at; g.tip = null; tip();
-  if (i < 0 || (g.v[i] && seen(i))) { if (i < 0 || fixed(i) || (g.v[i] === g.sol[i] && (g.check || g.fast)) || note) { g.dig = g.dig === d ? 0 : d; if (i >= 0) g.at = -1; return draw(); } }
+  if (i < 0 || (g.v[i] && seen(i))) { if (i < 0 || fixed(i) || g.fight || (g.check && !wrongAt(i)) || note) { g.dig = g.dig === d ? 0 : d; if (i >= 0) g.at = -1; return draw(); } }
   if (g.co) return coType(i, d, note);
   if (note) { g.undo.push([i, g.v[i], g.nt.slice()]); g.nt[i] ^= 1 << d; draw(); return keep(); }
   if (g.v[i] === d && seen(i)) return wipe();
-  const right = g.sol[i] === d, now = Date.now();
-  if (!right && g.fast) { g.miss++; g.hot = 0; heat(); snd.bad(); shake(i); if (g.mode === "rush") g.left -= 3; else { N.toast("Wrong number. Headwind for 2 seconds.", "#ff5d4a"); hold2(2000); } return draw(); }
-  if (!right && g.open) { g.miss++; snd.bad(); shake(i); if (g.mode === "daily") g.pen20 += 20; N.toast(g.mode === "daily" ? "Not a " + d + ". +20 seconds" : "The clouds don't move. It isn't a " + d + ".", "#ff5d4a"); keep(); return draw(); }
-  g.undo.push([i, g.v[i], g.nt.slice()]); g.v[i] = d; const Z = C9.SHAPE[g.n]; g.nt[i] = 0;
-  if (!right) { if (g.check) { g.miss++; snd.bad(); shake(i); if (g.mode === "daily") { g.pen20 += 20; N.toast("Not a " + d + ". +20 seconds", "#ff5d4a"); } } else snd.put(d); keep(); draw(); return full(); }
-  if (!byHand()) for (const j of Z.peers[i]) g.nt[j] &= ~(1 << d); snd.put(d); pop(i); if (!g.puz[i] && !(g.ok || (g.ok = new Set())).has(g.bi + "/" + i + "/" + g.k)) { g.ok.add(g.bi + "/" + i + "/" + g.k); N.did("c9.n"); }
-  if (g.open) uncover(i); if (g.fast) { g.hot = now - g.hotAt < (g.n === 4 ? 2600 : 5200) ? g.hot + 1 : 1; g.hotAt = now; heat(); }
-  let lines = 0; for (const u of Z.of[i]) if (Z.units[u].every(j => g.v[j] === g.sol[j] && seen(j))) { lines++; Z.units[u].slice().sort((a, b) => dist(a, i) - dist(b, i)).forEach((j, k) => j !== i && pop(j, 40 + k * 28, 1.12)); }
-  if (lines) snd.row(lines); if (g.mode === "rush") rushGot(lines); if (g.kind && lines) { if (g.m) g.m.send(lines); else g.shift += 1300 * lines; N.toast(lines > 1 ? "Big gust sent!" : "Gust sent", "#ffcf3d"); }
-  climb(); keep(); draw(); if (g.m) g.m.post(); full();
+  const right = g.sol[i] === d, now = Date.now(), Z = C9.SHAPE[g.n], had = g.v[i] && seen(i), dark = g.open && C9.near(g.n, i).some(j => !g.open[j]), id = `${g.bi}/${g.k}/`;
+  g.undo.push([i, g.v[i], g.nt.slice()]); g.v[i] = d; g.nt[i] = 0; if (!byHand()) for (const j of Z.peers[i]) g.nt[j] &= ~(1 << d);
+  if (!right && (g.check || dark)) { g.miss++; snd.bad(); shake(i); if (dark) { g.pen20 += 20; N.toast("The clouds don't move. +20 seconds", "#ff5d4a"); } } else { snd.put(d); pop(i); }
+  if (right && !g.puz[i] && !(g.ok || (g.ok = new Set())).has(id + i)) { g.ok.add(id + i); N.did("c9.n"); } if (right && g.open) uncover(i);
+  let lines = 0; for (const u of Z.of[i]) if (whole(u) && !g.lined.has(id + u)) { g.lined.add(id + u); lines++; Z.units[u].slice().sort((a, b) => dist(a, i) - dist(b, i)).forEach((j, k) => j !== i && pop(j, 40 + k * 28, 1.12)); }
+  if (g.fast && fits(i) && !g.paid.has(id + i)) { g.paid.add(id + i); g.hot = now - g.hotAt < (g.n === 4 ? 2600 : 5200) ? g.hot + 1 : 1; g.hotAt = now; heat(); if (g.mode === "rush") rushGot(lines); }
+  if (lines) snd.row(lines); if (g.kind && lines) { if (g.m) g.m.send(lines); else g.shift += 1300 * lines; N.toast(lines > 1 ? "Big gust sent!" : "Gust sent", "#ffcf3d"); }
+  climb(); keep(); draw(); if (g.m) g.m.post(); full(!had);
 }
 const dist = (a, b) => Math.abs(a % G.n - b % G.n) + Math.abs(Math.floor(a / G.n) - Math.floor(b / G.n));
 const shake = i => { if (!CALM()) cells[i].animate([{ transform: "translateX(-5px)" }, { transform: "translateX(5px)" }, { transform: "translateX(-3px)" }, { transform: "none" }], { duration: 220 }); };
 function uncover(i) { const g = G; let n = 0; for (const j of C9.near(g.n, i)) if (!g.open[j]) { g.open[j] = 1; if (g.puz[j]) g.v[j] = g.puz[j]; n++; const s = cells[j].cloud; if (s) { cells[j].cloud = null; s.classList.add("off"); setTimeout(() => s.remove(), 260); } } if (n) snd.clear(); }
-function wipe() { const g = G; if (!g || g.done || g.fast) return; const i = g.at; if (g.co) { if (i >= 0 && !g.v[i] && g.nt[i]) { if (g.fight) { g.nt[i] = 0; draw(); } else coSend(i, 100); } return; } if (i < 0 || fixed(i) || (g.open && g.v[i]) || !(g.v[i] || g.nt[i])) return; if (g.check && g.v[i] && g.v[i] === g.sol[i]) return; g.undo.push([i, g.v[i], g.nt.slice()]); g.v[i] = 0; g.nt[i] = 0; draw(); keep(); }
-function undo() { const g = G; if (!g || g.done || g.fast || g.co) return; const u = g.undo.pop(); if (!u) return; const [i, v, nt] = u; if (!(g.open && g.v[i])) g.v[i] = v; g.nt = nt; g.at = i; draw(); keep(); }
+function wipe() {
+  const g = G; if (!g || g.done || g.stop) return; const i = g.at; if (i < 0 || fixed(i)) return; const v = g.v[i] && seen(i);
+  if (g.co) { if (g.fight) { if (!v) { g.nt[i] = 0; draw(); } } else if (v) coSend(i, WIPE); else if (g.nt[i]) coSend(i, 100); return; }
+  if (!(v || g.nt[i]) || (g.check && v && !wrongAt(i))) return; g.undo.push([i, g.v[i], g.nt.slice()]); g.v[i] = 0; g.nt[i] = 0; climb(); draw(); keep(); if (g.m) g.m.post();
+}
+function undo() { const g = G; if (!g || g.done || g.stop || g.co) return; const u = g.undo.pop(); if (!u) return; const [i, v, nt] = u; if (!fixed(i)) g.v[i] = v; g.nt = nt; g.at = i; climb(); draw(); keep(); if (g.m) g.m.post(); }
 // Notes by hand: no Fill notes, and writing a number leaves your notes alone. Alone it's your own switch (c9Raw), in a room it's part of the settings number (+100) and counts for everybody
 const byHand = () => !!(G && (G.raw === undefined ? load("c9Raw", false) : G.raw));
 function rawDraw() { const on = load("c9Raw", false), g = G; for (const b of document.querySelectorAll(".raw input:not([id])")) b.checked = on; if (!g) return; const h = byHand(); $("t-auto").hidden = h; $("t-raw").hidden = g.raw !== undefined; $("t-raw").textContent = h ? "Auto notes: off" : "Auto notes: on"; $("t-raw").setAttribute("aria-pressed", String(h)); }
@@ -287,12 +291,12 @@ function autoNotes() { const g = G; if (!g || g.done || byHand()) return; if (g.
 function help() { // a hint says where to look first; press again to have it written
   const g = G; if (!g || g.done || g.fast || g.fight) return; if (g.mode === "daily") return N.toast("No hints in the daily. You can do it.");
   if (g.tip && g.tip.at >= 0) { const t = g.tip; g.at = t.at; g.tip = null; tip(); g.pen = 0; return type(t.d); }
-  const bad = g.v.findIndex((v, i) => v && !fixed(i) && wrongAt(i)); if (bad >= 0) { g.at = bad; draw(); return N.toast("This number is wrong. Fix it first.", "#ff5d4a"); }
+  const bad = g.v.findIndex((v, i) => v && !fixed(i) && wrongAt(i)); if (bad >= 0) { g.hints++; g.at = bad; draw(); return N.toast("Hint: this number is wrong.", "#ff5d4a"); }
   const h = C9.hint(g.n, g.v.map((v, i) => (seen(i) ? v : 0)), g.air); if (!h) return; g.hints++; g.at = -1; g.tip = { at: h.at, d: h.d, why: (h.first || h).why, say: (h.first || h).say + (h.first ? ` Follow that and the green cell can only be ${h.d}.` : ""), name: h.name }; tip(); draw();
 }
 function tip() { const t = G && G.tip, b = $("tip"); b.hidden = !t; if (!t) return; const go = el("button", "go", `Write the ${t.d}`); go.onclick = help; b.replaceChildren(el("b", "", t.name), el("span", "", t.say), go); }
 function climb() { const g = G, s = progress(); if (g.co) return coClimb(s); A.want = g.night ? .1 + s * .9 : A.want; A.upTo = s * 1.7; if (g.mine) g.mine.ty = .78 - s * .58; }
-function progress() { const g = G; if (g.mode === "rush") return Math.min(1, g.score / 3000); let got = 0, all = 0; if (g.boards) { g.boards.forEach((b, k) => { const n = b.puz.filter(v => !v).length; all += n; if (k < g.bi) got += n; }); } else all = g.puz.filter((v, i) => !v).length; got += g.puz.reduce((s, v, i) => s + (!v && g.v[i] === g.sol[i] ? 1 : 0), 0); return got / all; }
+function progress() { const g = G; if (g.mode === "rush") return Math.min(1, g.score / 3000); let got = 0, all = 0; if (g.boards) { g.boards.forEach((b, k) => { const n = b.puz.filter(v => !v).length; all += n; if (k < g.bi) got += n; }); } else all = g.puz.filter((v, i) => !v).length; got += g.puz.reduce((s, v, i) => s + (!v && g.v[i] ? 1 : 0), 0); return got / all; } // filled in, right or not
 $("t-note").onclick = () => { if (G) { G.pen = !G.pen; draw(); } }; $("t-undo").onclick = undo; $("t-wipe").onclick = wipe; $("t-hint").onclick = help; $("t-auto").onclick = autoNotes;
 addEventListener("keydown", e => {
   const g = G; if (!g || g.done || screen !== "game" || e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return; const k = e.key, d = /^(Digit|Numpad)([1-9])$/.exec(e.code);
@@ -305,25 +309,30 @@ addEventListener("keydown", e => {
 const runKey = g => `c9Run_${g.mode}${g.mode === "daily" ? "" : g.level}_${N.uid()}`;
 function keep() { const g = G; if (g && g.co) return; if (!g || g.done || g.fast) { if (g && g.m) store("c9Race", { id: g.m.id, bi: g.bi, v: g.v, miss: g.miss }); return; } store(runKey(g), { seed: g.seed, day: g.day, v: g.v, nt: g.nt, open: g.open, el: g.el, miss: g.miss, hints: g.hints, p: g.pen20, at: g.began }); }
 function begin(o, kites) {
-  N.xpMark(); G = { n: 9, v: o.puz.slice(), nt: Array(o.puz.length).fill(0), at: -1, dig: 0, pen: 0, undo: [], miss: 0, hints: 0, el: 0, pen20: 0, hot: 0, hotAt: 0, t0: 0, check: true, night: true, began: Date.now(), done: false, ...o }; const g = G;
+  N.xpMark(); G = { n: 9, v: o.puz.slice(), nt: Array(o.puz.length).fill(0), at: -1, dig: 0, pen: 0, undo: [], miss: 0, hints: 0, el: 0, pen20: 0, hot: 0, hotAt: 0, t0: 0, check: false, night: true, paid: new Set(), lined: new Set(), bank: 0, began: Date.now(), done: false, ...o }; const g = G;
   if (g.open) g.v = g.v.map((v, i) => (g.open[i] ? v : 0));
-  show("game"); $("end").hidden = true; $("count").hidden = true; $("paused").hidden = true; $("stage").classList.remove("veil"); $("stage").style.opacity = ""; $("g-title").textContent = g.title; $("rush").hidden = g.mode !== "rush"; $("foes").hidden = !g.kind; for (const k of ["undo", "wipe", "hint"]) $("t-" + k).hidden = !!g.fast; $("t-hint").hidden = !!g.fast || g.mode === "daily"; $("g-pause").hidden = !!g.fast || g.mode === "daily" || !!g.co; $("g-inv").hidden = !["classic", "fog", "air"].includes(g.mode); $("t-look").hidden = $("tug").hidden = true; $("game").classList.toggle("fight", !!g.fight); rawDraw(); heat(); tip();
+  show("game"); $("end").hidden = true; $("count").hidden = true; $("paused").hidden = true; $("stage").classList.remove("veil"); $("stage").style.opacity = ""; $("g-title").textContent = g.title; $("rush").hidden = g.mode !== "rush"; $("foes").hidden = !g.kind; $("t-undo").hidden = false; $("t-hint").hidden = !!g.fast || g.mode === "daily"; $("g-pause").hidden = !!g.fast || g.mode === "daily" || !!g.co; $("g-inv").hidden = !["classic", "fog", "air"].includes(g.mode); $("t-look").hidden = $("tug").hidden = true; $("game").classList.toggle("fight", !!g.fight); rawDraw(); heat(); tip();
   g.mine = flyer(kiteOk(S().kite | 0), { tx: innerWidth < 1000 ? .9 : .09, bx: .02, s: innerWidth < 1000 ? 22 : 44, ty: .78 }); A.kites = [g.mine, ...(kites || [])]; A.want = .1; A.upTo = 0; A.land = 1; build(); climb();
 }
 const seedOf = t => { let h = 2166136261; for (const c of t) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 1; }, luck = () => Math.floor(Math.random() * 2147483647);
 const back = (g, r) => { if (!r) return; Object.assign(g, { v: r.v, nt: r.nt, open: r.open || null, el: r.el || 0, miss: r.miss | 0, hints: r.hints | 0, pen20: r.p | 0, began: r.at || Date.now() }); };
 let again = () => {};
-function startClassic(level) { again = () => startClassic(level); const old = load(`c9Run_classic${level}_${N.uid()}`, null), seed = old ? old.seed : luck(), p = C9.make(seed, level); N.status("s"); begin({ ...p, mode: "classic", level, seed, title: LEVELS[level], check: !!S().check }); back(G, old); build(); climb(); }
+function startClassic(level) { again = () => startClassic(level); const old = load(`c9Run_classic${level}_${N.uid()}`, null), seed = old ? old.seed : luck(), p = C9.make(seed, level); N.status("s"); begin({ ...p, mode: "classic", level, seed, title: LEVELS[level], check: !!S().tell }); back(G, old); build(); climb(); }
 function startFog(level) { again = () => startFog(level); const old = load(`c9Run_fog${level}_${N.uid()}`, null), seed = old ? old.seed : luck(), p = C9.fog(seed, level); N.status("s"); begin({ ...p, mode: "fog", level, seed, title: ["", "Light fog", "Thick fog"][level] }); back(G, old); build(); climb(); }
 const AIRS = ["", "Breeze", "Gust", "Gale"];
-function startAir(level) { again = () => startAir(level); const old = load(`c9Run_air${level}_${N.uid()}`, null), seed = old ? old.seed : luck(), p = C9.updraft(seed, level); N.status("s"); begin({ ...p, mode: "air", level, seed, title: "Updraft: " + AIRS[level], check: !!S().check }); back(G, old); build(); climb(); }
+function startAir(level) { again = () => startAir(level); const old = load(`c9Run_air${level}_${N.uid()}`, null), seed = old ? old.seed : luck(), p = C9.updraft(seed, level); N.status("s"); begin({ ...p, mode: "air", level, seed, title: "Updraft: " + AIRS[level], check: !!S().tell }); back(G, old); build(); climb(); }
 const dailyKind = (d = new Date()) => [{ fog: 2, name: "foggy" }, { l: 1, name: "easy" }, { l: 2, name: "medium" }, { air: 2, name: "an Updraft" }, { l: 3, name: "hard" }, { l: 3, name: "hard" }, { l: 4, name: "expert" }][d.getDay()];
 function startDaily() {
   const day = N.today(), s = S(); if (s.days[day]) return N.toast(`You finished today's in ${R.clock(s.days[day])}. Try Classic or Fog.`, "#ffcf3d"); const q = dailyKind(), seed = seedOf("c9" + day), p = q.fog ? C9.fog(seed, q.fog) : q.air ? C9.updraft(seed, q.air) : C9.make(seed, q.l); let old = load("c9Run_daily_" + N.uid(), null); if (old && old.day !== day) old = null;
   again = null; N.status("d", { n: R.dayNo() }); begin({ ...p, mode: "daily", level: 0, seed, day, title: q.air ? `Daily #${R.dayNo()}: Updraft` : `Daily #${R.dayNo()}, ${q.name}` }); back(G, old); NOVA_SHARE.hold(true); build(); climb(); keep();
 }
-function full() {
-  const g = G, bad = g.v.filter((v, i) => v !== g.sol[i]).length; if (g.v.some((v, i) => !v || !seen(i))) return; if (bad) return void (g.check || N.toast(`Something's off: ${bad} ${bad === 1 ? "number is" : "numbers are"} wrong.`, "#ff5d4a"));
+function full(fresh) { // fresh: an empty square was just filled. Only then a mistake costs something, so putting it right is free
+  const g = G; if (g.v.some((v, i) => !v || !seen(i))) return;
+  if (g.v.some((v, i) => v !== g.sol[i])) {
+    if (!fresh || g.check) return; g.miss++; snd.bad(); if (!CALM()) $("board").animate([{ transform: "translateX(-6px)" }, { transform: "translateX(6px)" }, { transform: "translateX(-3px)" }, { transform: "none" }], { duration: 240 });
+    let cost = ""; if (g.mode === "daily") { g.pen20 += 20; cost = " +20 seconds"; } if (g.mode === "rush") { g.left -= 6; g.bank = Math.floor(g.bank / 2); g.hot = 0; heat(); cost = " -6 seconds"; } if (g.kind) hold2(3000);
+    N.toast("Something's wrong somewhere." + cost, "#ff5d4a"); return keep();
+  }
   if (g.boards && g.bi < g.boards.length - 1) return next(); if (g.mode === "rush") return next(); if (g.kind) return raceDone(); finish();
 }
 const GAIN = { classic: [0, 40, 70, 130, 220], fog: [0, 90, 170], air: [0, 80, 150, 230], daily: [160] }, PAY = { classic: [0, 15, 25, 40, 60], fog: [0, 30, 50], air: [0, 25, 45, 65] };
@@ -332,11 +341,11 @@ function lift(m) { // your kite climbs; returns what to say about it
   const got = KITES.filter(k => k[2] > was && k[2] <= s.alt); return { was, now: s.alt, text: got.length ? `New kite: ${got.map(k => k[0]).join(", ")}! It's in the Locker.` : "" };
 }
 function finish() {
-  const g = G, s = S(); g.done = true; N.did("c9.all"); NOVA_SHARE.hold(false); store(runKey(g), null); localStorage.removeItem(runKey(g)); const ms = Math.round((g.mode === "daily" ? Date.now() - g.began : g.el) + g.pen20 * 1000), slow = Math.max(.4, 1 - g.hints * .1); let head = g.mode === "daily" ? "Daily done" : "Solved", line = "";
+  const g = G, s = S(); g.done = true; N.did("c9.all"); NOVA_SHARE.hold(false); store(runKey(g), null); localStorage.removeItem(runKey(g)); const ms = Math.round((g.mode === "daily" ? Date.now() - g.began : g.el) + g.pen20 * 1000), slow = Math.max(.4, 1 - g.hints * .1) * (g.check ? .5 : 1); let head = g.mode === "daily" ? "Daily done" : "Solved", line = "";
   if (g.mode === "daily") { s.days[g.day] = ms; for (const k of Object.keys(s.days).sort().slice(0, -400)) delete s.days[k]; if (N.online()) N.db.ref(`c9/d/${g.day}/${N.uid()}`).set({ ms: Math.max(20000, Math.min(864e5, ms)), n: clip(N.name()), ic: N.myIcon() ?? -1, t: N.TS() }).then(() => lbDraw("day")).catch(e => { console.error(e); N.toast("Couldn't save your time.", "#ff5d4a"); }); N.xp(80, "Daily sudoku"); }
-  else { const k = g.mode[0] + g.level, best = s.best[k]; if (!g.hints && (!best || ms < best)) { s.best[k] = ms; if (best) line = "New best time!"; } else if (best) line = "Best " + R.clock(best); s.n[k] = (s.n[k] | 0) + 1; R.xp(PAY[g.mode][g.level] * slow, "Sudoku solved"); }
-  const up = lift(GAIN[g.mode][g.level] * slow); wave(); N.beep("win"); setTimeout(() => N.celebrate(g.miss || g.hints ? "SOLVED!" : "FLAWLESS!", "#ffcf3d"), 500);
-  card(g, head, `${R.clock(ms)}${g.miss ? `, ${g.miss} wrong` : ", no mistakes"}${g.hints ? `, ${g.hints} ${g.hints === 1 ? "hint" : "hints"}` : ""}`, line, up, g.mode === "daily" ? "" : "Another one", 2500);
+  else { const k = g.mode[0] + g.level, best = s.best[k]; if (!g.hints && !g.check && (!best || ms < best)) { s.best[k] = ms; if (best) line = "New best time!"; } else if (best) line = "Best " + R.clock(best); s.n[k] = (s.n[k] | 0) + 1; R.xp(PAY[g.mode][g.level] * slow, "Sudoku solved"); }
+  const up = lift(GAIN[g.mode][g.level] * slow); wave(); N.beep("win"); setTimeout(() => N.celebrate(g.miss || g.hints || g.check ? "SOLVED!" : "FLAWLESS!", "#ffcf3d"), 500);
+  card(g, head, `${R.clock(ms)}${g.miss ? `, ${g.miss} ${g.miss === 1 ? "mistake" : "mistakes"}` : ", no mistakes"}${g.hints ? `, ${g.hints} ${g.hints === 1 ? "hint" : "hints"}` : ""}`, line, up, g.mode === "daily" ? "" : "Another one", 2500);
 }
 function wave() { A.want = 1; A.upTo = 1.9; if (G.mine) { G.mine.tx = .5; G.mine.ty = .2; G.mine.s *= 1.25; } if (!CALM()) cells.forEach((c, i) => pop(i, (i % G.n + Math.floor(i / G.n)) * 45, 1.16)); }
 function card(g, head, sub, line, up, more, wait) {
@@ -350,17 +359,17 @@ document.addEventListener("visibilitychange", () => { if (document.hidden && G &
 let was = 0; function tick() { // runs with the sky, for the clocks
   const now = performance.now(), dt = Math.min(1000, now - was); was = now; const g = G; if (!g || g.done || screen !== "game") return;
   if (g.kind) { const w = g.t0 - now; $("count").hidden = w <= 0; $("stage").classList.toggle("veil", w > 0); if (w > 0) $("count").textContent = Math.min(3, Math.ceil(w / 1000)); $("g-time").textContent = R.clock(Math.max(0, -w)); if (g.bot && w <= 0) (g.co ? coBot : botGo)(-w); if (g.co && Math.floor(now / 1000) !== g.sec) { g.sec = Math.floor(now / 1000); coCrew(); } return; }
-  if (g.paused) return; if (g.mode === "rush") return rushTick(dt); g.el += dt; $("g-time").textContent = R.clock(g.mode === "daily" ? Date.now() - g.began + g.pen20 * 1000 : g.el); if (Math.floor(g.el / 5000) !== g.kept) { g.kept = Math.floor(g.el / 5000); if (g.mode !== "daily") keep(); }
+  if (g.paused) return; if (g.mode === "rush") return rushTick(dt); g.el += dt; $("g-time").textContent = R.clock((g.mode === "daily" ? Date.now() - g.began : g.el) + g.pen20 * 1000); if (Math.floor(g.el / 5000) !== g.kept) { g.kept = Math.floor(g.el / 5000); if (g.mode !== "daily") keep(); }
 }
 function heat() { const g = G, h = $("hot"); h.hidden = !(g && g.hot > 2); if (!h.hidden) { h.textContent = g.co ? `Relay ×${g.hot}` : `${g.hot} in a row`; if (!CALM()) h.animate([{ transform: "scale(1.2) rotate(-3deg)" }, { transform: "none" }], { duration: 200, easing: "cubic-bezier(.23,1,.32,1)" }); } }
 
-// ===== Tailwind: small boards against the clock =====
+// ===== Tailwind: small boards against the clock. Every number that fits brings time, right or not. Points wait in g.bank until the board is right =====
 const rushBoard = (seed, k) => (k < 3 ? C9.make(seed + k * 31, 1, 4) : C9.make(seed + k * 31, Math.min(4, 1 + Math.floor((k - 3) / 2)), 6));
 function startRush() { again = startRush; const seed = luck(); N.status("s"); begin({ ...rushBoard(seed, 0), mode: "rush", fast: true, level: 0, seed, title: "Tailwind", k: 0, score: 0, left: 45, night: false }); }
-function rushGot(lines) { const g = G, mult = 1 + Math.min(4, Math.floor(g.hot / 4)); g.score += 10 * mult + lines * 15; g.left = Math.min(60, g.left + (g.n === 4 ? 1.6 : Math.max(1.2, 3 - g.k * .13)) + lines * .4); A.want = Math.min(1, .1 + g.k / 16); }
-function rushTick(dt) { const g = G; g.left -= dt / 1000; $("rush").firstElementChild.style.transform = `scaleX(${Math.max(0, g.left / 60)})`; $("g-title").textContent = `Tailwind: ${fmt(g.score)}`; $("g-time").textContent = Math.max(0, Math.ceil(g.left)) + " s"; if (g.left <= 0) rushOver(); }
+function rushGot(lines) { const g = G, mult = 1 + Math.min(4, Math.floor(g.hot / 4)); g.bank += 10 * mult + lines * 15; g.left = Math.min(60, g.left + (g.n === 4 ? 1.6 : Math.max(1.2, 3 - g.k * .13)) + lines * .4); A.want = Math.min(1, .1 + g.k / 16); }
+function rushTick(dt) { const g = G; g.left -= dt / 1000; $("rush").firstElementChild.style.transform = `scaleX(${Math.max(0, g.left / 60)})`; $("g-title").textContent = `Tailwind: ${fmt(g.score)}${g.bank ? ` (+${g.bank})` : ""}`; $("g-time").textContent = Math.max(0, Math.ceil(g.left)) + " s"; if (g.left <= 0) rushOver(); }
 function next() { // the next small board of a race or of Tailwind
-  const g = G; g.stop = 1; cells.forEach((c, i) => pop(i, i * 6, 1.12)); snd.row(3); if (g.mode === "rush") { g.score += 60 + g.k * 10; g.left = Math.min(60, g.left + 3); }
+  const g = G; g.stop = 1; cells.forEach((c, i) => pop(i, i * 6, 1.12)); snd.row(3); if (g.mode === "rush") { g.score += g.bank + 60 + g.k * 10; g.bank = 0; g.left = Math.min(60, g.left + 3); }
   setTimeout(() => { if (G !== g || g.done) return; g.stop = 0; const b = g.boards ? g.boards[++g.bi] : rushBoard(g.seed, ++g.k); if (g.boards) g.title = $("g-title").textContent = `Board ${g.bi + 1} of ${g.boards.length}`; Object.assign(g, { n: b.n, puz: b.puz, sol: b.sol, v: b.puz.slice(), nt: Array(b.puz.length).fill(0), at: -1, undo: [], dig: 0 }); build(); keep(); if (!CALM()) $("board").animate([{ opacity: 0, transform: "translateY(14px)" }, { opacity: 1, transform: "none" }], { duration: 220, easing: "cubic-bezier(.23,1,.32,1)" }); }, CALM() ? 100 : 320);
 }
 function rushOver() {
@@ -391,7 +400,7 @@ function raceBegin(m) {
   if (CO[m.o % 100]) return coBegin(m);
   const old = load("c9Race", null); again = m.kind === "ranked" ? () => { R.m = null; R.party.find(); } : null; N.status("m", { w: m.others[0] ? m.others[0].name : "" });
   raceGo({ kind: m.kind, m, ...(m.kind === "friends" ? { raw: m.o >= 100 } : {}), seed: m.seed, t0: performance.now() + m.t0 - N.now() }, m.others.map(s => ({ name: s.name, k: s.k, col: COLS[s.i], i: s.i })));
-  if (old && old.id === m.id) { const g = G, b = g.boards[old.bi] || g.boards[0]; g.bi = old.bi | 0; Object.assign(g, { puz: b.puz, sol: b.sol, v: b.puz.map((v, i) => v || (old.v[i] === b.sol[i] ? old.v[i] : 0)), miss: old.miss | 0 }); $("g-title").textContent = `Board ${g.bi + 1} of ${g.boards.length}`; build(); climb(); if (progress() >= 1) raceDone(); else full(); }
+  if (old && old.id === m.id) { const g = G, b = g.boards[old.bi] || g.boards[0]; g.bi = old.bi | 0; Object.assign(g, { puz: b.puz, sol: b.sol, v: b.puz.map((v, i) => v || old.v[i] || 0), miss: old.miss | 0 }); $("g-title").textContent = `Board ${g.bi + 1} of ${g.boards.length}`; build(); climb(); full(); }
 }
 function raceFoe(i, v) { if (G && G.co) return coCur(i, /^\d+$/.test(v.g) ? Math.min(80, +v.g) : -1); const f = G && G.foes && G.foes.find(q => q.i === i); if (f) foeAt(f, Math.max(0, Math.min(100, Number(v.p) || 0)), v.g); }
 function raceOver(m, w, why, line) { if (G && G.co) return coOver(); const won = w === m.i, who = m.seats[w]; raceEnd(won, line, why === "resign" ? (won ? "They gave up." : "You gave up.") : why === "left" ? (won ? "They left the race." : "You lost the connection.") : why === "noshow" ? "They never showed up." : won ? "" : `${who ? who.name : "Someone"} finished first. You had ${Math.round(progress() * 100)}% done.`); }
@@ -402,15 +411,15 @@ function gust(n, from, t) { // someone finished a line: clouds roll over your bo
 
 // ===== shared boards: Together (up to 4 people on one sudoku) and Kite Fight (one board, whoever is first gets the square) =====
 // The setting o of a room: 0 race, 1 to 9 together (7 to 9 are Updraft), 11 to 13 kite fight. + 100: notes by hand. Everything that happens is a list of events, c9/m/<id>/ev/<push> = { s seat, i square, d, t }:
-// d 1-9 a number (right or wrong), 100 + notes (bit 0 = the 1), 1000 fill in all notes. Every screen plays the same list in the same order, so every screen ends up with the same board
-const CO = { 1: ["Easy", 1], 2: ["Medium", 2], 3: ["Hard", 3], 4: ["Expert", 4], 5: ["Light fog", 1, 1], 6: ["Thick fog", 2, 1], 7: ["Breeze", 1, 0, 1], 8: ["Gust", 2, 0, 1], 9: ["Gale", 3, 0, 1], 11: ["Easy", 1], 12: ["Medium", 2], 13: ["Hard", 3] }, EMO = ["👍", "😮", "🤔", "🎉"], POINT = 3;
+// d 1-9 a number (right or wrong, it stays; not in Kite Fight), 50 erase the number, 100 + notes (bit 0 = the 1), 1000 fill in all notes. Every screen plays the same list in the same order, so every screen ends up with the same board
+const CO = { 1: ["Easy", 1], 2: ["Medium", 2], 3: ["Hard", 3], 4: ["Expert", 4], 5: ["Light fog", 1, 1], 6: ["Thick fog", 2, 1], 7: ["Breeze", 1, 0, 1], 8: ["Gust", 2, 0, 1], 9: ["Gale", 3, 0, 1], 11: ["Easy", 1], 12: ["Medium", 2], 13: ["Hard", 3] }, EMO = ["👍", "😮", "🤔", "🎉"], POINT = 3, WIPE = 50, OUCH = 2;
 function roomSet(v, set) {
   const box = el("div"), row = (list, on, f) => { const r = el("div", "tabs"); r.style.justifyContent = "center"; r.style.marginBottom = "8px"; for (const [k, t] of list) { const b = el("button", on(k) ? "on" : "", t); b.disabled = !set; b.onclick = () => f(k); r.append(b); } return r; }, raw = v >= 100 ? 100 : 0, kind = (v %= 100) > 10 ? 11 : v ? 1 : 0;
   box.append(row([[0, "Race"], [1, "Together"], [11, "Kite Fight"]], k => k === kind, k => set(k + raw))); if (kind) box.append(row(Object.keys(CO).map(Number).filter(k => k > 10 === kind > 10).map(k => [k, CO[k][0]]), k => k === v, k => set(k + raw))); box.append(row([[0, "Auto notes"], [100, "Notes by hand"]], k => k === raw, k => set(v + k))); return box;
 }
 function coGo(o, foes) {
   const [name, lv, fog, air] = CO[o.set %= 100], p = fog ? C9.fog(o.seed, lv) : air ? C9.updraft(o.seed, lv) : C9.make(o.seed, lv), fight = o.set > 10, small = innerWidth < 1000;
-  begin({ ...p, mode: "co", co: true, fight, level: lv, title: (fight ? "Kite Fight, " : air ? "Updraft together, " : "Together, ") + name.toLowerCase() + (o.raw ? ", notes by hand" : ""), who: Array(81).fill(-1), got: [0, 0, 0, 0], bad: [0, 0, 0, 0], pts: [0, 0, 0, 0], evs: {}, cur: {}, relay: 0, foes: [], ...o });
+  begin({ ...p, mode: "co", co: true, fight, level: lv, title: (fight ? "Kite Fight, " : air ? "Updraft together, " : "Together, ") + name.toLowerCase() + (o.raw ? ", notes by hand" : ""), who: Array(81).fill(-1), got: [0, 0, 0, 0], bad: [0, 0, 0, 0], pts: [0, 0, 0, 0], evs: {}, first: new Set(), cur: {}, relay: 0, foes: [], ...o });
   const g = G; g.open0 = p.open ? p.open.slice() : null; g.crew = [{ i: g.me, name: N.name(), k: S().kite | 0 }]; $("t-undo").hidden = true; $("t-hint").hidden = fight; $("t-look").hidden = fight || !g.m; $("tug").hidden = !fight; foes.forEach(coSit); coBox(); coClimb(0); NOVA_SHARE.hold(true); return g;
 }
 function coSit(s) { const g = G, k = g.crew.length - 1, small = innerWidth < 1000; g.crew.push({ ...s, fly: flyer(kiteOk2(s.k), { tx: small ? .12 + k * .2 : .91 - k * .06, bx: .98, s: small ? 20 : 38, ty: .78, name: small ? "" : s.name }) }); A.kites = [g.mine, ...g.crew.map(c => c.fly).filter(Boolean)]; }
@@ -420,7 +429,7 @@ function coBegin(m) {
   m.on("ev", "child_added", q => coAdd(g, q.key, q.val())); m.on("ev", "child_removed", q => { delete g.evs[q.key]; if (g.ready) coReplay(); }); // the server said no
   m.at.child("ev").once("value").then(() => {
     if (G !== g) return; const c = carry; carry = null;
-    if (c && c.seed === g.seed && c.set === g.set) { const add = {}, put = (i, d) => { add[m.at.child("ev").push().key] = { s: g.me, i, d, t: N.TS() }; }; g.sol.forEach((d, i) => { if (!g.puz[i] ? c.v[i] === d : g.open0 && !g.open0[i] && C9.near(9, i).every(j => c.open[j])) put(i, d); }); c.nt.forEach((n, i) => { if (n && !c.v[i]) put(i, 100 + (n >> 1)); }); if (Object.keys(add).length) m.at.child("ev").update(add).catch(e => console.error(e)); }
+    if (c && c.seed === g.seed && c.set === g.set) { const add = {}, put = (i, d) => { add[m.at.child("ev").push().key] = { s: g.me, i, d, t: N.TS() }; }; g.sol.forEach((d, i) => { const near = C9.near(9, i), blew = g.open0 && near.some(j => !g.open0[j]) && near.every(j => c.open[j]); if (blew) put(i, d); if (!g.puz[i] && c.v[i] !== (blew ? d : 0)) put(i, c.v[i] || WIPE); }); c.nt.forEach((n, i) => { if (n && !c.v[i]) put(i, 100 + (n >> 1)); }); if (Object.keys(add).length) m.at.child("ev").update(add).catch(e => console.error(e)); }
     g.ready = true; coReplay();
   }).catch(e => { console.error(e); N.toast("Couldn't load the board.", "#ff5d4a"); });
 }
@@ -429,33 +438,34 @@ function coAdd(g, key, e) {
   g.end = key; coShow(coApply(g, e));
 }
 function coReplay() {
-  const g = G, keys = Object.keys(g.evs).sort(byKey); g.open = g.open0 ? g.open0.slice() : null; g.v = g.puz.map((v, i) => (!g.open || g.open[i] ? v : 0)); if (!g.fight) g.nt = Array(81).fill(0); g.who.fill(-1); for (const k of ["got", "bad", "pts"]) g[k] = [0, 0, 0, 0]; g.hot = g.relay = 0; g.prev = null;
+  const g = G, keys = Object.keys(g.evs).sort(byKey); g.open = g.open0 ? g.open0.slice() : null; g.v = g.puz.map((v, i) => (!g.open || g.open[i] ? v : 0)); if (!g.fight) g.nt = Array(81).fill(0); g.who.fill(-1); for (const k of ["got", "bad", "pts"]) g[k] = [0, 0, 0, 0]; g.hot = g.relay = g.miss = 0; g.prev = null; g.first = new Set();
   for (const k of keys) coApply(g, g.evs[k]); g.end = keys[keys.length - 1] || ""; build(); heat(); coClimb(progress()); coCrew(); coFull();
 }
 function coApply(g, e) { // one event, no drawing. Says what happened
   const Z = C9.SHAPE[9], { s, i, d } = e, r = { s, i, d, lines: [], clear: [] };
   if (d >= 1000) { if (!g.fight && !g.raw) { const m = C9.marks(Z, g.v.map((v, k) => (seen(k) ? v : 0))); g.nt = g.v.map((v, k) => (v && seen(k) ? 0 : m[k])); } return r; }
   const clear = () => { if (g.open) for (const j of C9.near(9, i)) if (!g.open[j]) { g.open[j] = 1; if (g.puz[j]) g.v[j] = g.puz[j]; r.clear.push(j); } };
-  if (g.v[i] && seen(i)) { r.late = true; if (g.puz[i] === d) clear(); return r; } if (d >= 100) { if (!g.fight) g.nt[i] = (d - 100) << 1; return r; }
-  if (g.sol[i] !== d) { g.bad[s]++; g.miss = g.bad.reduce((a, b) => a + b); r.wrong = true; return r; }
-  g.v[i] = d; g.nt[i] = 0; g.who[i] = s; if (!g.puz[i]) { g.got[s]++; g.pts[s]++; } if (!g.raw) for (const j of Z.peers[i]) g.nt[j] &= ~(1 << d);
-  clear();
-  r.lines = Z.of[i].filter(u => Z.units[u].every(j => g.v[j] === g.sol[j] && seen(j))); g.pts[s] += r.lines.length * POINT;
-  if (!g.fight) { const p = g.prev; g.hot = p && p.s !== s && e.t - p.t < 12000 ? Math.max(1, g.hot) + 1 : 1; g.relay = Math.max(g.relay, g.hot); g.prev = { s, t: e.t }; } return r;
+  if (g.puz[i] && (!g.open || g.open[i])) { r.late = true; if (g.puz[i] === d) clear(); return r; } const held = g.v[i] && seen(i), mine = k => { if (!g.puz[i] && g.who[i] >= 0) g.got[g.who[i]] += k; };
+  if (d === WIPE) { if (!held || g.fight) r.late = true; else { mine(-1); g.v[i] = 0; g.who[i] = -1; r.wipe = true; } return r; } if (d >= 100) { if (!g.fight && !held) g.nt[i] = (d - 100) << 1; return r; }
+  if (held && (g.fight || g.v[i] === d)) { r.late = true; return r; } const right = g.sol[i] === d, dark = g.open && C9.near(9, i).some(j => !g.open[j]); r.right = right; r.fresh = !held;
+  if (!right && (g.fight || dark)) { g.bad[s]++; g.miss = g.bad.reduce((a, b) => a + b); r.wrong = true; if (g.fight) { g.pts[s] -= OUCH; return r; } }
+  if (held) mine(-1); g.v[i] = d; g.nt[i] = 0; g.who[i] = s; mine(1); if (!g.raw) for (const j of Z.peers[i]) g.nt[j] &= ~(1 << d); if (right) clear();
+  r.lines = Z.of[i].filter(whole); if (g.fight) g.pts[s] += (g.puz[i] ? 0 : 1) + r.lines.length * POINT;
+  if (!g.fight && !g.first.has(i)) { g.first.add(i); r.first = true; const p = g.prev; g.hot = p && p.s !== s && e.t - p.t < 12000 ? Math.max(1, g.hot) + 1 : 1; g.relay = Math.max(g.relay, g.hot); g.prev = { s, t: e.t }; } return r;
 }
 function coShow(r) {
   const g = G, mine = r.s === g.me, Z = C9.SHAPE[9], { i } = r;
-  if (r.wrong) { shake(i); if (mine) { snd.bad(); if (g.fight) { N.toast("Wrong number. Headwind for 3 seconds.", "#ff5d4a"); hold2(3000); } } draw(); return coCrew(); }
+  if (r.wrong) { shake(i); if (mine) { snd.bad(); N.toast(g.fight ? `Wrong number. -${OUCH} points` : "The clouds don't move.", "#ff5d4a"); if (g.fight) hold2(3000); } if (g.fight) { draw(); return coCrew(); } } if (r.wipe) { coClimb(progress()); draw(); return coCrew(); }
   for (const j of r.clear) { const s = cells[j].cloud; if (s) { cells[j].cloud = null; s.classList.add("off"); setTimeout(() => s.remove(), 260); } } if (r.clear.length) snd.clear();
   if (r.late || r.d >= 100) return draw(); // someone was faster, or only notes changed
-  if (g.tip && g.tip.at === i) { g.tip = null; tip(); } if (mine) { snd.put(r.d); N.did("c9.n"); } pop(i);
+  if (g.tip && g.tip.at === i) { g.tip = null; tip(); } if (mine && !r.wrong) snd.put(r.d); if (mine && r.right && (r.first || g.fight)) N.did("c9.n"); if (!r.wrong) pop(i);
   for (const u of r.lines) Z.units[u].slice().sort((a, b) => dist(a, i) - dist(b, i)).forEach((j, k) => j !== i && pop(j, 40 + k * 28, 1.12)); if (r.lines.length) snd.row(r.lines.length);
   if (g.fight && r.lines.length) { if (mine) { if (g.m) g.m.send(r.lines.length); else g.next += 1500 * r.lines.length; N.toast(`+${r.lines.length * POINT} points, and clouds for the others`, "#ffcf3d"); } else if (g.bot) gust(r.lines.length, 1); }
-  heat(); coClimb(progress()); draw(); coCrew(); coFull();
+  heat(); coClimb(progress()); draw(); coCrew(); coFull(r.fresh);
 }
-function coType(i, d, note) { const g = G; if (note) { const n = g.nt[i] ^ (1 << d); if (!g.fight) return coSend(i, 100 + (n >> 1)); g.nt[i] = n; return draw(); } coSend(i, d); }
+function coType(i, d, note) { const g = G; if (note) { const n = g.nt[i] ^ (1 << d); if (!g.fight) return coSend(i, 100 + (n >> 1)); g.nt[i] = n; return draw(); } coSend(i, g.v[i] === d && seen(i) ? WIPE : d); }
 function coSend(i, d) { const g = G; if (!g.ready) return; const e = { s: g.me, i, d, t: N.now() }; if (g.m) g.m.at.child("ev").push({ ...e, t: N.TS() }).catch(() => {}); else coAdd(g, String(g.k = (g.k || 1e6) + 1), e); }
-function coFull() { const g = G; if (g.done || g.v.some((v, i) => v !== g.sol[i] || !seen(i))) return; clearTimeout(g.fin); g.fin = setTimeout(() => { if (G === g && !g.v.some((v, i) => v !== g.sol[i])) coOver(); }, 700); } // a moment for a number that was typed at the same time to land in its place
+function coFull(fresh) { const g = G; if (g.done || g.v.some((v, i) => !v || !seen(i))) return; if (g.v.some((v, i) => v !== g.sol[i])) { if (fresh) { snd.bad(); N.toast("Something's wrong somewhere.", "#ff5d4a"); } return; } clearTimeout(g.fin); g.fin = setTimeout(() => { if (G === g && !g.v.some((v, i) => v !== g.sol[i])) coOver(); }, 700); } // a moment for a number that was typed at the same time to land in its place
 
 // who's here: names, squares, frames on the board, kites
 function coBox() {
@@ -464,9 +474,9 @@ function coBox() {
 }
 function coCrew() {
   const g = G; if (!g || !g.list) return; g.list.replaceChildren(...g.crew.map(c => { const away = g.m && c.i !== g.me && g.m.gone(c.i), r = el("div", "mate" + (away ? " off" : "")); r.dataset.o = c.i; r.append(el("i"), el("b", "", c.i === g.me ? "You" : c.name), el("span", "", g.fight ? g.pts[c.i] : g.got[c.i])); if (away) { r.title = "Not here right now"; coCur(c.i, -1); } return r; }));
-  if (g.fight) $("tug").replaceChildren(...g.crew.map(c => { const i = el("i"); i.dataset.o = c.i; i.style.flexGrow = g.pts[c.i] || .001; return i; }));
+  if (g.fight) $("tug").replaceChildren(...g.crew.map(c => { const i = el("i"); i.dataset.o = c.i; i.style.flexGrow = Math.max(.001, g.pts[c.i]); return i; }));
 }
-function coClimb(s) { const g = G, all = Math.max(1, g.pts.reduce((a, b) => a + b)); A.want = .1 + s * .9; A.upTo = s * 1.7; for (const c of g.crew || []) { const f = c.fly || g.mine; f.ty = .78 - .58 * (g.fight ? s * Math.min(1, g.pts[c.i] / all * g.crew.length * .7) : s); } }
+function coClimb(s) { const g = G, all = Math.max(1, g.pts.reduce((a, b) => a + b)); A.want = .1 + s * .9; A.upTo = s * 1.7; for (const c of g.crew || []) { const f = c.fly || g.mine; f.ty = .78 - .58 * (g.fight ? s * Math.min(1, Math.max(0, g.pts[c.i]) / all * g.crew.length * .7) : s); } }
 function coJoined(m, s) { const g = G; if (!g || !g.co || g.done) return; coSit(s); coBox(); coClimb(progress()); N.beep("score"); N.toast(`${s.name} is here to help`, COLS[s.i]); N.status("t", { w: s.name }); }
 const spot = i => { const c = cells[i], b = c.parentElement; return [b.offsetLeft + c.offsetLeft, b.offsetTop + c.offsetTop, c.offsetWidth, c.offsetHeight]; };
 function coCur(s, i) {
@@ -502,7 +512,7 @@ function coOver() {
     const best = Math.max(...g.crew.map(c => g.pts[c.i])), top = g.crew.filter(c => g.pts[c.i] === best), tie = top.length > 1 && g.pts[me] === best, won = !tie && g.pts[me] === best; if (g.bot) { if (won) s.bw++; R.xp(won ? [0, 15, 30, 50][g.bot] : 10, won ? "Bot beaten" : "Good fight"); } else { if (won) s.fw++; R.xp(won ? 40 : 20, "Kite Fight"); }
     const up = lift(won ? 120 : 50); if (won) { wave(); N.beep("win"); N.celebrate("YOU WIN!", "#ffcf3d"); } else N.beep("lose"); return card(g, tie ? "It's a tie" : won ? "You win" : "You lost", g.crew.slice().sort((a, b) => g.pts[b.i] - g.pts[a.i]).map(c => `${say(c)} ${g.pts[c.i]}`).join(", "), "", up, more, won ? 1900 : 700);
   }
-  N.did("c9.all"); coRun(true); const all = Math.max(1, g.got.reduce((a, b) => a + b)), part = Math.min(1, g.got[me] / all * g.crew.length * 1.5), team = g.crew.filter(c => g.got[c.i]).length; s.co = (s.co | 0) + 1; R.xp([0, 20, 35, 55, 80, 40, 65, 35, 60, 85][g.set] * part, "Sudoku together"); const up = lift([0, 50, 90, 160, 260, 110, 200, 100, 180, 270][g.set] * (.3 + .7 * part) + (team > 1 ? g.relay * 4 : 0));
+  N.did("c9.all"); coRun(true); const all = Math.max(1, g.got.reduce((a, b) => a + b)), part = Math.min(1, g.got[me] / all * g.crew.length * 1.5), team = g.crew.filter(c => g.got[c.i]).length; s.co = (s.co | 0) + 1; R.xp([0, 20, 35, 55, 80, 40, 65, 35, 60, 85][g.set] * part, "Sudoku together"); const up = lift([0, 50, 90, 160, 260, 110, 200, 100, 180, 270][g.set] * Math.max(.4, 1 - g.hints * .1 - g.miss * .03) * (.3 + .7 * part) + (team > 1 ? g.relay * 4 : 0));
   wave(); g.crew.forEach((c, k) => { if (c.fly) { c.fly.tx = .5 + (k % 2 ? .12 : -.12) * Math.ceil(k / 2); c.fly.ty = .26; } }); N.beep("win"); setTimeout(() => N.celebrate("SOLVED!", "#ffcf3d"), 500);
   card(g, team > 1 ? "Solved together" : "Solved", `${R.clock(performance.now() - g.t0)}. ${g.crew.slice().sort((a, b) => g.got[b.i] - g.got[a.i]).map(c => `${say(c)} ${g.got[c.i]}`).join(", ")}`, team > 1 && g.relay > 2 ? `Longest relay: ${g.relay} in turns` : "", up, more, 2500);
 }

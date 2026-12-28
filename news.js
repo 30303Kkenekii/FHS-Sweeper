@@ -17,11 +17,16 @@ const LIST = [
     "Nova and Sweepverse are two separate pages now. Both open faster, and Sweepverse has its own login and settings.",
     "Tidied up: the name, your account and nine games fit on one screen, themes you haven't unlocked are folded away, and older news waits behind Older.",
   ] },
-  { tab: "Lights Out", g: "sv", date: "Dec 28, 2026", title: "On its own page", items: [
+  { tab: "Lights Out", g: "sv", date: "Dec 28, 2026", title: "On its own page, with a new song", items: [
+    "New music: a small jazz band on tiptoe, with piano, upright bass, brushes and a guitar.",
     "Sweepverse has its own page now. Your score, flags and everything else came along, and old links still work.",
     "Less in the way: no more daily question about houses, and the house cup only shows if you're in one.",
   ] },
-  { tab: "Lights Out", g: "c9", date: "Dec 28, 2026", title: "Notes by hand", items: [
+  { tab: "Lights Out", g: "c9", date: "Dec 28, 2026", title: "No more guessing", items: [
+    "You can write any number now, wrong ones too. Nothing tells you it's wrong until the board is full, so trying numbers until one sticks no longer works.",
+    "A full board with a mistake in it costs 20 seconds in the daily, 6 in Tailwind and a short stop in a race. In fog, a wrong number next to a cloud costs 20 seconds.",
+    "On a shared board anybody can erase or change a number. In Kite Fight a wrong number costs 2 points.",
+    "Want to be told right away? There's a switch for that in Classic, but those boards don't count for best times.",
     "A new switch on every sudoku: with Notes by hand on, nothing fills in or erases your notes for you.",
     "Making a room? Pick there if everybody writes their own notes.",
   ] },
