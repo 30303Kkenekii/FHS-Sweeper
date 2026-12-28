@@ -1457,6 +1457,64 @@
         }
       }
     },
+    "dw": {
+      "sv": {
+        "$uid": {
+          ".read": "auth != null && (auth.uid === $uid || auth.token.email === 'realfish@sweeper.example')",
+          ".write": "(auth != null && !root.child('banned').child(auth.uid).exists() && auth.uid === $uid) || (auth != null && auth.token.email === 'realfish@sweeper.example')",
+          ".validate": "newData.hasChildren(['d','t'])",
+          "d": {
+            ".validate": "newData.isString() && newData.val().length <= 4000"
+          },
+          "t": {
+            ".validate": "newData.val() === now"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      },
+      "lb": {
+        ".read": true,
+        ".indexOn": [
+          "s"
+        ],
+        "$uid": {
+          ".write": "auth != null && !root.child('banned').child(auth.uid).exists() && auth.uid === $uid && newData.exists()",
+          ".validate": "newData.hasChildren(['n','s','t']) && (!data.exists() || newData.child('s').val() >= data.child('s').val())",
+          "n": {
+            ".validate": "newData.isString() && newData.val().length <= 16"
+          },
+          "s": {
+            ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 1e300"
+          },
+          "f": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1e300"
+          },
+          "z": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000"
+          },
+          "b": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 99"
+          },
+          "m": {
+            ".validate": "newData.isString() && newData.val().length <= 90"
+          },
+          "k": {
+            ".validate": "newData.isString() && newData.val().length <= 60"
+          },
+          "i": {
+            ".validate": "newData.isNumber() && newData.val() >= -1 && newData.val() <= 99"
+          },
+          "t": {
+            ".validate": "newData.val() === now"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
+    },
     "fa": {
       "m": {
         "$mid": {
@@ -1755,7 +1813,7 @@
               "$other": {
                 ".validate": false
               },
-              ".write": "auth != null && !root.child('banned').child(auth.uid).exists() && newData.exists() && !data.exists() && newData.child('u').val() === auth.uid && root.child('c9/m/'+$mid+'/k').val() === 2 && root.child('c9/m/'+$mid+'/o').val() >= 1 && root.child('c9/m/'+$mid+'/o').val() <= 9 && !root.child('c9/m/'+$mid+'/end').exists()"
+              ".write": "auth != null && !root.child('banned').child(auth.uid).exists() && newData.exists() && !data.exists() && newData.child('u').val() === auth.uid && root.child('c9/m/'+$mid+'/k').val() === 2 && ((root.child('c9/m/'+$mid+'/o').val() >= 1 && root.child('c9/m/'+$mid+'/o').val() <= 9) || (root.child('c9/m/'+$mid+'/o').val() >= 101 && root.child('c9/m/'+$mid+'/o').val() <= 109)) && !root.child('c9/m/'+$mid+'/end').exists()"
             }
           },
           "hb": {

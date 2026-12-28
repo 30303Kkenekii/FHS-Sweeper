@@ -87,7 +87,7 @@ const team = i => i >> 1;
 const rimY = s => { const c = card(s); return RIM + (c.rim || 0) + (c.mv ? c.mv * sn(s[F] * .022) : 0); };
 const rimSpan = (s, side) => { const c = card(s), w = c.wide || 0, n = c.in || 0; return side ? [W - R1 - w - n, W - R0 - n] : [R0 + n, R1 + w + n]; }; // side 0 = left hoop
 const ballR = s => { const c = card(s); return (c.br || 17) + (c.grow ? c.grow * Math.min(1, s[AGE] / 1100) : 0); };
-const BUMPS = [[W / 2 - 185, 268, 34], [W / 2 + 185, 268, 34]]; // the bumpers of Pinball: x, y, radius
+const BUMPS = [[W / 2, 200, 30], [W / 2 - 240, 470, 26], [W / 2 + 240, 470, 26]]; // the bumpers of Pinball: x, y, radius. Kept out of the way a normal shot flies: at 268 high they ate more than half of the long ones
 const boardX = (s, side) => { const n = BOARD + (card(s).in || 0); return side ? W - n : n; };
 const ballG = s => .29 * (card(s).g || 1) * (card(s).bg || 1);
 
@@ -444,7 +444,7 @@ class Match {
 }
 // ranked online: turns the raw presses into the same list on every screen. A press counts at the frame it was made, but never more
 // than LATE frames before the server got it, so nobody can rewrite the past.
-const LATE = 60, VER = 13; // VER goes up whenever the rules of the game change: two people on different versions can't play each other
+const LATE = 60, VER = 14; // VER goes up whenever the rules of the game change: two people on different versions can't play each other
 function clean(list, t0) { // list: [{f, d, t}] in the order they were sent
   const out = []; let last = -1, was = 0;
   for (const m of list) {

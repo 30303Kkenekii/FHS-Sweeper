@@ -1,4 +1,4 @@
-// The timelapse player, shared by Sweepverse (index.html) and Gridpaint (gridpaint.html).
+// The timelapse player, shared by Sweepverse (sweepverse.html) and Gridpaint (gridpaint.html).
 // NOVA_SHARE.lapse({ title, note, w, h, back, grid, start: [[cell, color]], cells: [cell...] in the order they were filled, color: cell => "#rrggbb",
 //   time: position => ms (0 = not recorded), legend: [[color, text]], pick: { list: [[value, label]], now, go(value) },
 //   who: cell => player number (0 = nobody knows), people: [null, { color, name? }...], name: number => Promise(name), flag: cell => true if it holds a flag, verb: "dug",

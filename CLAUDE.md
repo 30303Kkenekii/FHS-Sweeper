@@ -1,4 +1,4 @@
-# CLAUDE.md: Nova (game hub) with Sweepverse (Minesweeper, formerly School Sweeper), Boxed In, Gridpaint, Skyhook, Quicksand, Depth (formerly Fathom), Cloud Nine and Duel
+# CLAUDE.md: Nova (game hub) with Sweepverse (Minesweeper, formerly School Sweeper), Boxed In, Gridpaint, Skyhook, Quicksand, Depth (formerly Fathom), Cloud Nine, Duel and Duckworks
 
 Handoff notes for a new Claude session. No secrets are in this file. The Firebase web config lives in `index.html` as `const FIREBASE_CONFIG`.
 
@@ -8,13 +8,13 @@ Handoff notes for a new Claude session. No secrets are in this file. The Firebas
 - **Never remove `const FIREBASE_CONFIG` from `index.html`.** Check that it still appears exactly once before delivering.
 - He is not comfortable with the terminal. Any instructions must be copy-paste simple and in plain words.
 - Delivered motion and UI follow the `/animate` rules: ease-out `cubic-bezier(.23,1,.32,1)`, transform/opacity only, `prefers-reduced-motion` gating, hover gating (`@media (hover:hover) and (pointer:fine)`), UI motion under 300 ms.
-- **Every update gets one good name in the news** (Fisher asked, 2026-12-24): add the date to `DAY_NAMES` in `index.html` ("Full Court", "Nova Rising"), never "New moves" or "Fixes". All entries of one day share it.
+- **Every update gets one good name in the news** (Fisher asked, 2026-12-24): add the date to `DAY_NAMES` in `news.js` ("Full Court", "Nova Rising"), never "New moves" or "Fixes". All entries of one day share it.
 - The `design-taste-frontend` skill is for company websites, not this game or its admin tools. Say its gate did not run in final reports.
 - Final reports: short, plain language, say what was and wasn't tested.
 
 ## What it is
 
-**Sweepverse** (renamed from School Sweeper on 2026-12-22): an infinite, multiplayer Minesweeper built for Fisher's school, also played by a few of his friends from other districts (about a few hundred schoolmates, many playing at once). Everyone shares one huge board and digs together. It has accounts, a leaderboard, chat, an admin panel, and a large number of game modes and progression systems. It is **one self-contained `index.html` (about 6,200 lines)** hosted on **GitHub Pages** (repo `FHS-Sweeper`, GitHub user `30303Kkenekii`) with **Firebase** (Realtime Database and Auth) as the backend. The admin account is `realfish`.
+**Sweepverse** (renamed from School Sweeper on 2026-12-22): an infinite, multiplayer Minesweeper built for Fisher's school, also played by a few of his friends from other districts (about a few hundred schoolmates, many playing at once). Everyone shares one huge board and digs together. It has accounts, a leaderboard, chat, an admin panel, and a large number of game modes and progression systems. It is **one self-contained `sweepverse.html` (about 7,700 lines; it was part of `index.html` until 2026-12-28)** hosted on **GitHub Pages** (repo `FHS-Sweeper`, GitHub user `30303Kkenekii`) with **Firebase** (Realtime Database and Auth) as the backend. The admin account is `realfish`.
 
 ## Decision: stay on Firebase (2026-12-17)
 
@@ -23,13 +23,14 @@ We built a full self-hosted edition (own Node server on his CasaOS PC, with serv
 ## How the game is built
 
 ### Files
-- `index.html`: the Nova hub and the whole of Sweepverse. One classic (non-module) script, CSS inline. Firebase v8-style API is loaded from gstatic script tags.
+- `index.html`: the Nova page. `sweepverse.html`: the whole of Sweepverse, one classic (non-module) script, CSS inline. Firebase v8-style API is loaded from gstatic script tags.
 - `boxedin.html`, `gridpaint.html`: the other two Nova games, each one page with its own inline CSS and script (IIFE, nothing left on `window`).
 - `skyhook.html` + `skyhook.js` (its game engine, no drawing or network): the fourth Nova game.
 - `quicksand.html` + `quicksand.js` (+ `quicksand-bots.js`, the battle royale bots), `depth.html` + `depth.js` + `depth-bots.js` (engines: no drawing or network; Depth also has `depthsound.js` and `divelook.js`, its divers): the fifth and sixth games. `party.js`: ranked queue and 4-letter rooms for both (new games should use it). `fathom.html` only sends old links to `depth.html`. `skylook.js`: Skyhook's players. `boxeval.js`: Boxed In's judge.
-- `cloudnine.html` + `cloudnine.js` + `kites.js`: the seventh game (sudoku). It uses `race.js` (stats, rating, leaderboards, live matches on top of `party.js`) and `play.css` (layout), which are ready for more games. `hubcards.js`: its card on the Nova page. `snug.html` and `neighbors.html` only send old links to Nova (those two games are gone).
+- `cloudnine.html` + `cloudnine.js` + `kites.js`: the seventh game (sudoku). It uses `race.js` (stats, rating, leaderboards, live matches on top of `party.js`) and `play.css` (layout), which are ready for more games. `hubcards.js`: its card on the Nova page.
 - `duel.html` + `duel.js` (engine) + `duelart.js` (all pixel art, also used by the Nova card and the Locker): the eighth game. Not the same thing as Sweepverse's Duels (`duel/` in the database); this one is `du/`.
-- `nova.js` + `nova.css`: shared by the game pages (not index.html): Firebase start (its own copy of the config), the logged-in account (login itself happens on the Nova page in index.html; Firebase Auth carries over on the same site), Nova XP (`acct/<uid>`), the theme handed over by index.html in localStorage `msThemeCss`, the top bar, toasts, `celebrate`, sounds (respects `msMuted`). Games call `novaKit(title)` once. `NOVA_ICONS`/`novaNeed` exist in both index.html and nova.js: change both together.
+- `duckworks.html` + `duckworks.js` + `duckart.js` + `duckfloor.js`: the ninth game (see the thirty-first update).
+- `nova.js` + `nova.css`: shared by Nova and the game pages (not sweepverse.html): Firebase start (its own copy of the config), the logged-in account (login itself happens on the Nova page in index.html; Firebase Auth carries over on the same site), Nova XP (`acct/<uid>`), the theme handed over by index.html in localStorage `msThemeCss`, the top bar, toasts, `celebrate`, sounds (respects `msMuted`). Games call `novaKit(title)` once. `NOVA_ICONS`/`novaNeed` exist in both index.html and nova.js: change both together.
 - `lapse.js`: the timelapse player (index.html and gridpaint.html).
 - `music.js` + `music/*.mp3`: the music of every game (all pages), made by `tools/music/`. See the twenty-eighth update.
 - `shared.js`: loaded by every page (before Firebase): `window.NOVA_SHARE` = {isBad(text, extraWords) (the chat word filter, moved out of index.html), PENS (Boxed In), INKS (Gridpaint)}. The Locker on the Nova page reads PENS/INKS, so change them only there.
@@ -297,6 +298,18 @@ Each board node has `cells`, `players`, `owners` (who opened a cell, for territo
   - **Depth**: dive of the day (`dayDive`), `S.dd`, `fa/day/<day>/<uid>` {n, s = meters x 1000 + kills / 10, i, t}. Same strength for everybody (`stats` worked out from `wants`), no depth of your own opens. `FA.VER` stays 8. Measured with a simulated careless player: 500 to 1,200 m.
   - Leaderboards `<game>/b/<mode>/<uid>` = {n, s, i, t} (`s` only goes up) exist for sk, du and bx too now.
   - Tested: 60 rules checks, the new modes in a real browser on computer and phone sizes, two people on one Updraft board, a ranked Skyhook match with a reload.
+- **"Lights Out" (2026-12-28, thirty-first update)**. Where it differs from older entries, this is right (Fisher: sudoku without auto notes, also as a party setting; fix the mushroom map; Sweepverse and Nova independent; dark by default; "a roblox tycoon/incremental game/cookie clicker"; remove bloat; bumper mode was hard to score on):
+  - **Two pages now.** `index.html` = only Nova (cards, account, Today, Online, Chat, News, Locker, feedback, admin inbox) on nova.js, `novaKit(title, true)` = hub mode. `sweepverse.html` = the whole Minesweeper game (still in `main-src`, with its own login). **Every older note that says something of Sweepverse is in index.html now means sweepverse.html.** Shared by both: `themes.js` (all themes) and `news.js` (the news: add entries at the top, one name a day in `DAY_NAMES`, then raise `NEWS` in shared.js so the red dot shows). `index.html?map=...` sends old links on. `sweepverse.html#look` opens the flag and theme settings. `FIREBASE_CONFIG` stays in index.html (once); sweepverse.html and nova.js have their own copy.
+  - **Dark is the default** (`DARK` in nova.js) for everybody who never picked a theme.
+  - **Nova page**: from 900 x 560 up it's a grid of ten equal boxes: the NOVA logo, then nine games. The account box is on top of the tabs (`--ah` = its height). A tenth game needs a new idea for the layout.
+  - **Removed as bloat**: the daily "Pick your house" question, the house cup for people without a house, the hidden Flag button, dead code, `snug.html` and `neighbors.html`. Locked themes are folded, old news is behind Older.
+  - **Cloud Nine** `C9.VER` 4: Notes by hand (`c9Raw`; in a room `o` + 100, so the rules let people sit down at `o` 1 to 9 and 101 to 109). Nothing fills or erases notes then.
+  - **Duel** `VER` 5: on mushroom caps a second jump never slows you down, and a bounce reaches every ledge. **Skyhook** `VER` 14: `BUMPS` stand out of the way of normal shots. Measure bumpers with bots: about as many shots should score as without them.
+  - **Duckworks** (`dw`), the ninth game: `duckworks.html` + `duckworks.js` (`DW`: numbers only, no clock or drawing) + `duckart.js` (`DUCKART`: every duck, 40 rare ones in `BOOK`) + `duckfloor.js` (`DUCKFLOOR`: the factory in the tub). Ducks -> bread -> `MACHINES` (doubling at `STEPS`), `OUTFITS`, `PRESS`, rare ducks (+3% each for good), Overtime, a flood = start over for golden feathers (`FIRST`, `ROOT`; +4% each, spent on `PERKS`), `GOALS` pay Nova XP once. **Only add at the end of the lists: saves use places and letters.** Offline: half speed, up to 8 hours.
+    - Pace (simulated, 4 presses a second): first flood after about 45 minutes, ten floods in about 5 hours. The first numbers exploded after the fifth flood: when changing prices, simulate several hours.
+    - Save: `dwS_<uid>` and `dw/sv/<uid>` {d, t}; the one further along wins, `DW.mend` repairs. Ranks and visiting: `dw/lb/<uid>` {n, s = bread ever, f, z, b, m = machines, k = outfit, i, t}. One tab at a time (`BroadcastChannel`). A press counts at most every 45 ms.
+    - Today's three got `dw.duck` and `dw.catch` from Dec 29 on (`list` leaves `dw` out before, so older days keep their tasks).
+  - Tested: 21 rules checks for `dw` plus the older 60, all pages opened, the whole Duckworks loop in a browser on computer and phone sizes, login, feedback and digging together after the split.
 - **(History: automatic now)** Fisher must paste the new `database-rules.json` (adds `bx` and `gp`) or ranked Boxed In, the mural and daily times won't save. Rules tested on the emulator: 52 checks for the games, plus the older 38 and the 16 for `acct`. A two-player browser test (real Firebase SDK against the emulator, pretend logins) played a full ranked match, a resignation and a shared mural to completion.
 - Syntax check: the main game is inside `<script type="text/plain" id="main-src">`; check every non-src script block (the GitHub workflow does this).
 - Patches 22 to 30 are in the Firebase build (`out22i.html`).

@@ -1,9 +1,9 @@
-// The Cloud Nine and Duel cards on the Nova page: small live scenes made with the games' own art.
+// The Cloud Nine, Duel and Duckworks cards on the Nova page: small live scenes made with the games' own art.
 // The art file is fetched after the page is up. A scene has step(k) (k = frames of 1/60 s) and draw(c, w, h); hot = the mouse is on the card, heat glides 0 to 1 with it
 window.novaCards = (() => {
   const q = (document.currentScript.src.split("?")[1] || ""), T2 = Math.PI * 2, S = Math.sin, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), ease = v => 1 - Math.pow(1 - clamp(v, 0, 1), 3);
   const cards = [], need = f => new Promise(r => { const s = document.createElement("script"); s.src = f + (q ? "?" + q : ""); s.async = true; s.onload = () => r(); s.onerror = () => r(); document.head.append(s); });
-  cards.art = Promise.all(["kites.js", "duelart.js"].map(need)); // the Locker waits for this too
+  cards.art = Promise.all(["kites.js", "duelart.js", "duckart.js"].map(need)); // the Locker waits for this too
   const heat = (o, k) => { o.t = (o.t || 0) + k / 60; o.heat = (o.heat || 0) + ((o.hot ? 1 : 0) - (o.heat || 0)) * Math.min(1, k * .07); };
 
   // ===== Cloud Nine: clouds roll off nine tiles, one number after another. With the mouse on it, it turns night and the kites go up =====
@@ -40,6 +40,18 @@ window.novaCards = (() => {
         if (g <= 17) { const u = g / 17; A.sword(l, 0, a + (mid - a) * u, G - 12 - S(u * T2 / 4) * 10, g * .5, false); A.sword(l, 6, b + (mid - b) * u, G - 12 - S(u * T2 / 4) * 10, 3 - g * .5, false); } else if (!got) [0, 6].forEach((s, i) => { const [x, y] = drop(i); A.sword(l, s, x, Math.min(G - 5, y), g < 39 ? g * .5 : 1.3 + i * .5, false); }); if (throwB && !hit) { const u = (g - 88) / 20, x = xs[0] + (xs[1] - xs[0]) * u; for (let k = 3; k; k--) { l.globalAlpha = .5 - k * .12; A.R(l, "#3d8bff", Math.round(x - k * 5) - 2, Math.round(G - 14 - S(u * T2 / 2) * 6), 4, 4); } l.globalAlpha = 1; A.sword(l, 0, x, G - 13 - S(u * T2 / 2) * 6, g * .5, false); } }
       for (const b of this.bits) if (b.hat) { const p = A.head(4, 1); l.save(); l.translate(Math.round(b.x), Math.round(G + b.y)); l.rotate(b.r += .16); l.drawImage(p, 0, 0, 14, 4, -7, -2, 14, 4); l.restore(); } else A.R(l, b.c, Math.round(b.x), Math.round(G + b.y), 2, 2);
       c.imageSmoothingEnabled = false; c.drawImage(this.low, 0, 0, W * z, H * z); c.imageSmoothingEnabled = true; return true;
+    } });
+
+  // ===== Duckworks: ducks leave the press one by one. With the mouse on it the tub fills up, and the rare ones come out to swim =====
+  cards.push({ id: "hub-dw", rate: [1, 1], still: 500, step(k) { heat(this, k); this.b = (this.b || 0) + k / 60 * (1 - this.heat); },
+    draw(c, w, h) {
+      if (this.t === undefined) return false; const A = window.DUCKART, t = this.t, n = this.heat || 0, u = h / 100, L = w * .5; c.fillStyle = "#124655"; c.fillRect(0, 0, w, h); c.strokeStyle = "#0d3541"; c.lineWidth = 2; c.beginPath(); for (let x = w % 26 / 2; x < w; x += 26) { c.moveTo(x, 0); c.lineTo(x, h); } for (let y = 13; y < h; y += 26) { c.moveTo(0, y); c.lineTo(w, y); } c.stroke();
+      const y = h - 24 * u, gap = 62 * u, run = (this.b || 0) * 34 * u; c.fillStyle = "#22303c"; c.beginPath(); c.roundRect(L - 8, y, w, 13 * u, 6 * u); c.fill(); c.fillStyle = "#4a5866"; c.fillRect(L - 8, y, w, 4 * u); c.fillStyle = "#ffd034"; for (let x = -(gap / 3) + run % (gap / 3); x < w - L + 8; x += gap / 3) c.fillRect(L - 4 + x, y + 7 * u, 8 * u, 2.6 * u); c.fillStyle = "#0c1a26"; c.fillRect(L, y + 13 * u, 6 * u, h); c.fillRect(w - 24 * u, y + 13 * u, 6 * u, h);
+      const px = L + 26 * u, from = px + 4 * u; if (A) { c.save(); c.beginPath(); c.rect(px + 2 * u, 0, w, h); c.clip(); for (let i = -1; i < (w - from) / gap + 1; i++) { const x = from + i * gap + run % gap, no = Math.floor(run / gap) - i; if (n < .98) A.draw(c, x, y + 2 * u, 44 * u, no % 5 === 3 ? A.BOOK[(no * 7) % 40][1] : {}, false, 1, 1, S(t * 5 + i) * .04); } c.restore(); }
+      const beat = (run % gap) / gap, z = beat < .12 ? beat / .12 : beat < .3 ? 1 - (beat - .12) / .18 : 0; c.fillStyle = "#3f74f2"; c.beginPath(); c.roundRect(px - 27 * u, y - 48 * u, 54 * u, 50 * u, 5 * u); c.fill(); c.fillStyle = "#2c55bd"; c.fillRect(px + 14 * u, y - 48 * u, 13 * u, 50 * u); c.fillStyle = "#0c1a26"; c.fillRect(px + 17 * u, y - 36 * u, 10 * u, 38 * u); c.fillStyle = "#8c9bab"; c.fillRect(px - 4 * u, 0, 8 * u, y - (62 - z * 12) * u); c.fillStyle = "#ff6b4a"; c.beginPath(); c.roundRect(px - 21 * u, y - (66 - z * 13) * u, 42 * u, 16 * u, 4 * u); c.fill(); c.fillStyle = "#ff927a"; c.fillRect(px - 21 * u, y - (66 - z * 13) * u, 42 * u, 4 * u);
+      if (n > .01) { const e = ease(n), top = h * 1.1 - e * h * .72, sea = (x, a) => top + S(x / 26 + t * 2.2 + a) * 3 * u; c.fillStyle = "#7fe0ee"; c.beginPath(); c.moveTo(0, h); for (let x = 0; x <= w + 8; x += 8) c.lineTo(x, sea(x, 0)); c.lineTo(w, h); c.fill();
+        if (A) for (let i = 0; i < 5; i++) { const x = ((i * .23 + t * (.03 + i * .006)) % 1.15 - .08) * w; A.draw(c, x, sea(x, 0) + (10 + (i % 2) * 5) * u, (44 + (i % 3) * 8) * u, A.BOOK[[0, 15, 9, 38, 25][i]][1], false, 1, 1, S(t * 2.4 + i * 2) * .12); } c.globalAlpha = .9; c.fillStyle = "#2ea9bd"; c.beginPath(); c.moveTo(0, h); for (let x = 0; x <= w + 8; x += 8) c.lineTo(x, sea(x, 1.6) + 13 * u); c.lineTo(w, h); c.fill(); c.globalAlpha = 1; }
+      const g = c.createLinearGradient(0, 0, w * .62, 0); g.addColorStop(0, "#0b2a33"); g.addColorStop(.7, "#0b2a33b0"); g.addColorStop(1, "#0b2a3300"); c.globalAlpha = 1 - n * .55; c.fillStyle = g; c.fillRect(0, 0, w * .62, h); c.globalAlpha = 1; return !!A;
     } });
   return cards;
 })();
