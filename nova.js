@@ -3,6 +3,7 @@
 // A game calls novaKit() once and keeps the result inside its own closure, so none of it is left on the page.
 window.novaKit = function (gameTitle, hub) { // hub: the Nova page itself, which has its own header, chat tab and news
   delete window.novaKit;
+  if (!hub) document.documentElement.classList.add("at-game"); // see "phones" in nova.css
   const CONFIG = {
     apiKey: "AIzaSyAuseSiV3dTf8PhHyOgCa9OPLLz5ZekKeM",
     authDomain: "infinite-minesweeper-fhs.firebaseapp.com",

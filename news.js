@@ -7,7 +7,9 @@ const DAY_NAMES = { "Dec 29, 2026": "All Hands", "Dec 28, 2026": "Lights Out", "
 const LIST = [
   { tab: "All Hands", g: "fa", date: "Dec 29, 2026", title: "A living ocean, and one save for all of you", items: [
     "52 kinds of animals now live down there, and each one behaves in its own way: hermit crabs lose their shell and charge, octopuses squirt ink, swordfish take aim along a red line.",
-    "21 of them are wild and leave you alone. Swim up to one: cleaner fish heal you, orcas hunt with you, a whale gathers pearls.",
+    "They're all after you now, friendly ones included: tuna ram you as a school, a dumbo octopus drops on your head, clownfish take turns nipping.",
+    "Six kinds glow gold. Beat one for a buff: health, faster shots, quick dashes, your gadget, your big move or, very rarely, a free upgrade.",
+    "Giants turn up now and then. The whale slaps its tail, the whale shark sucks you in, the orca charges.",
     "The Fish book: every kind comes in four colors, 208 in all. Each one you find makes you a bit stronger for good, and the legendary ones glow.",
     "Bots have a character now. Tugg guards you, Coral wants the pearls, Pike hunts the big ones, Finley would rather go home, and they'll tell you so.",
     "See further with Field Glasses in a dive, the Wider Mask on the dock or the Crow's Nest treasure.",
@@ -22,6 +24,7 @@ const LIST = [
     "Touch the grass and they bounce again. Every ledge is still in reach.",
   ] },
   { tab: "All Hands", g: "nova", date: "Dec 29, 2026", title: "Talk while you play", items: [
+    "On a phone, pressing buttons no longer zooms the page, in any game. Small buttons are bigger too.",
     "Messages appear over your head in Skyhook, Duel and Depth, and under your name in Quicksand, Boxed In and Cloud Nine. Press T, or the 💬 button.",
     "Rather keep it in the chat? Turn off Messages above heads and yours only show up there. The switch counts for every game, Sweepverse too.",
     "Works in rooms before the match and on the result card after it.",

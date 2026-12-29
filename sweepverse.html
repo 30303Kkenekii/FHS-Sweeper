@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="nova-build" content="7beb15c63ee0">
+<meta name="nova-build" content="c67ae19504b9">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <title>Sweepverse</title>
 <meta name="description" content="Sweepverse: one giant Minesweeper board that everyone digs together.">
@@ -109,7 +109,7 @@ body[data-theme=future]{background:#0f172a;color:#e2e8f0;font-family:system-ui,s
 #achievements button:disabled{opacity:.5;cursor:default}
 .row b{white-space:normal!important;overflow-wrap:anywhere} /* long titles wrap instead of being cut off */
 html,body{touch-action:pan-x pan-y}
-button{touch-action:manipulation}
+button{touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #swap{position:fixed;right:10px;bottom:90px;z-index:2;font-size:17px;padding:14px 16px}
 #chat{left:8px;bottom:90px;width:300px;max-width:calc(100vw - 40px);z-index:3}
 #themes{left:50%;transform:translateX(-50%);bottom:90px;z-index:3;display:flex;flex-direction:column;gap:4px;max-height:60vh;overflow:auto;width:260px}
@@ -990,10 +990,10 @@ body.lq #rush-glow{animation:none!important}
   <p><small>Squares: points equal to the number (min 1)<br>Open 25+ at once: +20 · 100+: +75<br>Correct flag: +5, x1.5 / x2 / x3 at a 5 / 10 / 25 streak<br>Every 10th flag: +25<br>Wrong flag −5 · Mine −25</small></p>
 </div></div>
 
-<script src="shared.js?b=7beb15c63ee0"></script>
-<script src="music.js?b=7beb15c63ee0"></script>
-<script src="themes.js?b=7beb15c63ee0"></script>
-<script src="lapse.js?b=7beb15c63ee0"></script>
+<script src="shared.js?b=c67ae19504b9"></script>
+<script src="music.js?b=c67ae19504b9"></script>
+<script src="themes.js?b=c67ae19504b9"></script>
+<script src="lapse.js?b=c67ae19504b9"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>

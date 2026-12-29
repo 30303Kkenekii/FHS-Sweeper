@@ -2,12 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="nova-build" content="7beb15c63ee0">
+<meta name="nova-build" content="c67ae19504b9">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Duckworks · Nova</title>
 <meta name="description" content="Duckworks: a rubber duck factory in a bathtub. Press ducks, buy machines, dress every duck, then let the flood in and pull the plug.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%231d7f8f'/><path d='M4 17c4 1 7-1 10-1 9 0 13 2 13 6 0 5-6 7-12 7S4 25 4 17z' fill='%23ffd034'/><circle cx='20' cy='11' r='7' fill='%23ffd034'/><path d='M25 9l6 2-5 3z' fill='%23ff7a2b'/><circle cx='22' cy='9' r='1.7' fill='%23222'/></svg>">
-<link rel="stylesheet" href="nova.css?b=7beb15c63ee0">
+<link rel="stylesheet" href="nova.css?b=c67ae19504b9">
 <style>
 @font-face{font-family:"Lilita One";font-display:swap;src:url(fonts/lilita-one-latin-400-normal.woff2) format("woff2")}
 @font-face{font-family:Figtree;font-weight:300 900;font-display:swap;src:url(fonts/figtree-latin-wght-normal.woff2) format("woff2")}
@@ -58,7 +58,7 @@ button{font:700 15px Figtree,system-ui,sans-serif;border:0;border-radius:10px;ba
 #card{position:fixed;inset:0;z-index:12;display:grid;place-items:center;padding:16px;background:#04161ccc}#card>div{width:min(460px,100%);padding:20px;border-radius:16px;background:var(--tile);text-align:center;box-shadow:0 8px 0 var(--ink);animation:up 220ms var(--ease-out)}#card h2{font:400 30px/1.1 var(--head);margin:0 0 8px;color:var(--duck)}#card p{margin:6px 0 14px;line-height:1.45}#card canvas{width:100%;display:block;border-radius:10px;margin:10px 0}#card .row{display:flex;gap:8px}#card .row button{flex:1;padding:13px;font:400 18px var(--head)}#card .go{background:var(--duck);color:#2b1c00}#card.wide>div{width:min(760px,100%)}#card.wide canvas{height:min(56vh,460px)}
 @keyframes up{from{opacity:0;transform:translateY(14px) scale(.97)}}
 @media (hover:hover) and (pointer:fine){.it:not(:disabled):hover,.rk:hover{background:#155364}#tabs button:hover{color:#fff}.big:not(:disabled):hover,#card .go:hover{background:#ffde6e}}
-@media (max-width:860px){#floor{grid-template-columns:none;grid-template-rows:minmax(230px,44%) minmax(0,1fr)}#tabs{padding:6px 6px 0}#tabs button{font-size:14px;padding:9px 2px 8px}#tabs.many button{font-size:13px}#hud{left:10px;top:6px;right:10px}#bread{font-size:30px;-webkit-text-stroke-width:5px}#lands{margin-top:4px}#lands button{padding:4px 8px 5px;font-size:11px}#lands button b{font-size:14px}#eye{right:8px;bottom:8px}#eye button{width:38px;height:38px}#rate{font-size:15px}#goal{right:8px;top:6px;padding:5px 9px;font-size:12px;max-width:44%}#over{left:8px;bottom:8px;min-width:138px}#over span{padding:8px 12px;font-size:16px}#over small{font-size:12px;margin-top:1px}#pane{padding:8px;padding-bottom:calc(8px + env(safe-area-inset-bottom))}}
+@media (max-width:860px){#floor{grid-template-columns:none;grid-template-rows:minmax(230px,44%) minmax(0,1fr)}#tabs{padding:6px 6px 0}#tabs button{font-size:14px;padding:9px 2px 8px}#tabs.many button{font-size:13px}#tabs button{min-height:42px}#hud{left:10px;top:6px;right:10px}#bread{font-size:30px;-webkit-text-stroke-width:5px}#lands{margin-top:4px}#lands button{padding:4px 8px 5px;font-size:11px}#lands button b{font-size:14px}#eye{right:8px;bottom:8px}#eye button{width:38px;height:38px}#rate{font-size:15px}#goal{right:8px;top:6px;padding:5px 9px;font-size:12px;max-width:44%}#over{left:8px;bottom:8px;min-width:138px}#over span{padding:8px 12px;font-size:16px}#over small{font-size:12px;margin-top:1px}#pane{padding:8px;padding-bottom:calc(8px + env(safe-area-inset-bottom))}}
 @media (max-height:480px) and (min-width:600px){#floor{grid-template-columns:minmax(0,1fr) 300px;grid-template-rows:none}}
 @media (prefers-reduced-motion:reduce){#card>div{animation:none}}
 </style>
@@ -72,17 +72,17 @@ button{font:700 15px Figtree,system-ui,sans-serif;border:0;border-radius:10px;ba
   <div id="shop"><div id="tabs" role="tablist"></div><div id="pane"></div></div>
 </div>
 <div id="card" hidden></div>
-<script src="shared.js?b=7beb15c63ee0"></script>
-<script src="music.js?b=7beb15c63ee0"></script>
+<script src="shared.js?b=c67ae19504b9"></script>
+<script src="music.js?b=c67ae19504b9"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
-<script src="nova.js?b=7beb15c63ee0"></script>
-<script src="duckworks.js?b=7beb15c63ee0"></script>
-<script src="duckart.js?b=7beb15c63ee0"></script>
-<script src="duckisle.js?b=7beb15c63ee0"></script>
-<script src="ducktech.js?b=7beb15c63ee0"></script>
-<script src="duckfloor.js?b=7beb15c63ee0"></script>
+<script src="nova.js?b=c67ae19504b9"></script>
+<script src="duckworks.js?b=c67ae19504b9"></script>
+<script src="duckart.js?b=c67ae19504b9"></script>
+<script src="duckisle.js?b=c67ae19504b9"></script>
+<script src="ducktech.js?b=c67ae19504b9"></script>
+<script src="duckfloor.js?b=c67ae19504b9"></script>
 <script>
 (function () {
 "use strict";

@@ -1,5 +1,5 @@
 // Everything that lives in Depth: 52 kinds, each with its own way of moving and four colors to find. No drawing (depthart.js) and no network. Loaded before depth.js, which runs it.
-// Two sorts: the swarm (goes after you, you find a color by defeating one) and the wild animals (leave you alone, you find a color by swimming up to one, and each does something for you).
+// All of them go after you, and you find a color by defeating one. Six kinds glow (gift): beating one gives a buff. Four are giants (giant): one at a time, with a lot of health and a big warned attack.
 // SAVES USE THE PLACE IN THIS LIST and the place of a color: only add at the end, never reorder.
 (function (root) {
 "use strict";
@@ -8,7 +8,7 @@ const { min, max, floor, sqrt, sin, cos, atan2, abs, random, PI } = Math, TAU = 
 // colors: [name, hue it is moved to (null = as it is), saturation, lightness, pattern, color of the pattern]. The first is how it's painted, the last is the rarest and glows in the color of its pattern
 // patterns: b bands, s spots, l a line along the side, h front half, m marble, t stars, k belly, r rings
 const LIST = [
-  // ----- the swarm. n = health, speed, damage, size, experience. h = the hue it's painted in. pack = how many come together
+  // ----- n = health, speed, damage, size, experience. h = the hue it's painted in. pack = how many come together
   { id: "minnow", name: "Ember Minnow", n: [8, 1.5, 6, 11, 1], h: 14, does: "Swims straight at you, never alone.", c: [["Ember"], ["Sky", 205, .9, 1.1], ["Lime Stripe", 85, 1, 1, "l", "#f4ffc9"], ["Royal", 275, 1.1, .8, "t", "#ffd54a"]] },
   { id: "crab", name: "Rust Crab", n: [24, .85, 10, 16, 2], h: 357, does: "Slow, hard and stubborn.", c: [["Rust"], ["Blue Claw", 212, .95, .95], ["Moss Back", 105, .7, .8, "s", "#d8e88a"], ["Porcelain", 210, .25, 1.6, "m", "#2f6fff"]] },
   { id: "jelly", name: "Violet Jelly", n: [15, 1, 8, 15, 1], h: 268, does: "Comes in pushes: rest, then a jump.", c: [["Violet"], ["Peach", 18, 1, 1.05], ["Sea Glass", 165, .9, 1], ["Aurora", 140, 1.2, .95, "l", "#ff8bf0"]] },
@@ -40,50 +40,49 @@ const LIST = [
   { id: "isopod", name: "Giant Isopod", n: [120, .7, 15, 21, 7], h: 260, does: "Armored. Rolls up and bowls you over.", c: [["Lilac Plate"], ["Bone", 40, .5, 1.25], ["Oil Slick", 170, 1.1, .6, "b", "#ff8bf0"], ["Royal Guard", 350, 1.6, .7, "b", "#ffcf5c"]] },
   { id: "thief", name: "Cookiecutter", n: [36, 1.7, 7, 13, 4], h: 24, does: "Eats your pearls. Catch it and get twice as many back.", c: [["Cocoa"], ["Mint Chip", 160, .9, 1.1, "s", "#3d2314"], ["Strawberry", 345, 1.3, 1.25], ["Golden Cookie", 42, 1.8, 1.25, "s", "#7a4310"]] },
   { id: "blob", name: "Blobfish", n: [150, .5, 12, 24, 6], h: 345, does: "Bounces off everything and leaves slime behind.", c: [["Pink"], ["Gravel", 210, .3, .8], ["Slime Green", 105, 1.3, .95], ["Jelly Bean", 280, 1.4, 1.05, "t", "#d6ffe9"]] },
-  // ----- wild animals. w = size, speed, how many come (from, to), how often
-  { id: "clown", name: "Clownfish", w: [12, 1.1, 4, 6, 10], h: 22, does: "A family. Each one heals you a little.", c: [["Classic"], ["Tomato", 2, 1.1, .85], ["Midnight", 240, .5, .4], ["Sugar", 325, .9, 1.25, "s", "#ffffff"]] },
-  { id: "seahorse", name: "Seahorse", w: [17, .7, 1, 2, 8], h: 45, does: "Tags along. You fire faster while it's with you.", c: [["Mustard"], ["Lavender", 265, .7, 1.1], ["Coral", 8, 1, 1, "b", "#ffe3bd"], ["Rainbow", 190, 1.2, 1.05, "l", "#ff7ad9"]] },
-  { id: "dolphin", name: "Dolphin", w: [34, 3, 2, 3, 6], h: 208, does: "Races along. Your dash comes back twice as fast.", c: [["Bay"], ["Pink River", 340, 1, 1.25], ["Hourglass", 205, .5, .75, "k", "#f3e2b8"], ["Starlight", 235, 1.1, .7, "t", "#ffffff"]] },
-  { id: "whale", name: "Blue Whale", w: [165, 1.05, 1, 1, 2.6], h: 212, does: "Its song brings you every pearl around.", c: [["Blue"], ["Old Grey", 210, .25, .95], ["Humpback", 215, .5, .45, "k", "#e9f3f5"], ["Moby", 205, .12, 1.7, "m", "#9fd8ff"]] },
-  { id: "whaleshark", name: "Whale Shark", w: [120, 1.2, 1, 1, 3], h: 205, does: "Swallows the small ones on its way.", c: [["Checkerboard"], ["Teal Giant", 175, 1.1, 1], ["Dusk", 285, .8, .9], ["Night Sky", 235, 1.1, .55, "t", "#fff2b0"]] },
-  { id: "manta", name: "Manta", w: [62, 1.7, 1, 2, 5], h: 220, does: "Swim under its wing and it carries you.", c: [["Shadow"], ["Chalk", 210, .1, 1.7], ["Ocean", 190, 1.5, 1.2, "h", "#eafcff"], ["Pink Manta", 340, 2, 1.7, "k", "#ffe0ee"]] },
-  { id: "sunfish", name: "Sunfish", w: [58, .55, 1, 1, 5], h: 205, does: "Big and calm. Shots can't get past it.", c: [["Moon"], ["Pebble", 40, .5, .9, "s", "#fff6de"], ["Mirror", 200, .1, 1.35, "b", "#5f8fa8"], ["Sunrise", 30, 1.8, 1.1, "h", "#fff0a0"]] },
-  { id: "seal", name: "Seal", w: [30, 2.6, 1, 2, 6], h: 210, does: "Plays around you and brings you salvage.", c: [["Harbor"], ["Chocolate", 22, 1.6, .7], ["Dalmatian", 210, .1, 1.45, "s", "#1a2228"], ["Snow Pup", 200, .2, 1.65, "t", "#9fe8ff"]] },
-  { id: "tuna", name: "Bluefin Tuna", w: [22, 5.4, 6, 9, 6], h: 218, does: "A school that rams right through the swarm.", c: [["Bluefin"], ["Yellowfin", 48, 1.1, 1.1], ["Skipjack", 200, .5, 1, "l", "#10202c"], ["Rocket", 0, 1.6, .9, "l", "#ffd54a"]] },
-  { id: "sardine", name: "Sardine", w: [8, 1.8, 18, 24, 8], h: 200, does: "A shining ball that opens up around you. Full of pearls.", c: [["Tin"], ["Rosy", 350, 1.2, 1.05], ["Green Back", 140, 1.3, .9], ["Solid Gold", 45, 3, 1.05, "t", "#fff9d0"]] },
-  { id: "parrot", name: "Parrotfish", w: [22, 1, 1, 3, 8], h: 168, does: "Nibbles on coral and leaves pearls.", c: [["Turquoise"], ["Bubblegum", 325, 1, 1.05], ["Mango", 34, 1.2, 1.05, "h", "#ff5a7a"], ["Macaw", 215, 1.3, .95, "l", "#ffe45c"]] },
-  { id: "cleaner", name: "Cleaner Wrasse", w: [12, 1.9, 1, 2, 9], h: 210, does: "Swims to whoever is hurt and patches them up.", c: [["Doctor"], ["Nurse", 345, .9, 1.1], ["Lemon Aid", 55, 1.3, 1.1], ["Angel", 190, .3, 1.35, "l", "#ffd6fb"]] },
-  { id: "moonjelly", name: "Moon Jelly", w: [20, .5, 4, 7, 8], h: 200, does: "Soft light. Stuns enemies that touch it.", c: [["Moon"], ["Rose Moon", 335, 1.1, 1], ["Amber Moon", 36, 1.4, .95], ["Eclipse", 260, 1.2, .55, "r", "#ffb35c"]] },
-  { id: "orca", name: "Orca", w: [66, 3, 1, 2, 3.4], h: 210, does: "Hunts the biggest enemy around.", c: [["Orca"], ["Iceberg", 200, 1.6, 1.8], ["Rust Fin", 14, 3, 1.3], ["Old Captain", 220, 1, 1.1, "m", "#ffcf5c"]] },
-  { id: "oarfish", name: "Oarfish", w: [70, .9, 1, 1, 2.6], h: 205, does: "A ribbon as long as a boat. Brings up salvage.", c: [["Ribbon"], ["Mercury", 210, .1, .85], ["Tiger Ribbon", 42, 1.2, 1.05, "b", "#20140a"], ["Sea Serpent", 140, 1.8, .7, "l", "#ffe45c"]] },
-  { id: "coel", name: "Coelacanth", w: [42, .6, 1, 1, 1.6], h: 222, does: "Older than the dinosaurs. Gives you a free upgrade.", c: [["Living Fossil"], ["Bronze Age", 34, 1.1, .95], ["Ashen", 220, .15, 1.2, "s", "#ffffff"], ["Amber", 38, 1.9, 1.15, "m", "#fff0b0"]] },
-  { id: "firefly", name: "Firefly Squid", w: [12, 1.3, 7, 10, 7], h: 348, does: "Blue lights that charge your big move.", c: [["Bluelight"], ["Greenlight", 120, .9, .8], ["Candle", 40, 1.2, 1], ["Disco", 285, 1.4, 1.1, "t", "#fff27a"]] },
-  { id: "vampire", name: "Vampire Squid", w: [26, .9, 1, 1, 4.4], h: 356, does: "Wraps you in its cloak. The swarm loses you.", c: [["Count"], ["Nightshade", 275, .9, .8], ["Ghoul", 100, .8, .9, "s", "#e8ffc2"], ["Pale Count", 200, .15, 1.8, "k", "#ff3d55"]] },
-  { id: "dumbo", name: "Dumbo Octopus", w: [24, .8, 1, 3, 6], h: 28, does: "Shy. Gives you a handful of pearls.", c: [["Apricot"], ["Bluebell", 225, .9, 1], ["Clover", 135, .8, .95, "s", "#f0ffd6"], ["Cotton Candy", 320, 1.1, 1.12, "k", "#a9ecff"]] },
-  { id: "dragon", name: "Leafy Seadragon", w: [28, .5, 1, 1, 4], h: 75, does: "Looks like a weed. Worth a lot of experience.", c: [["Leaf"], ["Autumn", 18, 1.1, .9], ["Frost Leaf", 185, .6, 1.25], ["Phoenix", 4, 1.6, 1, "t", "#ffe45c"]] },
-  { id: "comb", name: "Comb Jelly", w: [22, .6, 2, 4, 6], h: 185, does: "Ripples in every color. Your gadget is ready again.", c: [["Prism"], ["Ruby Comb", 350, 1.6, .9], ["Emerald Comb", 140, 1.5, .9], ["Nebula", 275, 1.6, .75, "t", "#8ffcff"]] },
+  { id: "clown", name: "Clownfish", n: [14, 1.55, 6, 11, 1.2], h: 22, pack: 4, does: "A family. They circle you and take turns nipping.", c: [["Classic"], ["Tomato", 2, 1.1, .85], ["Midnight", 240, .5, .4], ["Sugar", 325, .9, 1.25, "s", "#ffffff"]] },
+  { id: "seahorse", name: "Seahorse", n: [45, .9, 8, 17, 4], h: 45, gift: "Fires faster", does: "Hovers around you and spits bubbles.", c: [["Mustard"], ["Lavender", 265, .7, 1.1], ["Coral", 8, 1, 1, "b", "#ffe3bd"], ["Rainbow", 190, 1.2, 1.05, "l", "#ff7ad9"]] },
+  { id: "dolphin", name: "Dolphin", n: [62, 1.6, 12, 25, 6], h: 208, gift: "Quick dashes", does: "Leaps at you out of nowhere.", c: [["Bay"], ["Pink River", 340, 1, 1.25], ["Hourglass", 205, .5, .75, "k", "#f3e2b8"], ["Starlight", 235, 1.1, .7, "t", "#ffffff"]] },
+  { id: "whale", name: "Blue Whale", n: [1000, .8, 21, 112, 50], h: 212, giant: 1, does: "Slaps its tail and throws you far away.", c: [["Blue"], ["Old Grey", 210, .25, .95], ["Humpback", 215, .5, .45, "k", "#e9f3f5"], ["Moby", 205, .12, 1.7, "m", "#9fd8ff"]] },
+  { id: "whaleshark", name: "Whale Shark", n: [850, .95, 19, 92, 42], h: 205, giant: 1, does: "Opens its huge mouth and sucks you in.", c: [["Checkerboard"], ["Teal Giant", 175, 1.1, 1], ["Dusk", 285, .8, .9], ["Night Sky", 235, 1.1, .55, "t", "#fff2b0"]] },
+  { id: "manta", name: "Manta", n: [85, 2.3, 13, 38, 6], h: 220, does: "Sweeps past, turns around and comes back.", c: [["Shadow"], ["Chalk", 210, .1, 1.7], ["Ocean", 190, 1.5, 1.2, "h", "#eafcff"], ["Pink Manta", 340, 2, 1.7, "k", "#ffe0ee"]] },
+  { id: "sunfish", name: "Sunfish", n: [210, .62, 14, 38, 11], h: 205, does: "Slow, but it takes forever to bring down.", c: [["Moon"], ["Pebble", 40, .5, .9, "s", "#fff6de"], ["Mirror", 200, .1, 1.35, "b", "#5f8fa8"], ["Sunrise", 30, 1.8, 1.1, "h", "#fff0a0"]] },
+  { id: "seal", name: "Seal", n: [48, 1.5, 8.5, 21, 4], h: 210, does: "Rushes to where you're going, not where you are.", c: [["Harbor"], ["Chocolate", 22, 1.6, .7], ["Dalmatian", 210, .1, 1.45, "s", "#1a2228"], ["Snow Pup", 200, .2, 1.65, "t", "#9fe8ff"]] },
+  { id: "tuna", name: "Bluefin Tuna", n: [24, 1.45, 7, 16, 1.8], h: 218, pack: 5, does: "The whole school lines up and rams you.", c: [["Bluefin"], ["Yellowfin", 48, 1.1, 1.1], ["Skipjack", 200, .5, 1, "l", "#10202c"], ["Rocket", 0, 1.6, .9, "l", "#ffd54a"]] },
+  { id: "sardine", name: "Sardine", n: [4, 1.7, 4, 8, .3], h: 200, pack: 10, does: "A shining ring that closes in around you.", c: [["Tin"], ["Rosy", 350, 1.2, 1.05], ["Green Back", 140, 1.3, .9], ["Solid Gold", 45, 3, 1.05, "t", "#fff9d0"]] },
+  { id: "parrot", name: "Parrotfish", n: [44, .95, 10, 18, 3], h: 168, does: "Bites off coral and spits it at you.", c: [["Turquoise"], ["Bubblegum", 325, 1, 1.05], ["Mango", 34, 1.2, 1.05, "h", "#ff5a7a"], ["Macaw", 215, 1.3, .95, "l", "#ffe45c"]] },
+  { id: "cleaner", name: "Cleaner Wrasse", n: [20, 1.9, 5, 12, 3], h: 210, gift: "+ Health", does: "Tiny, quick and hard to hit.", c: [["Doctor"], ["Nurse", 345, .9, 1.1], ["Lemon Aid", 55, 1.3, 1.1], ["Angel", 190, .3, 1.35, "l", "#ffd6fb"]] },
+  { id: "moonjelly", name: "Moon Jelly", n: [16, 1, 6, 16, 1.2], h: 200, pack: 4, does: "Its sting slows you down.", c: [["Moon"], ["Rose Moon", 335, 1.1, 1], ["Amber Moon", 36, 1.4, .95], ["Eclipse", 260, 1.2, .55, "r", "#ffb35c"]] },
+  { id: "orca", name: "Orca", n: [430, 1.6, 19, 52, 26], h: 210, giant: 1, does: "Circles you, then charges along a red line.", c: [["Orca"], ["Iceberg", 200, 1.6, 1.8], ["Rust Fin", 14, 3, 1.3], ["Old Captain", 220, 1, 1.1, "m", "#ffcf5c"]] },
+  { id: "oarfish", name: "Oarfish", n: [520, 1.1, 15, 52, 30], h: 205, giant: 1, does: "A ribbon as long as a boat. Throws rings of sparks.", c: [["Ribbon"], ["Mercury", 210, .1, .85], ["Tiger Ribbon", 42, 1.2, 1.05, "b", "#20140a"], ["Sea Serpent", 140, 1.8, .7, "l", "#ffe45c"]] },
+  { id: "coel", name: "Coelacanth", n: [190, .8, 15, 32, 9], h: 222, gift: "+ Upgrade", does: "Older than the dinosaurs, and just as stubborn.", c: [["Living Fossil"], ["Bronze Age", 34, 1.1, .95], ["Ashen", 220, .15, 1.2, "s", "#ffffff"], ["Amber", 38, 1.9, 1.15, "m", "#fff0b0"]] },
+  { id: "firefly", name: "Firefly Squid", n: [13, 1.4, 6, 12, 1.2], h: 348, pack: 5, gift: "+ Big move", does: "They blink out and pop up closer.", c: [["Bluelight"], ["Greenlight", 120, .9, .8], ["Candle", 40, 1.2, 1], ["Disco", 285, 1.4, 1.1, "t", "#fff27a"]] },
+  { id: "vampire", name: "Vampire Squid", n: [62, 1.2, 13, 21, 5], h: 356, does: "Fades into the dark, then opens its cloak at you.", c: [["Count"], ["Nightshade", 275, .9, .8], ["Ghoul", 100, .8, .9, "s", "#e8ffc2"], ["Pale Count", 200, .15, 1.8, "k", "#ff3d55"]] },
+  { id: "dumbo", name: "Dumbo Octopus", n: [48, 1, 13, 19, 4], h: 28, does: "Flaps up high and drops on you.", c: [["Apricot"], ["Bluebell", 225, .9, 1], ["Clover", 135, .8, .95, "s", "#f0ffd6"], ["Cotton Candy", 320, 1.1, 1.12, "k", "#a9ecff"]] },
+  { id: "dragon", name: "Leafy Seadragon", n: [56, 1.75, 12, 21, 5], h: 75, does: "Looks like a weed until you're close.", c: [["Leaf"], ["Autumn", 18, 1.1, .9], ["Frost Leaf", 185, .6, 1.25], ["Phoenix", 4, 1.6, 1, "t", "#ffe45c"]] },
+  { id: "comb", name: "Comb Jelly", n: [42, .9, 9, 19, 4], h: 185, gift: "+ Gadget", does: "Drifts in on waves of light.", c: [["Prism"], ["Ruby Comb", 350, 1.6, .9], ["Emerald Comb", 140, 1.5, .9], ["Nebula", 275, 1.6, .75, "t", "#8ffcff"]] },
 ];
 const AT = {}, KIND = {}; LIST.forEach((f, i) => { AT[f.id] = i; KIND[f.id] = f; });
 const RATE = { swarm: [.97838, .02, .0015, .00012], odd: [.8, .16, .034, .006] }, RARITY = ["Common", "Uncommon", "Rare", "Legendary"];
-const coat = f => { let r = random(); const p = f.w || f.odd ? RATE.odd : RATE.swarm; for (let i = 3; i > 0; i--) if ((r -= p[i]) < 0) return i; return 0; };
+const coat = f => { let r = random(); const p = f.gift || f.giant || f.odd ? RATE.odd : RATE.swarm; for (let i = 3; i > 0; i--) if ((r -= p[i]) < 0) return i; return 0; };
 const girth = () => (random() < .035 ? 1.42 + random() * .2 : .8 + random() * .4); // no two are the same size, and now and then there's a whopper
 
-// what a dive's three places are home to. Order for the swarm: what comes first to what comes last
+// what a dive's three places are home to. foes = the swarm, what comes first to what comes last. glow = who carries a buff there, big = its giants
 const HOME = [
-  { foes: ["minnow", "crab", "jelly", "flyer", "puffer", "star", "hermit", "lion", "ray"], wild: ["clown", "parrot", "seahorse", "sardine", "dolphin", "cleaner", "sunfish", "manta"] },
-  { foes: ["minnow", "eel", "krill", "jelly", "snake", "urchin", "cuttle", "octo", "turtle"], wild: ["seahorse", "dragon", "seal", "sardine", "parrot", "cleaner", "moonjelly"] },
-  { foes: ["minnow", "squid", "flyer", "eel", "thief", "puffer", "sword", "ray"], wild: ["tuna", "dolphin", "seal", "sardine", "whaleshark", "cleaner"] },
-  { foes: ["jelly", "eel", "krill", "ray", "torpedo", "squid", "hammer", "angler"], wild: ["manta", "moonjelly", "orca", "tuna", "whale", "sunfish"] },
-  { foes: ["minnow", "ray", "star", "puffer", "snake", "sword", "turtle", "squid"], wild: ["whaleshark", "tuna", "sunfish", "dolphin", "whale", "seal"] },
-  { foes: ["krill", "angler", "jelly", "urchin", "viper", "cuttle", "squid", "turtle"], wild: ["moonjelly", "firefly", "dumbo", "vampire", "orca"] },
-  { foes: ["ray", "angler", "eel", "hammer", "viper", "squid", "torpedo", "turtle"], wild: ["whale", "orca", "oarfish", "coel", "comb", "firefly"] },
-  { foes: ["jelly", "urchin", "krill", "nautilus", "eel", "mantis", "octo", "angler"], wild: ["firefly", "comb", "moonjelly", "dumbo", "dragon", "vampire"] },
-  { foes: ["crab", "eel", "hermit", "shark", "thief", "mantis", "octo", "turtle", "nautilus"], wild: ["cleaner", "coel", "oarfish", "dumbo", "manta", "seal"] },
-  { foes: ["minnow", "shark", "puffer", "isopod", "sword", "squid", "blob", "gulper"], wild: ["tuna", "orca", "vampire", "firefly", "sunfish", "whaleshark"] },
-  { foes: ["urchin", "nautilus", "isopod", "shark", "torpedo", "lion", "angler", "gulper"], wild: ["dumbo", "coel", "comb", "vampire", "cleaner"] },
-  { foes: ["shark", "squid", "viper", "isopod", "gulper", "blob", "nautilus", "turtle"], wild: ["oarfish", "coel", "whale", "vampire", "firefly"] },
+  { foes: ["minnow", "clown", "crab", "sardine", "jelly", "flyer", "parrot", "puffer", "star", "hermit", "lion", "ray", "manta"], glow: ["seahorse", "cleaner", "dolphin"], big: ["whaleshark"] },
+  { foes: ["minnow", "eel", "clown", "krill", "jelly", "sardine", "snake", "urchin", "parrot", "seal", "cuttle", "dragon", "octo", "turtle"], glow: ["seahorse", "cleaner"], big: ["whaleshark"] },
+  { foes: ["minnow", "sardine", "squid", "tuna", "flyer", "eel", "thief", "puffer", "seal", "sword", "ray"], glow: ["dolphin", "cleaner"], big: ["whaleshark", "whale"] },
+  { foes: ["jelly", "eel", "krill", "moonjelly", "ray", "tuna", "torpedo", "squid", "hammer", "manta", "angler", "sunfish"], glow: ["dolphin", "firefly"], big: ["orca", "whale"] },
+  { foes: ["minnow", "ray", "star", "tuna", "puffer", "snake", "seal", "sword", "manta", "sunfish", "turtle", "squid"], glow: ["dolphin", "seahorse"], big: ["whale", "orca"] },
+  { foes: ["krill", "moonjelly", "angler", "jelly", "urchin", "dumbo", "viper", "cuttle", "vampire", "squid", "turtle"], glow: ["firefly", "comb"], big: ["oarfish", "orca"] },
+  { foes: ["ray", "angler", "eel", "moonjelly", "hammer", "viper", "vampire", "squid", "torpedo", "manta", "turtle"], glow: ["comb", "coel", "firefly"], big: ["whale", "oarfish"] },
+  { foes: ["jelly", "urchin", "krill", "moonjelly", "dumbo", "nautilus", "eel", "mantis", "dragon", "octo", "angler"], glow: ["firefly", "comb"], big: ["oarfish"] },
+  { foes: ["crab", "eel", "hermit", "shark", "thief", "dumbo", "mantis", "octo", "dragon", "turtle", "nautilus"], glow: ["cleaner", "coel"], big: ["oarfish", "whaleshark"] },
+  { foes: ["minnow", "tuna", "shark", "puffer", "isopod", "vampire", "sword", "squid", "blob", "sunfish", "gulper"], glow: ["firefly", "coel"], big: ["orca", "whale"] },
+  { foes: ["urchin", "dumbo", "nautilus", "isopod", "shark", "torpedo", "vampire", "lion", "angler", "gulper"], glow: ["comb", "coel", "cleaner"], big: ["oarfish", "orca"] },
+  { foes: ["shark", "squid", "viper", "vampire", "isopod", "gulper", "blob", "nautilus", "turtle"], glow: ["coel", "firefly"], big: ["whale", "oarfish", "orca"] },
 ];
-const homes = id => (id === "barracuda" || id === "medusa" ? null : HOME.map((h, i) => (h.foes.includes(id) || h.wild.includes(id) ? i : -1)).filter(i => i >= 0)); // null = everywhere
+const homes = id => (id === "barracuda" || id === "medusa" ? null : HOME.map((h, i) => ([...h.foes, ...h.glow, ...h.big].includes(id) ? i : -1)).filter(i => i >= 0)); // null = everywhere
 
 // ===== how the new ones of the swarm move. R the run, e the creature, p who it's after, D how far away, (ux, uy) the way there, v its speed. Gives back its speed. The first fifteen are in depth.js =====
 // e.warn = [radius, 0..1] a red circle that fills up, e.line = 0..1 a red line along (e.cx, e.cy), e.air = in the air, e.al = how well you can see it, e.look2 = its other picture
@@ -108,69 +107,87 @@ const MOVE = {
     if ((e.ate | 0) >= 12) { if (D > 720) { e.hp = 0; return [0, 0]; } return [-ux * v * 1.35, -uy * v * 1.35]; } if (e.t % 12 === 0 || (e.gem && e.gem.gone)) { let b = null, bd = 460 * 460; for (const g of R.gems) if (g.k === "xp" && !g.to && !g.gone) { const d = (g.x - e.x) ** 2 + (g.y - e.y) ** 2; if (d < bd) { bd = d; b = g; } } e.gem = b; }
     const g = e.gem; if (!g || g.gone || g.to) return [ux * v * .8, uy * v * .8]; const dx = g.x - e.x, dy = g.y - e.y, l = len(dx, dy); if (l < 16) { g.gone = true; e.loot = (e.loot || 0) + g.v; e.ate = (e.ate | 0) + 1; e.r *= 1.03; e.big *= 1.03; e.gem = null; } return [dx / l * v * 1.5, dy / l * v * 1.5]; },
   blob(R, e, p, D, ux, uy, v) { const q = .7 + .3 * sin(e.t * .05); return [ux * v * q, uy * v * q]; },
+  clown(R, e, p, D, ux, uy, v) { const c = (e.t + e.id * 31) % 170; if (c < 118) return ring(e, D, ux, uy, v, 135, .95); if (c === 118 || e.cx === undefined) { e.cx = ux; e.cy = uy; } return [e.cx * v * 2.2, e.cy * v * 2.2]; },
+  parrot(R, e, p, D, ux, uy, v) { if (R.aims(e, D, 370)) for (const a of [-.13, .13]) R.shoot(e, atan2(uy, ux) + a, 1.8, .55); return D < 190 ? [-ux * v * .6, -uy * v * .6] : [ux * v, uy * v]; },
+  sardine(R, e, p, D, ux, uy, v) { return ring(e, D, ux, uy, v, 250 - e.t % 300 * .75, 1.15, (e.flock || 0) > PI ? 1 : -1); },
+  seal(R, e, p, D, ux, uy, v) { const c = e.t % 190; if (c < 118) return ring(e, D, ux, uy, v, 230, .9); if (c < 140 || e.cx === undefined) { const x = p.x + (p.vx || 0) * 38 - e.x, y = p.y + (p.vy || 0) * 38 - e.y, l = len(x, y); e.cx = x / l; e.cy = y / l; return [0, 0]; } return [e.cx * v * 3, e.cy * v * 3]; },
+  manta(R, e, p, D, ux, uy, v) { const to = atan2(uy, ux); if (e.a === undefined) e.a = to; const d = atan2(sin(to - e.a), cos(to - e.a)); e.a += clamp(d, -.024, .024); return [cos(e.a) * v, sin(e.a) * v]; },
+  sunfish(R, e, p, D, ux, uy, v) { const q = .85 + .25 * sin(e.t * .04); return [ux * v * q, uy * v * q]; },
+  tuna(R, e, p, D, ux, uy, v) { // the whole school goes the same way at the same moment
+    const c = e.t % 270; e.line = 0; if (c < 150) return D < 270 ? ring(e, D, ux, uy, v, 270, .6, (e.flock || 0) > PI ? 1 : -1) : [ux * v, uy * v]; if (c === 150 || e.cx === undefined) { const r = R.ram; if (r && r.f === e.flock && R.t - r.t < 3) { e.cx = r.x; e.cy = r.y; } else { e.cx = ux; e.cy = uy; R.ram = { f: e.flock, t: R.t, x: ux, y: uy }; } }
+    if (c < 194) { e.line = (c - 149) / 45; e.face = e.cx > 0 ? 1 : -1; return [0, 0]; } return c < 236 ? [e.cx * 7.6, e.cy * 7.6] : [e.cx, e.cy]; },
+  moonjelly(R, e, p, D, ux, uy, v) { const q = .3 + 1.35 * max(0, sin(e.t * .05 + e.id)); return [ux * v * q, uy * v * q]; },
+  dragon(R, e, p, D, ux, uy, v) { if (!e.woke && (D < 230 || e.hp < e.mhp)) e.woke = true; e.al = (e.al ?? .4) + ((e.woke ? 1 : .4) - (e.al ?? .4)) * .08; if (!e.woke) return [ux * v * .4, uy * v * .4]; const q = sin(e.t * .06) * .7; return [ux * v - uy * v * q, uy * v + ux * v * q]; },
+  vampire(R, e, p, D, ux, uy, v) { const open = D < 235; e.look2 = open ? 1 : 0; e.al = (e.al ?? .2) + ((open || e.hit ? 1 : .2) - (e.al ?? .2)) * .07; const k = open ? 1.45 : .95; return [ux * v * k, uy * v * k]; },
+  dumbo(R, e, p, D, ux, uy, v) { // up it goes, over you, and down. The circle shows where
+    const c = e.t % 215; if (c < 125) return [ux * v * .8, uy * v * .8]; if (c === 125 && D > 330) { e.t -= 40; return [ux * v, uy * v]; } if (c < 172) { e.air = min(1, (c - 124) / 14); if (c < 158) { const k = min(v * 4, D * .1); return [ux * k, uy * k]; } }
+    if (c < 186) { e.air = c < 172 ? 1 : (186 - c) / 14; e.warn = [80, (c - 157) / 28]; if (c === 185) { e.air = 0; e.warn = null; slam(R, e, 88, 7, 1); } return [0, 0]; } e.air = 0; e.warn = null; return [0, 0]; },
+  // giants
+  whale(R, e, p, D, ux, uy, v) { const c = e.t % 300; if (c === 215 && D > 330) { e.t -= 30; return [ux * v, uy * v]; } if (c > 215 && c < 285) { e.warn = [235, (c - 215) / 69]; if (c === 284) { e.warn = null; slam(R, e, 245, 24, 1.1); } return [0, 0]; } e.warn = null; return [ux * v, uy * v]; },
+  whaleshark(R, e, p, D, ux, uy, v) { const c = e.t % 280; e.suck = 0; if (c > 120 && D < 520) { e.suck = min(1, (c - 120) / 40); for (const q of R.players) if (q.local && !q.down && !q.gone && !q.busy && !(q.dash > 0)) { const x = q.x - e.x, y = q.y - e.y, l = len(x, y); if (l < 440) { const k = 1.25 * e.suck * (1 - l / 520); q.x -= x / l * k; q.y -= y / l * k; } } return [ux * v * .5, uy * v * .5]; } return [ux * v, uy * v]; },
+  orca(R, e, p, D, ux, uy, v) { let c = e.t % 290; if (c === 180) { if (D > 540 || R.t < (R.lance || 0)) { e.t -= 30; c = 150; } else R.lance = R.t + 90; } e.line = 0; if (c < 180) return ring(e, D, ux, uy, v, 290, 1.1); if (c < 236) { if (c < 214) { e.cx = ux; e.cy = uy; } e.line = (c - 179) / 57; e.face = e.cx > 0 ? 1 : -1; return [0, 0]; } return c < 272 && e.cx !== undefined ? [e.cx * 10.5, e.cy * 10.5] : [0, 0]; },
+  oarfish(R, e, p, D, ux, uy, v) { if (R.aims(e, D, 460)) for (let i = 0; i < 10; i++) R.shoot(e, i / 10 * TAU + e.id, 1.7, .55, 210); const q = sin(e.t * .035) * 1.1; return D < 210 ? ring(e, D, ux, uy, v, 230, 1) : [ux * v - uy * v * q, uy * v + ux * v * q]; },
+  // the ones that glow
+  seahorse(R, e, p, D, ux, uy, v) { if (R.aims(e, D, 360)) R.shoot(e, atan2(uy, ux), 1.75, .6); return ring(e, D, ux, uy, v, 200, .5); },
+  dolphin(R, e, p, D, ux, uy, v) { const c = e.t % 150; if (c === 0 || e.cx === undefined) { e.cx = ux; e.cy = uy; } if (c < 46) { e.air = sin(c / 46 * PI); return [e.cx * v * 3.2, e.cy * v * 3.2]; } e.air = 0; return [ux * v * .75, uy * v * .75]; },
+  cleaner(R, e, p, D, ux, uy, v) { const q = sin(e.t * .11 + e.id) * 1.5; return [ux * v - uy * v * q, uy * v + ux * v * q]; },
+  comb(R, e, p, D, ux, uy, v) { const k = .5 + .8 * max(0, sin(e.t * .05)), q = sin(e.t * .02) * .8; return [(ux - uy * q) * v * k, (uy + ux * q) * v * k]; },
+  firefly(R, e, p, D, ux, uy, v) { const c = (e.t + e.id * 17) % 125, on = c < 46; e.al = (e.al ?? 1) + ((on ? 1 : .3) - (e.al ?? 1)) * .15; return on ? [ux * v * .7, uy * v * .7] : [ux * v * 1.5, uy * v * 1.5]; },
+  coel(R, e, p, D, ux, uy, v) { const k = e.hp < e.mhp * .5 ? 1.7 : 1, q = sin(e.t * .03) * .5; return [(ux - uy * q) * v * k, (uy + ux * q) * v * k]; },
 };
+const ring = (e, D, ux, uy, v, r, turn = 1, s = e.id % 2 ? 1 : -1) => { const k = clamp((D - r) / 55, -1, 1); return [(ux * k - uy * s * turn) * v, (uy * k + ux * s * turn) * v]; }; // around you, r away
+function slam(R, e, r, push, k) { R.ev.push({ k: "quake", x: e.x, y: e.y, r }); R.fx.push({ k: "ring", x: e.x, y: e.y, r, t: 18, n: 18 }); for (const q of R.players) if (q.local && !q.down && !q.gone && q.inv <= 0) { const x = q.x - e.x, y = q.y - e.y, l = len(x, y); if (l < r) { R.bite(q, e.dmg * k, e, e.kind); q.vx += x / l * push; q.vy += y / l * push; } } }
 
-// ===== wild animals. They live in run.wild, not in the swarm: weapons don't see them. w.met = somebody got close. lead = who they swim with =====
-const EVERY = 7.5, CLOSE = 26; // seconds between arrivals, ticks you have to stay close
+// ===== friends: animals you called yourself (Fish Call, Whistle, Stampede). They live in run.wild, not in the swarm: weapons don't see them. lead = who they swim with =====
 const steer = (w, x, y, k = .06) => { w.vx += (x - w.vx) * k; w.vy += (y - w.vy) * k; };
-const WILD = { // what each one does while it's here. p = the closest diver on this screen
-  clown(R, w, p, D, ux, uy) { const quick = p && len(p.vx, p.vy) > 1.6; if (p && D < 170 && !w.met) steer(w, quick ? -ux * 2.6 : ux * .9, quick ? -uy * 2.6 : uy * .9, .1); else roam(w, R, .8); },
-  seahorse(R, w, p, D, ux, uy) { if (w.met && w.pal > 0) { w.pal--; const q = w.met; q.beat = 2; const a = w.id * 2 + w.t * .02, x = q.x + cos(a) * 46 - w.x, y = q.y - 26 + sin(a) * 14 - w.y; w.x += x * .07; w.y += y * .07; w.vx = q.vx || 0; w.vy = 0; } else roam(w, R, 1, .7); },
-  dolphin(R, w, p, D, ux, uy) { if (p && D < 620 && w.stay > 0) { w.stay--; const a = w.id * 2.4 + w.t * .021, x = p.x + p.vx * 30 + cos(a) * 150 - w.x, y = p.y + p.vy * 30 + sin(a * 2) * 90 - w.y, l = len(x, y), v = min(6.2, l * .05 + 1.4); steer(w, x / l * v, y / l * v, .08); if (D < 230) p.quick = 2; } else roam(w, R, 1.3); },
-  whale(R, w) { roam(w, R, 1, .3); if (w.t % 4 === 0) R.near(w.x, w.y, w.r * 1.05, (e, dx, dy) => { if (e.boss) return; const l = len(dx, dy); e.kx += dx / l * 2.2; e.ky += dy / l * 2.2; }); if (w.met && w.t % 300 === 0 || w.song) { w.song = false; R.ev.push({ k: "song", x: w.x, y: w.y }); R.fx.push({ k: "ring", x: w.x, y: w.y, r: 420, t: 40, n: 40 }); for (const g of R.gems) if ((g.k === "xp" || g.k === "sal") && !g.to) g.to = w.met; } },
-  whaleshark(R, w) { roam(w, R, 1, .3); if (w.t % 3 === 0) { const mx = w.x + w.face * w.r * .95; R.near(mx, w.y, 62, (e, dx, dy) => { if (e.boss || e.elite || e.r > 17) return; if (dx * dx + dy * dy < 34 * 34) { R.ev.push({ k: "gulp", x: e.x, y: e.y }); R.kill(e, R.players.find(q => q.local) || R.players[0]); } else { const l = len(dx, dy); e.kx -= dx / l * 1.8; e.ky -= dy / l * 1.8; } }); } },
-  manta(R, w, p, D) { roam(w, R, 1, .4); if (p && D < w.r * .95 && !p.busy) { p.x += w.vx * .8; p.y += w.vy * .8; p.ride = 3; } },
-  sunfish(R, w) { roam(w, R, 1, .25); for (const b of R.bullets) if ((b.x - w.x) ** 2 + (b.y - w.y) ** 2 < (w.r * 1.05) ** 2) b.t = min(b.t, 1); },
-  seal(R, w, p, D) { if (p && w.stay > 0 && D < 640) { w.stay--; const a = w.t * .045 + w.id, r = 120 + 50 * sin(w.t * .017), x = p.x + cos(a) * r - w.x, y = p.y + sin(a) * r * .8 - w.y, l = len(x, y), v = min(5, l * .08); steer(w, x / l * v, y / l * v, .12); if (w.met && w.t % 260 === 0) R.gems.push({ k: "sal", v: (1.5 + random() * 1.5) * R.pays(), x: w.x, y: w.y, t: 0 }); } else roam(w, R, 1); },
-  tuna(R, w) { roam(w, R, 1, .1); if (w.t % 3 === 0) R.near(w.x, w.y, w.r * .8, (e, dx, dy) => { if (e.boss || (e.im.tuna || 0) > R.t) return; e.im.tuna = R.t + 30; e.kx += w.vx * 1.6; e.ky += w.vy * 1.6; e.stun = max(e.stun || 0, 24); R.hurt(e, (w.pow || 9) * R.might(), R.players.find(q => q.local) || R.players[0], "tuna"); }); },
-  sardine(R, w, p, D, ux, uy) { roam(w, R, 1); if (p && D < 120) { const k = (120 - D) / 120 * 4.4; w.x -= ux * k; w.y -= uy * k; } },
-  parrot(R, w) { const c = w.t % 210; if (c < 120) roam(w, R, 1); else steer(w, 0, 0, .1); if (c === 170) R.gems.push({ k: "xp", v: (w.met ? 5 : 2.5) * (1 + R.heat() * .4), x: w.x - w.face * 18, y: w.y + 8, t: 0 }); },
-  cleaner(R, w) { let q = null, low = .82; for (const p of R.players) if (p.local && !p.down && !p.gone && p.hp / p.mhp < low && len(p.x - w.x, p.y - w.y) < 700) { low = p.hp / p.mhp; q = p; } if (q && (w.gave | 0) < 14) { const x = q.x + cos(w.t * .09) * 26 - w.x, y = q.y + sin(w.t * .13) * 22 - w.y, l = len(x, y), v = min(4.6, l * .14); steer(w, x / l * v, y / l * v, .16); if (l < 46 && w.t % 26 === 0) { w.gave = (w.gave | 0) + 1; q.hp = min(q.mhp, q.hp + q.mhp * .012); R.ev.push({ k: "patch", x: q.x, y: q.y, p: q.i }); } } else roam(w, R, 1); },
-  moonjelly(R, w) { const q = .4 + 1.3 * max(0, sin(w.t * .045 + w.id)); roam(w, R, q); if (w.t % 5 === 0) R.near(w.x, w.y, w.r * .8, e => { if (e.boss || e.elite || (e.im.moon || 0) > R.t) return; e.im.moon = R.t + 200; e.stun = max(e.stun || 0, 70); }); },
-  orca(R, w, p, D) { if (w.stay > 0) { w.stay--; if (!w.go || w.go.hp <= 0 || w.t % 90 === 0) { let b = null, bs = 0; for (const e of R.foes) if (e.hp > 0 && !e.air && len(e.x - w.x, e.y - w.y) < 560) { const s = e.boss ? 1e12 : e.hp; if (s > bs) { bs = s; b = e; } } w.go = b; } const e = w.go; if (e) { const x = e.x - w.x, y = e.y - w.y, l = len(x, y); steer(w, x / l * 5.4, y / l * 5.4, .07); if (l < e.r + 40 && !(w.bite > w.t)) { w.bite = w.t + 46; R.ev.push({ k: "chomp", x: e.x, y: e.y }); R.hurt(e, e.boss ? 40 * R.might() : min(e.mhp * .3, 90 * R.might()), R.players.find(q => q.local) || R.players[0], "orca", x / l * 6, y / l * 6); } return; } } roam(w, R, 1); },
-  oarfish(R, w) { roam(w, R, 1, .2); },
-  coel(R, w) { roam(w, R, .6 + .5 * sin(w.t * .03), .2); },
-  firefly(R, w, p, D, ux, uy) { roam(w, R, .6 + .8 * max(0, sin(w.t * .06 + w.id))); },
-  vampire(R, w) { roam(w, R, 1, .5); w.look2 = w.met ? 1 : 0; },
-  dumbo(R, w, p, D, ux, uy) { if (p && D < 150 && !w.met) steer(w, -ux * 1.15, -uy * 1.15, .05); else roam(w, R, .5 + .7 * max(0, sin(w.t * .07))); },
-  dragon(R, w, p, D) { roam(w, R, .7, .3); w.al = (w.al ?? .4) + ((D < 230 || w.met ? 1 : .4) - (w.al ?? .4)) * .05; },
-  comb(R, w) { roam(w, R, 1, .4); },
+const PALS = { orca: [66, 3, 1, 1], tuna: [22, 5.4, 6, 9], dolphin: [34, 3, 2, 3], cleaner: [12, 1.9, 1, 2], whaleshark: [120, 1.2, 1, 1], seahorse: [17, .7, 1, 2] }; // size, speed, how many (from, to)
+const PAL = { // what each one does while it's here. p = the closest diver on this screen
+  seahorse(R, w, p) { const q = w.met; if (q && !q.gone && w.stay-- > 0) { q.beat = max(q.beat || 0, 2); const a = w.id * 2 + w.t * .02, x = q.x + cos(a) * 46 - w.x, y = q.y - 26 + sin(a) * 14 - w.y, l = len(x, y), v = min(9, l * .08); w.vx = x / l * v; w.vy = y / l * v; } else roam(w, 4); },
+  dolphin(R, w, p, D) { if (p && D < 620 && w.stay-- > 0) { const a = w.id * 2.4 + w.t * .021, x = p.x + p.vx * 30 + cos(a) * 150 - w.x, y = p.y + p.vy * 30 + sin(a * 2) * 90 - w.y, l = len(x, y), v = min(6.2, l * .05 + 1.4); steer(w, x / l * v, y / l * v, .08); if (D < 230) p.quick = max(p.quick || 0, 2); } else roam(w, 1.3); },
+  whaleshark(R, w) { roam(w, 1, .3); if (w.t % 3 === 0) { const mx = w.x + w.face * w.r * .95; R.near(mx, w.y, 62, (e, dx, dy) => { if (e.boss || e.elite || e.r > 17) return; if (dx * dx + dy * dy < 34 * 34) { R.ev.push({ k: "gulp", x: e.x, y: e.y }); R.kill(e, R.players.find(q => q.local) || R.players[0]); } else { const l = len(dx, dy); e.kx -= dx / l * 1.8; e.ky -= dy / l * 1.8; } }); } },
+  tuna(R, w) { roam(w, 1, .1); if (w.t % 3 === 0) R.near(w.x, w.y, w.r * .8, e => { if (e.boss || (e.im.tuna || 0) > R.t) return; e.im.tuna = R.t + 30; e.kx += w.vx * 1.6; e.ky += w.vy * 1.6; e.stun = max(e.stun || 0, 24); R.hurt(e, (w.pow || 9) * R.might(), R.players.find(q => q.local) || R.players[0], "tuna"); }); },
+  cleaner(R, w) { let q = null, low = .82; for (const p of R.players) if (p.local && !p.down && !p.gone && p.hp / p.mhp < low && len(p.x - w.x, p.y - w.y) < 700) { low = p.hp / p.mhp; q = p; } if (q && (w.gave | 0) < 14) { const x = q.x + cos(w.t * .09) * 26 - w.x, y = q.y + sin(w.t * .13) * 22 - w.y, l = len(x, y), v = min(4.6, l * .14); steer(w, x / l * v, y / l * v, .16); if (l < 46 && w.t % 26 === 0) { w.gave = (w.gave | 0) + 1; q.hp = min(q.mhp, q.hp + q.mhp * .012); R.ev.push({ k: "patch", x: q.x, y: q.y, p: q.i }); } } else roam(w, 1); },
+  orca(R, w) { if (w.stay > 0) { w.stay--; if (!w.go || w.go.hp <= 0 || w.t % 90 === 0) { let b = null, bs = 0; for (const e of R.foes) if (e.hp > 0 && !e.air && len(e.x - w.x, e.y - w.y) < 560) { const s = e.boss ? 1e12 : e.hp; if (s > bs) { bs = s; b = e; } } w.go = b; } const e = w.go; if (e) { const x = e.x - w.x, y = e.y - w.y, l = len(x, y); steer(w, x / l * 5.4, y / l * 5.4, .07); if (l < e.r + 40 && !(w.bite > w.t)) { w.bite = w.t + 46; R.ev.push({ k: "chomp", x: e.x, y: e.y }); R.hurt(e, e.boss ? 40 * R.might() : min(e.mhp * .3, 90 * R.might()), R.players.find(q => q.local) || R.players[0], "orca", x / l * 6, y / l * 6); } return; } } roam(w, 1); },
 };
-function roam(w, R, k = 1, turn = 1) { // wander along, more or less the way it was going
+function roam(w, k = 1, turn = 1) { // wander along, more or less the way it was going
   const L = w.lead; if (L && !L.off) { const x = L.x + w.ox + sin(w.t * .031 + w.id) * 9 - w.x, y = L.y + w.oy + cos(w.t * .027 + w.id * 2) * 9 - w.y; steer(w, L.vx + x * .05, L.vy + y * .05, .14); return; }
   w.a += sin(w.t * .013 + w.id) * .006 * turn; steer(w, cos(w.a) * w.sp * k, sin(w.a) * w.sp * k * .7, .05);
 }
-const GIFT = { // the moment you've met one. p = who did
-  clown(R, w, p) { heal(p, .03); }, seahorse(R, w) { w.pal = 25 * 60; }, whale(R, w) { w.song = true; }, sardine(R, w, p) { R.gems.push({ k: "xp", v: 1 + R.heat() * .3, x: w.x, y: w.y, t: 0, to: p }); },
-  oarfish(R, w, p) { spill(R, w, 7, 2.4); }, coel(R, w, p) { for (const q of R.players) if (q.local && !q.gone) q.picks++; R.ev.push({ k: "old one" }); }, firefly(R, w, p) { p.ult = min(1, p.ult + .06); },
-  vampire(R, w, p) { p.cloak = R.t + 270; R.ev.push({ k: "cloak", p: p.i }); }, dumbo(R, w, p) { for (let i = 0; i < 6; i++) R.gems.push({ k: "xp", v: 2 + R.heat() * .6, x: w.x + cos(i) * 24, y: w.y + sin(i) * 24, t: 0, to: p }); },
-  dragon(R, w, p) { for (let i = 0; i < 5; i++) R.gems.push({ k: "xp", v: 7 + R.heat() * 2.4, x: w.x + cos(i * 1.3) * 30, y: w.y + sin(i * 1.3) * 30, t: 0, to: p }); }, comb(R, w, p) { p.gad.cd = max(0, p.gad.cd - (p.gad.n || 0) * .5); }, seal(R, w) { w.stay = max(w.stay, 900); },
-};
-const heal = (p, k) => { p.hp = min(p.mhp, p.hp + p.mhp * k); }, spill = (R, w, n, v) => { for (let i = 0; i < n; i++) R.gems.push({ k: "sal", v: (v + random() * v) * R.pays(), x: w.x + (i - n / 2) * 16, y: w.y + sin(i * 2) * 26, t: 0 }); };
 let uid = 1;
-function arrive(R, id, near) { // one animal, or a group, swims into view. near = someone called it
-  const f = KIND[id], [size, sp, a, b] = f.w, list = R.players.filter(p => !p.gone && !p.down), p = near || list[floor(random() * list.length)] || R.players[0], n = a + floor(random() * (b - a + 1)), side = random() * TAU, [w, h] = R.view, d = hyp(w / 2, h / 2, side) + size * 1.7 + 50, x = p.x + cos(side) * d, y = p.y + sin(side) * d * (id === "whale" ? .7 : 1), tint = coat(f), go = side + PI + (random() - .5) * (near ? .3 : .9), out = []; let lead = null;
-  for (let i = 0; i < n; i++) { const g = id === "whale" || id === "whaleshark" ? .85 + random() * .35 : girth(), ring = i ? size * (id === "sardine" ? 1.1 + sqrt(i) * 1.15 : 1.6 + i * .55) : 0, q = i * 2.4 + random(), o = { id: uid++, kind: id, wild: true, x: x + cos(q) * ring, y: y + sin(q) * ring, ox: cos(q) * ring, oy: sin(q) * ring * .8, r: size * g, big: g, c: tint, a: go, sp: sp * (.9 + random() * .2), vx: cos(go) * sp, vy: sin(go) * sp * .7, t: floor(random() * 200), age: 0, near: 0, met: null, stay: 1100 + floor(random() * 500), face: cos(go) > 0 ? 1 : -1, lead }; if (!i) lead = o; R.wild.push(o); out.push(o); }
+function arrive(R, id, p) { // a friend, or a school of them, comes to help p
+  const [size, sp, a, b] = PALS[id], n = a + floor(random() * (b - a + 1)), side = random() * TAU, [w, h] = R.view, d = hyp(w / 2, h / 2, side) + size * 1.7 + 50, x = p.x + cos(side) * d, y = p.y + sin(side) * d, tint = coat(KIND[id]), go = side + PI + (random() - .5) * .3, out = []; let lead = null;
+  for (let i = 0; i < n; i++) { const g = girth(), ring = i ? size * (1.6 + i * .55) : 0, q = i * 2.4 + random(), o = { id: uid++, kind: id, x: x + cos(q) * ring, y: y + sin(q) * ring, ox: cos(q) * ring, oy: sin(q) * ring * .8, r: size * g, big: g, c: tint, a: go, sp: sp * (.9 + random() * .2), vx: cos(go) * sp, vy: sin(go) * sp * .7, t: floor(random() * 200), age: 0, met: p, stay: 1100 + floor(random() * 500), face: cos(go) > 0 ? 1 : -1, lead }; if (!i) lead = o; R.wild.push(o); out.push(o); }
   return out;
 }
 const hyp = (a, b, s) => { const c = abs(cos(s)) || 1e-6, d = abs(sin(s)) || 1e-6; return min(a / c, b / d); }; // from the middle of the screen to its edge
+// ===== who comes besides the swarm: every now and then one that glows, and later a giant =====
+const GLOW = { every: 18, most: 8 }, GIANT = { first: 125, every: 75 }, OFTEN = { cleaner: 9, seahorse: 8, dolphin: 6, comb: 6, firefly: 7, coel: 2 }; // seconds, how many glow at once
+function comes(R, id) { // one, or its whole pack, in one color
+  const [x, y] = R.spot(); if (!KIND[id].gift && !KIND[id].giant) return R.bunch(id, x, y); const n = KIND[id].pack || 1, c = coat(KIND[id]); let first = null; for (let i = 0; i < n; i++) { const e = R.add(id, x + (i ? random() - .5 : 0) * 90, y + (i ? random() - .5 : 0) * 90, { c, set: KIND[id].giant ? { heavy: true, t: 0 } : {} }); if (!first) (first = e).lead = true; } if (KIND[id].giant) R.ev.push({ k: "giant", kind: id }); return first;
+}
 function wild(R) { // once a tick
-  const L = R.wild, here = R.players.filter(p => p.local && !p.gone && !p.down); let more = 0; for (const p of here) more = max(more, p.s.wild || 0);
-  if ((R.wildT -= 1 + more) <= 0) { R.wildT = EVERY * 60 * (.7 + random() * .6); if (L.length < 30 && !R.boss) { const l = R.zone.wild.filter(id => (KIND[id].w[2] === 1 && KIND[id].w[0] > 50 ? !L.some(w => w.kind === id) : true)); let r = random() * l.reduce((a, id) => a + KIND[id].w[4], 0); const id = l.find(id => (r -= KIND[id].w[4]) <= 0) || l[0]; if (id) arrive(R, id); } }
-  const far = max(1150, R.view[0] * .5 + 520);
+  const here = R.players.filter(p => p.local && !p.gone && !p.down), calm = R.rest || R.boss; let more = 0; for (const p of here) more = max(more, p.s.wild || 0);
+  if (!calm && (R.wildT -= 1 + more) <= 0) { R.wildT = GLOW.every * 60 * (.75 + random() * .5); if (R.foes.reduce((n, e) => n + (KIND[e.kind].gift ? 1 : 0), 0) < GLOW.most) { const l = R.zone.glow; let r = random() * l.reduce((a, id) => a + OFTEN[id], 0); comes(R, l.find(id => (r -= OFTEN[id]) <= 0) || l[0]); } }
+  if (!calm && R.secs() > (R.leg ? 20 : GIANT.first) && --R.giantT <= 0) { R.giantT = GIANT.every * 60; if (!R.foes.some(e => KIND[e.kind].giant)) comes(R, R.zone.big[floor(random() * R.zone.big.length)]); }
+  const L = R.wild, far = max(1150, R.view[0] * .5 + 520);
   for (let i = L.length - 1; i >= 0; i--) {
-    const w = L[i]; w.t++; w.age++; let p = null, D = 1e9; for (const q of here) { const d = len(q.x - w.x, q.y - w.y); if (d < D) { D = d; p = q; } } let all = 1e9; for (const q of R.players) if (!q.gone) all = min(all, len(q.x - w.x, q.y - w.y)); if ((w.age > 300 && all > far + w.r) || w.age > 5400) { w.off = true; L[i] = L[L.length - 1]; L.pop(); continue; }
-    WILD[w.kind](R, w, p, D, p ? (p.x - w.x) / (D || 1) : 0, p ? (p.y - w.y) / (D || 1) : 0); w.x += w.vx; w.y += w.vy; if (abs(w.vx) > .12) w.face = w.vx > 0 ? 1 : -1;
-    if (!w.met) { let q = null; for (const o of here) if ((!o.bot || o.friend) && len(o.x - w.x, o.y - w.y) < w.r + (w.r > 50 ? 30 : 58)) q = o; w.near = q ? w.near + 1 : max(0, w.near - .5); if (w.near >= (w.kind === "sardine" || w.kind === "tuna" ? 5 : CLOSE)) { w.met = q; if (!w.lead) R.greets = (R.greets | 0) + 1; if (GIFT[w.kind]) GIFT[w.kind](R, w, q); R.ev.push({ k: "met", kind: w.kind, c: w.c, x: w.x, y: w.y, p: q.i }); R.find(w.kind, w.c, w.x, w.y); } }
+    const w = L[i]; w.t++; w.age++; let p = null, D = 1e9; for (const q of here) { const d = len(q.x - w.x, q.y - w.y); if (d < D) { D = d; p = q; } } let all = 1e9; for (const q of R.players) if (!q.gone) all = min(all, len(q.x - w.x, q.y - w.y)); if ((w.age > 300 && all > far + w.r) || w.age > 3600) { w.off = true; L[i] = L[L.length - 1]; L.pop(); continue; }
+    PAL[w.kind](R, w, p, D); w.x += w.vx; w.y += w.vy; if (abs(w.vx) > .12) w.face = w.vx > 0 ? 1 : -1;
   }
-  for (const p of here) { if (p.beat > 0) p.beat--; if (p.quick > 0) { p.quick--; if (p.dcd > 0) p.dcd--; } if (p.ride > 0) p.ride--; }
+  for (const p of here) { if (p.beat > 0) p.beat--; if (p.quick > 0) { p.quick--; if (p.dcd > 0) p.dcd--; } if (p.numb > 0) p.numb--; }
+}
+const LAST = 600; // how long a buff lasts, in ticks
+function gift(R, e) { // a glowing one is beaten: everybody on this screen gets its buff
+  const l = R.players.filter(p => p.local && !p.gone && !p.down), k = e.kind; if (e.lead || !KIND[k].pack) R.greets = (R.greets | 0) + 1;
+  for (const p of l) { if (k === "cleaner") p.hp = min(p.mhp, p.hp + p.mhp * .12); else if (k === "seahorse") p.beat = max(p.beat || 0, LAST); else if (k === "dolphin") p.quick = max(p.quick || 0, LAST); else if (k === "comb") p.gad.cd = max(0, p.gad.cd - (p.gad.n || 0) * .6); else if (k === "firefly") p.ult = min(1, p.ult + .04); else if (k === "coel") p.picks++; }
+  if (k === "coel") R.ev.push({ k: "old one" }); R.ev.push({ k: "buff", kind: k, x: e.x, y: e.y, p: l.length ? l[0].i : 0 });
 }
 // ===== the book: which colors you've found. In a save it's one text, a hex digit per kind (1, 2, 4, 8 = its four colors) =====
 const has = (t, k, c) => (parseInt((t || "")[AT[k]] || "0", 16) >> c & 1) === 1, count = t => { let n = 0; for (const ch of t || "") { const v = parseInt(ch, 16) || 0; n += (v & 1) + (v >> 1 & 1) + (v >> 2 & 1) + (v >> 3 & 1); } return n; };
 const tidy = t => { let o = ""; for (let i = 0; i < LIST.length; i++) o += /^[0-9a-f]$/.test((t || "")[i] || "") ? t[i] : "0"; return o; }, join = (a, b) => { a = tidy(a); b = tidy(b); let o = ""; for (let i = 0; i < LIST.length; i++) o += (parseInt(a[i], 16) | parseInt(b[i], 16)).toString(16); return o; };
 const mark = (t, k, c) => { t = tidy(t); const i = AT[k]; return t.slice(0, i) + (parseInt(t[i], 16) | 1 << c).toString(16) + t.slice(i + 1); }, kinds = t => [...(t || "")].filter(c => c !== "0").length, sets = t => [...(t || "")].filter(c => c === "f").length;
 const PAYS = [0, 0, 1, 3]; // cores for a color you didn't have yet
-// Now and then a lot of them come at once: [what the dive calls it, who]
-const MOMENTS = [["Whale migration", ["whale", "whale"], 0], ["Manta parade", ["manta", "manta", "manta"], 0], ["Dolphin race", ["dolphin", "dolphin", "tuna"], 0], ["Feeding time", ["sardine", "sardine", "tuna", "seal"], 0], ["Jelly bloom", ["moonjelly", "moonjelly", "comb", "moonjelly"], 1], ["Night lights", ["firefly", "firefly", "comb", "firefly"], 1], ["Orca hunt", ["orca", "orca"], 1], ["Reef rush hour", ["clown", "parrot", "seahorse", "cleaner", "sardine"], 0]];
-root.FISH = { has, count, tidy, join, mark, kinds, sets, PAYS, MOMENTS, TOTAL: LIST.length * 4, LIST, AT, KIND, HOME, MOVE, RATE, RARITY, coat, girth, homes, arrive, wild, WILD };
+// Now and then a lot of them come at once: [what the dive calls it, who, 0 = light places, 1 = dark ones, not before this second]
+const MOMENTS = [["Sardine storm", ["sardine", "sardine", "sardine", "sardine"], 0, 0], ["Tuna run", ["tuna", "tuna", "tuna"], 0, 100], ["Manta parade", ["manta", "manta", "manta", "manta"], 0, 0], ["Family trouble", ["clown", "clown", "clown", "clown"], 0, 0], ["Orca hunt", ["orca", "orca"], 0, 200], ["Jelly bloom", ["moonjelly", "moonjelly", "moonjelly", "moonjelly", "comb"], 1, 0], ["Night lights", ["firefly", "firefly", "firefly"], 1, 0], ["Things in the dark", ["vampire", "vampire", "vampire", "vampire"], 1, 0], ["Orca hunt", ["orca", "orca"], 1, 200]];
+root.FISH = { has, count, tidy, join, mark, kinds, sets, PAYS, MOMENTS, TOTAL: LIST.length * 4, LIST, AT, KIND, HOME, MOVE, RATE, RARITY, coat, girth, homes, arrive, wild, comes, gift, LAST };
 })(typeof window !== "undefined" ? window : globalThis);
