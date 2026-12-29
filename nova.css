@@ -88,6 +88,20 @@ button.go{background:var(--accent);color:var(--on,#0b1526)}
 .cp-key{display:flex;align-items:center;gap:4px}.cp-key small{flex-basis:auto!important;margin-right:6px}
 @media (max-width:480px){.nv-top{gap:4px;padding:6px}.nv-talk{padding:4px 5px}.nv-top .t{font-size:16px!important}.nv-top .nv-chip{font-size:12px;flex:0 1 auto;min-width:44px;overflow:hidden;text-overflow:ellipsis}.nv-top .t{flex:1 0 auto}}
 @media (max-width:380px){.nv-top{gap:2px}.nv-top .t{display:none}.nv-top>a:first-child{margin-right:auto}} /* four buttons and the game's name have to share a phone */
+/* talking in a match (nova.js) */
+.nv-ch{gap:4px}.nv-ch button.on{outline:2px solid currentColor;outline-offset:-4px}.nv-ch .on+button:last-child,.nv-ch button:last-child{margin-left:auto}.nv-up{font-size:13px;padding:5px 8px}
+.nv-says{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100dvh;z-index:26;pointer-events:none;overflow:hidden}
+.nv-bub{position:absolute;left:0;top:0;width:max-content;max-width:min(230px,60vw)}
+.nv-bub span{display:block;padding:6px 11px;background:#fff;color:#14161c;border:2px solid #14161c;border-radius:12px;font:700 15px/1.25 "Segoe UI",system-ui,sans-serif;text-align:center;text-wrap:balance;overflow-wrap:anywhere;opacity:0;transform:scale(.95);transform-origin:var(--tip,50%) 100%;transition:transform 180ms cubic-bezier(.23,1,.32,1),opacity 180ms cubic-bezier(.23,1,.32,1)}
+.nv-bub.on span{opacity:1;transform:none}.nv-bub.dn span{transform-origin:var(--tip,50%) 0}
+.nv-bub::after{content:"";position:absolute;left:var(--tip,50%);bottom:-5px;width:9px;height:9px;margin-left:-6px;background:#fff;border:solid #14161c;border-width:0 2px 2px 0;transform:rotate(45deg);opacity:0;transition:opacity 180ms}.nv-bub.on::after{opacity:1}.nv-bub.dn::after{bottom:auto;top:-5px;border-width:2px 0 0 2px}
+.nv-say{position:relative;padding:5px 10px;font-size:17px;line-height:1.2;min-height:38px}.nv-say.dot::after{content:"";position:absolute;top:3px;right:3px;width:10px;height:10px;border-radius:50%;background:#ef4444;border:1px solid #fff}
+.nv-quick{position:fixed;left:50%;bottom:22px;z-index:27;width:min(440px,calc(100vw - 16px));box-sizing:border-box;display:grid;gap:6px;padding:9px;background:#14161cf2;color:#fff;border-radius:10px;font:15px/1.3 "Segoe UI",system-ui,sans-serif;transform:translate(-50%,8px);opacity:0;visibility:hidden;transition:transform 160ms cubic-bezier(.23,1,.32,1),opacity 160ms cubic-bezier(.23,1,.32,1),visibility 0s linear 160ms}
+.nv-quick.open{transform:translate(-50%,0);opacity:1;visibility:visible;transition-delay:0s}.nv-qm{max-height:96px;overflow:auto;overflow-wrap:anywhere}.nv-qm:empty,.nv-quick small:empty{display:none}.nv-quick small{color:#ffb4a8}
+.nv-quick input{font:16px "Segoe UI",system-ui,sans-serif;color:#14161c;background:#fff;border:0;border-radius:6px;padding:9px 10px}.nv-quick button{border:0;border-radius:6px;clip-path:none;box-shadow:none;background:#ffd23f;color:#14161c;font:700 15px "Segoe UI",system-ui,sans-serif;padding:8px 14px}.nv-quick .nv-up{background:none;color:#fff;font-weight:600;font-size:14px;justify-self:start;padding:6px 2px;box-shadow:none}
+@media (pointer:coarse){.nv-quick{bottom:auto;top:8px}}
+body.stage.turned .nv-says{left:var(--sh);width:var(--sw);height:var(--sh);transform-origin:0 0;transform:rotate(90deg)}
+@media (prefers-reduced-motion:reduce){.nv-bub span,.nv-quick,.nv-quick.open{transition:opacity 160ms}.nv-bub span{transform:none}.nv-quick{transform:translate(-50%,0)}}
 /* a match on a phone (N.stage in nova.js): the game takes the whole screen, turned sideways by itself if the phone can't do it */
 body.stage{overflow:hidden;overscroll-behavior:none;position:fixed;inset:0;touch-action:none}
 body.stage .nv-top,body.stage #side-ways,body.stage #turn{display:none!important}

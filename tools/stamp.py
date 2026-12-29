@@ -12,7 +12,7 @@ import hashlib, json, os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PAGES = ["index.html", "sweepverse.html", "duckworks.html", "boxedin.html", "gridpaint.html", "skyhook.html", "quicksand.html", "depth.html", "cloudnine.html", "duel.html"]
-SHARED = ["shared.js", "themes.js", "news.js", "duckworks.js", "duckart.js", "duckfloor.js", "music.js", "nova.js", "nova.css", "skyhook.js", "skylook.js", "divelook.js", "boxeval.js", "quicksand.js", "quicksand-bots.js", "depth.js", "depth-bots.js", "depthsound.js", "party.js", "lapse.js", "race.js", "play.css", "kites.js", "cloudnine.js", "duel.js", "duelart.js", "hubcards.js"]
+SHARED = ["shared.js", "themes.js", "news.js", "duckworks.js", "duckart.js", "duckfloor.js", "duckisle.js", "music.js", "nova.js", "nova.css", "skyhook.js", "skylook.js", "divelook.js", "boxeval.js", "quicksand.js", "quicksand-bots.js", "depth.js", "depth-bots.js", "depthsound.js", "party.js", "lapse.js", "race.js", "play.css", "kites.js", "cloudnine.js", "duel.js", "duelart.js", "hubcards.js"]
 META = re.compile(r'<meta name="nova-build" content="[^"]*">\n')
 REF = re.compile(r'((?:src|href)="(?:%s))(?:\?b=[0-9a-f]*)?(")' % "|".join(re.escape(f) for f in SHARED))
 

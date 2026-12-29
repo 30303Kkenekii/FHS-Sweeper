@@ -2,12 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="nova-build" content="791bc06230d0">
+<meta name="nova-build" content="2fd754deef4d">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Quicksand · Nova</title>
 <meta name="description" content="Quicksand: falling blocks that crumble into sand, on Nova.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E⏳%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="nova.css?b=791bc06230d0">
+<link rel="stylesheet" href="nova.css?b=2fd754deef4d">
 <style>
 @font-face{font-family:"Caprasimo";font-display:swap;src:url(fonts/caprasimo-latin-400-normal.woff2) format("woff2")}
 @font-face{font-family:"Figtree";font-weight:300 900;font-display:swap;src:url(fonts/figtree-latin-wght-normal.woff2) format("woff2")}
@@ -177,11 +177,11 @@ kbd{display:inline-block;min-width:26px;padding:2px 8px;text-align:center;font:7
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
-<script src="shared.js?b=791bc06230d0"></script>
-<script src="music.js?b=791bc06230d0"></script>
-<script src="nova.js?b=791bc06230d0"></script>
-<script src="party.js?b=791bc06230d0"></script>
-<script src="quicksand.js?b=791bc06230d0"></script>
+<script src="shared.js?b=2fd754deef4d"></script>
+<script src="music.js?b=2fd754deef4d"></script>
+<script src="nova.js?b=2fd754deef4d"></script>
+<script src="party.js?b=2fd754deef4d"></script>
+<script src="quicksand.js?b=2fd754deef4d"></script>
 <script>
 (function () {
 "use strict";
@@ -506,6 +506,7 @@ $("o-make").onclick = () => { $("o-err").textContent = ""; PARTY.make(false, OPT
 // qs/m/<id> = { k 1 ranked 2 friend, v, by, x same blocks for both, o speed * 10 + colors, t, s/<seat>, b/<seat>: { g picture, p grains, c clears, t }, a/<seat>/<push>: { n ash, t }, hb/<seat>, end: { w, why, t } }
 let refs = [], beat = 0;
 function netOff() { refs.forEach(r => r.off()); refs = []; clearInterval(beat); store("qsCur", ""); }
+const sayOn = (id, side) => N.talk.open(id, { btn: $("foot"), at: u => { const s = G && side(u), e = s && s.node.querySelector(".who"); return e && e.offsetWidth ? [e, .5, 1, 1] : null; } }); // messages hang under the name over the well
 async function joinMatch(id) {
   const at = N.db.ref("qs/m/" + id), me = N.uid(); let m = null; try { m = (await at.get()).val(); } catch (e) {}
   const i = m && m.s ? [0, 1].findIndex(k => m.s[k] && m.s[k].u === me) : -1, them = i >= 0 ? m.s[1 - i] : null;
@@ -514,7 +515,7 @@ async function joinMatch(id) {
   netOff(); store("qsCur", id); store("qsOld", [...load("qsOld", []).filter(x => x !== id), id].slice(-30)); again = m.k === 1 ? () => PARTY.find() : null;
   const o = m.k === 1 ? { speed: 1, colors: 4 } : { speed: Math.floor(m.o / 10) % 4, colors: [3, 4, 5, 6].includes(m.o % 10) ? m.o % 10 : 4 }, game = newGame({ ...o, seed: m.x | 0 }), foe = new Side({ name: N.nameOf(them.u, them.n), sand: sandI(S.sand), color: PAL.p2, goal: true, small: true, game: null });
   begin({ kind: m.k === 1 ? "ranked" : "friend", online: true, id, at, i, r: Number(them.r) || 1000, hb: 0, sides: [new Side({ ...mine(), goal: true, game }), foe], keys: keyset(ONE, 0), t0: performance.now() + Math.max(600, (Number(m.t) || N.now()) + 3600 - N.now()) });
-  const g = G, t1 = Number(m.t) || N.now(), here = () => at.child("hb/" + i).set(N.TS()).catch(() => {}), post = () => at.child("b/" + i).set({ g: game.pack(), p: game.points, c: Math.min(9999, game.clears), t: N.TS() }), on = (p, ev, f) => { const r = at.child(p); r.on(ev, f); refs.push(r); };
+  sayOn("qs-" + id, u => (u === me ? G.sides[0] : u === them.u ? foe : null)); const g = G, t1 = Number(m.t) || N.now(), here = () => at.child("hb/" + i).set(N.TS()).catch(() => {}), post = () => at.child("b/" + i).set({ g: game.pack(), p: game.points, c: Math.min(9999, game.clears), t: N.TS() }), on = (p, ev, f) => { const r = at.child(p); r.on(ev, f); refs.push(r); };
   const ends = v => at.child("end").transaction(old => (old ? undefined : { ...v, t: N.TS() }), null, false); g.quit = () => ends({ w: 1 - i, why: "resign" }).catch(() => {}); // nobody sees a result, not even your own screen, until the server has taken it: two people can finish at the same moment
   g.send = n => { at.child("a/" + i).push({ n: Math.max(1, Math.min(6000, Math.round(n))), t: N.TS() }).catch(() => {}); };
   g.won = () => { if (g.told) return; g.told = true; post().then(() => ends({ w: i, why: "goal" })).catch(e => { console.warn(e); setTimeout(() => { g.told = false; }, 1500); }); };
@@ -615,7 +616,7 @@ async function joinBattle(id) {
     out(i, by) { if (busy[i]) return; busy[i] = true; once("out/" + i, { by, t: N.TS() }).catch(() => { setTimeout(() => { busy[i] = false; if (g && !g.done && !g.seats[i].out && (i === me || g.runs(i))) net.out(i, by); }, 1500); }); }, // refused for the last one standing: then the "end" is on its way
     end(w) { once("end", { w, t: N.TS() }).catch(() => {}); }, off() { clearInterval(beat); refs.forEach(([r, ev, f]) => r.off(ev, f)); refs.length = 0; at.child("bye/" + me).onDisconnect().cancel().catch(() => {}); store("qrCur", ""); }, bye(alive) { if (alive) net.out(me, -1); at.child("bye/" + me).set(N.TS()).catch(() => {}); } };
   g = battle({ o: m.o | 0, seed: m.x | 0, me, net, people: Object.fromEntries(who.map(i => [i, { name: i === me ? N.name() : N.nameOf(m.s[i].u, m.s[i].n) }])), t0: performance.now() + Math.max(600, t1 + 3600 - N.now()) });
-  const size = g.seats.length, pic = v => QS.Game.prototype.pack.call({ g: v }, 4), clock = () => Math.max(0, Math.floor((performance.now() - g.t0) * QS.TICK / 1000));
+  sayOn("qr-" + id, u => { const i = who.find(i => m.s[i].u === u); return i === undefined ? null : g.seats[i].side; }); const size = g.seats.length, pic = v => QS.Game.prototype.pack.call({ g: v }, 4), clock = () => Math.max(0, Math.floor((performance.now() - g.t0) * QS.TICK / 1000));
   here(); arm(); on("hb", "value", s => { Object.assign(hb, s.val() || {}); }); on("bye", "value", s => { for (const k in bye) delete bye[k]; Object.assign(bye, s.val() || {}); if (bye[me] && !g.done) { at.child("bye/" + me).remove().catch(() => {}); arm(); } }); // back after the connection dropped for a moment
   for (let k = 0; k < size; k++) { if (k !== me) on("b/" + k, "value", s => { const v = s.val(), q = g.seats[k]; if (!v || q.out || ran.has(k)) return; QS.unpack(v.g, q.side.view, 4); q.side.floor = QS.floorAt(clock()); q.side.fresh = true; q.high = g.full(q.side.view); }); on("a/" + k, "child_added", s => { const v = s.val(); if (v && v.n > 0) g.ashIn(k, v.to | 0, Math.min(6000, v.n)); }); }
   on("out", "child_added", s => { const v = s.val(); if (v) g.fall(+s.key, Number.isInteger(v.by) ? v.by : -1); }); on("end", "value", s => { const e = s.val(); if (e) g.over(e.w | 0); });

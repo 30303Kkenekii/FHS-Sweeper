@@ -2,13 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="nova-build" content="791bc06230d0">
+<meta name="nova-build" content="2fd754deef4d">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Duel · Nova</title>
 <meta name="description" content="Duel: one button, one sword each. Throw it, hit, or go and get it back. Ranked, rooms for four, bots and nine arenas, on Nova.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E⚔️%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="nova.css?b=791bc06230d0">
-<link rel="stylesheet" href="play.css?b=791bc06230d0">
+<link rel="stylesheet" href="nova.css?b=2fd754deef4d">
+<link rel="stylesheet" href="play.css?b=2fd754deef4d">
 <style>
 @font-face{font-family:"Jersey 10";font-display:swap;src:url(fonts/jersey-10-latin-400-normal.woff2) format("woff2")}
 @font-face{font-family:"Onest";font-weight:100 900;font-display:swap;src:url(fonts/onest-latin-wght-normal.woff2) format("woff2")}
@@ -98,13 +98,13 @@ body.stage.tall #game{padding:8px;justify-content:flex-start}body.stage.tall .pa
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
-<script src="shared.js?b=791bc06230d0"></script>
-<script src="music.js?b=791bc06230d0"></script>
-<script src="nova.js?b=791bc06230d0"></script>
-<script src="party.js?b=791bc06230d0"></script>
-<script src="race.js?b=791bc06230d0"></script>
-<script src="duel.js?b=791bc06230d0"></script>
-<script src="duelart.js?b=791bc06230d0"></script>
+<script src="shared.js?b=2fd754deef4d"></script>
+<script src="music.js?b=2fd754deef4d"></script>
+<script src="nova.js?b=2fd754deef4d"></script>
+<script src="party.js?b=2fd754deef4d"></script>
+<script src="race.js?b=2fd754deef4d"></script>
+<script src="duel.js?b=2fd754deef4d"></script>
+<script src="duelart.js?b=2fd754deef4d"></script>
 <script>
 (function () {
 "use strict";
@@ -234,8 +234,8 @@ function frame(g, t) {
   // on a small screen the camera moves in on the people who are playing
   let z = 1, x = VW / 2, y = VH / 2; if (cv.clientWidth < 450) { let a = 1e9, b = -1e9, d = 1e9, e = -1e9; for (let i = 0; i < g.n; i++) { const p = K.P + i * K.PN; if (out(g, i)) continue; a = Math.min(a, s[p + K.X]); b = Math.max(b, s[p + K.X]); d = Math.min(d, s[p + K.Y] - 24); e = Math.max(e, s[p + K.Y]); } if (b > 0) { z = Math.max(1, Math.min(1.35 * VW / D.W, VW / (b - a + 80), VH / (e - d + 50))); x = (a + b) / 2; y = (d + e) / 2; } }
   const m = v.cam = v.cam || [VW / 2, VH / 2, 1]; m[2] += (z - m[2]) * .06; m[0] += (x - m[0]) * .09; m[1] += (y - m[1]) * .09; const w = VW / m[2], h = VH / m[2]; v.shake *= .86; const sh = v.shake > .5 ? Math.round((Math.random() - .5) * v.shake) : 0, X = Math.max(0, Math.min(VW - w, m[0] - w / 2 + sh)), Y = Math.max(0, Math.min(VH - h, m[1] - h / 2));
-  c.setTransform(1, 0, 0, 1, 0, 0); c.imageSmoothingEnabled = false; c.drawImage(low, X, Y, w, h, 0, 0, cv.width, cv.height); const S = cv.width / 384, px = (a, b) => [(a - X) * m[2] * q, (b - Y) * m[2] * q], small = cv.clientWidth < 620 ? 1.45 : 1;
-  for (const i of g.names.map((_, k) => k).sort((a, b) => (a === g.me) - (b === g.me))) { const p = K.P + i * K.PN; if (s[p + K.AL] <= 0 || (g.n < 3 && s[K.F] > 260 && ph !== 0) || (D.card(s).dark && ph === 1 && g.me !== i && g.me >= 0)) continue; const [a, b] = px(s[p + K.X], s[p + K.Y] - 25 * D.size(s) - (ph === 1 && D.held(s, i) >= 0 ? 14 : 0)); word(c, g.me === i ? "YOU" : clip(g.names[i]).slice(0, 12), a, b, Math.round(9 * S * small), SEAT[i]); }
+  c.setTransform(1, 0, 0, 1, 0, 0); c.imageSmoothingEnabled = false; c.drawImage(low, X, Y, w, h, 0, 0, cv.width, cv.height); const S = cv.width / 384, px = (a, b) => [(a - X) * m[2] * q, (b - Y) * m[2] * q], small = cv.clientWidth < 620 ? 1.45 : 1; g.heads = g.uids ? [] : null; // where everybody's head is, for the messages above them
+  for (const i of g.names.map((_, k) => k).sort((a, b) => (a === g.me) - (b === g.me))) { const p = K.P + i * K.PN; if (s[p + K.AL] <= 0 || (g.n < 3 && s[K.F] > 260 && ph !== 0) || (D.card(s).dark && ph === 1 && g.me !== i && g.me >= 0)) continue; const [a, b] = px(s[p + K.X], s[p + K.Y] - 25 * D.size(s) - (ph === 1 && D.held(s, i) >= 0 ? 14 : 0)); if (g.heads) g.heads[i] = [a / cv.width, (b - Math.round(9 * S * small)) / cv.height]; word(c, g.me === i ? "YOU" : clip(g.names[i]).slice(0, 12), a, b, Math.round(9 * S * small), SEAT[i]); }
   for (const o of v.pop) { o.n--; const [a, b] = px(o.x, o.y - (CALM() ? 0 : (o.big ? 52 - o.n : 34 - o.n) * .35)); word(c, o.t, a, b, Math.round((o.big ? 22 : 13) * S * small), o.c, o.big); } v.pop = v.pop.filter(o => o.n > 0);
   const C = D.names(s), M = D.MAPS[s[K.MAP]]; if (C.length && ph === 1) word(c, C.map(k => k.n).join("  +  "), cv.width / 2, 15 * S * small, Math.round(12 * S * small), "#ffd23f");
   if (g.online && now <= 0) { word(c, "GET READY", cv.width / 2, 92 * S, Math.round(44 * S), BONE, 1); word(c, `Starts in ${Math.max(1, Math.ceil((g.t0 - N.now()) / 1000))}`, cv.width / 2, 116 * S, Math.round(20 * S), "#ffd23f"); }
@@ -266,7 +266,8 @@ function netBegin(m) {
   again = null; if (m.kind === "ranked") NOVA_SHARE.hold(true);
   const free = [...DUELISTS.keys()].filter(f => !here.some(i => look(m.seats[i].k).f === f)); // the bots look the same on every screen
   begin({ kind: m.kind === "ranked" ? "ranked" : "room", online: true, seed: m.seed, t0: m.t0, map: set.map, mods: set.mods, mode: set.mode, folk: order.map(i => (m.seats[i] ? look(m.seats[i].k) : { f: free.splice(Math.floor(r() * free.length), 1)[0], b: Math.floor(r() * BLADES.length) })), names: order.map(i => (m.seats[i] ? N.iconOf(m.seats[i].ic) + m.seats[i].name : LV[set.fill] + " bot")), bots: order.map(i => (m.seats[i] ? 0 : set.fill)), seat: m.i, ...solo(order.indexOf(m.i)), real: here.length });
-  const g = G; order.forEach((seat, k) => { if (!m.seats[seat]) return; const raw = {}, got = q => { raw[q.key] = q.val(); g.m.replace(k, D.clean(Object.keys(raw).sort().map(x => raw[x]).filter(e => e && Number.isFinite(e.f) && Number.isFinite(e.t)), g.t0)); }; m.on("ev/" + seat, "child_added", got); m.on("ev/" + seat, "child_changed", got); });
+  const g = G; g.uids = order.map(i => (m.seats[i] ? m.seats[i].uid : "")); N.talk.open("du-" + m.id, { btn: $("foot"), at: u => { const i = g.uids.indexOf(u), h = g.heads && g.heads[i]; return i < 0 ? null : h ? [$("cv"), ...h] : $("bar").children[i] ? [$("bar").children[i], .5, 1, 1] : null; } });
+  order.forEach((seat, k) => { if (!m.seats[seat]) return; const raw = {}, got = q => { raw[q.key] = q.val(); g.m.replace(k, D.clean(Object.keys(raw).sort().map(x => raw[x]).filter(e => e && Number.isFinite(e.f) && Number.isFinite(e.t)), g.t0)); }; m.on("ev/" + seat, "child_added", got); m.on("ev/" + seat, "child_changed", got); });
   m.on("out", "value", q => { const o = q.val() || {}; for (const j in o) { const k = order.indexOf(+j); if (k < 0 || g.m.setup.out[k] < 1e9) continue; const f = Math.max(0, Math.floor((Number(o[j]) - g.t0) * .06) + 60); g.m.back(f); g.m.setup.out[k] = f; if (k !== g.me) { N.toast(`${g.names[k]} left. A bot takes over.`); $("bar").children[k].classList.add("out"); } } });
   const beat = setInterval(() => { if (G !== g || g.done || m.done) return clearInterval(beat); if (document.hidden) advance(g, performance.now()); if (g.kind === "room" && !g.over) m.others.forEach(s => { if (m.gone(s.i) && g.m.setup.out[order.indexOf(s.i)] >= 1e9) m.at.child("out/" + s.i).set(N.TS()).catch(() => {}); }); }, 1000); // also while the tab is hidden
 }

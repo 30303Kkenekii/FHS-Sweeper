@@ -91,10 +91,11 @@ window.novaParty = function (N, o) {
     }, 1000);
   }
   function set(settings) { if (P.host()) ref.child("o").set(settings).catch(e => console.error(e)); }
-  async function start(x) { // x: a seed of your own, instead of a random one
+  P.refresh = () => { const R = P.room; if (R && R.v && R.seat !== undefined) ref.child("s/" + R.seat).set(seat()).catch(() => {}); }; // your look or your gun changed while you sat there
+  async function start(x, how) { // x: a seed of your own, instead of a random one. how: a settings number just for this match
     const R = P.room; if (!P.host() || R.busy) return; R.busy = true;
     const id = at("m").push().key, s = {}; order.forEach(i => { if (R.v.s[i]) s[i] = R.v.s[i]; });
-    try { await N.db.ref().update({ [K + "m/" + id]: { k: 2, v: o.ver, by: N.uid(), x: Number.isInteger(x) ? x : seed(), o: o.fix ? o.fix(int(R.v.o, 0), s) : int(R.v.o, 0), t: N.TS(), s }, [`${K}r/${R.code}/go`]: id }); }
+    try { await N.db.ref().update({ [K + "m/" + id]: { k: 2, v: o.ver, by: N.uid(), x: Number.isInteger(x) ? x : seed(), o: o.fix ? o.fix(int(R.v.o, 0), s) : int(how, int(R.v.o, 0)), t: N.TS(), s }, [`${K}r/${R.code}/go`]: id }); }
     catch (e) { console.error(e); N.toast("Couldn't start. Try again.", "#ef4444"); }
     if (P.room) P.room.busy = false;
   }
@@ -112,6 +113,7 @@ window.novaParty = function (N, o) {
     const seats = el("div", "pr-seats"), copy = el("button", "", "Copy invite link"), go = el("button", "go", o.go || "Start"), out = el("button", "", "Leave"), row = el("div", "tabs last"); seats.append(...rows);
     copy.onclick = link; go.onclick = () => start(); out.onclick = () => { leave(); o.onRoom(null); }; go.hidden = !host; go.id = "room-go"; out.id = "room-leave"; const alone = typeof o.alone === "function" ? o.alone(int(v.o, 0)) : o.alone; go.disabled = n < 2 && !alone; row.append(go, out);
     const msg = host ? (n < 2 && v.q && R.left ? `Nobody yet. Bots join in ${R.left}…` : n < 2 ? o.lone || "Send a friend the code or the link." : v.q && R.left ? `Starting in ${R.left}…` : "Ready when you are.") : v.q && n > 1 ? "Starting soon…" : "Waiting for the host to start.";
+    row.append(P.say = P.say || el("span")); N.talk.open(`${o.key}-room-${R.code}`, { btn: P.say, at: u => { const i = order.findIndex(i => R.v && R.v.s[i] && R.v.s[i].u === u); return i < 0 || !P.rows[i].isConnected ? null : [P.rows[i], .5, .1]; } }); P.rows = rows;
     box.replaceChildren(el("small", "", v.q ? "Open room: anyone can drop in" : "Private room"), el("div", "pr-code", R.code), copy, seats, ...(o.settings ? [o.settings(int(v.o, 0), host ? set : null)] : []), el("p", "", msg), row);
   };
   return P;
