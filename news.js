@@ -5,7 +5,15 @@ window.NOVA_NEWS = (() => {
 // Every update gets a real name (never "New moves" or "Fixes"): one per day, shown on its tab. Add a line here with each new date.
 const DAY_NAMES = { "Dec 29, 2026": "All Hands", "Dec 28, 2026": "Lights Out", "Dec 27, 2026": "The Grand Tour", "Dec 26, 2026": "Safe Harbor", "Dec 25, 2026": "Last Well Standing", "Dec 24, 2026": "Sand and Swarm", "Dec 22, 2026": "Nova Rising" };
 const LIST = [
-  { tab: "All Hands", g: "fa", date: "Dec 29, 2026", title: "A living ocean, and one save for all of you", items: [
+  { tab: "All Hands", g: "fa", date: "Dec 29, 2026", title: "Uncharted waters, a living ocean and crews", items: [
+    "FUSIONS: evolve two weapons that belong together and melt them into one. Eleven to find, from Typhoon to Kraken's Brood, and you get a weapon slot back.",
+    "Eight new weapons, among them a Wrecking Ball on a chain, a Ghost Ship that sails by with all guns firing, and Red Tide, which spreads when something dies.",
+    "COMPANIONS: beat enough of a kind and one of them swims along with you. Twelve to win over, each with a trick of its own, and they level up the longer you dive together.",
+    "Hidden places from the second dive on: the Ship Graveyard fires its cannons, the Crystal Caves burst, and The Maw is alive. Five new bosses, the Kraken and the Leviathan among them.",
+    "Big Betty: climb into an iron suit and punch your way through for 17 seconds. Also down there: ring races, old shrines, and Osgood, who sells you things for salvage.",
+    "DARES: make a dive harder in up to ten ways, and bring home more for it. Rooms and crews can use them too.",
+    "Somebody was down there before you. Look out for bottles: twenty pages of a captain's log.",
+    "Plus two gadgets, three big moves, four traits and six treasures. And the Giant Isopod can be seen again.",
     "52 kinds of animals now live down there, and each one behaves in its own way: hermit crabs lose their shell and charge, octopuses squirt ink, swordfish take aim along a red line.",
     "They're all after you now, friendly ones included: tuna ram you as a school, a dumbo octopus drops on your head, clownfish take turns nipping.",
     "Six kinds glow gold. Beat one for a buff: health, faster shots, quick dashes, your gadget, your big move or, very rarely, a free upgrade.",

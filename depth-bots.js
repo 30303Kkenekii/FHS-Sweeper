@@ -3,7 +3,7 @@
 (function (root) {
 "use strict";
 const FA = root.FA, FISH = root.FISH, { min, max, hypot, cos, sin, abs, floor } = Math, TAU = Math.PI * 2;
-const EASY = Object.keys(FA.WEAPONS).filter(k => !FA.WEAPONS[k].gun), clamp = (v, a, b) => max(a, min(b, v)), away = (a, b) => hypot(a.x - b.x, a.y - b.y), pick = l => l[floor(Math.random() * l.length)];
+const EASY = Object.keys(FA.WEAPONS).filter(k => !FA.WEAPONS[k].gun && !FA.WEAPONS[k].union), clamp = (v, a, b) => max(a, min(b, v)), away = (a, b) => hypot(a.x - b.x, a.y - b.y), pick = l => l[floor(Math.random() * l.length)];
 const hash = (a, b) => { let h = Math.imul(a ^ b * 7919, 2654435761); h ^= h >>> 15; h = Math.imul(h, 2246822519); return (h ^ h >>> 13) >>> 0; };
 // Who they are. Every one goes about the dive in its own way: goal(run, p, pal) says where it wants to be right now ([x, y, how much, how close is close enough]) or null = near the people.
 // leash = how far it goes from the closest person, nerve = how close it lets the swarm come (1 = normal), likes = what it takes first on an upgrade screen, gun/start/move/gad = what it brings, say = the short things it says
@@ -43,7 +43,7 @@ function make(seed, seat, stats) {
   return { bot: true, seat, who, name: "Bot " + W.name, is: W.is, look: "p" + W.look, gun: of(W.gun, 2), start: of(W.start, 3), move: of(W.move, 4), gad: of(W.gad, 5), stats: s, trail: 0 };
 }
 function choose(p) { // evolutions first, then what it likes, and never a deal: those count for everybody
-  if (p.dealing) return p.choices.length - 1; const likes = WHO[p.who] ? WHO[p.who].likes : []; let b = 0, bs = -1; p.choices.forEach((c, i) => { const s = (c.k === "evo" ? 100 : c.k === "w" ? 8 : c.k === "fit" ? 7 : 5) + (likes.includes(c.id) ? 7 : 0) + Math.random() * 6; if (s > bs) { bs = s; b = i; } }); return b;
+  if (p.dealing) return p.choices.length - 1; const likes = WHO[p.who] ? WHO[p.who].likes : []; let b = 0, bs = -1; p.choices.forEach((c, i) => { const s = (c.k === "evo" || c.k === "fuse" ? 100 : c.k === "w" ? 8 : c.k === "fit" ? 7 : 5) + (likes.includes(c.id) ? 7 : 0) + Math.random() * 6; if (s > bs) { bs = s; b = i; } }); return b;
 }
 function think(run, p) {
   if (p.gone) return; const M = p.mind || (p.mind = { hp: p.hp }), W = WHO[p.who] || WHO[0]; if (p.down) { p.dx = p.dy = 0; return; }
@@ -60,7 +60,7 @@ function think(run, p) {
     const m = k < 12 ? 1 : 0, a = k / 12 * TAU, X = p.x + cos(a) * 60 * m, Y = p.y + sin(a) * 60 * m; let v = 0;
     for (const e of close) { const d = hypot(e.x - X, e.y - Y) - e.r; if (d < room) v -= (room - d) * nerve * (e.boss ? 3 : e.elite ? 2 : 1) * (d < 22 ? 4 : 1); if (e.warn && d < e.warn[0] + 10) v -= 380 * e.warn[1]; if (e.line > .3 && e.cx !== undefined) { const u = (X - e.x) * e.cx + (Y - e.y) * e.cy; if (u > 0 && abs((X - e.x) * e.cy - (Y - e.y) * e.cx) < e.r + 26) v -= 420; } } if (boss) { const d = hypot(run.boss.x - X, run.boss.y - Y); if (d < 250) v -= (250 - d) * 2; }
     for (const b of run.bullets) if (abs(b.x - p.x) < 170 && abs(b.y - p.y) < 170) { const d = hypot(b.x + b.vx * 14 - X, b.y + b.vy * 14 - Y); if (d < 46) v -= (46 - d) * 7; }
-    for (const q of run.strikes) if (hypot(q.x - X, q.y - Y) < q.r + 22) v -= 900; for (const q of run.mines) if (hypot(q.x - X, q.y - Y) < q.r + 26) v -= q.t > 0 ? 900 : 200; if (run.whirl) { const d = hypot(run.whirl.x - X, run.whirl.y - Y); if (d < 320) v -= (320 - d) * 3; } for (const q of run.slime) if (hypot(q.x - X, q.y - Y) < q.r) v -= 40;
+    for (const q of run.strikes) if (hypot(q.x - X, q.y - Y) < q.r + 22) v -= 900; for (const q of run.mines) if (hypot(q.x - X, q.y - Y) < q.r + 26) v -= q.t > 0 ? 900 : 200; if (run.whirl) { const d = hypot(run.whirl.x - X, run.whirl.y - Y); if (d < 320) v -= (320 - d) * 3; } for (const q of run.slime) if (hypot(q.x - X, q.y - Y) < q.r) v -= 40; for (const q of run.acid) if (hypot(q.x - X, q.y - Y) < q.r + 12) v -= 220; for (const q of run.crystals) if (q.ring && hypot(q.x - X, q.y - Y) < FA.MORE.CRYSTAL.r + 20) v -= 700; if (run.boss && run.boss.beam) { const [a] = run.boss.beam, u = (X - run.boss.x) * cos(a) + (Y - run.boss.y) * sin(a); if (u > 0 && abs((X - run.boss.x) * sin(a) - (Y - run.boss.y) * cos(a)) < 70) v -= 800; }
     if (w && !run.inGap(X, Y, -10)) { const L = FA.WAVE.lane, c = FA.WAVE.gap / 2, q = (((-X * w.uy + Y * w.ux + w.off) % L) + L) % L; v -= 700 + min(abs(q - c), abs(q - c - L)) * 2; }
     if (go && D > go[3]) v -= hypot(go[0] - X, go[1] - Y) * go[2] * (hurt ? .5 : D > 420 ? 1.2 : D > 200 ? .75 : .45);
     v += (cos(a) * p.fx + sin(a) * p.fy) * 5 * m; if (v > bv) { bv = v; bx = m * cos(a); by = m * sin(a); }

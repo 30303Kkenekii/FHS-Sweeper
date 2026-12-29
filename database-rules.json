@@ -1542,7 +1542,7 @@
             ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 2147483647"
           },
           "o": {
-            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 99999"
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 199999999"
           },
           "t": {
             ".validate": "newData.val() === now"
@@ -1652,7 +1652,7 @@
             ".validate": "newData.isBoolean()"
           },
           "o": {
-            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 99999"
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 199999999"
           },
           "go": {
             ".validate": "newData.isString() && newData.val().length <= 40"
