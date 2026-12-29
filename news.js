@@ -5,6 +5,10 @@ window.NOVA_NEWS = (() => {
 // Every update gets a real name (never "New moves" or "Fixes"): one per day, shown on its tab. Add a line here with each new date.
 const DAY_NAMES = { "Dec 29, 2026": "All Hands", "Dec 28, 2026": "Lights Out", "Dec 27, 2026": "The Grand Tour", "Dec 26, 2026": "Safe Harbor", "Dec 25, 2026": "Last Well Standing", "Dec 24, 2026": "Sand and Swarm", "Dec 22, 2026": "Nova Rising" };
 const LIST = [
+  { tab: "All Hands", g: "du", date: "Dec 29, 2026", title: "Down from the mushrooms", items: [
+    "Mushrooms used to toss you from one to the next forever. Now a cap throws you up once, then you can walk off the caps and get back down.",
+    "Touch the grass and they bounce again. Every ledge is still in reach.",
+  ] },
   { tab: "All Hands", g: "fa", date: "Dec 29, 2026", title: "Crews: one save for all of you", items: [
     "Start a crew: up to four people share one save. Same hold, same upgrades, same power, and whatever anyone buys, everybody has.",
     "The crew's lobby is always open. Pick your upgrades there while you wait, and dive as soon as enough of you are in.",
