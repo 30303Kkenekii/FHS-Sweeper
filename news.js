@@ -17,6 +17,7 @@ const LIST = [
     "Works in rooms before the match and on the result card after it.",
   ] },
   { tab: "All Hands", g: "dw", date: "Dec 29, 2026", title: "Five islands, one long belt", items: [
+    "Machines change their look every time they double. Steel at 25, white hulls and lights at 100, they float at 200, glow in the dark at 400. There are 13 looks, up to 1,000 of one machine.",
     "Five islands sit out there in the steam: Suds Island, Snowdrift, and three you'll have to find yourself. Build a bridge plank by plank, and the clouds clear a bit with every plank.",
     "The belt runs on over every bridge. Each island it reaches doubles your bread, and the ducks come out of its tunnel changed.",
     "Every island makes its own money, with its own machines, upgrades and rare ducks. No flood gets that far.",
