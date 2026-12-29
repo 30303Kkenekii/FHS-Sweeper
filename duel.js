@@ -86,9 +86,9 @@ const CARDS = [
 
 // ===== the state: one array of numbers, so saving and rewinding it is a plain copy =====
 const F = 0, PH = 1, T = 2, RNG = 3, MAP = 4, SEEN = 5, M1 = 6, M2 = 7, M3 = 8, WIND = 9, LAST = 10, WINNER = 11, HX = 12, HY = 13, SC = 14, ROUND = 18, // PH: 0 get ready, 1 play, 2 point, 3 over. LAST: who hit last, VICT: whom, WON: who got the last point (-1 nobody)
-  N_THROW = 19, N_JUMP = 20, N_HIT = 21, N_STICK = 22, N_PICK = 23, N_CLASH = 24, N_POP = 25, N_BNC = 26, VICT = 27, WON = 28, N_BOOM = 29, P = 30, PN = 18, S = P + 4 * PN, SN = 14, SIZE = S + 8 * SN;
-// per player: foot x y, speed, facing, on the ground (0 no, 1 yes, 2+i on mover i), jumps used in the air, the arrow's swing, alive (0 out), frames nothing can hit them, squash, bubble, side they started on, frames with a sword, frames without one, bot wait, bot mood
-const X = 0, Y = 1, VX = 2, VY = 3, D = 4, G = 5, AJ = 6, AP = 7, AL = 8, INV = 9, SQ = 10, SH = 11, SD = 12, HT = 13, WL = 14, BW = 15, BM = 16, DT = 17;
+  N_THROW = 19, N_JUMP = 20, N_HIT = 21, N_STICK = 22, N_PICK = 23, N_CLASH = 24, N_POP = 25, N_BNC = 26, VICT = 27, WON = 28, N_BOOM = 29, P = 30, PN = 19, S = P + 4 * PN, SN = 14, SIZE = S + 8 * SN;
+// per player: foot x y, speed, facing, on the ground (0 no, 1 yes, 2+i on mover i), jumps used in the air, the arrow's swing, alive (0 out), frames nothing can hit them, squash, bubble, side they started on, frames with a sword, frames without one, bot wait, bot mood, frames out, bounced off a toadstool since they last stood on the ground
+const X = 0, Y = 1, VX = 2, VY = 3, D = 4, G = 5, AJ = 6, AP = 7, AL = 8, INV = 9, SQ = 10, SH = 11, SD = 12, HT = 13, WL = 14, BW = 15, BM = 16, DT = 17, BO = 18;
 // per sword (two each): state, owner, x y, speed (once it's stuck: the way it points), age, bounces left, mover it's stuck in + 1, offset on it, whose blade it looks like, spin, hits this throw
 const ST = 0, OW = 1, SX = 2, SY = 3, SVX = 4, SVY = 5, AGE = 6, BL = 7, ON = 8, OX = 9, OY = 10, SKIN = 11, SP = 12, HITS = 13; // ST: -1 not in play, 0 held, 1 flying, 2 stuck, 3 knocked loose
 
@@ -151,7 +151,8 @@ function walk(s, setup, i, m, C, press) {
   if (s[p + G] >= 2) s[p + Y] = moveAt(m.move[s[p + G] - 2], s[F])[1]; const was = s[p + Y]; s[p + VY] = min(6, s[p + VY] + g); s[p + Y] += s[p + VY];
   if (s[p + VY] < 0) s[p + G] = 0;
   else { const f = floorAt(s, m, s[p + X] - hw + 1, s[p + X] + hw - 1, was, s[p + Y] + (s[p + G] >= 2 ? 1.5 : 0));
-    if (f[1]) { const hard = s[p + VY]; s[p + Y] = f[0]; s[p + AJ] = 0; if (f[1] < 0 || (C.tr && !armed)) { s[p + VY] = -(f[1] < 0 ? (armed ? 4.2 : BOUNCE) : 4.4); s[p + G] = 0; s[p + SQ] = 1; s[N_BNC]++; } else { if (!s[p + G]) s[p + SQ] = min(1, hard * .2); s[p + G] = f[1]; s[p + VY] = 0; } } else s[p + G] = 0; }
+    if (f[1]) { const hard = s[p + VY]; s[p + Y] = f[0]; s[p + AJ] = 0; /* a toadstool throws you up once. Until you were back on the ground the next one only gives way, and you walk off it: they used to pass you on to each other forever */ const up = f[1] < 0 && !s[p + BO]; if (f[1] < 0) s[p + BO] = 1; else if (f[0] >= m.fl) s[p + BO] = 0;
+      if (up || (C.tr && !armed)) { s[p + VY] = -(up ? (armed ? 4.2 : BOUNCE) : 4.4); s[p + G] = 0; s[p + SQ] = 1; s[N_BNC]++; } else { if (!s[p + G]) s[p + SQ] = min(1, hard * .2); s[p + G] = max(1, f[1]); s[p + VY] = 0; } } else s[p + G] = 0; }
   // a sword that lies around belongs to whoever gets there first. With one in your hand you leave the others where they are
   s[p + WL] = held(s, i) >= 0 ? 0 : s[p + WL] + 1; const far = max(0, s[p + WL] - LONG) * .15; // after 8 seconds without one your reach grows, so nobody can bounce past every sword forever
   let full = held(s, i) >= 0 && !C.any;
@@ -248,7 +249,7 @@ class Match {
   replace(k, list) { const old = this.ev[k]; let i = 0; while (i < old.length && i < list.length && old[i] === list[i]) i++; if (i === old.length && i === list.length) return; this.back(min(i < old.length ? old[i] : 1e9, i < list.length ? list[i] : 1e9)); this.ev[k] = list; } // the full, corrected list for one player: rewinds only if the past changed
 }
 // Online: turns raw presses into the same list on every screen. A press counts at the frame it was made, but never more than LATE frames before the server got it.
-const LATE = 60, VER = 5; // VER goes up whenever the rules of the game change (a new map or modifier too): people on different versions can't play each other
+const LATE = 60, VER = 6; // VER goes up whenever the rules of the game change (a new map or modifier too): people on different versions can't play each other
 function clean(list, t0) { const out = []; let last = -1; for (const m of list) { const got = floor((m.t - t0) * .06), f = max(floor(m.f) || 0, got - LATE, last + 1); if (f > got + 120) continue; out.push(f); last = f; } return out; }
 // ===== the Gauntlet: one opponent after the other. f, b = look (positions in NOVA_SHARE.DUELISTS and BLADES), lv = bot, map, fix = modifiers, to = points to win =====
 const LADDER = [
@@ -261,5 +262,5 @@ function rung(i, seed) {
   return { n: ["Rook", "Vex", "Mallow", "Dart", "Ember", "Quill", "Bishop", "Tumble"][pick(8)], f: pick(15), b: pick(11), lv: 3, map: pick(MAPS.length), fix, to: 4 };
 }
 root.DUEL = { VER, LADDER, rung, W, H, MAPS, CARDS, LATE, SIZE, CAP, arena, standing, BOT, THROW, FALL, create, step, Match, clean, names, card, goal, readyTime, aim, size, held, ventOn, moveAt, sn, cs,
-  K: { F, PH, T, MAP, M1, M2, M3, WIND, LAST, WINNER, HX, HY, SC, ROUND, N_THROW, N_JUMP, N_HIT, N_STICK, N_PICK, N_CLASH, N_POP, N_BNC, N_BOOM, VICT, WON, P, PN, S, SN, X, Y, VX, VY, D, G, AJ, AP, AL, INV, SQ, SH, SD, HT, WL, DT, ST, OW, SX, SY, SVX, SVY, AGE, BL, ON, SKIN, SP } };
+  K: { F, PH, T, MAP, M1, M2, M3, WIND, LAST, WINNER, HX, HY, SC, ROUND, N_THROW, N_JUMP, N_HIT, N_STICK, N_PICK, N_CLASH, N_POP, N_BNC, N_BOOM, VICT, WON, P, PN, S, SN, X, Y, VX, VY, D, G, AJ, AP, AL, INV, SQ, SH, SD, HT, WL, DT, BO, ST, OW, SX, SY, SVX, SVY, AGE, BL, ON, SKIN, SP } };
 })(typeof window === "undefined" ? module.exports : window);
