@@ -3,8 +3,30 @@
 // g: which game it's about (nova, sv, bx, gp, sk, qs, fa, c9, du or dw; left out = Sweepverse). One box per game per day: merge new lines into that day's entry.
 window.NOVA_NEWS = (() => {
 // Every update gets a real name (never "New moves" or "Fixes"): one per day, shown on its tab. Add a line here with each new date.
-const DAY_NAMES = { "Dec 28, 2026": "Lights Out", "Dec 27, 2026": "The Grand Tour", "Dec 26, 2026": "Safe Harbor", "Dec 25, 2026": "Last Well Standing", "Dec 24, 2026": "Sand and Swarm", "Dec 22, 2026": "Nova Rising" };
+const DAY_NAMES = { "Dec 29, 2026": "All Hands", "Dec 28, 2026": "Lights Out", "Dec 27, 2026": "The Grand Tour", "Dec 26, 2026": "Safe Harbor", "Dec 25, 2026": "Last Well Standing", "Dec 24, 2026": "Sand and Swarm", "Dec 22, 2026": "Nova Rising" };
 const LIST = [
+  { tab: "All Hands", g: "fa", date: "Dec 29, 2026", title: "Crews: one save for all of you", items: [
+    "Start a crew: up to four people share one save. Same hold, same upgrades, same power, and whatever anyone buys, everybody has.",
+    "The crew's lobby is always open. Pick your upgrades there while you wait, and dive as soon as enough of you are in.",
+    "SAVE THE RUN: after a boss, vote to stop there. Another day you go on from that depth with every weapon and level you had. Whoever missed it catches up.",
+    "Start from zero or with a copy of your own upgrades. Your own save stays just as it is, and you can switch back any time.",
+  ] },
+  { tab: "All Hands", g: "nova", date: "Dec 29, 2026", title: "Talk while you play", items: [
+    "Messages appear over your head in Skyhook, Duel and Depth, and under your name in Quicksand, Boxed In and Cloud Nine. Press T, or the 💬 button.",
+    "Rather keep it in the chat? Turn off Messages above heads and yours only show up there. The switch counts for every game, Sweepverse too.",
+    "Works in rooms before the match and on the result card after it.",
+  ] },
+  { tab: "All Hands", g: "dw", date: "Dec 29, 2026", title: "Suds Island", items: [
+    "Something is out there in the steam. After your first flood you can start building a bridge to it, and that takes a while.",
+    "Over there: eight new machines that make soap, six scents, and starfish goals that add to your bread for good.",
+    "Many more ducks fit on the belt.",
+    "Presses count up to about eight a second. A press that never gets tired turns out to be a robot, and the machine slows down for it.",
+    "Fixed the ducks on the Nova page: when you point somewhere else they float down with the water instead of vanishing.",
+  ] },
+  { tab: "All Hands", g: "sv", date: "Dec 29, 2026", title: "Houses by luck", items: [
+    "Everybody's house is random now, so all four are about the same size. You can't switch any more.",
+    "House cups count everyone's squares again, on every map.",
+  ] },
   { tab: "Lights Out", g: "dw", date: "Dec 28, 2026", title: "Duckworks, a rubber duck factory", items: [
     "A new game: press out ducks, sell them for bread, buy machines that press for you. A factory you can see, from one Mold to a rocket.",
     "It keeps running while you're away.",

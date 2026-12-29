@@ -273,7 +273,7 @@ window.novaKit = function (gameTitle, hub) { // hub: the Nova page itself, which
       } catch (e) { console.error(e); }
     });
   }
-  function status(st, extra = {}) { // st: a short code the Nova page turns into words (see doing in shared.js)
+  function status(st, extra = {}) { if ("hqpblsd".includes(st)) talkClose(); /* not with other people any more */ // st: a short code the Nova page turns into words (see doing in shared.js)
     music.mood(st === "h" || st === "q" || st === "r" ? 0 : 1); // softer in the menus. In a dive depthsound.js picks the song
     const next = { st, ...extra };
     if (JSON.stringify(next) === JSON.stringify(doing)) return;
@@ -282,7 +282,7 @@ window.novaKit = function (gameTitle, hub) { // hub: the Nova page itself, which
   }
 
   // ===== chat: the same Global room as Sweepverse and the Nova page =====
-  const chatBox = el("aside", "nv-chat"), chatList = el("div", "nv-msgs"), chatNote = el("small", "", "Be kind. Global chat reaches every Nova game.");
+  const chatBox = el("aside", "nv-chat"), chatList = el("div", "nv-msgs"), chatNote = el("small", "", "Be kind. Global chat reaches every Nova game."); // the match has its own list, see "talking in a match"
   const chatIn = el("input"), chatSend = el("button", "go", "Send"), chatX = el("button", "", "✕"), chatHead = el("div", "nv-ch");
   chatBox.setAttribute("aria-label", "Nova chat"); chatBox.setAttribute("aria-hidden", "true");
   chatIn.maxLength = 120; chatIn.placeholder = "Message everyone"; chatIn.autocomplete = "off";
@@ -296,7 +296,7 @@ window.novaKit = function (gameTitle, hub) { // hub: the Nova page itself, which
   function chatOpen(open) {
     chatBox.classList.toggle("open", open); chatBox.setAttribute("aria-hidden", String(!open));
     talk.classList.toggle("on", open); talk.classList.remove("dot");
-    if (open) { chatList.scrollTop = chatList.scrollHeight; if (matchMedia("(pointer:fine)").matches) chatIn.focus(); }
+    if (open) { sayBtn.classList.remove("dot"); sideSet(side); chatList.scrollTop = chatList.scrollHeight; if (matchMedia("(pointer:fine)").matches) chatIn.focus(); }
   }
   talk.onclick = () => chatOpen(!chatBox.classList.contains("open"));
   chatX.onclick = () => chatOpen(false);
@@ -306,34 +306,68 @@ window.novaKit = function (gameTitle, hub) { // hub: the Nova page itself, which
     db.ref("words").on("value", s => { words = badWords = Object.values(s.val() || {}).map(String); }, () => {});
     db.ref("mutes").on("value", s => { mutes = s.val() || {}; }, () => {});
     const room = db.ref("chat/global").limitToLast(50);
-    room.on("child_added", snap => {
-      const m = snap.val();
-      if (!m || hidden().has(m.u)) return;
-      const bad = NOVA_SHARE.isBad, row = el("div"), who = el("b", "", nameOf(m.u, m.n) + ": ");
-      row.dataset.key = snap.key;
-      row.append(who, bad(m.m, words) ? "(message removed)" : String(m.m));
-      if (m.u !== user.uid) { who.title = "Hide this player's messages"; who.style.cursor = "pointer"; who.onclick = () => { if (!confirm(`Hide messages from ${nameOf(m.u, m.n)}?`)) return; store("msHidden", [...hidden(), m.u]); for (const r of [...chatList.children]) if (r.dataset.u === m.u) r.remove(); }; } row.dataset.u = m.u;
-      if (admin()) { const x = el("button", "nv-del", "🗑"); x.setAttribute("aria-label", "Delete this message"); x.onclick = () => db.ref("chat/global/" + snap.key).remove().catch(() => {}); row.append(x); }
-      chatList.append(row);
-      while (chatList.children.length > 60) chatList.firstChild.remove();
-      chatList.scrollTop = chatList.scrollHeight;
-      if (chatLoaded && !chatBox.classList.contains("open") && m.u !== user.uid) { talk.classList.add("dot"); if (chat.fresh) chat.fresh(); }
-    }, () => { chatNote.textContent = "Chat is unavailable right now."; });
-    room.on("child_removed", snap => { const r = chatList.querySelector(`[data-key="${snap.key}"]`); if (r) r.remove(); });
+    room.on("child_added", snap => { const m = chatRow(chatList, "chat/global/", snap); if (m && chatLoaded && m.u !== user.uid && !(chatBox.classList.contains("open") && !inMatch())) { talk.classList.add("dot"); if (chat.fresh) chat.fresh(); } }, () => { chatNote.textContent = "Chat is unavailable right now."; });
+    room.on("child_removed", snap => rowGone(chatList, snap.key));
     setTimeout(() => { chatLoaded = true; }, 1500); // old messages don't light the dot
   }
-  function chatPost() {
-    const text = chatIn.value.trim().slice(0, 120), say = t => { chatNote.textContent = t; };
-    if (!text || !db || !user || banned) return;
-    const left = (mutes[user.uid] || 0) - now();
-    if (left > 0) return say(`You're muted for ${Math.ceil(left / 60000)} more min.`);
-    if (Date.now() - lastSent < 3000) return say("Slow down a little.");
-    if (/@|\d[\d\s().-]{6,}\d/.test(text)) return say("Don't share emails or phone numbers.");
-    if (NOVA_SHARE.isBad(text, words)) return say("That message isn't allowed.");
-    lastSent = Date.now();
-    db.ref("chat/global").push({ u: user.uid, n: user.email.split("@")[0], m: text, t: TS() }).catch(() => say("Message not sent."));
-    chatIn.value = "";
+  const rowGone = (list, key) => { const r = list.querySelector(`[data-key="${key}"]`); if (r) r.remove(); };
+  function chatRow(list, path, snap) { // adds a message to a list and returns it, or null if you hid that player
+    const m = snap.val(); if (!m || hidden().has(m.u)) return null;
+    const row = el("div"), who = el("b", "", nameOf(m.u, m.n) + ": "); row.dataset.key = snap.key; row.dataset.u = m.u; row.append(who, NOVA_SHARE.isBad(m.m, words) ? "(message removed)" : String(m.m).slice(0, 120));
+    if (m.u !== user.uid) { who.title = "Hide this player's messages"; who.style.cursor = "pointer"; who.onclick = () => { if (!confirm(`Hide messages from ${nameOf(m.u, m.n)}?`)) return; store("msHidden", [...hidden(), m.u]); for (const l of [chatList, matchList]) for (const r of [...l.children]) if (r.dataset.u === m.u) r.remove(); }; }
+    if (admin()) { const x = el("button", "nv-del", "🗑"); x.setAttribute("aria-label", "Delete this message"); x.onclick = () => db.ref(path + snap.key).remove().catch(() => {}); row.append(x); }
+    list.append(row); while (list.children.length > 60) list.firstChild.remove(); list.scrollTop = list.scrollHeight; return m;
   }
+  function send(raw, room) { // returns what's wrong with the message, or "" when it's on its way
+    const text = raw.trim().slice(0, 120); if (!text || !db || !user || banned) return "Not sent.";
+    const left = (mutes[user.uid] || 0) - now(); if (left > 0) return `You're muted for ${Math.ceil(left / 60000)} more min.`;
+    if (Date.now() - lastSent < 3000) return "Slow down a little."; if (/@|\d[\d\s().-]{6,}\d/.test(text)) return "Don't share emails or phone numbers."; if (NOVA_SHARE.isBad(text, words)) return "That message isn't allowed.";
+    lastSent = Date.now(); const m = { u: user.uid, n: user.email.split("@")[0], m: text, t: TS() }; if (room !== "global" && !sayUp()) m.q = 1;
+    db.ref("chat/" + room).push(m).catch(() => { chatNote.textContent = "Message not sent."; toast("Message not sent."); }); return "";
+  }
+  function chatPost() { if (!chatIn.value.trim()) return; const e = send(chatIn.value, inMatch() ? mt.id : "global"); chatNote.textContent = e || NOTE[+inMatch()]; if (!e) chatIn.value = ""; }
+
+  // ===== talking in a match: over your head, or only in the chat =====
+  // talk.open(id, { at: uid => [element, x, y, below], btn: element, keys: false }) when a match or a room starts, for everybody in it the same id. at = where that person's head is: 0 to 1 across the element
+  // (below = the bubble hangs under it, for name cards), null when they can't be seen. btn = where the 💬 button goes. keys: false = Enter does something else in this game, only T opens the line to type in.
+  // Messages are in chat/<id>. q: 1 = the sender has "Messages above heads" off (localStorage msSay, also used by sweepverse.html): it only shows in the chat
+  const NOTE = ["Be kind. Global chat reaches every Nova game.", "Only the people in this match see these."], sayUp = () => load("msSay", true), matchList = el("div", "nv-msgs"), layer = el("div", "nv-says"), sayBtn = el("button", "nv-say", "💬"), quick = el("div", "nv-quick"), qMsgs = el("div", "nv-qm"), qIn = el("input"), qErr = el("small"), qGo = el("button", "go", "Send"), sws = [el("button", "nv-up"), el("button", "nv-up")], tabG = el("button", "", "Global"), tabM = el("button", "", "Match");
+  let mt = null, side = "global"; const inMatch = () => !!mt && side === "match", bubbles = new Map();
+  matchList.hidden = true; chatList.after(matchList); chatNote.after(sws[0]); qIn.maxLength = 120; qIn.placeholder = "Say something"; qIn.autocomplete = "off"; qIn.enterKeyHint = "send"; qIn.setAttribute("aria-label", "Message to everyone in this match"); qErr.setAttribute("aria-live", "polite"); sayBtn.title = "Talk (T)"; sayBtn.setAttribute("aria-label", "Talk to everyone in this match");
+  { const row = el("div", "nv-send"); row.append(qIn, qGo); quick.append(qMsgs, row, qErr, sws[1]); quick.setAttribute("aria-hidden", "true"); }
+  function swDraw() { for (const b of sws) { b.textContent = "💭 Messages above heads: " + (sayUp() ? "on" : "off"); b.setAttribute("aria-pressed", sayUp()); b.hidden = !mt; } }
+  for (const b of sws) b.onclick = () => { store("msSay", !sayUp()); swDraw(); if (!sayUp()) { for (const x of bubbles.values()) x.remove(); bubbles.clear(); } };
+  function sideSet(s) { side = mt ? s : "global"; const m = inMatch(); chatList.hidden = m; matchList.hidden = !m; tabG.classList.toggle("on", !m); tabM.classList.toggle("on", m); chatIn.placeholder = m ? "Message this match" : "Message everyone"; chatNote.textContent = NOTE[+m]; const l = m ? matchList : chatList; l.scrollTop = l.scrollHeight; }
+  tabG.onclick = () => sideSet("global"); tabM.onclick = () => sideSet("match");
+  function headDraw() { chatHead.replaceChildren(...(mt ? [tabM, tabG] : [el("b", "", "💬 Global")]), chatX); swDraw(); }
+  const quickOpen = v => { if (v === quick.classList.contains("open")) return; quick.classList.toggle("open", v); quick.setAttribute("aria-hidden", String(!v)); qErr.textContent = ""; if (v) { sayBtn.classList.remove("dot"); qMsgs.scrollTop = qMsgs.scrollHeight; qIn.focus({ preventScroll: true }); } else qIn.blur(); };
+  const quickSend = () => { if (!qIn.value.trim()) return quickOpen(false); const e = send(qIn.value, mt.id); qErr.textContent = e; if (!e) { qIn.value = ""; quickOpen(false); } };
+  qGo.onclick = quickSend; sayBtn.onclick = () => { sayBtn.blur(); quickOpen(!quick.classList.contains("open")); }; for (const k of ["pointerdown", "touchstart", "click"]) for (const e of [quick, sayBtn]) e.addEventListener(k, x => x.stopPropagation()); // the game under it doesn't get these
+  qIn.addEventListener("keydown", e => { e.stopPropagation(); if (e.key === "Enter") quickSend(); else if (e.key === "Escape") quickOpen(false); });
+  addEventListener("keydown", e => { // before the game sees it
+    if (!mt || mt.quiet || e.repeat || e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || quick.classList.contains("open")) return; const a = document.activeElement; if (!(e.code === "KeyT" || (e.code === "Enter" && mt.keys !== false && (!a || a === document.body)))) return; e.preventDefault(); e.stopImmediatePropagation(); quickOpen(true); }, true);
+  function bubble(uid, text) {
+    const place = mt.at && mt.at(uid); if (!place && uid !== user.uid) return false; const old = bubbles.get(uid); if (old) old.remove(); const b = el("div", "nv-bub"), t = el("span", "", text); b.append(t); layer.append(b); b.w = b.offsetWidth; b.h = b.offsetHeight; b.end = performance.now() + Math.min(9000, 4500 + text.length * 45); bubbles.set(uid, b); requestAnimationFrame(() => requestAnimationFrame(() => b.classList.add("on"))); if (bubbles.size === 1) requestAnimationFrame(bubbleMove); return true;
+  }
+  function bubbleMove(t) { // every bubble follows its person
+    if (!mt || !bubbles.size) return; const W = layer.clientWidth - (chatBox.classList.contains("open") ? chatBox.offsetWidth : 0), H = layer.clientHeight, turn = stage.turned, set = [];
+    for (const [uid, b] of bubbles) {
+      if (t > b.end + 200) { b.remove(); bubbles.delete(uid); continue; } if (t > b.end) b.classList.remove("on"); const p = (mt.at && mt.at(uid)) || (uid === user.uid && sayBtn.isConnected ? [sayBtn, .5, 0] : null); b.style.visibility = p && W > 150 ? "" : "hidden"; if (!p) continue;
+      const r = p[0].getBoundingClientRect(), x = turn ? r.top + p[1] * r.height : r.left + p[1] * r.width, y = turn ? innerWidth - r.right + p[2] * r.width : r.top + p[2] * r.height, X = Math.max(6 + b.w / 2, Math.min(W - 6 - b.w / 2, x)), L = X - b.w / 2; let Y = p[3] ? Math.min(H - b.h - 8, y + 9) : Math.max(b.h + 6, y - 9) - b.h;
+      for (const q of set) if (L < q[0] + q[2] + 4 && q[0] < L + b.w + 4 && Y < q[1] + q[3] + 4 && q[1] < Y + b.h + 4) Y = p[3] ? q[1] + q[3] + 9 : q[1] - b.h - 9; set.push([L, Y, b.w, b.h]); // two people close together: one bubble on top of the other
+      b.classList.toggle("dn", !!p[3]); b.style.transform = `translate(${L.toFixed(1)}px,${Y.toFixed(1)}px)`; b.style.setProperty("--tip", Math.max(12, Math.min(b.w - 12, x - X + b.w / 2)).toFixed(1) + "px"); }
+    requestAnimationFrame(bubbleMove);
+  }
+  addEventListener("DOMContentLoaded", () => { const end = $("end"), home = $("end-home"); if (end && home) new MutationObserver(() => { if (!mt) return; const to = end.hidden ? mt.btn : home.parentElement; if (to && sayBtn.parentElement !== to) to.append(sayBtn); }).observe(end, { attributes: true, attributeFilter: ["hidden"] }); }); // the button moves along to the result, for a "gg"
+  const roof = () => { const f = document.fullscreenElement, home = f && f !== document.documentElement ? f : document.body; if (home && layer.parentElement !== home) home.append(layer, quick); }; document.addEventListener("fullscreenchange", roof);
+  function talkOpen(id, o) {
+    if (!db || !user) return; id = String(id).replace(/[.#$/[\]]/g, "_"); if (mt && mt.id === id) { Object.assign(mt, o); if (o.btn && !sayBtn.isConnected) o.btn.append(sayBtn); return; }
+    talkClose(); const M = mt = { id, ...o }; roof(); matchList.replaceChildren(); qMsgs.replaceChildren(); if (o.btn) o.btn.append(sayBtn); headDraw(); sideSet("match"); M.ref = db.ref("chat/" + id).limitToLast(30);
+    M.add = s => { const v = s.val(); if (mt !== M || !v || now() - v.t > 432e5) return; const m = chatRow(matchList, "chat/" + id + "/", s); if (!m) return; const text = NOVA_SHARE.isBad(m.m, words) ? "(message removed)" : String(m.m).slice(0, 120), r = el("div"); r.dataset.key = s.key; r.append(el("b", "", nameOf(m.u, m.n) + ": "), text); qMsgs.append(r); while (qMsgs.children.length > 4) qMsgs.firstChild.remove();
+      if (now() - m.t > 6000) return; const up = !m.q && sayUp() && bubble(m.u, text); if (!up && m.u !== user.uid && !quick.classList.contains("open") && !(chatBox.classList.contains("open") && inMatch())) { sayBtn.classList.add("dot"); talk.classList.add("dot"); } };
+    M.del = s => { rowGone(matchList, s.key); rowGone(qMsgs, s.key); }; M.ref.on("child_added", M.add, () => {}); M.ref.on("child_removed", M.del, () => {});
+  }
+  function talkClose() { if (!mt) return; const M = mt; mt = null; M.ref.off("child_added", M.add); M.ref.off("child_removed", M.del); quickOpen(false); qIn.value = ""; for (const b of bubbles.values()) b.remove(); bubbles.clear(); sayBtn.remove(); sayBtn.classList.remove("dot"); headDraw(); sideSet("global"); }
   chatSend.onclick = chatPost;
   chatIn.onkeydown = e => { if (e.key === "Enter") chatPost(); };
 
@@ -388,7 +422,7 @@ window.novaKit = function (gameTitle, hub) { // hub: the Nova page itself, which
   if (document.body) mount(); else addEventListener("DOMContentLoaded", mount); // after everything it puts on the page exists
 
   return {
-    status, player2, nameOf, couch, stage, chat, admin, setIcon, CONFIG, banned: () => banned, nv: () => NV, bad: t => NOVA_SHARE.isBad(t, badWords), err: () => lastErr,
+    status, player2, nameOf, couch, stage, chat, talk: { open: talkOpen, close: talkClose }, admin, setIcon, CONFIG, banned: () => banned, nv: () => NV, bad: t => NOVA_SHARE.isBad(t, badWords), err: () => lastErr,
     db, auth, TS, now, today, load, store, el, $, REDUCE, dark,
     user: () => user, uid: () => (user ? user.uid : ""), name: () => name, online: () => !!(db && user && !banned),
     onUser, xp, did, level, iconOf, myIcon, toast, celebrate, fest: f => { fest = f; }, xpMark, xpBar, roll, ratingLine, beep, synth, audio, music,

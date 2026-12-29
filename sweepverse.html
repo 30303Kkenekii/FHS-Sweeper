@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="nova-build" content="791bc06230d0">
+<meta name="nova-build" content="2fd754deef4d">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <title>Sweepverse</title>
 <meta name="description" content="Sweepverse: one giant Minesweeper board that everyone digs together.">
@@ -682,11 +682,6 @@ body.chat-open #abar{display:none}
 body[data-custom] :is(.cup-bar,.goal-bar){background:var(--bg);border-color:var(--edge)}
 body[data-custom] .goal-bar i{background:var(--accent)}
 #tools-menu[hidden]{display:none}
-.hs-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}
-.hs-btn{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 6px;border-bottom-width:6px;border-bottom-color:var(--hc)}
-.hs-btn b{font-size:15px}.hs-btn small{font-size:11px;font-weight:normal}
-.hs-btn .ic{font-size:26px;line-height:1}
-@media (hover:hover) and (pointer:fine){.hs-btn:not(:disabled):hover{background:color-mix(in srgb,var(--hc) 18%,#c0c0c0)}}
 .hs-row{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;margin:4px 0;text-align:left}
 .hs-row .ov-bar i{background:var(--hc)}
 #tools-menu{left:50%;bottom:96px;transform:translateX(-50%);z-index:3;display:flex;flex-direction:column;gap:4px;width:230px;text-align:center;animation:panel-in 160ms var(--ease-out)}
@@ -819,6 +814,7 @@ body.lq #rush-glow{animation:none!important}
   <div><button id="room-global" class="on">Global</button><button id="room-map">This map</button><button id="chat-close">✕</button></div>
   <div id="msgs"></div><small id="chat-note">Global reaches every Nova game. Tap a name to hide that player.</small>
   <div class="send"><input id="msg" maxlength="120" placeholder="Message" autocomplete="off"><button id="send">Send</button></div>
+  <button id="say-up" aria-pressed="true"></button>
 </div>
 <div id="themes" class="panel" hidden></div>
 <div id="notice" hidden><div class="panel"><h3>Before you make an account</h3>
@@ -994,10 +990,10 @@ body.lq #rush-glow{animation:none!important}
   <p><small>Squares: points equal to the number (min 1)<br>Open 25+ at once: +20 · 100+: +75<br>Correct flag: +5, x1.5 / x2 / x3 at a 5 / 10 / 25 streak<br>Every 10th flag: +25<br>Wrong flag −5 · Mine −25</small></p>
 </div></div>
 
-<script src="shared.js?b=791bc06230d0"></script>
-<script src="music.js?b=791bc06230d0"></script>
-<script src="themes.js?b=791bc06230d0"></script>
-<script src="lapse.js?b=791bc06230d0"></script>
+<script src="shared.js?b=2fd754deef4d"></script>
+<script src="music.js?b=2fd754deef4d"></script>
+<script src="themes.js?b=2fd754deef4d"></script>
+<script src="lapse.js?b=2fd754deef4d"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
@@ -4379,13 +4375,13 @@ const BADGES = [ // [icon, name, price]: bought in the Shop, shown next to your 
   ["⛏️", "Pickaxe", 200], ["🦈", "Shark", 300], ["🏀", "Baller", 300], ["⏳", "Hourglass", 350], ["🦖", "Dino", 450], ["🧨", "Firecracker", 550], ["🛸", "Saucer", 800], ["🗿", "Stone Face", 1000],
 ];
 const badgeOf = p => { const i = p ? p.badge : null; return Number.isInteger(i) && BADGES[i] ? BADGES[i][0] + " " : ""; }; // only a known badge number, never text from another player
-// houses: four sides everyone can join; the house that has opened the most on a map leads its House Cup
+// houses: four sides. Nobody picks one: your account decides it, at random, and every screen works out the same answer (everybody used to pick the same house). The house that has opened the most on a map leads its House Cup
 const HOUSES = [["🔥", "Blaze", "#ef4444"], ["🌊", "Tide", "#3b82f6"], ["🌿", "Grove", "#22c55e"], ["⚡", "Volt", "#eab308"]]; // [icon, name, color]: add new ones at the end
-const houseOf = p => { const h = p ? p.house : null; return Number.isInteger(h) && HOUSES[h] ? h : null; }; // only a known house number from another player
-const myHouse = () => OV && Number.isInteger(OV.house) && HOUSES[OV.house] ? OV.house : null;
+const houseOf = id => { let h = 2166136261; for (const c of "house" + id) h = Math.imul(h ^ c.charCodeAt(0), 16777619); h = Math.imul(h ^ (h >>> 15), 2246822519); h = Math.imul(h ^ (h >>> 13), 3266489917); return ((h ^ (h >>> 16)) >>> 0) % 4; }; // 4 on purpose, not HOUSES.length: a fifth house would move everybody
+const myHouse = () => (OV && myId ? houseOf(myId) : null);
 function houseCup(list = players) { // squares opened on this board, by house
   const out = HOUSES.map(() => ({ tiles: 0, n: 0 }));
-  for (const p of Object.values(list)) { const h = houseOf(p); if (h !== null && fair(p)) { out[h].tiles += Math.max(0, p.tiles | 0); out[h].n++; } }
+  for (const [id, p] of Object.entries(list)) { const h = houseOf(id); if (p && fair(p)) { out[h].tiles += Math.max(0, p.tiles | 0); out[h].n++; } }
   return out;
 }
 const houseLead = (cup = houseCup()) => cup.reduce((b, c, i) => c.tiles > (b < 0 ? 0 : cup[b].tiles) ? i : b, -1);
@@ -4759,7 +4755,7 @@ function hud() {
   for (const e of list) if (!topFlagger || e[1].flags > topFlagger[1].flags) topFlagger = e;
   const top = list.sort((a, b) => b[1].score - a[1].score).slice(0, 10);
   cupHud();
-  const sig = top.map(([id, p]) => id + "|" + p.score + "|" + p.flag + "|" + p.house + "|" + withTitle(p, id)).join("/") +
+  const sig = top.map(([id, p]) => id + "|" + p.score + "|" + p.flag + "|" + withTitle(p, id)).join("/") +
     (topFlagger ? "#" + topFlagger[0] + "|" + topFlagger[1].flags + "|" + topFlagger[1].name : "");
   if (sig === hudBoardSig) return; // the Top scores box is rebuilt (11 flag pictures) only when it would look different
   hudBoardSig = sig;
@@ -4781,7 +4777,7 @@ function hud() {
     const label = document.createElement("span");
     label.style.whiteSpace = "nowrap"; // rank, flag and house stay on one line
     label.append(`${i + 1}. `, flagIcon(Number(p.flag) || 0, 18));
-    if (houseOf(p) !== null) label.append(HOUSES[houseOf(p)][0]);
+    label.append(HOUSES[houseOf(id)][0]);
     box.append(line(label, withTitle(p, id), p.score, id));
   });
   if (topFlagger && topFlagger[1].flags > 0)
@@ -5552,14 +5548,14 @@ function sendChat() {
   if (/@|\d[\d\s().-]{6,}\d/.test(text)) return note("Don't share emails or phone numbers.");
   if (isBad(text)) return note("That message isn't allowed.");
   lastChat = Date.now();
-  if (joined) { // on the board, your message also pops up where you are
+  if (joined && sayUp()) { // on the board, your message also pops up where you are
     myPos = { ...(myPos || { x: camX, y: camY }), t: Date.now() };
     ref.child("cursors/" + myId).set(myPos).catch(() => {});
     tapX = innerWidth / 2; tapY = innerHeight / 2;
     pop(text, "#fff");
   }
   const user = firebase.auth().currentUser;
-  firebase.database().ref("chat/" + room).push({ u: user.uid, n: user.email.split("@")[0], m: text, t: firebase.database.ServerValue.TIMESTAMP })
+  firebase.database().ref("chat/" + room).push({ u: user.uid, n: user.email.split("@")[0], m: text, t: firebase.database.ServerValue.TIMESTAMP, ...(sayUp() ? {} : { q: 1 }) }) // q: only in the chat, not above your head
     .catch(() => note("Message not sent."));
   $("msg").value = "";
 }
@@ -5568,6 +5564,8 @@ $("chat-close").onclick = () => { $("chat").hidden = true; document.body.classLi
 $("room-global").onclick = () => openRoom("global");
 $("room-map").onclick = () => openRoom(MAP);
 $("send").onclick = sendChat;
+const sayUp = () => load("msSay", true), sayDraw = () => { $("say-up").textContent = "💭 Messages above heads: " + (sayUp() ? "on" : "off"); $("say-up").setAttribute("aria-pressed", sayUp()); }; // the same switch as in the other games (nova.js)
+$("say-up").onclick = () => { store("msSay", !sayUp()); sayDraw(); if (!sayUp()) { for (const c of cursors.values()) c.until = 0; bubbles.clear(); placeCursors(); } }; sayDraw();
 $("msg").onkeydown = e => { if (e.key === "Enter") sendChat(); };
 $("mode-new").addEventListener("click", () => { $("notice").hidden = false; });
 $("notice-ok").onclick = () => { $("notice").hidden = true; };
@@ -6132,7 +6130,7 @@ if (ref) {
   for (const name of ["global", MAP]) {
     db.ref("chat/" + name).limitToLast(1).on("child_added", snap => {
       const m = snap.val();
-      if (!m || m.u === myId || Date.now() + timeOffset - m.t > 8000 || hiddenPlayers.has(m.u) || isBad(m.m) || (mutes[m.u] || 0) > Date.now()) return;
+      if (!m || m.q || !sayUp() || m.u === myId || Date.now() + timeOffset - m.t > 8000 || hiddenPlayers.has(m.u) || isBad(m.m) || (mutes[m.u] || 0) > Date.now()) return;
       const heard = { say: String(m.m).slice(0, 60), until: Date.now() + 6000 };
       bubbles.set(m.u, heard);
       const c = cursors.get(m.u);
@@ -6158,7 +6156,7 @@ const OV_QUESTS = [ // [kind, text, the three sizes a quest can be]
   ["blitz", "Score {n} in one Blitz run", [100, 150, 200]],
   ["treasure", "Find {n} treasures on the main maps", [1, 2, 3]],
   ["adaily", "Clear today's Daily Arcade board (practice runs count)", [1, 1, 1]],
-  ["house", "Open {n} squares for your house (pick one in Quests → House)", [200, 400, 800]],
+  ["house", "Open {n} squares for your house", [200, 400, 800]],
   ["descent", "Clear floor {n} in Arcade Descent", [2, 3, 5]],
 ];
 const OV_QXP = 100, OV_ALLXP = 150, OV_QCOIN = 25, OV_ALLCOIN = 50, OV_LVCOIN = 50; // what quests, all three, and a pass level pay
@@ -6271,7 +6269,8 @@ function ovTrack(tiles, flags, gain, booms, streak) { // called by save() for ev
   ovNewDay();
   OV.maps[MAP] = 1;
   if (MC_ON) OV.mc[MAP] = MC_N; // the numbered board you played, paid out once it is completed
-  if (myHouse() !== null && tiles) { OV.ht = (OV.ht | 0) + tiles; ovBump("house", tiles); }
+  if (OV.house !== myHouse()) houseMove();
+  if (tiles) { OV.ht = (OV.ht | 0) + tiles; ovBump("house", tiles); }
   goalAdd(tiles);
   OV.clean = booms ? 0 : OV.clean + tiles;
   if (tiles) novaDid("sv.dig", tiles);
@@ -6851,38 +6850,15 @@ function cupHud() { // the House Cup under Top scores, for people in a house (re
   box.replaceChildren(abEl("div", "cup-h", "🏠 HOUSE CUP · THIS MAP"), bar, abEl("div", "", who));
 }
 $("cupbox").onclick = () => { ovTab = "h"; $("ov-btn").click(); };
-function houseCanSwitch() { return myHouse() === null || Date.now() - (OV.hT | 0) >= 7 * 864e5; }
-function housePick(h) {
-  if (!OV || !HOUSES[h] || h === myHouse() || !houseCanSwitch()) return;
-  const first = myHouse() === null;
-  OV.house = h; OV.hT = Date.now();
-  sound("tier"); megaCelebrate(`${HOUSES[h][0]} ${HOUSES[h][1].toUpperCase()}!`, HOUSES[h][2], 1);
-  toast(`${HOUSES[h][0]} You're in ${HOUSES[h][1]}! Every square you open now counts for your house.` + (first ? "" : " (next switch in 7 days)"), HOUSES[h][2]);
-  if (joined) save({}, 0, 0);
-  cupSig = ""; ovLater(); ovUi(); hud();
-}
-function houseButtons(onPick) {
-  const cup = houseCup(), lead = houseLead(cup), ok = houseCanSwitch();
-  return HOUSES.map(([icon, name, col], i) => {
-    const b = abEl("button", "hs-btn" + (i === myHouse() ? " on" : ""));
-    b.style.setProperty("--hc", col);
-    b.append(abEl("span", "ic", icon), abEl("b", "", name + (i === lead ? " 👑" : "")), abEl("small", "", `${cup[i].n} here · ${cup[i].tiles.toLocaleString()} squares`));
-    b.disabled = i === myHouse() || !ok;
-    b.onclick = () => onPick(i);
-    return b;
-  });
+function houseMove() { // the first time you play since houses are random
+  const h = OV.house = myHouse(); OV.ht = 0; cupSig = ""; toast(`${HOUSES[h][0]} You're in ${HOUSES[h][1]}! Houses are handed out at random now.`, HOUSES[h][2]); ovLater(); hud();
 }
 function houseUi() {
   const mine = myHouse(), cup = houseCup(), lead = houseLead(cup), top = Math.max(1, ...cup.map(c => c.tiles));
   const out = [];
-  if (mine === null) out.push(abEl("h3", "", "🏠 Pick your house"), abEl("p", "", "Every square you open counts for your house on the map you're on. The leading house gets +25% pass XP there. You can switch once a week."));
-  else {
-    const left = 7 * 864e5 - (Date.now() - (OV.hT | 0));
-    out.push(abEl("h3", "", `${HOUSES[mine][0]} You're in ${HOUSES[mine][1]}`),
-      abEl("p", "", `You've opened ${(OV.ht | 0).toLocaleString()} squares for your house. ${houseLeads() ? "Your house leads this map: +25% pass XP here!" : "Lead the cup on a map to get +25% pass XP there."}`),
-      abEl("small", "", left > 0 ? `You can switch house in ${Math.ceil(left / 864e5)} day${Math.ceil(left / 864e5) === 1 ? "" : "s"}.` : "You can switch house now."));
-  }
-  const grid = abEl("div", "hs-grid"); grid.append(...houseButtons(housePick)); out.push(grid);
+  out.push(abEl("h3", "", `${HOUSES[mine][0]} You're in ${HOUSES[mine][1]}`),
+    abEl("p", "", `You've opened ${(OV.ht | 0).toLocaleString()} squares for your house. ${houseLeads() ? "Your house leads this map: +25% pass XP here!" : "Lead the cup on a map to get +25% pass XP there."}`),
+    abEl("small", "", "Houses are handed out at random, so all four get their share of players."));
   out.push(abEl("h3", "", DUEL_ON ? "House Cup" : `House Cup on ${mapLabel(MAP) || MAP + " map"}`));
   const rows = HOUSES.map((h, i) => i).sort((a, b) => cup[b].tiles - cup[a].tiles).map((i, r) => {
     const row = abEl("div", "hs-row"); row.style.setProperty("--hc", HOUSES[i][2]);
@@ -7042,8 +7018,7 @@ function profDraw(id, a) {
   const h = abEl("h3", "", novaIcon(p.nv) + badgeOf(p) + nameOf(id, name)); h.id = "prof-name";
   const cell = (v, l) => { const d = abEl("div"); d.append(abEl("b", "", String(v)), abEl("small", "", l)); return d; };
   const secs = ms => ms ? (ms / 1000).toFixed(1) + "s" : "–", arc = (ov && ov.arc) || {};
-  const hh = [here.house, a && a.house, ov && ov.house].find(v => Number.isInteger(v) && HOUSES[v]);
-  const out = [h, abEl("p", "", (hh !== undefined ? `${HOUSES[hh][0]} ${HOUSES[hh][1]} · ` : "") + (title ? `“${title}” · ` : "") + `${rankName(here.score)} on this map`)];
+  const out = [h, abEl("p", "", `${HOUSES[houseOf(id)][0]} ${HOUSES[houseOf(id)][1]} · ` + (title ? `“${title}” · ` : "") + `${rankName(here.score)} on this map`)];
   const grid = (head, cells) => { out.push(abEl("div", "pf-sec", head)); const g = abEl("div", "pf-grid"); g.append(...cells); out.push(g); };
   grid(MC_ON ? mapLabel(MAP).toUpperCase() : "THIS MAP", [cell((here.score | 0).toLocaleString(), "score"), cell((here.tiles | 0).toLocaleString(), "tiles"), cell((here.flags | 0).toLocaleString(), "flags")]);
   if (ov) {
