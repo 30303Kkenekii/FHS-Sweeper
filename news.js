@@ -5,15 +5,21 @@ window.NOVA_NEWS = (() => {
 // Every update gets a real name (never "New moves" or "Fixes"): one per day, shown on its tab. Add a line here with each new date.
 const DAY_NAMES = { "Dec 29, 2026": "All Hands", "Dec 28, 2026": "Lights Out", "Dec 27, 2026": "The Grand Tour", "Dec 26, 2026": "Safe Harbor", "Dec 25, 2026": "Last Well Standing", "Dec 24, 2026": "Sand and Swarm", "Dec 22, 2026": "Nova Rising" };
 const LIST = [
-  { tab: "All Hands", g: "du", date: "Dec 29, 2026", title: "Down from the mushrooms", items: [
-    "Mushrooms used to toss you from one to the next forever. Now a cap throws you up once, then you can walk off the caps and get back down.",
-    "Touch the grass and they bounce again. Every ledge is still in reach.",
-  ] },
-  { tab: "All Hands", g: "fa", date: "Dec 29, 2026", title: "Crews: one save for all of you", items: [
+  { tab: "All Hands", g: "fa", date: "Dec 29, 2026", title: "A living ocean, and one save for all of you", items: [
+    "52 kinds of animals now live down there, and each one behaves in its own way: hermit crabs lose their shell and charge, octopuses squirt ink, swordfish take aim along a red line.",
+    "21 of them are wild and leave you alone. Swim up to one: cleaner fish heal you, orcas hunt with you, a whale gathers pearls.",
+    "The Fish book: every kind comes in four colors, 208 in all. Each one you find makes you a bit stronger for good, and the legendary ones glow.",
+    "Bots have a character now. Tugg guards you, Coral wants the pearls, Pike hunts the big ones, Finley would rather go home, and they'll tell you so.",
+    "See further with Field Glasses in a dive, the Wider Mask on the dock or the Crow's Nest treasure.",
+    "The boat shows the whole way down, what the next depth pays and what you can upgrade right now. In a dive, a line at the top shows what's coming.",
     "Start a crew: up to four people share one save. Same hold, same upgrades, same power, and whatever anyone buys, everybody has.",
     "The crew's lobby is always open. Pick your upgrades there while you wait, and dive as soon as enough of you are in.",
     "SAVE THE RUN: after a boss, vote to stop there. Another day you go on from that depth with every weapon and level you had. Whoever missed it catches up.",
     "Start from zero or with a copy of your own upgrades. Your own save stays just as it is, and you can switch back any time.",
+  ] },
+  { tab: "All Hands", g: "du", date: "Dec 29, 2026", title: "Down from the mushrooms", items: [
+    "Mushrooms used to toss you from one to the next forever. Now a cap throws you up once, then you can walk off the caps and get back down.",
+    "Touch the grass and they bounce again. Every ledge is still in reach.",
   ] },
   { tab: "All Hands", g: "nova", date: "Dec 29, 2026", title: "Talk while you play", items: [
     "Messages appear over your head in Skyhook, Duel and Depth, and under your name in Quicksand, Boxed In and Cloud Nine. Press T, or the 💬 button.",
