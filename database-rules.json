@@ -1491,6 +1491,8 @@
           "f": {
             ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1e300"
           },
+          "p": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000" },
+          "q": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000" },
           "z": {
             ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000"
           },
@@ -1507,7 +1509,7 @@
             ".validate": "newData.isString() && newData.val().length <= 60"
           },
           "x": {
-            ".validate": "newData.isString() && newData.val().length <= 160"
+            ".validate": "newData.isString() && newData.val().length <= 260"
           },
           "i": {
             ".validate": "newData.isNumber() && newData.val() >= -1 && newData.val() <= 99"
