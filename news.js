@@ -16,10 +16,14 @@ const LIST = [
     "Rather keep it in the chat? Turn off Messages above heads and yours only show up there. The switch counts for every game, Sweepverse too.",
     "Works in rooms before the match and on the result card after it.",
   ] },
-  { tab: "All Hands", g: "dw", date: "Dec 29, 2026", title: "Suds Island", items: [
-    "Something is out there in the steam. After your first flood you can start building a bridge to it, and that takes a while.",
-    "Over there: eight new machines that make soap, six scents, and starfish goals that add to your bread for good.",
-    "Many more ducks fit on the belt.",
+  { tab: "All Hands", g: "dw", date: "Dec 29, 2026", title: "Five islands, one long belt", items: [
+    "Five islands sit out there in the steam: Suds Island, Snowdrift, and three you'll have to find yourself. Build a bridge plank by plank, and the clouds clear a bit with every plank.",
+    "The belt runs on over every bridge. Each island it reaches doubles your bread, and the ducks come out of its tunnel changed.",
+    "Every island makes its own money, with its own machines, upgrades and rare ducks. No flood gets that far.",
+    "Drag to look around. Zoom with the wheel or two fingers, or press the map button to see it all.",
+    "The numbers roll now. Every 50th duck is a giant, full crates fly off on balloons, and holding a machine's button keeps buying.",
+    "Orders: fill them for tickets, and spend those on prizes that stay for good.",
+    "20 new rare ducks. Catch the same one again and again for silver, gold and rainbow.",
     "Presses count up to about eight a second. A press that never gets tired turns out to be a robot, and the machine slows down for it.",
     "Fixed the ducks on the Nova page: when you point somewhere else they float down with the water instead of vanishing.",
   ] },
