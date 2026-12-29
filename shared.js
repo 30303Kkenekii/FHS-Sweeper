@@ -1,6 +1,14 @@
 // Shared by every page (Nova = index.html, and the games): the chat word filter, Nova Levels, today's three, queue notifications and the game cosmetics the Locker shows.
 (function () {
 "use strict";
+// noZoom: iPhones zoom by themselves when a small field gets the cursor and when two fingers touch the screen. The first stops with maximum-scale (there it doesn't take pinching away), the second is stopped in the games
+(function () {
+  const ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1), m = document.querySelector("meta[name=viewport]"); if (ios && m && !/maximum-scale/.test(m.content)) m.content += ",maximum-scale=1";
+  for (const k of ["gesturestart", "gesturechange"]) document.addEventListener(k, e => { if (document.documentElement.classList.contains("at-game")) e.preventDefault(); }, { passive: false });
+  let last = 0, at = [0, 0]; document.addEventListener("touchend", e => { // two quick taps on the same spot where nothing is to press: older iPhones zoom on that whatever the page says
+    if (!ios || !document.documentElement.classList.contains("at-game") || !e.changedTouches.length) return; const t = e.changedTouches[0], twice = e.timeStamp - last < 320 && Math.abs(t.clientX - at[0]) + Math.abs(t.clientY - at[1]) < 60; last = e.timeStamp; at = [t.clientX, t.clientY];
+    if (twice && e.cancelable && !(e.target.closest && e.target.closest("button,a,input,select,textarea,label,summary,canvas,[role=button],[onclick]"))) e.preventDefault(); }, { passive: false });
+})();
 // ANYWHERE words are caught even inside longer words; WHOLE words only on their own
 const ANYWHERE = ["fuck", "fuk", "fck", "fuc", "phuck", "shit", "sht", "bitch", "btch", "biatch", "cunt", "nigg", "niga", "nibba", "faggot", "fagot",
   "whore", "slut", "pussy", "porn", "penis", "vagina", "dildo", "jizz", "hentai", "blowjob", "boner", "horny", "retard", "bastard", "dumbass", "jackass",
@@ -163,7 +171,7 @@ function doing(t, bad, map) {
   return "💣 Sweepverse" + (m ? " · " + m : "");
 }
 window.NOVA_SHARE = { party, trio: TRIO, ICONS, info, doing,
-  NEWS: "2026-12-29g", // raise it with every post in news.js: it lights the red dot
+  NEWS: "2026-12-29h", // raise it with every post in news.js: it lights the red dot
   bevel,
   // a game calls hold(true) during a ranked match or a timed try, so an update waits for it (10 minutes at most)
   hold: on => { holdUntil = on ? Date.now() + 600000 : 0; },

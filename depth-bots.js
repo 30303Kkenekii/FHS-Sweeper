@@ -2,7 +2,7 @@
 // Online the screen of the first person still in the dive plays all bots (see "online" in depth.html), everybody else only sees them.
 (function (root) {
 "use strict";
-const FA = root.FA, { min, max, hypot, cos, sin, abs, floor } = Math, TAU = Math.PI * 2;
+const FA = root.FA, FISH = root.FISH, { min, max, hypot, cos, sin, abs, floor } = Math, TAU = Math.PI * 2;
 const EASY = Object.keys(FA.WEAPONS).filter(k => !FA.WEAPONS[k].gun), clamp = (v, a, b) => max(a, min(b, v)), away = (a, b) => hypot(a.x - b.x, a.y - b.y), pick = l => l[floor(Math.random() * l.length)];
 const hash = (a, b) => { let h = Math.imul(a ^ b * 7919, 2654435761); h ^= h >>> 15; h = Math.imul(h, 2246822519); return (h ^ h >>> 13) >>> 0; };
 // Who they are. Every one goes about the dive in its own way: goal(run, p, pal) says where it wants to be right now ([x, y, how much, how close is close enough]) or null = near the people.
@@ -23,9 +23,9 @@ const WHO = [
   { name: "Finley", is: "worrier", leash: 300, nerve: 1.9, gun: ["harpoon", "rivet"], start: ["bubbles", "ink", "spine"], move: [1, 13, 7], gad: ["decoy", "spring"], likes: ["fins", "heart", "bubbles", "ink", "spine"], look: 8,
     say: { hi: ["Do we have to?"], boss: ["Nope nope nope!"], down: ["Oh no, oh no!"], up: ["Please be careful!"], idle: ["What was that?", "Is it over yet?", "I heard something."], hurt: ["Ow! I knew it!"] },
     goal(run, p, pal) { if (!pal) return null; let x = 0, y = 0, n = 0; run.near(pal.x, pal.y, 330, e => { x += e.x; y += e.y; n++; }); if (!n) return [pal.x - 80, pal.y, 1, 50]; const d = hypot(x / n - pal.x, y / n - pal.y) || 1; return [pal.x - (x / n - pal.x) / d * 125, pal.y - (y / n - pal.y) / d * 125, 1.2, 40]; } }, // on the quiet side of you
-  { name: "Ondine", is: "fish lover", friend: true, leash: 620, nerve: 1.05, gun: ["harpoon"], start: ["lamp", "eel", "frost"], move: [14, 6, 7], gad: ["call"], likes: ["food", "glasses", "lamp", "heart"], look: 10,
-    say: { hi: ["I hope we see a whale!"], boss: ["Poor thing. Sorry!"], down: ["Hang in there!"], up: ["There you go."], idle: ["Hello, little one!", "Look at the colors!"], find: ["Ooh, look!", "So pretty!"], hurt: ["Bad fish!"] },
-    goal(run, p, pal) { let b = null, bs = 0; for (const w of run.wild) { if (w.met || w.lead) continue; const d = away(w, p); if (d > 760 || (pal && away(w, pal) > 660)) continue; const s = (1 + w.c) / (150 + d); if (s > bs) { bs = s; b = w; } } if (b && away(b, p) < 220) word(run, p, "find", 700); return b ? [b.x, b.y, 1.5, b.r * .7] : null; } },
+  { name: "Ondine", is: "fish lover", leash: 620, nerve: 1.05, gun: ["harpoon"], start: ["lamp", "eel", "frost"], move: [14, 6, 7], gad: ["call"], likes: ["food", "glasses", "lamp", "heart"], look: 10,
+    say: { hi: ["I hope we see a whale!"], boss: ["What a color!"], down: ["Hang in there!"], up: ["There you go."], idle: ["Look at the colors!", "I need that one!"], find: ["Ooh, look!", "So pretty!"], hurt: ["Bad fish!"] },
+    goal(run, p, pal) { let b = null, bs = 0; for (const e of run.foes) { const g = FISH.KIND[e.kind].gift; if (e.hp <= 0 || e.boss || e.air > .25 || (!g && !e.c)) continue; const d = away(e, p); if (d > 760 || (pal && away(e, pal) > 660)) continue; const s = ((g ? 3 : 0) + e.c * 2) / (150 + d); if (s > bs) { bs = s; b = e; } } if (!b) return null; const d = away(b, p) || 1, k = b.r + 130; if (d < 260) word(run, p, "find", 700); return [b.x + (p.x - b.x) / d * k, b.y + (p.y - b.y) / d * k, 1.3, 40]; } }, // goes after what glows and what has a rare color
   { name: "Barnaby", is: "daredevil", leash: 430, nerve: .4, gun: ["scatter", "thumper"], start: ["charges", "saw", "eel"], move: [3, 4, 12], gad: ["slip", "snap"], likes: ["weights", "coil", "lens", "saw", "charges", "eel"], look: 2,
     say: { hi: ["Watch this!"], boss: ["Me first!"], down: ["Hero coming!"], up: ["Wasn't that fun?"], idle: ["Boring! More!", "Ha! Again!"], hurt: ["Worth it!"] },
     goal(run, p, pal) { const c = pal || p; let x = 0, y = 0, n = 0; for (const e of run.foes) if (e.hp > 0 && !e.boss && away(e, c) < 420) { x += e.x; y += e.y; n++; } if (n < 4) return null; const a = run.t * .03 + p.i; return [x / n + cos(a) * 90, y / n + sin(a) * 90, 1.1, 30]; } }, // straight into the crowd and around in it
@@ -40,7 +40,7 @@ function word(run, p, k, gap = 0) { // something short for the bubble over its h
 // the same bots on every screen: everything follows from the dive's seed and the seat, and no two of a team are alike. stats = what the person who plays it starts with; a bot hits half as hard, so it helps without winning the dive for you
 function make(seed, seat, stats) {
   const h = k => hash(seed + k * 104729, seat + 1), one = hash(seed, 0), s = { ...FA.BASE, ...stats }; s.dmg = (1 + s.dmg) * .5 - 1; s.rev = 0; s.rr = 0; s.head = min(2, s.head | 0); const who = (one % 97 + seat * 3) % WHO.length, W = WHO[who], of = (l, k) => l[h(k) % l.length];
-  return { bot: true, seat, who, friend: !!W.friend, name: "Bot " + W.name, is: W.is, look: "p" + W.look, gun: of(W.gun, 2), start: of(W.start, 3), move: of(W.move, 4), gad: of(W.gad, 5), stats: s, trail: 0 };
+  return { bot: true, seat, who, name: "Bot " + W.name, is: W.is, look: "p" + W.look, gun: of(W.gun, 2), start: of(W.start, 3), move: of(W.move, 4), gad: of(W.gad, 5), stats: s, trail: 0 };
 }
 function choose(p) { // evolutions first, then what it likes, and never a deal: those count for everybody
   if (p.dealing) return p.choices.length - 1; const likes = WHO[p.who] ? WHO[p.who].likes : []; let b = 0, bs = -1; p.choices.forEach((c, i) => { const s = (c.k === "evo" ? 100 : c.k === "w" ? 8 : c.k === "fit" ? 7 : 5) + (likes.includes(c.id) ? 7 : 0) + Math.random() * 6; if (s > bs) { bs = s; b = i; } }); return b;
@@ -70,5 +70,5 @@ function think(run, p) {
   if (p.gad.cd <= 0 && !run.rest) { const id = p.gad.id, low = live.concat(p).some(q => !q.down && q.hp < q.mhp * .55 && away(q, p) < 170); if (id === "spring" ? low : id === "call" ? run.t > 600 && Math.random() < .1 : id === "slip" ? close.length >= 7 && Math.random() < .3 : id === "lock" ? close.length >= 8 && pal && far < 120 : id === "flare" ? mad : close.length >= 6) run.gadgetNow(p); }
 }
 // says: is this really one of its lines? Other screens only show those, so nobody can put words in a bot's mouth
-FA.BOTS = { make, think, says: (i, t) => !!WHO[i] && Object.values(WHO[i].say).some(l => l.includes(t)), as: i => ({ bot: true, who: i % WHO.length, is: WHO[i % WHO.length].is, friend: !!WHO[i % WHO.length].friend }), WHO, NAMES: WHO.map(w => w.name) };
+FA.BOTS = { make, think, says: (i, t) => !!WHO[i] && Object.values(WHO[i].say).some(l => l.includes(t)), as: i => ({ bot: true, who: i % WHO.length, is: WHO[i % WHO.length].is }), WHO, NAMES: WHO.map(w => w.name) };
 })(typeof window !== "undefined" ? window : globalThis);
