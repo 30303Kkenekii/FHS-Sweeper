@@ -1464,7 +1464,7 @@
           ".write": "(auth != null && !root.child('banned').child(auth.uid).exists() && auth.uid === $uid) || (auth != null && auth.token.email === 'realfish@sweeper.example')",
           ".validate": "newData.hasChildren(['d','t'])",
           "d": {
-            ".validate": "newData.isString() && newData.val().length <= 4000"
+            ".validate": "newData.isString() && newData.val().length <= 6000"
           },
           "t": {
             ".validate": "newData.val() === now"
@@ -1505,6 +1505,9 @@
           },
           "y": {
             ".validate": "newData.isString() && newData.val().length <= 60"
+          },
+          "x": {
+            ".validate": "newData.isString() && newData.val().length <= 160"
           },
           "i": {
             ".validate": "newData.isNumber() && newData.val() >= -1 && newData.val() <= 99"
