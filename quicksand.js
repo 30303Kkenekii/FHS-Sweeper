@@ -1,11 +1,12 @@
 // Quicksand's rules, with no drawing and no network (quicksand.html does those).
 // Blocks fall, land and crumble into sand. Sand of one color that touches BOTH walls disappears.
 // The well is W x H grains. A grain is one byte: color (1-6, 7 = ash, 0 = empty) + shade * 8.
-// A block falls as one solid piece and turns to sand the moment it lands. Sand spreads out like water almost: it keeps running until a slope drops less than 1 in REACH.
+// A block falls as one solid piece and turns to sand the moment it lands. Sand spreads out like water almost: it keeps running until a slope drops less than 1 in REACH, but every slide tires a grain, and tired sand stays put.
+// So a heap can get steep. slump() then lets it sink into itself until it leans about LEAN (matches: FIRM) high for 1 wide, and press() fills the holes under solid blocks.
 // About one block in sixteen is SOLID (h): it never turns to sand. It bends to fit what it lands on but doesn't run, sinks when the sand under it goes away, and still counts as its color. Its grains have bit 128 set (HARD).
 (function (root) {
 "use strict";
-const W = 80, H = 160, B = 8, ASH = 7, HARD = 128, REACH = 3, TIRED = 96, WEAR = 4, STEEP = 3; // B = grains along one side of a block
+const W = 80, H = 160, B = 8, ASH = 7, HARD = 128, REACH = 3, TIRED = 96, WEAR = 4, STEEP = 3, LEAN = 1, FIRM = 2.2, SLOW = 3; // B = grains along one side of a block
 const TICK = 60; // ticks per second
 // the seven shapes as 4 x 4 pictures; the other turns are worked out from them
 const SHAPES = [["....", "####", "....", "...."], ["##", "##"], [".#.", "###", "..."], [".##", "##.", "..."], ["##.", ".##", "..."], ["#..", "###", "..."], ["..#", "###", "..."]].map(rows => {
@@ -16,7 +17,7 @@ const SHAPES = [["....", "####", "....", "...."], ["##", "##"], [".#.", "###", "
 const SPEEDS = [["Slow", .17, 1], ["Normal", .29, 1.3], ["Fast", .52, 1.8], ["Blazing", .9, 2.6]]; // name, grains per tick, score multiplier
 const COLOR_MULT = { 3: 1, 4: 1.5, 5: 2.4, 6: 3.6 };
 const MODES = { endless: "Endless", rush: "Two minutes", storm: "Sandstorm", zen: "Zen", vs: "Versus", dig: "Buried", flip: "Hourglass", royale: "Battle royale" };
-const FLIP = 24 * TICK, TURN = 40; // Hourglass: how often the well turns over, and how long the turn takes
+const FLIP = 24 * TICK, TURN = 40, LOOSE = 90; // Hourglass: how often the well turns over, how long the turn takes, and how long the sand runs like new after it
 const RUSH = 120 * TICK, STORM = 16 * TICK, FLASH = 26, GOAL = 12000, SPILL = 2000, MORE = 1000, // a match: first to GOAL grains; overflowing empties your well and costs SPILL, and MORE on top for every time before (so filling it up again and again is no plan)
   LOCK = 3, RAMP = .17, GROW = 5, RELIC = 1500, DEEPER = 2500, REACH_DIG = 9, SOLID = .06, BEND = 3; // ticks a block rests before it turns to sand; how much faster each level is
 
@@ -37,10 +38,11 @@ const roof = new Uint8Array(W * H);
 const firstRow = g => { let i = 0; while (i < W * H && !g[i]) i++; return Math.floor(i / W); }; // everything above it is empty
 // Sand flows, but not forever: every grain counts how tired it is (bits 32 and 64). Without that the sand levels out, one block covers the whole floor, and dropping everything in the middle beats real play
 const tire = (i, odd) => ((Math.imul(i + odd * 131, 2654435761) >>> 16) % WEAR ? 0 : 32); // about one slide in WEAR wears a grain out by a step; after three it is tired
-function fall(g, odd) {
+function fall(g, odd, loose) { // loose: nothing gets tired (right after the hourglass turned)
   let moved = false; const y0 = firstRow(g);
   // roof: a gap with a body of sand above it that's about to come down. Nothing runs into it from the side, so after a clear the sand above moves down in one piece
-  for (let x = 0; x < W; x++) { let n = 0; for (let i = y0 * W + x; i < W * H; i += W) { const v = g[i]; if (!v) roof[i] = n > 2 ? 1 : 0; else { n = v >= HARD ? 0 : i >= W && !g[i - W] && n < 3 ? 1 : n + 1; roof[i] = 0; } } }
+  // 2 = a hole under a solid block: sand runs in there however tired it is, and press() pushes it in from the side, so no blank spots stay (not under relics, they have to come down)
+  for (let x = 0; x < W; x++) { let n = 0, lid = false; for (let i = y0 * W + x; i < W * H; i += W) { const v = g[i]; if (!v) roof[i] = n > 2 ? 1 : lid ? 2 : 0; else { lid = v >= HARD && (v & 7) !== ASH; n = v >= HARD ? 0 : i >= W && !g[i - W] && n < 3 ? 1 : n + 1; roof[i] = 0; } } }
   for (let y = H - 2; y >= y0; y--) {
     const row = y * W, L = (odd + y) & 1;
     for (let k = 0; k < W; k++) {
@@ -49,17 +51,44 @@ function fall(g, odd) {
       const d = i + W;
       if (!g[d]) { g[d] = v; g[i] = 0; moved = true; continue; }
       for (let q = 0, s = (i + odd) & 2 ? 1 : -1; q < 2; q++, s = -s) {
-        const xx = x + s, j = d + s; if (xx < 0 || xx >= W || g[j] || g[i + s] || roof[j]) continue;
+        const xx = x + s, j = d + s; if (xx < 0 || xx >= W) continue;
+        if (roof[j] === 2 && !g[j]) { g[j] = v; g[i] = 0; moved = true; break; }
+        if (g[i + s] || g[j] || roof[j] === 1) continue;
         if (v >= TIRED) { let q = 1; while (q <= STEEP && j + q * W < W * H && !g[j + q * W]) q++; if (q <= STEEP) continue; g[j] = v; } // a tired grain only goes over an edge that is really steep
-        else g[j] = v + tire(i, odd);
+        else g[j] = loose ? v : v + tire(i, odd);
         g[i] = 0; moved = true; break;
       }
       if (g[i] !== v || v >= TIRED) continue;
       for (let q = 0, s = (i * 7 + odd) & 2 ? 1 : -1; q < 2 && g[i] === v; q++, s = -s) for (let n = 2; n <= REACH; n++) { // it slides over the top of a flat heap too
-        const xx = x + s * n; if (xx < 0 || xx >= W || g[i + s] || g[i + s * (n - 1)]) break; if (g[d + s * n] || roof[d + s * n]) continue;
-        g[d + s * n] = v + tire(i, odd); g[i] = 0; moved = true; break;
+        const xx = x + s * n; if (xx < 0 || xx >= W || g[i + s] || g[i + s * (n - 1)]) break; if (g[d + s * n] || roof[d + s * n] === 1) continue;
+        g[d + s * n] = loose ? v : v + tire(i, odd); g[i] = 0; moved = true; break;
       }
     }
+  }
+  return moved;
+}
+// Sand presses into the holes that stay under solid blocks: the row beside a hole moves over by one, from the nearest grain that has sand on top of it. That grain's place is filled from above, so every push brings sand down and it always ends
+function press(g) {
+  let moved = false; const y0 = Math.max(1, firstRow(g));
+  for (let x = 0; x < W; x++) { let lid = false; for (let y = y0 - 1; y < H; y++) {
+    const i = y * W + x, v = g[i]; if (v) { lid = v >= HARD && (v & 7) !== ASH; continue; } if (!lid || y < H - 1 && !g[i + W]) continue;
+    let from = 0, side = 0; for (const s of (x + y) & 1 ? [1, -1] : [-1, 1]) for (let n = 1; n <= (from || 24); n++) { const xx = x + s * n, k = i + s * n; if (xx < 0 || xx >= W || !sortable(g[k])) break; if (sortable(g[k - W])) { if (!from || n < from) { from = n; side = s; } break; } }
+    if (!from) continue; for (let n = 0; n < from; n++) g[i + side * n] = g[i + side * (n + 1)]; g[i + side * from] = 0; moved = true; lid = false;
+  } }
+  return moved;
+}
+// A heap that's too steep pans out by itself, from the inside: a high column gives a grain to its lower neighbor, deep down, where both have the same color, and everything above moves along.
+// So the heap gets wide and low, but no color gets any wider by it. If the sand ran down on the outside, every block would cover the whole heap and only pressing space would win
+const tall = new Int16Array(W), lidAt = new Int16Array(W);
+function slump(g, t, lean) {
+  let moved = false; for (let x = 0; x < W; x++) { let y = H - 1, lid = H; while (y >= 0 && g[y * W + x]) { if (g[y * W + x] >= HARD) lid = y; y--; } tall[x] = H - 1 - y; lidAt[x] = lid; } // how high a column is without a gap, and its highest solid grain
+  const L = t & 1; for (let k = 0; k < W; k++) for (let q = 0, s = (k + t) & 2 ? 1 : -1; q < 2; q++, s = -s) {
+    const x = L ? k : W - 1 - k, z = x + s; if (z < 0 || z >= W || tall[x] - tall[z] < 1 || tall[z] >= H - 2) continue; let far = 1; while (far < 6 && x + s * (far + 1) >= 0 && x + s * (far + 1) < W) far++;
+    if (tall[x] - tall[x + s * far] <= far * lean + 1) continue; const top = H - tall[z], low = Math.min(lidAt[x], lidAt[z]) - 1, n = low - top + 1; if (n < 1) continue; // never under a solid block, or the sand there would be pushed in and out forever
+    const from = (Math.imul(t + x * 31, 2654435761) >>> 9) % n; let y = -1; for (let m = 0; m < n; m++) { const yy = top + (from + m) % n, a = g[yy * W + x], b = g[yy * W + z]; if (sortable(a) && sortable(b) && (a & 7) === (b & 7)) { y = yy; break; } }
+    if (y < 0) continue; moved = true; if (g[(top - 1) * W + z] || (Math.imul(x + t * 97, 2654435761) >>> 12) % SLOW) continue; // something is just falling there, or it waits its turn
+    const v = g[y * W + x]; for (let yy = top - 1; yy < y; yy++) g[yy * W + z] = g[(yy + 1) * W + z]; g[y * W + z] = v; tall[z]++;
+    const up = H - tall[x]; for (let yy = y; yy > up; yy--) g[yy * W + x] = g[(yy - 1) * W + x]; g[up * W + x] = 0; tall[x]--; break;
   }
   return moved;
 }
@@ -228,7 +257,7 @@ class Game {
     if (this.pend > 0) this.warn++;
     if (!(this.pend > 0)) this.warn = 0;
     if (this.pour > 0) for (let i = 0; i < 9 && this.pour > 0; i++) { const x = Math.floor(this.N() * W); if (!this.g[x]) { this.g[x] = ASH | Math.floor(this.N() * 4) << 3; this.dirty = true; this.still = 0; } this.pour--; }
-    let moved = false; if (this.still < 4) { moved = fall(this.g, this.t); moved = fall(this.g, this.t + 1) || moved; if (this.solids.length) { moved = this.sink() || moved; moved = this.sink() || moved; } moved = unmix(this.g, this.t) || moved; if (moved) this.dirty = true; this.still = moved ? 0 : this.still + 1; } // sand that has come to rest (four quiet ticks) stays at rest until something touches it
+    let moved = false; if (this.still < 4) { const loose = this.flips > 0 && this.t < this.nextFlip - FLIP + LOOSE; moved = fall(this.g, this.t, loose); moved = fall(this.g, this.t + 1, loose) || moved; moved = slump(this.g, this.t, this.mode === "vs" || this.mode === "royale" ? FIRM : LEAN) || moved; if (this.solids.length) { moved = press(this.g) || moved; moved = this.sink() || moved; moved = this.sink() || moved; } moved = unmix(this.g, this.t) || moved; if (moved) this.dirty = true; this.still = moved ? 0 : this.still + 1; } // sand that has come to rest (four quiet ticks) stays at rest until something touches it
     if (this.late) { const q = this.late; if (this.pour <= 0) this.jam++; if (!this.hits(q.x, q.y, 0, q)) { this.p = q; this.late = null; this.jam = 0; } else if (this.jam >= 75) { this.late = null; this.spawn(q); this.jam = 0; } }
     if (this.dirty && this.t % 4 === 0) { this.dirty = moved; this.check(); }
     if (!this.p) return;
@@ -336,5 +365,5 @@ function herdBox(post) {
     },
   };
 }
-root.QS = { W, H, B, ASH, TICK, SHAPES, SPEEDS, COLOR_MULT, MODES, RUSH, STORM, FLIP, TURN, FLASH, GOAL, SPILL, VER: 11, HARD, shadeOf, solidShade, Game, Bot, Herd, herdBox, floorAt, nextRise, HEAP, botLevel, RISES, KO, unpack, bridges, fall };
+root.QS = { W, H, B, ASH, TICK, SHAPES, SPEEDS, COLOR_MULT, MODES, RUSH, STORM, FLIP, TURN, FLASH, GOAL, SPILL, VER: 12, HARD, shadeOf, solidShade, Game, Bot, Herd, herdBox, floorAt, nextRise, HEAP, botLevel, RISES, KO, unpack, bridges, fall };
 })(typeof window !== "undefined" ? window : globalThis);

@@ -26,6 +26,14 @@ const LIST = [
     "20 new rare ducks. Catch the same one again and again for silver, gold and rainbow.",
     "Presses count up to about eight a second. A press that never gets tired turns out to be a robot, and the machine slows down for it.",
     "Fixed the ducks on the Nova page: when you point somewhere else they float down with the water instead of vanishing.",
+    "A fresh coat of paint: the rocket stands next to its tower instead of in front of it, and has fins and a flame now. The shop, truck, soap mill, bath bomb cannon and temple are redrawn too.",
+    "Light and shadow on everything, softer water and smooth island coasts.",
+  ] },
+  { tab: "All Hands", g: "qs", date: "Dec 29, 2026", title: "Sand that settles", items: [
+    "A steep heap doesn't stand there like a tower any more. It sinks and spreads out until it has a gentle slope.",
+    "Sand fills the holes that stayed empty under solid blocks.",
+    "Solid blocks have a lighter border, so it no longer looks like a gap around them.",
+    "In the Hourglass, sand runs freely for a moment after every turn.",
   ] },
   { tab: "All Hands", g: "sv", date: "Dec 29, 2026", title: "Houses by luck", items: [
     "Everybody's house is random now, so all four are about the same size. You can't switch any more.",
