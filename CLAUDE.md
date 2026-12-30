@@ -24,7 +24,7 @@ We built a full self-hosted edition (own Node server on his CasaOS PC, with serv
 
 ### Files
 - `index.html`: the Nova page. `sweepverse.html`: the whole of Sweepverse, one classic (non-module) script, CSS inline. Firebase v8-style API is loaded from gstatic script tags.
-- `boxedin.html`, `gridpaint.html`: the other two Nova games, each one page with its own inline CSS and script (IIFE, nothing left on `window`).
+- `boxedin.html` (also loads `party.js`), `gridpaint.html`: the other two Nova games, each one page with its own inline CSS and script (IIFE, nothing left on `window`).
 - `skyhook.html` + `skyhook.js` (its game engine, no drawing or network): the fourth Nova game.
 - `quicksand.html` + `quicksand.js` (+ `quicksand-bots.js`, the battle royale bots), `depth.html` + `depthfish2.js` + `depthfish.js` + `depthabyss.js` + `depthmore.js` + `depth.js` + `depth-bots.js` (engines: no drawing or network; Depth also has `depthart.js`, its animals, `depthsound.js` and `divelook.js`, its divers): the fifth and sixth games. `party.js`: ranked queue and 4-letter rooms for both (new games should use it). `fathom.html` only sends old links to `depth.html`. `skylook.js`: Skyhook's players. `boxeval.js`: Boxed In's judge.
 - `cloudnine.html` + `cloudnine.js` + `kites.js`: the seventh game (sudoku). It uses `race.js` (stats, rating, leaderboards, live matches on top of `party.js`) and `play.css` (layout), which are ready for more games. `hubcards.js`: its card on the Nova page.
@@ -408,6 +408,13 @@ Each board node has `cells`, `players`, `owners` (who opened a cell, for territo
   - Aim, simulated player: a new save wins dive 1 about 1 in 3 (was 8 in 10), the suggested power wins about half, three times that power goes on 2 depths (was 4), with three bots 2 to 3 (was 6 and still alive).
   - **Whose attack is it**: every shot, pool, gadget and flash has its owner in `p`. In `paint`, `own(p)` = yours (or nobody's); everything else is painted by `ghosts()` on a sheet of its own, dark gray and see-through, under the swarm. **A new `fx.push`, shot or prop needs `p`**, and new painting goes into `pools`, `props`, `carried`, `shots` or `flashes`, which take `(c, who)`. Teammates' warm springs and air locks keep their color because you want to find them. In black water only your own weapons and flashlight give light.
   - **Fisher asked for this for good: always commit, push, open the pull request and merge it yourself, without asking.**
+- **Boxed In for 2 to 4 people (2026-12-30, forty-fifth update, still "Rock Bottom")**. Where it differs from older entries, this is right (Fisher: "can you make boxed in support multiple people(2+)"):
+  - A game has one score per player: `g.sc.length` = how many (2 to 4), the turn goes to `(p + 1) % n`. `NOBODY` (9) = nobody's line, it used to be 2. `penSet` gives everybody a color that can't be mixed up with the others. Results with more than two, and of rooms, go through `finishMany` (places, ties); two players elsewhere still through `finish`. The review and the puzzles only know two players.
+  - **Ranked is unchanged** and stays 1v1 with its own code and `bx/`. **Rooms** go through party.js with the key `bg` (a separate one because `bx/wait`, `bx/p`, `bx/m` have another shape): `bg/r`, `bg/open`, `bg/m/<id>`. Settings number `o` = board kind + 10 x size + 100 x bots + 1000 x how good they are (`pack`, `unpack`).
+  - Lines are `ev/<push>` = {s seat, l, c, t}, and **`c` (how many lines were there before) must be right or the line is ignored**. That's why two screens may draw for the same bot without harm. Bots and people who left are played by the first person still there (`roomTick`). The rules let you draw for a seat only if nobody sits there, that person left (`out`) or was silent for 10 s (`hb`). In rules, compare a value only after checking that it exists, or the whole line counts as false.
+  - `next` = the code of the room for another game when the old room is gone (its host left or reloaded). After a reload you go back into the match (`bgCur`) and the room (`bgCode`).
+  - Practice: 3 or 4 players (`pN`), bots `BOT_NAMES` or friends on one screen. XP of rooms shares the 300 a day of practice, room wins don't count for pens.
+  - Tested on the emulator: 61 rules checks, three browsers and a bot through whole games with the same board on every screen, reloading, a host leaving, a closed tab, running out of time, two people pressing Play again at once, open rooms with the notification, ranked 1v1, puzzles, review, phone size. Not on a real phone.
 - **(History: automatic now)** Fisher must paste the new `database-rules.json` (adds `bx` and `gp`) or ranked Boxed In, the mural and daily times won't save. Rules tested on the emulator: 52 checks for the games, plus the older 38 and the 16 for `acct`. A two-player browser test (real Firebase SDK against the emulator, pretend logins) played a full ranked match, a resignation and a shared mural to completion.
 - Syntax check: the main game is inside `<script type="text/plain" id="main-src">`; check every non-src script block (the GitHub workflow does this).
 - Patches 22 to 30 are in the Firebase build (`out22i.html`).
@@ -434,7 +441,7 @@ Each board node has `cells`, `players`, `owners` (who opened a cell, for territo
 1. Anti-cheat done on 2026-12-19 (see Features). Score growth is not capped in the rules on purpose: a wrong cap would reject honest digs (cells and stats save in one write).
 2. Ask players whether to bring back the Rush streak.
 3. Keep adding features (flags, themes, animations, news, ability-mode content), always delivering the full `index.html`.
-4. Boxed In, Gridpaint and Skyhook shipped on 2026-12-22 (see Features). Ideas not built yet: spectating Boxed In matches, 2v2 Boxed In, Gridpaint color pictures.
+4. Boxed In, Gridpaint and Skyhook shipped on 2026-12-22 (see Features). Ideas not built yet: spectating Boxed In matches, 2v2 Boxed In.
 5. Anti-cheat layers are in (see Features). A possible return to self-hosting only if cheating becomes a real problem; the kit is ready.
 
 ## Testing notes
