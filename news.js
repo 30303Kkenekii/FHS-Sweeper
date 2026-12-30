@@ -13,7 +13,10 @@ const LIST = [
     "New goals in the logbook for the deep half. Beating the storm at 2,500 m still opens rebirth.",
     "Fixed: the first place of a dive always had the same animals. Now they really change from dive to dive.",
     "On phones the weapon icons and the counter no longer overlap.",
-    "Garden Eels calmed down: at most a handful at a time, they pop up one after another, and each pop is a soft thump instead of an earthquake. Other fish that slam or blow up are quieter too."
+    "Garden Eels calmed down: at most a handful at a time, they pop up one after another, and each pop is a soft thump instead of an earthquake. Other fish that slam or blow up are quieter too.",
+    "Depth is HARD now. Hits hurt more and come faster, bosses last longer, and beating a crowd no longer heals you back up: health bubbles are rare. Diving with bots isn't a free win anymore either, and pulling somebody up takes longer every time.",
+    "What bots and teammates fire is dark gray and see-through now, so you can see your own shots and what's coming at you.",
+    "Today's Dive of the Day still plays by the old rules, so everybody's score counts the same. From tomorrow it's the hard version."
   ] },
   { tab: "All Hands", g: "fa", date: "Dec 29, 2026", title: "Uncharted waters, a living ocean and crews", items: [
     "FUSIONS: evolve two weapons that belong together and melt them into one. Eleven to find, from Typhoon to Kraken's Brood, and you get a weapon slot back.",
