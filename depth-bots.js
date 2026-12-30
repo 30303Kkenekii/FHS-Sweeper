@@ -37,9 +37,9 @@ const threat = (run, c) => { let b = null, bd = 330; for (const e of run.foes) i
 function word(run, p, k, gap = 0) { // something short for the bubble over its head. One bot talks at a time, and nobody talks much
   const M = p.mind, l = WHO[p.who] && WHO[p.who].say[k]; if (!l || !M) return; if (gap && run.t < (M.quiet || 0)) return; const urgent = k === "down" || k === "up" || k === "boss" || k === "hi"; if (!urgent && run.t < (run.chat || 0)) return; run.chat = run.t + (urgent ? 150 : 540); M.quiet = run.t + max(gap, 300); run.ev.push({ k: "word", p: p.i, t: pick(l) });
 }
-// the same bots on every screen: everything follows from the dive's seed and the seat, and no two of a team are alike. stats = what the person who plays it starts with; a bot hits half as hard, so it helps without winning the dive for you
+// the same bots on every screen: everything follows from the dive's seed and the seat, and no two of a team are alike. stats = what the person who plays it starts with; a bot hits a third as hard, so it helps without winning the dive for you
 function make(seed, seat, stats) {
-  const h = k => hash(seed + k * 104729, seat + 1), one = hash(seed, 0), s = { ...FA.BASE, ...stats }; s.dmg = (1 + s.dmg) * .5 - 1; s.rev = 0; s.rr = 0; s.head = min(2, s.head | 0); const who = (one % 97 + seat * 3) % WHO.length, W = WHO[who], of = (l, k) => l[h(k) % l.length];
+  const h = k => hash(seed + k * 104729, seat + 1), one = hash(seed, 0), s = { ...FA.BASE, ...stats }; s.dmg = (1 + s.dmg) * .32 - 1; s.rev = 0; s.rr = 0; s.head = min(2, s.head | 0); const who = (one % 97 + seat * 3) % WHO.length, W = WHO[who], of = (l, k) => l[h(k) % l.length];
   return { bot: true, seat, who, name: "Bot " + W.name, is: W.is, look: "p" + W.look, gun: of(W.gun, 2), start: of(W.start, 3), move: of(W.move, 4), gad: of(W.gad, 5), stats: s, trail: 0 };
 }
 function choose(p) { // evolutions first, then what it likes, and never a deal: those count for everybody
