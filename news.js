@@ -5,6 +5,13 @@ window.NOVA_NEWS = (() => {
 // Every update gets a real name (never "New moves" or "Fixes"): one per day, shown on its tab. Add a line here with each new date.
 const DAY_NAMES = { "Dec 30, 2026": "Rock Bottom", "Dec 29, 2026": "All Hands", "Dec 28, 2026": "Lights Out", "Dec 27, 2026": "The Grand Tour", "Dec 26, 2026": "Safe Harbor", "Dec 25, 2026": "Last Well Standing", "Dec 24, 2026": "Sand and Swarm", "Dec 22, 2026": "Nova Rising" };
 const LIST = [
+  { tab: "Rock Bottom", g: "bx", date: "Dec 30, 2026", title: "A table for four", items: [
+    "Boxed In isn't only for two any more. Press Play with friends, make a room and send the code or the link: 2 to 4 people on one board, everyone with a pen color of their own.",
+    "Short a player? Put up to three bots in the empty places. Play with anyone opens your table to everybody on Nova.",
+    "In a room you have 20 seconds for a line. If somebody leaves, a bot plays on for them, and they can come back.",
+    "Practice takes 3 or 4 players too: against bots, or with friends taking turns on one screen.",
+    "Ranked is still one against one, and rooms don't touch your rating.",
+  ] },
   { tab: "Rock Bottom", g: "fa", date: "Dec 30, 2026", title: "All the way down to 5,000 meters", items: [
     "The storm at 2,500 m was only halfway. Ten new places wait below it, each with a rule of its own: The Hush, where you have to hold still, the Bone Fields, the Brine Lakes, The Forge, the Spore Forest with mushrooms that throw you, the slippery Ice Vault, The Engine with its steel plates, the Mirror Sea, where your reflection comes after you, The Star Well full of comets, and Rock Bottom.",
     "Ten new bosses, from The Listener at 2,750 m to What Breathes at 5,000 m.",
