@@ -3,8 +3,17 @@
 // g: which game it's about (nova, sv, bx, gp, sk, qs, fa, c9, du or dw; left out = Sweepverse). One box per game per day: merge new lines into that day's entry.
 window.NOVA_NEWS = (() => {
 // Every update gets a real name (never "New moves" or "Fixes"): one per day, shown on its tab. Add a line here with each new date.
-const DAY_NAMES = { "Dec 29, 2026": "All Hands", "Dec 28, 2026": "Lights Out", "Dec 27, 2026": "The Grand Tour", "Dec 26, 2026": "Safe Harbor", "Dec 25, 2026": "Last Well Standing", "Dec 24, 2026": "Sand and Swarm", "Dec 22, 2026": "Nova Rising" };
+const DAY_NAMES = { "Dec 30, 2026": "Rock Bottom", "Dec 29, 2026": "All Hands", "Dec 28, 2026": "Lights Out", "Dec 27, 2026": "The Grand Tour", "Dec 26, 2026": "Safe Harbor", "Dec 25, 2026": "Last Well Standing", "Dec 24, 2026": "Sand and Swarm", "Dec 22, 2026": "Nova Rising" };
 const LIST = [
+  { tab: "Rock Bottom", g: "fa", date: "Dec 30, 2026", title: "All the way down to 5,000 meters", items: [
+    "The storm at 2,500 m was only halfway. Ten new places wait below it, each with a rule of its own: The Hush, where you have to hold still, the Bone Fields, the Brine Lakes, The Forge, the Spore Forest with mushrooms that throw you, the slippery Ice Vault, The Engine with its steel plates, the Mirror Sea, where your reflection comes after you, The Star Well full of comets, and Rock Bottom.",
+    "Ten new bosses, from The Listener at 2,750 m to What Breathes at 5,000 m.",
+    "75 new animals, 127 in all, in 508 colors: garden eels under the sand, skeleton fish, a toy submarine, narwhals, fire salamanders, a megalodon and a visitor that isn't from here. All of them are after you. Two more glow gold: one gives you a shield, the other every pearl around.",
+    "The fish book has pages by place now, so you can see who is still missing where.",
+    "New goals in the logbook for the deep half. Beating the storm at 2,500 m still opens rebirth.",
+    "Fixed: the first place of a dive always had the same animals. Now they really change from dive to dive.",
+    "On phones the weapon icons and the counter no longer overlap."
+  ] },
   { tab: "All Hands", g: "fa", date: "Dec 29, 2026", title: "Uncharted waters, a living ocean and crews", items: [
     "FUSIONS: evolve two weapons that belong together and melt them into one. Eleven to find, from Typhoon to Kraken's Brood, and you get a weapon slot back.",
     "Eight new weapons, among them a Wrecking Ball on a chain, a Ghost Ship that sails by with all guns firing, and Red Tide, which spreads when something dies.",

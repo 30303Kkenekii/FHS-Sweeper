@@ -48,7 +48,7 @@ function choose(p) { // evolutions first, then what it likes, and never a deal: 
 function think(run, p) {
   if (p.gone) return; const M = p.mind || (p.mind = { hp: p.hp }), W = WHO[p.who] || WHO[0]; if (p.down) { p.dx = p.dy = 0; return; }
   for (let k = 0; k < 30 && (p.picks || p.pacts || p.relics) && (p.choices || run.open(p)); k++) run.pick(p, choose(p)); p.hand = p.trig = false;
-  if ((run.t + p.i * 2) % 7) return;
+  if (run.ab.quiet) { p.dx = p.dy = 0; return; } if ((run.t + p.i * 2) % 7) return;
   const live = run.players.filter(q => q !== p && !q.gone), near = (a, b) => away(a, p) - away(b, p), people = live.filter(q => !q.bot), pal = people.filter(q => !q.down).sort(near)[0], hurt = live.filter(q => q.down).sort(near)[0], far = pal ? away(pal, p) : 0;
   const boss = run.boss && run.boss.hp > 0 && away(run.boss, p) < 420, w = run.wave, close = []; run.near(p.x, p.y, 230, e => { close.push(e); });
   // what it says about it
@@ -58,15 +58,16 @@ function think(run, p) {
   const D = go ? hypot(go[0] - p.x, go[1] - p.y) : 0, nerve = hurt ? .7 : W.nerve * (p.hp < p.mhp * .35 ? 1.5 : 1), room = 95 * clamp(nerve, .6, 1.7); let bx = 0, by = 0, bv = -1e9;
   for (let k = 0; k < 13; k++) { // looks at twelve directions and standing still, and takes the best one
     const m = k < 12 ? 1 : 0, a = k / 12 * TAU, X = p.x + cos(a) * 60 * m, Y = p.y + sin(a) * 60 * m; let v = 0;
-    for (const e of close) { const d = hypot(e.x - X, e.y - Y) - e.r; if (d < room) v -= (room - d) * nerve * (e.boss ? 3 : e.elite ? 2 : 1) * (d < 22 ? 4 : 1); if (e.warn && d < e.warn[0] + 10) v -= 380 * e.warn[1]; if (e.line > .3 && e.cx !== undefined) { const u = (X - e.x) * e.cx + (Y - e.y) * e.cy; if (u > 0 && abs((X - e.x) * e.cy - (Y - e.y) * e.cx) < e.r + 26) v -= 420; } } if (boss) { const d = hypot(run.boss.x - X, run.boss.y - Y); if (d < 250) v -= (250 - d) * 2; }
+    for (const e of close) { const d = hypot(e.x - X, e.y - Y) - e.r; if (d < room) v -= (room - d) * nerve * (e.boss ? 3 : e.elite ? 2 : 1) * (d < 22 ? 4 : 1); if (e.warn && d < e.warn[0] + 10) v -= 380 * e.warn[1]; if (e.spot && hypot(e.spot[0] - X, e.spot[1] - Y) < e.spot[2] + 10) v -= 300; if (e.line > .3 && e.cx !== undefined) { const u = (X - e.x) * e.cx + (Y - e.y) * e.cy; if (u > 0 && abs((X - e.x) * e.cy - (Y - e.y) * e.cx) < e.r + 26) v -= 420; } } if (boss) { const d = hypot(run.boss.x - X, run.boss.y - Y); if (d < 250) v -= (250 - d) * 2; }
     for (const b of run.bullets) if (abs(b.x - p.x) < 170 && abs(b.y - p.y) < 170) { const d = hypot(b.x + b.vx * 14 - X, b.y + b.vy * 14 - Y); if (d < 46) v -= (46 - d) * 7; }
     for (const q of run.strikes) if (hypot(q.x - X, q.y - Y) < q.r + 22) v -= 900; for (const q of run.mines) if (hypot(q.x - X, q.y - Y) < q.r + 26) v -= q.t > 0 ? 900 : 200; if (run.whirl) { const d = hypot(run.whirl.x - X, run.whirl.y - Y); if (d < 320) v -= (320 - d) * 3; } for (const q of run.slime) if (hypot(q.x - X, q.y - Y) < q.r) v -= 40; for (const q of run.acid) if (hypot(q.x - X, q.y - Y) < q.r + 12) v -= 220; for (const q of run.crystals) if (q.ring && hypot(q.x - X, q.y - Y) < FA.MORE.CRYSTAL.r + 20) v -= 700; if (run.boss && run.boss.beam) { const [a] = run.boss.beam, u = (X - run.boss.x) * cos(a) + (Y - run.boss.y) * sin(a); if (u > 0 && abs((X - run.boss.x) * sin(a) - (Y - run.boss.y) * cos(a)) < 70) v -= 800; }
+    v -= FA.MORE.AB.danger(run, X, Y, p);
     if (w && !run.inGap(X, Y, -10)) { const L = FA.WAVE.lane, c = FA.WAVE.gap / 2, q = (((-X * w.uy + Y * w.ux + w.off) % L) + L) % L; v -= 700 + min(abs(q - c), abs(q - c - L)) * 2; }
     if (go && D > go[3]) v -= hypot(go[0] - X, go[1] - Y) * go[2] * (hurt ? .5 : D > 420 ? 1.2 : D > 200 ? .75 : .45);
     v += (cos(a) * p.fx + sin(a) * p.fy) * 5 * m; if (v > bv) { bv = v; bx = m * cos(a); by = m * sin(a); }
   }
   p.dx = bx; p.dy = by; const mad = close.length >= 9 || close.some(e => e.elite) || boss;
-  if (p.dcd <= 0 && ((bv < -500 && Math.random() < .45) || (hurt && D > 260 && Math.random() < .2))) run.dashNow(p); if (p.ult >= 1 && mad) run.ultNow(p);
+  if (p.dcd <= 0 && run.pulses.some(q => abs(hypot(p.x - q.x, p.y - q.y) - q.r) < 34) && !run.pulses.every(q => q.wide && FA.MORE.safe(q, p))) run.dashNow(p); if (p.dcd <= 0 && ((bv < -500 && Math.random() < .45) || (hurt && D > 260 && Math.random() < .2))) run.dashNow(p); if (p.ult >= 1 && mad) run.ultNow(p);
   if (p.gad.cd <= 0 && !run.rest) { const id = p.gad.id, low = live.concat(p).some(q => !q.down && q.hp < q.mhp * .55 && away(q, p) < 170); if (id === "spring" ? low : id === "call" ? run.t > 600 && Math.random() < .1 : id === "slip" ? close.length >= 7 && Math.random() < .3 : id === "lock" ? close.length >= 8 && pal && far < 120 : id === "flare" ? mad : close.length >= 6) run.gadgetNow(p); }
 }
 // says: is this really one of its lines? Other screens only show those, so nobody can put words in a bot's mouth

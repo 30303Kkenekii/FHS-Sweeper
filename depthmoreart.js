@@ -1,5 +1,5 @@
 // Depth, "Uncharted Waters": how everything in depthmore.js looks. DEPTHMOREART({ rock, pic, hash, calm, lq }) gives the painters depth.html calls.
-// rock = a boulder with a lit top, pic(kind, r, pose, color) = [picture, width] of an animal, calm() = reduced motion, lq() = low quality
+// rock = a boulder with a lit top, pic(kind, r, pose, color) = [picture, width] of an animal, calm() = reduced motion, lq() = low quality, ground/pulse = the ones from depthabyssart.js
 (function (root) {
 "use strict";
 const { sin, cos, PI, min, max, floor, atan2, hypot, abs } = Math, TAU = PI * 2, INK = "#05090d", S = (q, a = 0) => sin((q + a) * TAU);
@@ -56,7 +56,7 @@ const ICONS = {
   pet: "M12 12c4 0 6 3 5 6s-4 1-5 1-4 2-5-1 1-6 5-6zM5 9v.1M9 5v.1M15 5v.1M19 9v.1", dare: "M12 2c1 5 7 6 7 13a7 7 0 0 1-14 0c0-3 2-4 2-7 2 1 3 2 3 4 2-3 2-6 2-10z", page: "M5 2h10l4 4v16H5zM15 2v4h4M8 10h8M8 14h8M8 18h5", race: "M12 3a9 9 0 1 0 .1 0M12 7a5 5 0 1 0 .1 0", gear: "M12 8.500a3.500 3.500 0 1 0 .1 0M12 2v4M12 18v4M2 12h4M18 12h4M5 5l2.500 2.500M16.500 16.500 19 19M19 5l-2.500 2.500M7.500 16.500 5 19", door: "M5 22V3h14v19M3 22h18M15 12v1", fuse: "M7 8a4 4 0 1 0 .1 0M17 8a4 4 0 1 0 .1 0M7 16c0 5 10 5 10 0M12 4V1M9 3 8 1M15 3l1-2",
 };
 
-root.DEPTHMOREART = function ({ rock, pic, hash, calm, lq }) {
+root.DEPTHMOREART = function ({ rock, pic, hash, calm, lq, ground, pulse }) {
   const X = root.DEPTHMORE, wob = (T, a, k) => (calm() ? 0 : sin(T * a) * k);
   const GROW = [
     (c, x, y, s, n, L) => { // Ship Graveyard: bows, masts, wheels and cannons
@@ -134,9 +134,9 @@ root.DEPTHMOREART = function ({ rock, pic, hash, calm, lq }) {
     else { const z = on ? 0 : -(1 - max(0, (u - .72) / .28)) * 230, al = on ? k : min(1, u * 2.4), bx = q.x + cos(q.a) * 210, by = q.y + 270; c.globalAlpha = al; for (const [w, cl] of [[62, "#2a0714"], [52, "#b32a46"], [18, "#ff8a92"]]) { c.strokeStyle = cl; c.lineWidth = w; c.lineCap = "round"; c.beginPath(); c.moveTo(bx, by); c.quadraticCurveTo(bx - cos(q.a) * 40, q.y + z - 110, q.x, q.y + z); c.stroke(); } for (let i = 1; i < 6; i++) { const t = i / 6, mx = bx - cos(q.a) * 40, my = q.y + z - 110; o(c, "#ffd0cf", (1 - t) ** 2 * bx + 2 * t * (1 - t) * mx + t * t * q.x, (1 - t) ** 2 * by + 2 * t * (1 - t) * my + t * t * (q.y + z), 6.5); } if (on) { c.globalAlpha = k * .8; ringAt(c, "#ffffff", 7 * k, q.x, q.y, q.r * (1.3 - k * .4)); } c.globalAlpha = 1; } return true;
   }
   function under(c, run, T, seen) { // what lies in the water of the hidden places
-    for (const q of run.acid) if (seen(q, q.r)) { const k = min(1, q.t / 60, (q.n - q.t) / 10 + .2); c.globalAlpha = k * .55; o(c, "#8fbf2a", q.x, q.y, q.r, q.r * .7); c.globalAlpha = k * .7; o(c, "#d6ff5c", q.x, q.y, q.r * .74, q.r * .5); for (let i = 0; i < 3; i++) { const u = calm() ? .5 : (T * .02 + i / 3 + abs(q.x)) % 1; c.globalAlpha = k * (1 - abs(u - .5) * 2); ringAt(c, "#f6ffd0", 2, q.x + cos(i * 2.2) * q.r * .4, q.y + sin(i * 2.2) * q.r * .28, 3 + u * 6); } c.globalAlpha = 1; }
+    for (const q of run.acid) if (seen(q, q.r)) { if (ground && ground(c, q, T)) continue; const k = min(1, q.t / 60, (q.n - q.t) / 10 + .2); c.globalAlpha = k * .55; o(c, "#8fbf2a", q.x, q.y, q.r, q.r * .7); c.globalAlpha = k * .7; o(c, "#d6ff5c", q.x, q.y, q.r * .74, q.r * .5); for (let i = 0; i < 3; i++) { const u = calm() ? .5 : (T * .02 + i / 3 + abs(q.x)) % 1; c.globalAlpha = k * (1 - abs(u - .5) * 2); ringAt(c, "#f6ffd0", 2, q.x + cos(i * 2.2) * q.r * .4, q.y + sin(i * 2.2) * q.r * .28, 3 + u * 6); } c.globalAlpha = 1; }
     for (const q of run.crystals) if (seen(q, 150)) { const k = min(1, q.t / 40), [hi, lo, top] = GEMS[q.hue], warn = q.ring || 0, u = warn / X.CRYSTAL.warn, sh = warn && !calm() ? sin(T * 1.3) * 3 * u : 0; if (warn) { c.globalAlpha = .1 + u * .12; o(c, "#ff4a3d", q.x, q.y, X.CRYSTAL.r); c.globalAlpha = .75; ringAt(c, "#ff4a3d", 3, q.x, q.y, X.CRYSTAL.r); c.globalAlpha = .28; o(c, "#ff4a3d", q.x, q.y, X.CRYSTAL.r * u); c.globalAlpha = 1; } glow(c, q.x, q.y - 14, 56 + q.full * 14, hi + "88", k); for (let i = 0; i < 5; i++) { const a = -PI / 2 + (i - 2) * .42 + hash(i, q.sd) * .2, l = (44 + hash(q.sd, i) * 26) * k, w = 9, ux = cos(a), uy = sin(a), x = q.x + sh, y = q.y + 12, tx = x + ux * l, ty = y + uy * l; edge(c, lo, 5, x - uy * w, y + ux * w, x + ux * l * .8 - uy * w, y + uy * l * .8 + ux * w, tx, ty, x + ux * l * .8 + uy * w, y + uy * l * .8 - ux * w, x + uy * w, y - ux * w); poly(c, i < q.full + 1 ? top : hi, x, y, x + ux * l * .8 + uy * w, y + uy * l * .8 - ux * w, tx, ty); } }
-    for (const q of run.pulses) { c.globalAlpha = min(1, (760 - q.r) / 200); ringAt(c, "#ff2f6e", 24, q.x, q.y, q.r); ringAt(c, "#ffd0de", 7, q.x, q.y, q.r); c.globalAlpha = 1; }
+    for (const q of run.pulses) pulse(c, q);
   }
   function breath(c, run, cx, cy, hw, hh, T) { // The Maw breathing: which way it pulls
     const g = run.gulp, k = min(1, g.t / 40) * min(1, (X.MAW.long - g.t) / 40), ux = cos(g.a), uy = sin(g.a), R = hypot(hw, hh); c.lineCap = "round"; for (let i = 0; i < (lq() ? 14 : 34); i++) { const v = calm() ? hash(i, 1) : (hash(i, 1) + T * .012) % 1, d = (v - .5) * 2.2 * R, s = (hash(i, 2) - .5) * 2 * R, x = cx + ux * d - uy * s, y = cy + uy * d + ux * s, l = 50 + hash(i, 3) * 70; c.globalAlpha = k * .4 * (1 - abs(v - .5) * 1.6); line(c, "#ffd9cc", 4, x, y, x + ux * l, y + uy * l); } c.globalAlpha = 1;

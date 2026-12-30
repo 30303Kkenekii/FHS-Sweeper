@@ -171,7 +171,7 @@ function doing(t, bad, map) {
   return "💣 Sweepverse" + (m ? " · " + m : "");
 }
 window.NOVA_SHARE = { party, trio: TRIO, ICONS, info, doing,
-  NEWS: "2026-12-29i", // raise it with every post in news.js: it lights the red dot
+  NEWS: "2026-12-30a", // raise it with every post in news.js: it lights the red dot
   bevel,
   // a game calls hold(true) during a ranked match or a timed try, so an update waits for it (10 minutes at most)
   hold: on => { holdUntil = on ? Date.now() + 600000 : 0; },
@@ -202,7 +202,7 @@ window.NOVA_SHARE = { party, trio: TRIO, ICONS, info, doing,
 
 // The DEPTH title's color by depth, one per place on the way down (the order of LINE in depth.js). Used by the Nova card and depth.html
 (() => {
-  const INK = ["#8ff5e0", "#7fdc5a", "#9fc8de", "#8f95ff", "#d6c86a", "#2fb5c4", "#ff7ad9", "#e6c05c", "#ff8a4a", "#ff5a26", "#7f8cf5", "#ff3b5c"].map(c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)));
+  const INK = ["#8ff5e0", "#7fdc5a", "#9fc8de", "#8f95ff", "#d6c86a", "#2fb5c4", "#ff7ad9", "#e6c05c", "#ff8a4a", "#ff5a26", "#7f8cf5", "#ff3b5c", "#a9d6cf", "#f0dfa8", "#ff9ab8", "#ff8a2e", "#c9ff6b", "#a9ecff", "#f0be52", "#c9b8ff", "#8f7dff", "#ff5a2e"].map(c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)));
   const at = q => { const u = Math.max(0, Math.min(INK.length - 1.001, q)), i = Math.floor(u); return `rgb(${INK[i].map((v, j) => Math.round(v + (INK[i + 1][j] - v) * (u - i))).join()})`; };
   NOVA_SHARE.depthInk = (svg, ...places) => { if (svg) svg.querySelectorAll("stop").forEach((s, i) => { const c = at(places[i]); if (s.dlInk !== c) { s.dlInk = c; s.setAttribute("stop-color", c); } }); };
 })();

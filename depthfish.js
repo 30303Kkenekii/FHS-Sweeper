@@ -62,6 +62,7 @@ const LIST = [
   { id: "dragon", name: "Leafy Seadragon", n: [56, 1.75, 12, 21, 5], h: 75, does: "Looks like a weed until you're close.", c: [["Leaf"], ["Autumn", 18, 1.1, .9], ["Frost Leaf", 185, .6, 1.25], ["Phoenix", 4, 1.6, 1, "t", "#ffe45c"]] },
   { id: "comb", name: "Comb Jelly", n: [42, .9, 9, 19, 4], h: 185, gift: "+ Gadget", does: "Drifts in on waves of light.", c: [["Prism"], ["Ruby Comb", 350, 1.6, .9], ["Emerald Comb", 140, 1.5, .9], ["Nebula", 275, 1.6, .75, "t", "#8ffcff"]] },
 ];
+const X = root.FISH2; LIST.push(...X.LIST); // 75 more, from the deep half (depthfish2.js)
 const AT = {}, KIND = {}; LIST.forEach((f, i) => { AT[f.id] = i; KIND[f.id] = f; });
 const RATE = { swarm: [.97838, .02, .0015, .00012], odd: [.8, .16, .034, .006] }, RARITY = ["Common", "Uncommon", "Rare", "Legendary"];
 const coat = f => { let r = random(); const p = f.gift || f.giant || f.odd ? RATE.odd : RATE.swarm; for (let i = 3; i > 0; i--) if ((r -= p[i]) < 0) return i; return 0; };
@@ -176,10 +177,12 @@ function wild(R) { // once a tick
   }
   for (const p of here) { if (p.beat > 0) p.beat--; if (p.quick > 0) { p.quick--; if (p.dcd > 0) p.dcd--; } if (p.numb > 0) p.numb--; }
 }
+Object.assign(MOVE, X.MOVE({ ring, slam })); Object.assign(OFTEN, X.OFTEN);
 const LAST = 600; // how long a buff lasts, in ticks
 function gift(R, e) { // a glowing one is beaten: everybody on this screen gets its buff
   const l = R.players.filter(p => p.local && !p.gone && !p.down), k = e.kind; if (e.lead || !KIND[k].pack) R.greets = (R.greets | 0) + 1;
-  for (const p of l) { if (k === "cleaner") p.hp = min(p.mhp, p.hp + p.mhp * .12); else if (k === "seahorse") p.beat = max(p.beat || 0, LAST); else if (k === "dolphin") p.quick = max(p.quick || 0, LAST); else if (k === "comb") p.gad.cd = max(0, p.gad.cd - (p.gad.n || 0) * .6); else if (k === "firefly") p.ult = min(1, p.ult + .04); else if (k === "coel") p.picks++; }
+  for (const p of l) { if (k === "cleaner") p.hp = min(p.mhp, p.hp + p.mhp * .12); else if (k === "seahorse") p.beat = max(p.beat || 0, LAST); else if (k === "dolphin") p.quick = max(p.quick || 0, LAST); else if (k === "comb") p.gad.cd = max(0, p.gad.cd - (p.gad.n || 0) * .6); else if (k === "firefly") p.ult = min(1, p.ult + .04); else if (k === "coel") p.picks++; else if (k === "axolotl") p.ward = 1; }
+  if (k === "visitor" && l.length) for (const g of R.gems) if (g.k === "xp" || g.k === "sal") g.to = l[0];
   if (k === "coel") R.ev.push({ k: "old one" }); R.ev.push({ k: "buff", kind: k, x: e.x, y: e.y, p: l.length ? l[0].i : 0 });
 }
 // ===== the book: which colors you've found. In a save it's one text, a hex digit per kind (1, 2, 4, 8 = its four colors) =====
@@ -188,6 +191,6 @@ const tidy = t => { let o = ""; for (let i = 0; i < LIST.length; i++) o += /^[0-
 const mark = (t, k, c) => { t = tidy(t); const i = AT[k]; return t.slice(0, i) + (parseInt(t[i], 16) | 1 << c).toString(16) + t.slice(i + 1); }, kinds = t => [...(t || "")].filter(c => c !== "0").length, sets = t => [...(t || "")].filter(c => c === "f").length;
 const PAYS = [0, 0, 1, 3]; // cores for a color you didn't have yet
 // Now and then a lot of them come at once: [what the dive calls it, who, 0 = light places, 1 = dark ones, not before this second]
-const MOMENTS = [["Sardine storm", ["sardine", "sardine", "sardine", "sardine"], 0, 0], ["Tuna run", ["tuna", "tuna", "tuna"], 0, 100], ["Manta parade", ["manta", "manta", "manta", "manta"], 0, 0], ["Family trouble", ["clown", "clown", "clown", "clown"], 0, 0], ["Orca hunt", ["orca", "orca"], 0, 200], ["Jelly bloom", ["moonjelly", "moonjelly", "moonjelly", "moonjelly", "comb"], 1, 0], ["Night lights", ["firefly", "firefly", "firefly"], 1, 0], ["Things in the dark", ["vampire", "vampire", "vampire", "vampire"], 1, 0], ["Orca hunt", ["orca", "orca"], 1, 200]];
-root.FISH = { has, count, tidy, join, mark, kinds, sets, PAYS, MOMENTS, TOTAL: LIST.length * 4, LIST, AT, KIND, HOME, MOVE, RATE, RARITY, coat, girth, homes, arrive, wild, comes, gift, LAST };
+const MOMENTS = [["Sardine storm", ["sardine", "sardine", "sardine", "sardine"], 0, 0], ["Tuna run", ["tuna", "tuna", "tuna"], 0, 100], ["Manta parade", ["manta", "manta", "manta", "manta"], 0, 0], ["Family trouble", ["clown", "clown", "clown", "clown"], 0, 0], ["Orca hunt", ["orca", "orca"], 0, 200], ["Jelly bloom", ["moonjelly", "moonjelly", "moonjelly", "moonjelly", "comb"], 1, 0], ["Night lights", ["firefly", "firefly", "firefly"], 1, 0], ["Things in the dark", ["vampire", "vampire", "vampire", "vampire"], 1, 0], ["Orca hunt", ["orca", "orca"], 1, 200], ...X.MOMENTS]; // some have a fifth part: only in these places
+root.FISH = { TOUCH: X.TOUCH, DIES: X.DIES, has, count, tidy, join, mark, kinds, sets, PAYS, MOMENTS, TOTAL: LIST.length * 4, LIST, AT, KIND, HOME, MOVE, RATE, RARITY, coat, girth, homes, arrive, wild, comes, gift, LAST };
 })(typeof window !== "undefined" ? window : globalThis);
