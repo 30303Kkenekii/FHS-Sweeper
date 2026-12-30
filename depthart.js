@@ -80,5 +80,5 @@ const PATTERN = {
 };
 function pattern(c, d) { if (!d[4]) return; c.raw = true; c.save(); c.globalCompositeOperation = "source-atop"; c.fillStyle = c.strokeStyle = d[5]; c.lineCap = "round"; PATTERN[d[4]](c, d[5]); c.restore(); c.raw = false; for (const f of c.eyes || []) f(); }
 const swatch = (d, base, id) => (d[1] === undefined ? `hsl(${base},65%,55%)` : `hsl(${d[1]},${Math.round(min(95, 60 * (d[2] ?? 1)))}%,${Math.round(max(18, min(88, 50 * (d[3] ?? 1))))}%)`);
-root.DEPTHART = { MORE, coat, pattern, swatch, eye };
+root.DEPTHART = { MORE, coat, pattern, swatch, eye, KIT: { S, P, f, st, g, at, o, eye } };
 })(window);

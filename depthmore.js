@@ -3,7 +3,7 @@
 (function (root) {
 "use strict";
 const TAU = Math.PI * 2, { min, max, floor, sqrt, sin, cos, atan2, abs, random, PI } = Math, TICK = 60, len = (x, y) => sqrt(x * x + y * y) || 1, clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
-const all = v => [v, v, v, v, v, v, v];
+const all = v => [v, v, v, v, v, v, v], AB = root.DEPTHABYSS; // AB: the ten places below 2,500 m (depthabyss.js)
 
 // ===== weapons: levels 1 to 6, then the evolved version. They join the list in depth.js =====
 const WEAPONS = {
@@ -194,15 +194,16 @@ function buy(R, p, c) { // false = not enough salvage
 
 // ===== hidden places. From the second dive on, the middle of a dive sometimes turns out to be one of these, with its own boss at the end =====
 const HIDDEN = [12, 13, 14], ODDS = .36; // their places in ZONES
-const ZONES = [{ n: "Ship Graveyard", haz: ["guns"], dark: true, secret: 1 }, { n: "Crystal Caves", haz: ["crystal"], secret: 1 }, { n: "The Maw", haz: ["maw"], dark: true, secret: 1 }];
+const ZONES = [{ n: "Ship Graveyard", haz: ["guns"], dark: true, secret: 1 }, { n: "Crystal Caves", haz: ["crystal"], secret: 1 }, { n: "The Maw", haz: ["maw"], dark: true, secret: 1 }, ...AB.ZONES];
 const HOME = [
   { foes: ["crab", "thief", "sword", "hermit", "shark", "vampire", "octo", "tuna", "eel", "moonjelly", "mantis"], glow: ["cleaner", "firefly"], big: ["whale", "orca"] },
   { foes: ["star", "krill", "mantis", "urchin", "cuttle", "nautilus", "dragon", "lion", "puffer", "moonjelly"], glow: ["comb", "seahorse", "coel"], big: ["oarfish", "whaleshark"] },
   { foes: ["isopod", "blob", "eel", "gulper", "snake", "urchin", "squid", "viper", "hammer"], glow: ["coel", "firefly", "comb"], big: ["oarfish", "orca"] },
 ];
-function detour(R) { const h = root.FA.rng(R.seed + R.dive * 6151 + 77); return R.dive < 2 || R.dive > 59 || h() > ODDS ? 0 : HIDDEN[floor(h() * 3)]; }
+function detour(R) { const h = root.FA.rng(R.seed + R.dive * 6151 + 77); return R.dive < 2 || R.dive > 59 || R.dive === 20 || h() > ODDS ? 0 : HIDDEN[floor(h() * 3)]; }
 const GUNS_EVERY = 8, CRYSTAL = { most: 7, r: 125, first: 12, every: 19, warn: 80 }, MAW = { every: 2.1, first: 11, breath: 15, long: 3.4 * TICK };
 function hazards(R, s, h) { // s = seconds in this place, h = how rough the water is
+  AB.hazards(R, s, h); AB.always(R);
   if (R.has("guns") && s > 5 && R.t % floor(GUNS_EVERY * TICK / h) === 0) { // a broadside from a ship you can't see: a row of cannonballs with room to slip through
     const l = R.prey(), p = l[floor(random() * l.length)]; if (p) { const a = random() * TAU, ux = cos(a), uy = sin(a), hole = 2 + floor(random() * 4), o = (random() - .5) * 80; for (let i = 0; i < 8; i++) if (i !== hole) R.strikes.push({ k: "ball", x: p.x + ux * (i - 3.5) * 128 - uy * o, y: p.y + uy * (i - 3.5) * 128 + ux * o, t: -i * 5, r: 66 }); R.ev.push({ k: "volley" }); } }
   if (R.has("crystal")) {
@@ -215,19 +216,19 @@ function hazards(R, s, h) { // s = seconds in this place, h = how rough the wate
     if (s > 4 && R.t % floor(MAW.every * TICK / h) === 0) { const l = R.prey(), p = l[floor(random() * l.length)]; if (p) { const a = random() * TAU, d = random() < .4 ? 30 : 130 + random() * 230; R.strikes.push({ k: "drip", x: p.x + cos(a) * d + p.dx * 50, y: p.y + sin(a) * d * .85 + p.dy * 50, t: 0, r: 62 }); } }
     const c = (s - MAW.first) * TICK; if (c >= 0) { const u = c % (MAW.breath * TICK / h), n = floor(c / (MAW.breath * TICK / h)); if (u < 1) { const h2 = root.FA.rng(R.seed + n * 911 + R.leg * 77); R.gulp = { a: h2() * TAU, t: 0 }; R.ev.push({ k: "breath" }); } } const g = R.gulp; if (g) { if (++g.t > MAW.long) R.gulp = null; else { const k = min(1, g.t / 40) * min(1, (MAW.long - g.t) / 40) * 1.5, x = cos(g.a) * k, y = sin(g.a) * k; for (const p of R.players) if (p.local && !p.down && !p.gone && !p.busy) { p.x += x; p.y += y; } for (const e of R.foes) if (!e.boss) { e.x += x * .8; e.y += y * .8; } } }
   } else R.gulp = null;
-  for (let i = R.acid.length - 1; i >= 0; i--) { const q = R.acid[i]; if (--q.t <= 0) { R.acid.splice(i, 1); continue; } if (R.t % 12 === 0) { for (const p of R.players) if (p.local && !p.down && !p.gone && !p.busy && p.inv <= 0 && !(p.dash > 0) && len(p.x - q.x, p.y - q.y) < q.r) R.bite(p, p.mhp * .07 + p.s.armor, 0, "acid"); if (R.t % 24 === 0) R.near(q.x, q.y, q.r, e => { if (!e.boss && !e.elite) { e.hp -= e.mhp * .05; e.hit = 3; if (e.hp <= 0) R.kill(e, R.players.find(p => p.local)); } }); } }
+  for (let i = R.acid.length - 1; i >= 0; i--) { const q = R.acid[i]; if (--q.t <= 0) { R.acid.splice(i, 1); continue; } if (R.t % 12 === 0) { for (const p of R.players) if (p.local && !p.down && !p.gone && !p.busy && p.inv <= 0 && !(p.dash > 0) && len(p.x - q.x, p.y - q.y) < q.r) R.bite(p, p.mhp * .07 + p.s.armor, 0, q.fire ? "lava" : q.salt ? "brine" : "acid"); if (R.t % 24 === 0) R.near(q.x, q.y, q.r, e => { if (!e.boss && !e.elite) { e.hp -= e.mhp * .05; e.hit = 3; if (e.hp <= 0) R.kill(e, R.players.find(p => p.local)); } }); } }
 }
 function shatter(R, q) { const me = R.players.find(p => p.local); R.fx.push({ k: "boom", x: q.x, y: q.y, r: CRYSTAL.r, t: 18, n: 18, ice: true }); R.ev.push({ k: "shatter", x: q.x, y: q.y }); for (let i = 0; i < 12; i++) { const a = i / 12 * TAU + q.sd; R.shots.push({ k: "shard", x: q.x, y: q.y, vx: cos(a) * 7.5, vy: sin(a) * 7.5, r: 9, dmg: 26 * R.might(), t: 46, p: me, seen: [], hue: q.hue }); } }
 function charge(R, e) { for (const q of R.crystals) if (len(e.x - q.x, e.y - q.y) < 135) { q.full++; q.lit = R.t; } } // something died next to a crystal
-function landed(R, q) { if (q.k === "drip" && R.acid.length < 26) R.acid.push({ x: q.x, y: q.y, r: 58, t: 420, n: 420 }); }
+function landed(R, q) { if (q.k === "drip" && R.acid.length < 26) R.acid.push({ x: q.x, y: q.y, r: 58, t: 420, n: 420 }); else AB.landed(R, q); }
 
 // ===== bosses. The first ten are in depth.js; these wait in the hidden places, and two of them roam below =====
 const BEASTS = { // health, speed, damage, size, experience: like the lists in depthfish.js
-  ship: ["The Dutchman", [400, 1, 16, 26, 10]], prism: ["The Prism", [400, 1, 15, 24, 10]], heart: ["The Heart", [400, .6, 16, 26, 10]], kraken: ["The Kraken", [400, .9, 17, 26, 10]], leviathan: ["Leviathan", [400, 1.2, 17, 26, 10]],
+  ship: ["The Dutchman", [400, 1, 16, 26, 10]], prism: ["The Prism", [400, 1, 15, 24, 10]], heart: ["The Heart", [400, .6, 16, 26, 10]], kraken: ["The Kraken", [400, .9, 17, 26, 10]], leviathan: ["Leviathan", [400, 1.2, 17, 26, 10]], ...AB.BEASTS,
 };
-const BOSSES = [["The Dutchman", "ship", ["guns", "charge", "wall", "call"]], ["The Prism", "prism", ["beam", "pulse", "ring", "beam"]], ["The Heart", "heart", ["pulse", "arms", "spiral", "call"]], ["The Kraken", "kraken", ["arms", "sink", "ring", "arms", "spiral"]], ["Leviathan", "leviathan", ["sink", "charge", "beam", "quake"]]];
+const BOSSES = [["The Dutchman", "ship", ["guns", "charge", "wall", "call"]], ["The Prism", "prism", ["beam", "pulse", "ring", "beam"]], ["The Heart", "heart", ["pulse", "arms", "spiral", "call"]], ["The Kraken", "kraken", ["arms", "sink", "ring", "arms", "spiral"]], ["Leviathan", "leviathan", ["sink", "charge", "beam", "quake"]], ...AB.BOSSES]; // from 15 on: the place in ZONES is the place here
 const ROAM = .3; // how often the Kraken or Leviathan is there instead, once you sink further in a run
-function bossOf(R) { const hid = R.trip.find(z => HIDDEN.includes(z)); if (hid !== undefined) return BOSSES[HIDDEN.indexOf(hid)]; const h = root.FA.rng(R.seed + R.dive * 3571 + 9); return R.leg && h() < ROAM ? BOSSES[3 + floor(h() * 2)] : null; }
+function bossOf(R) { const hid = R.trip.find(z => HIDDEN.includes(z)); if (hid !== undefined) return BOSSES[HIDDEN.indexOf(hid)]; const h = root.FA.rng(R.seed + R.dive * 3571 + 9); return R.leg && R.dive !== 20 && h() < (R.dive > 10 ? ROAM / 2 : ROAM) ? BOSSES[3 + floor(h() * 2)] : null; }
 const hits = (R, f) => { for (const q of R.players) if (q.local && !q.down && !q.gone && !q.busy && q.inv <= 0 && f(q)) return q; return null; };
 const TURNS = { // how long, and what it does at T ticks before the end. Each one shows first where it's going to hurt
   beam: [230, (R, e, p, D, ux, uy, v, T, rage) => { const on = T <= 150; if (T === 230 || e.ba === undefined) e.ba = atan2(uy, ux) - .62 * (e.bs = random() < .5 ? 1 : -1); if (T > 150) { e.wind = (230 - T) / 80; e.beam = [e.ba, 0]; return [0, 0]; } if (T < 12) { e.beam = null; return [0, 0]; } if (T === 150) R.ev.push({ k: "laser" }); e.ba += e.bs * .0095 * rage; e.beam = [e.ba, 1]; const cx = cos(e.ba), cy = sin(e.ba); let q; while ((q = hits(R, q => { const x = q.x - e.x, y = q.y - e.y, a = x * cx + y * cy; return a > 0 && a < 900 && abs(-x * cy + y * cx) < 27; }))) { R.bite(q, e.dmg * 1.1, e, "boss"); if (q.inv <= 0) break; } return [0, 0]; }],
@@ -236,9 +237,11 @@ const TURNS = { // how long, and what it does at T ticks before the end. Each on
   pulse: [220, (R, e, p, D, ux, uy, v, T, rage) => { if (T > 160) { e.wind = (220 - T) / 60; return [0, 0]; } if (T % (rage > 1 ? 42 : 58) === 0 && T > 10) { R.pulses.push({ x: e.x, y: e.y, r: e.r, d: e.dmg * .95 }); R.ev.push({ k: "beat", x: e.x, y: e.y }); } return [0, 0]; }],
   wall: [230, (R, e, p, D, ux, uy, v, T, rage) => { if (T > 180) { e.wind = (230 - T) / 50; return [0, 0]; } if (T % (rage > 1 ? 44 : 62) === 0 && T > 20) { const a = atan2(uy, ux), px = -uy, py = ux, n = 15, hole = 3 + floor(random() * 8); for (let i = 0; i < n; i++) if (i < hole || i > hole + 2) { const o = (i - (n - 1) / 2) * 46; R.shoot({ ...e, x: e.x + px * o, y: e.y + py * o }, a, 2.3, .55, 330); } } return [0, 0]; }],
   sink: [250, (R, e, p, D, ux, uy, v, T, rage) => { if (T > 215) { e.wind = (250 - T) / 35; return [0, 0]; } if (T > 60) { if (T === 215) R.ev.push({ k: "dove" }); e.under = 1; e.air = 1; const k = T > 95 ? min(7.5, D * .07) : 0; if (T <= 100) e.warn = [205, 1 - (T - 60) / 40]; return [ux * k, uy * k]; } if (T === 60) { e.under = 0; e.air = 0; e.warn = null; R.ev.push({ k: "quake", x: e.x, y: e.y, r: 215 }); R.fx.push({ k: "ring", x: e.x, y: e.y, r: 215, t: 22, n: 22 }); let q; for (const q of R.players) if (q.local && !q.down && !q.gone && !q.busy && q.inv <= 0 && len(q.x - e.x, q.y - e.y) < 215) { const l = len(q.x - e.x, q.y - e.y); R.bite(q, e.dmg * 1.3, e, "boss"); q.vx += (q.x - e.x) / l * 22; q.vy += (q.y - e.y) / l * 22; } for (let i = 0; i < 12; i++) R.shoot(e, i / 12 * TAU, 2, .5, 200); } return [0, 0]; }],
+  ...AB.TURNS,
 };
-function moveEnd(e) { e.beam = null; e.warn = null; e.under = 0; e.air = 0; e.ba = undefined; } // whatever a move left behind goes when the next one starts
-function pulses(R) { const L = R.pulses; for (let i = L.length - 1; i >= 0; i--) { const q = L[i]; q.r += 4.3; if (q.r > 760) { L.splice(i, 1); continue; } for (const p of R.players) if (p.local && !p.down && !p.gone && !p.busy && p.inv <= 0 && !(p.dash > 0) && abs(len(p.x - q.x, p.y - q.y) - q.r) < 15) R.bite(p, q.d, 0, "boss"); } }
+function moveEnd(e) { e.beam = null; e.warn = null; e.under = 0; e.air = 0; e.ba = undefined; AB.moveEnd(e); } // whatever a move left behind goes when the next one starts
+function pulses(R) { const L = R.pulses; for (let i = L.length - 1; i >= 0; i--) { const q = L[i]; q.r += q.v || 4.3; if (q.r > (q.max || 760)) { L.splice(i, 1); continue; } for (const p of R.players) if (p.local && !p.down && !p.gone && !p.busy && p.inv <= 0 && !(p.dash > 0) && abs(len(p.x - q.x, p.y - q.y) - q.r) < 15 && !(q.wide && safe(q, p))) R.bite(p, q.share ? p.mhp * q.share + p.s.armor : q.d, 0, q.share ? "tremor" : "boss"); } }
+const safe = (q, p) => { const d = atan2(p.y - q.y, p.x - q.x) - q.gap; return abs(atan2(sin(d), cos(d))) < q.wide; }; // some rings have a hole to slip through
 
 // ===== dares: make a dive harder on purpose, get more for it. Rooms and saves use the position as a bit: only add at the end =====
 const DARES = [ // name, what it does, how much more salvage and rank, what it changes
@@ -253,9 +256,9 @@ const PAGES = [
   ["Day 1", "Left harbor at dawn. Eleven of us, one dog. The sea is flat as a plate and Osgood is already seasick."], ["Day 4", "The compass points straight down. I tapped it. It still points straight down."], ["Day 5", "Lowered the bell to 200 meters. Heard thunder. Not above us. Below."], ["Day 9", "The crabs line up along the hull at night, all facing the same way. The dog won't go near them."], ["Day 12", "Osgood went down in the old iron suit, the one we call Betty. Came back laughing. Won't say why."],
   ["Day 13", "There are whole ships down there, standing upright, with their lamps lit. I counted forty. One of them was ours."], ["Day 16", "The storm has a middle. The charts never showed it because the charts were all drawn from above."], ["Day 19", "Lost the anchor. Something handed it back this morning. Politely. It was polished."], ["Day 21", "We have stopped calling them fish."], ["Day 24", "The dog is gone. There's a seal on deck with a collar. It answers to his name."],
   ["Day 27", "A cave made of glass. If you hum, it hums back. If you stop, it doesn't."], ["Day 30", "Osgood has opened a shop. I asked who his customers are. He pointed down."], ["Day 33", "Swam into what I thought was a tunnel. Tunnels don't swallow."], ["Day 36", "The rings are gates. Someone put them there to train something fast."], ["Day 40", "I know now why every animal attacks. They aren't angry. They're running from it, and we're in the way."],
-  ["Day 44", "2,500 meters. The Eye. It's calm in there. It looked at me the way you look at rain."], ["Day 45", "It isn't a storm at all. It's breathing."], ["Day 46", "Every time we beat it back, the sea above gets quieter for a while. Then someone has to go down again."], ["Day 50", "I'm staying. Somebody should be here when it wakes. Tell the harbor we were happy."], ["Last page", "If you're reading this in order, you've come further than any of us. Turn around and look up. That light is you."],
+  ["Day 44", "2,500 meters. The Eye. It's calm in there. It looked at me the way you look at rain."], ["Day 45", "It isn't a storm at all. It's breathing."], ["Day 46", "Every time we beat it back, the sea above gets quieter for a while. Then someone has to go down again."], ["Day 50", "I'm staying. Somebody should be here when it wakes. Tell the harbor we were happy."], ["Last page", "If you're reading this in order, you've come further than any of us. Turn around and look up. That light is you."], ...AB.PAGES,
 ];
 
-function setup(R) { Object.assign(R, { ill: [], crystals: [], acid: [], pulses: [], gulp: null, still: 0, golden: 0, hunt: R.hunt || {}, pagesNew: 0, fused: R.fused || [] }); } // what a dive starts with
-root.DEPTHMORE = { WEAPONS, FUSIONS, MATE, COMBO, COMBO_ON, COST, NOFIT, ALWAYS, FIRE, GUN, REACH, SHOTS, GADGETS, MOVES, TRAITS, RELICS, PETS, PETAT, PETMAX, petLv, petNext, petMake, petTick, FINDS, RACE, SHRINE, SUIT, TRADER, SITES, deck, place, board, suitTick, WARES, wares, buy, HIDDEN, ZONES, HOME, detour, hazards, charge, landed, CRYSTAL, MAW, BEASTS, BOSSES, bossOf, TURNS, moveEnd, pulses, DARES, ALL, dareList, dareCount, dareGain, dared, PAGES, illness, setup };
+function setup(R) { Object.assign(R, { ill: [], crystals: [], acid: [], pulses: [], gulp: null, still: 0, golden: 0, hunt: R.hunt || {}, pagesNew: 0, fused: R.fused || [] }); AB.setup(R); } // what a dive starts with
+root.DEPTHMORE = { AB, safe, WEAPONS, FUSIONS, MATE, COMBO, COMBO_ON, COST, NOFIT, ALWAYS, FIRE, GUN, REACH, SHOTS, GADGETS, MOVES, TRAITS, RELICS, PETS, PETAT, PETMAX, petLv, petNext, petMake, petTick, FINDS, RACE, SHRINE, SUIT, TRADER, SITES, deck, place, board, suitTick, WARES, wares, buy, HIDDEN, ZONES, HOME, detour, hazards, charge, landed, CRYSTAL, MAW, BEASTS, BOSSES, bossOf, TURNS, moveEnd, pulses, DARES, ALL, dareList, dareCount, dareGain, dared, PAGES, illness, setup };
 })(typeof window !== "undefined" ? window : globalThis);
