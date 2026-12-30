@@ -171,7 +171,7 @@ function doing(t, bad, map) {
   return "💣 Sweepverse" + (m ? " · " + m : "");
 }
 window.NOVA_SHARE = { party, trio: TRIO, ICONS, info, doing,
-  NEWS: "2026-12-30a", // raise it with every post in news.js: it lights the red dot
+  NEWS: "2026-12-30b", // raise it with every post in news.js: it lights the red dot
   bevel,
   // a game calls hold(true) during a ranked match or a timed try, so an update waits for it (10 minutes at most)
   hold: on => { holdUntil = on ? Date.now() + 600000 : 0; },

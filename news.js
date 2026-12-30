@@ -12,7 +12,8 @@ const LIST = [
     "The fish book has pages by place now, so you can see who is still missing where.",
     "New goals in the logbook for the deep half. Beating the storm at 2,500 m still opens rebirth.",
     "Fixed: the first place of a dive always had the same animals. Now they really change from dive to dive.",
-    "On phones the weapon icons and the counter no longer overlap."
+    "On phones the weapon icons and the counter no longer overlap.",
+    "Garden Eels calmed down: at most a handful at a time, they pop up one after another, and each pop is a soft thump instead of an earthquake. Other fish that slam or blow up are quieter too."
   ] },
   { tab: "All Hands", g: "fa", date: "Dec 29, 2026", title: "Uncharted waters, a living ocean and crews", items: [
     "FUSIONS: evolve two weapons that belong together and melt them into one. Eleven to find, from Typhoon to Kraken's Brood, and you get a weapon slot back.",
