@@ -1,12 +1,15 @@
 // Everything you hear in Depth: the weapons, the water, a heartbeat.
 // DEPTH_SOUND(N) gives { on(e) one thing that happened, mood(n) 0 calm, 1 early, 2 busy, 3 boss, low(yes) health is low, start(), stop(), hush(yes) while paused }
-// Weapons get quieter the more often they fire, and what other divers and bots do (e.soft) is quieter than what you do.
+// Weapons and the animals' hits get quieter the more often they come, and what other divers and bots do (e.soft) is quieter than what you do.
 // Off when Nova's sound is off (msMuted). The music itself is in music.js.
 (function () {
 "use strict";
 window.DEPTH_SOUND = function (N) {
   const { load } = N, { min, max, pow, exp, random } = Math, last = {}, rep = {}, hz = n => 55 * pow(2, n / 12);
   let c = null, bus, wet, hiss = null, on = false, timer = 0, feel = 1, heart = false, beatAt = 0, gems = 0, quiet = false, loud = 1;
+  // an animal that lands or bursts: a soft thump in the sand, heavier for a bigger one. They come in crowds, so the big rumble (quake) is only for bosses and giants, and thunder only for lightning
+  const thump = r => { const k = min(1, r / 170); tone(118 - k * 40, 46 - k * 12, .13 + k * .16, .035 + k * .075); air(460, 130, .12 + k * .16, .03 + k * .06, { type: "lowpass" }); };
+  const often = (k, gap) => { const t = performance.now(), d = t - (last[k] || -1e9); if (d < gap) return 0; rep[k] = (rep[k] || 0) * exp(-d / 9000) + 1; return max(.3, 1 / (1 + (rep[k] - 1) * .16)); }; // 0 = too soon after the last one, else how loud
   const SCALE = [0, 3, 5, 7, 10]; // A minor, like the music, so picking up pearls always fits
   function ready() {
     if (load("msMuted", false)) return false; const a = N.audio(); if (!a) return false; if (a.state === "suspended") a.resume().catch(() => {}); if (c) return true; c = a;
@@ -80,6 +83,7 @@ window.DEPTH_SOUND = function (N) {
   function hear(e) { loud = e.soft ? .5 : 1; heard(e); loud = 1; }
   function heard(e) {
     if (e.k === "fire") { const f = FIRE[e.id], k = "f" + e.id, t = performance.now(); if (!f || t - (last[k] || -1e9) < f[0]) return; rep[e.id] = (rep[e.id] || 0) * exp(-(t - (last[k] || t)) / 12000) + 1; loud = max(.38, 1 / (1 + (rep[e.id] - 1) * .11)) * (e.soft ? .45 : 1); say(k, f[0], f[1]); loud = 1; } else if (e.k === "gadget") { if (GEAR[e.id]) say("gadget", 40, GEAR[e.id]); }
+    else if (e.k === "slam" || (e.k === "strike" && e.w)) { const small = e.k === "slam" || DEPTH_SOUND.SMALL.has(e.w), k = small ? "slam" : "strike", v = often(k, small ? 130 : 120); if (!v) return; loud *= v; say(k, 0, small ? () => thump(e.r || 60) : DO.strike[1]); }
     else if (e.k === "ring" && e.n) say("ring", 0, () => bell(36 + SCALE[(e.n - 1) % 5] + 12 * Math.floor((e.n - 1) / 5), .07));
     else if (e.k === "gem") { const t = performance.now(); if (t - (last.gem || 0) < 55) return; gems = t - (last.gem || 0) > 600 ? 0 : min(17, gems + 1); say("gem", 0, () => { const n = 36 + SCALE[gems % 5] + 12 * Math.floor(gems / 5); tone(hz(n), hz(n), .1, .03, { type: "triangle", wet: .15 }); }); }
     else if (e.k === "kill" && (e.boss || e.big > 1.5)) say("big", 200, () => { tone(160, 36, .5, .2); air(1200, 140, .5, .16, { type: "lowpass", wet: .4 }); }); else if (e.k === "kill" && e.quiet) say("kill", 45, DO.kill[1]); else if (e.k === "find" && e.c > 1) say("rare", 0, () => { chord(e.c === 3 ? [36, 43, 48, 52, 55, 60] : [40, 45, 52], .06, .08); }); else if (DO[e.k]) say(e.k, DO[e.k][0], DO[e.k][1]);
@@ -92,4 +96,5 @@ window.DEPTH_SOUND = function (N) {
   }
   return { on: hear, start() { on = true; quiet = false; feel = 1; clearInterval(timer); timer = setInterval(run, 110); tune(); }, stop() { on = false; heart = false; clearInterval(timer); N.music.track("fa"); }, hush(q) { quiet = q; tune(); }, low(q) { heart = q; }, mood(n) { if (n !== feel) { feel = n; tune(); } } };
 };
+DEPTH_SOUND.SMALL = new Set(["cinder", "jolt", "sting", "snow", "leg", "gaze"]); // marked spots that come from animals and not from the water: they thump softly and don't shake the screen
 })();

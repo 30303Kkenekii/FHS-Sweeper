@@ -137,7 +137,7 @@ const MOVE = {
   coel(R, e, p, D, ux, uy, v) { const k = e.hp < e.mhp * .5 ? 1.7 : 1, q = sin(e.t * .03) * .5; return [(ux - uy * q) * v * k, (uy + ux * q) * v * k]; },
 };
 const ring = (e, D, ux, uy, v, r, turn = 1, s = e.id % 2 ? 1 : -1) => { const k = clamp((D - r) / 55, -1, 1); return [(ux * k - uy * s * turn) * v, (uy * k + ux * s * turn) * v]; }; // around you, r away
-function slam(R, e, r, push, k) { R.ev.push({ k: "quake", x: e.x, y: e.y, r }); R.fx.push({ k: "ring", x: e.x, y: e.y, r, t: 18, n: 18 }); for (const q of R.players) if (q.local && !q.down && !q.gone && q.inv <= 0) { const x = q.x - e.x, y = q.y - e.y, l = len(x, y); if (l < r) { R.bite(q, e.dmg * k, e, e.kind); q.vx += x / l * push; q.vy += y / l * push; } } }
+function slam(R, e, r, push, k) { R.ev.push({ k: e.heavy ? "quake" : "slam", x: e.x, y: e.y, r }); R.fx.push({ k: "ring", x: e.x, y: e.y, r, t: 18, n: 18 }); for (const q of R.players) if (q.local && !q.down && !q.gone && q.inv <= 0) { const x = q.x - e.x, y = q.y - e.y, l = len(x, y); if (l < r) { R.bite(q, e.dmg * k, e, e.kind); q.vx += x / l * push; q.vy += y / l * push; } } }
 
 // ===== friends: animals you called yourself (Fish Call, Whistle, Stampede). They live in run.wild, not in the swarm: weapons don't see them. lead = who they swim with =====
 const steer = (w, x, y, k = .06) => { w.vx += (x - w.vx) * k; w.vy += (y - w.vy) * k; };
