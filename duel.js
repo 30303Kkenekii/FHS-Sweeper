@@ -255,18 +255,21 @@ const REGULARS = [
   { n: "pepperjack", r: 1400, k: 906, i: 5, wait: 34, go: .1, lead: .9, off: 11.5, duck: .06, get: .75, grab: .03, hop: .012, rash: 0, think: 1 },
   { n: "Vanta", r: 1425, k: 1000, i: 6, wait: 42, go: .085, lead: .95, off: 11, duck: .13, get: .85, grab: .07, hop: .003, rash: 0, think: 1 } ];
 BOT.push(...REGULARS);
-function ace(s, n, i, m, C) { // Impossible: sees every sword coming and throws only what's hard to get away from
-  const p = P + i * PN, sw = held(s, i), mood = s[p + BM]; let fly = false; for (let k = 0; k < 8; k++) if (s[S + k * SN + ST] === 1 && s[S + k * SN + OW] !== i) fly = true;
+const BLIND = 8; // of ten
+function ace(s, setup, n, i, m, C) { // Impossible: sees every sword coming and throws only what's hard to get away from
+  const p = P + i * PN, sw = held(s, i), mood = s[p + BM]; let fly = false, kin = true; for (let k = 0; k < 8; k++) if (s[S + k * SN + ST] === 1 && s[S + k * SN + OW] !== i) fly = true;
+  for (let k = 0; k < n; k++) if (k !== i && s[P + k * PN + AL] > 0 && !setup.bots[k]) kin = false; // only bots left: two of these think the same and the arenas are symmetric, so they'd be mirror images of each other and nobody would ever win. A little hesitation breaks the mirror
+  if (kin && (s[N_THROW] * 7 + i * 3) % 10 < BLIND) fly = false; // and they don't see half of the swords coming: somebody who's out is waiting for the end of the round
   if (fly && s[p + INV] < 40) { const t = fate(s, n, i, 0, 99); if (t < 99) { // this one would hit
     if (t < GRAB && rnd(s) < (mood < .8 ? .55 : .3) && fate(s, n, i, 2, 0) === 99) return 2; // right before it does: caught
     if ((sw < 0 || t < 3) && (mood >= .55 || t < 3) && fate(s, n, i, 1, 0) === 99 && (t < 8 || fate(s, n, i, 1, 5) < 99)) return 1; // or jumped over, at the last moment that still works
     return 0; } }
-  if (sw >= 0) { if (s[p + HT] < 24) return 0; const t = lands(s, n, i, -1); if (t === 99) return 0; if (t < 15) return 1; let ok = 0; for (const h of [5, 12, 20]) if (lands(s, n, i, h) < 99) ok++; return ok >= (s[p + HT] < 170 ? 3 : s[p + HT] < 330 ? 2 : 0) ? 1 : 0; }
-  if (!s[p + G] && s[p + AJ] >= (C.dj || 1)) return 0; if (fetch(s, n, i, 0, 0) === 2) return 0; if (fetch(s, n, i, 1, 0) === 2 || (s[p + G] > 0 && (fetch(s, n, i, 1, 10) === 2 || fetch(s, n, i, 1, 17) === 2 || fetch(s, n, i, 1, 25) === 2))) return 1;
+  if (sw >= 0) { if (s[p + HT] < 24) return 0; if (kin) { if (s[p + HT] > 200 && rnd(s) < .03) return 1; if (rnd(s) < .85) return 0; } const t = lands(s, n, i, -1); if (t === 99) return 0; if (t < 15) return 1; let ok = 0; for (const h of [5, 12, 20]) if (lands(s, n, i, h) < 99) ok++; return ok >= (s[p + HT] < 170 ? 3 : s[p + HT] < 330 ? 2 : 0) ? 1 : 0; }
+  if (!s[p + G] && s[p + AJ] >= (C.dj || 1)) return 0; if (kin && rnd(s) < .7) return 0; if (fetch(s, n, i, 0, 0) === 2) return 0; if (fetch(s, n, i, 1, 0) === 2 || (s[p + G] > 0 && (fetch(s, n, i, 1, 10) === 2 || fetch(s, n, i, 1, 17) === 2 || fetch(s, n, i, 1, 25) === 2))) return 1;
   return s[p + G] > 0 && s[F] % 6 === 0 && s[p + WL] > 90 && fetch(s, n, i, 1, 17) === 1 ? 1 : 0; // nothing in reach: up somewhere
 }
 function bot(s, setup, i, lv, m, C) {
-  const p = P + i * PN; if (s[p + AL] <= 0 || s[PH] !== 1 || s[p + PA] > 0) return 0; const B = BOT[lv]; if (B.ace) return ace(s, setup.n, i, m, C);
+  const p = P + i * PN; if (s[p + AL] <= 0 || s[PH] !== 1 || s[p + PA] > 0) return 0; const B = BOT[lv]; if (B.ace) return ace(s, setup, setup.n, i, m, C);
   if (B.grab && s[p + INV] <= 0) for (let k = 0; k < 8; k++) { const q = S + k * SN; if (s[q + ST] !== 1 || s[q + OW] === i) continue; const dx = s[p + X] + s[p + VX] * 3 - s[q + SX], dy = s[p + Y] - 8 - s[q + SY] - s[q + SVY] * 3; if (abs(dx) < 10 + abs(s[q + SVX]) * 5 && dx * s[q + SVX] >= 0 && abs(dy) < 11 && rnd(s) < B.grab) return 2; }
   if (s[p + BW] > 0) { s[p + BW]--; return 0; } const z = C.sz || 1, n = setup.n, mood = lv > 4 ? s[p + BM] : 0;
   if (held(s, i) >= 0) { // would a throw right now hit somebody?
@@ -308,7 +311,7 @@ class Match {
 // Puts one more press at the end of a list. The two thumbs never land on the same frame: the first one already threw or jumped, so the second one takes that back and turns it into a catch
 function add(list, f, both) { const e = list.length ? list[list.length - 1] : -1, last = floor(e); if (both && list.length && e === last && f - last <= TWIN) list[list.length - 1] = last + .5; else list.push(max(f, last + 1) + (both ? .5 : 0)); return list; }
 // Online: turns raw presses into the same list on every screen. A press counts at the frame it was made, but never more than LATE frames before the server got it.
-const LATE = 60, VER = 8; // VER goes up whenever the rules of the game change (a new map or modifier too): people on different versions can't play each other
+const LATE = 60, VER = 9; // VER goes up whenever the rules of the game change (a new map or modifier too): people on different versions can't play each other
 function clean(list, t0) { const out = []; for (const m of list) { const got = floor((m.t - t0) * .06), f = max(floor(m.f) || 0, got - LATE); if (f > got + 120) continue; add(out, f, m.f % 1 > 0); } return out; }
 // ===== the Gauntlet: one opponent after the other. f, b = look (positions in NOVA_SHARE.DUELISTS and BLADES), lv = bot, map, fix = modifiers, to = points to win =====
 const LADDER = [
