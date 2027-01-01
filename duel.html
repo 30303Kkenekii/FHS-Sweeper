@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="nova-build" content="e1a083fc2003">
+<meta name="nova-build" content="3234688f7ed0">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Duel · Nova</title>
 <meta name="description" content="Duel: one button, one sword each. Throw it, hit, or go and get it back. Ranked, rooms for four, bots and seventeen arenas, on Nova.">
@@ -13,8 +13,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Duel">
 <meta name="theme-color" content="#17131f">
-<link rel="stylesheet" href="nova.css?b=e1a083fc2003">
-<link rel="stylesheet" href="play.css?b=e1a083fc2003">
+<link rel="stylesheet" href="nova.css?b=3234688f7ed0">
+<link rel="stylesheet" href="play.css?b=3234688f7ed0">
 <style>
 @font-face{font-family:"Jersey 10";font-display:swap;src:url(fonts/jersey-10-latin-400-normal.woff2) format("woff2")}
 @font-face{font-family:"Onest";font-weight:100 900;font-display:swap;src:url(fonts/onest-latin-wght-normal.woff2) format("woff2")}
@@ -137,13 +137,13 @@ body.stage.tall #game{padding:8px;justify-content:flex-start}body.stage.tall .pa
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
-<script src="shared.js?b=e1a083fc2003"></script>
-<script src="music.js?b=e1a083fc2003"></script>
-<script src="nova.js?b=e1a083fc2003"></script>
-<script src="party.js?b=e1a083fc2003"></script>
-<script src="race.js?b=e1a083fc2003"></script>
-<script src="duel.js?b=e1a083fc2003"></script>
-<script src="duelart.js?b=e1a083fc2003"></script>
+<script src="shared.js?b=3234688f7ed0"></script>
+<script src="music.js?b=3234688f7ed0"></script>
+<script src="nova.js?b=3234688f7ed0"></script>
+<script src="party.js?b=3234688f7ed0"></script>
+<script src="race.js?b=3234688f7ed0"></script>
+<script src="duel.js?b=3234688f7ed0"></script>
+<script src="duelart.js?b=3234688f7ed0"></script>
 <script>
 (function () {
 "use strict";
@@ -345,8 +345,8 @@ function netOver(m, w, why, line) { if (G && G.online && G.kind !== "watch" && !
 // ===== ranked, when nobody came: one of the regulars (REGULARS in duel.js), closest to your rating. It runs on this screen only, by the same clock as a match online, and a reload goes back into it =====
 function late() {
   const now = N.now(), busy = new Set(tables.filter(x => x.t0 < now + 20000 && x.t0 + x.end / .06 > now).flatMap(x => [x.a, x.b])), last = load("duMet", []), r = R.S.r;
-  const to = D.REGULARS.map((q, i) => [Math.abs(q.r - r) + Math.random() * 150 + (last.includes(i) ? 400 : 0), i]).filter(x => !busy.has(5 + x[1])).sort((a, b) => a[0] - b[0])[0], i = to ? to[1] : Math.floor(Math.random() * D.REGULARS.length); store("duMet", [i, ...last].slice(0, 3));
-  ghost({ u: N.uid(), id: "r" + Math.floor(now), x: Math.floor(Math.random() * 2147483647), t0: now + 4000, q: i, me: Math.random() < .5 ? 0 : 1, ev: [] });
+  const to = D.REGULARS.map((q, i) => [Math.abs(D.form(i, now) - r) + Math.random() * 150 + (last.includes(i) ? 400 : 0), i]).filter(x => !busy.has(5 + x[1])).sort((a, b) => a[0] - b[0])[0], i = to ? to[1] : Math.floor(Math.random() * D.REGULARS.length); store("duMet", [i, ...last].slice(0, 5));
+  ghost({ u: N.uid(), id: "r" + Math.floor(now), x: Math.floor(Math.random() * 2147483647), t0: now + 4000, q: i, r: D.form(i, now), me: Math.random() < .5 ? 0 : 1, ev: [] });
 }
 function ghost(o) {
   const q = D.REGULARS[o.q], seats = [0, 1].map(i => i === o.me), them = look(q.k); again = null; NOVA_SHARE.hold(true); store("duGhost", o);
@@ -354,7 +354,7 @@ function ghost(o) {
   const g = G; if (o.ev.length) g.m.replace(o.me, o.ev); g.uids = seats.map(me => (me ? N.uid() : "")); N.talk.open("du-" + o.id, { btn: $("foot"), at: u => { const h = u === N.uid() && g.heads && g.heads[o.me]; return h ? [$("cv"), ...h] : null; } });
   const beat = setInterval(() => { if (G !== g || g.done) return clearInterval(beat); if (document.hidden) advance(g, performance.now()); }, 1000);
 }
-function gone(w, why) { const g = G, o = g.ghost; store("duGhost", ""); finish(w, why, R.settle(o.id, w === g.me, D.REGULARS[o.q].r)); }
+function gone(w, why) { const g = G, o = g.ghost; store("duGhost", ""); finish(w, why, R.settle(o.id, w === g.me, o.r || D.REGULARS[o.q].r)); }
 // ===== watching. Matches of other people come from du/live, and the regulars play each other all day (D.tables) =====
 let live = {}, liveRef = null, tables = [], tabK = -1, tabG = null, lvKey = "";
 function tablesRun() { // works the matches of these five minutes out, a little at a time
@@ -482,14 +482,14 @@ function homeDraw() {
   const g = $("gt-cv").getContext("2d"), q = S.gt; g.clearRect(0, 0, 76, 26); D.LADDER.slice(7).forEach((x, i) => A.fighter(g, 14 + i * 24, 27, { f: x.f, b: x.b, seat: 1, d: -1, walk: .1, a: -2.4 })); $("gt-sub").textContent = q.h > 0 && (q.r || q.h < 3) ? `Fight ${q.r + 1}, ${"♥".repeat(q.h)}` : `Ten fighters, three hearts${S.gb ? `. Best: ${S.gb}` : ""}`; if (mode === "gaunt") gauntDraw();
 }
 function lbDraw(v = lbNow) {
-  lbNow = v; const box = $("lb"); $("lbs").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.v === v)); if (v === "pl") return void R.table(box, "pl", { by: "r", show: x => `${Math.round(x.r)}`, empty: "Nobody has played ranked yet. Be the first." });
+  lbNow = v; const box = $("lb"); $("lbs").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.v === v)); if (v === "pl") return void R.table(box, "pl", { by: "r", show: x => `${Math.round(x.r)}`, more: () => D.REGULARS.map((q, i) => ({ n: q.n, i: q.i, r: D.form(i, N.now()) })), empty: "Nobody has played ranked yet. Be the first." });
   if (v === "gt") return void R.table(box, "b/gauntlet", { by: "s", show: x => `${x.s} beaten`, empty: "Nobody has beaten a fighter yet." });
   if (v === "how") { const d = el("div", "how"); d.innerHTML = "<ul><li><b>With a sword</b> an arrow swings around you. Press to throw where it points. A hit is a point.</li><li><b>Missed?</b> The sword stays where it lands. Now the button jumps, and again in the air for a second jump. Touch a sword to pick it up. Any sword: you can steal your opponent's.</li><li>You always walk one way, turn around at the edge of the map and walk back. Time your jumps to land on the ledges.</li><li>A sword only hurts while it flies, and never the one who threw it.</li><li>Two swords that meet in the air knock each other down.</li><li><b>Catching:</b> press with both thumbs at once right before a sword hits you, and it's yours. On a computer: S, ↓ or a right click (two people: S and ↓). You have less than a tenth of a second. If nothing comes, you stand there dizzy for a moment and can't jump or throw.</li><li><b>Three or four people:</b> one hit and you're out until the next round. The last one standing gets the point, and the first to 5 wins. Your sword stays where it fell, for anybody. The arena grows with the number of people. If you'd rather come back and count every hit, first to 12, you can pick that too.</li><li>Flickering means nothing can hit you: for a moment at the start with three or four people, and after coming back until you throw.</li><li>1v1 goes to 5 points.</li><li><b>Gauntlet:</b> ten fighters in a row, each with their own arena and rules. Losing a fight costs a heart, and you have three. After the tenth it keeps going with strangers until your hearts are gone. You can close the page and come back.</li><li>Every match you win against people, or against Normal and Hard bots, brings you closer to new fighters and swords.</li></ul>"; return box.replaceChildren(d); }
   const w = wins(); box.replaceChildren(...A.wardrobe(el, { f: DUELISTS, b: BLADES }, { f: R.S.f, b: R.S.b, wins: w }, (k, i) => { R.S[k] = i; R.save(); if (R.S.w + R.S.l) R.push(); homeDraw(); if (demo) Object.assign(demo.folk[0], mine()); }), el("small", "", `${w} win${w === 1 ? "" : "s"} so far. Ranked, rooms with other people, and Normal or Hard bots count.`));
 }
 $("lbs").querySelectorAll("button").forEach(b => { b.onclick = () => lbDraw(b.dataset.v); });
 show("home");
-N.onUser(async () => { await R.open(); if (gtLeft()) N.toast("You left a Gauntlet fight. One heart lost."); if (screen === "home") homeDraw(); if (!N.online()) return; if (await R.resume()) return; const o = load("duGhost", ""); if (o && o.u === N.uid() && D.REGULARS[o.q]) { if (N.now() - o.t0 < 600000) return ghost(o); store("duGhost", ""); const line = R.settle(o.id, false, D.REGULARS[o.q].r); if (line) N.toast(`Your last match ended while you were away. ${line}`); } R.link(); });
+N.onUser(async () => { await R.open(); if (gtLeft()) N.toast("You left a Gauntlet fight. One heart lost."); if (screen === "home") homeDraw(); if (!N.online()) return; if (await R.resume()) return; const o = load("duGhost", ""); if (o && o.u === N.uid() && D.REGULARS[o.q]) { if (N.now() - o.t0 < 600000) return ghost(o); store("duGhost", ""); const line = R.settle(o.id, false, o.r || D.REGULARS[o.q].r); if (line) N.toast(`Your last match ended while you were away. ${line}`); } R.link(); });
 })();
 </script>
 </body>

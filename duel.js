@@ -242,7 +242,7 @@ function lands(s, n, i, hop) { // a throw right now, while everybody else jumps 
 // only the regulars: hop: jumps around for no reason, rash: throws without a good chance. They also play every round a bit differently, now patient, now in a hurry
 const BOT = [null,
   { wait: 90, go: .03, lead: .35, off: 17, duck: .015, get: .27, grab: 0 }, { wait: 60, go: .05, lead: .68, off: 12.5, duck: .042, get: .5, grab: .008 }, { wait: 49, go: .068, lead: .9, off: 11.5, duck: .085, get: .72, grab: .024, think: 1 }, { ace: 1 } ];
-// ten regulars with their own way of playing. n name, r rating, k look (blade * 100 + fighter), i Nova icon
+// 24 regulars with their own way of playing (only add at the end, and measure r against the others). n name, r rating, k look (blade * 100 + fighter), i Nova icon
 const REGULARS = [
   { n: "mossy", r: 870, k: 704, i: 0, wait: 80, go: .04, lead: .45, off: 15.5, duck: .02, get: .4, grab: 0, hop: .006, rash: .004 },
   { n: "Kiwi42", r: 960, k: 509, i: 1, wait: 45, go: .06, lead: .35, off: 18, duck: .03, get: .35, grab: .004, hop: .03, rash: .012 },
@@ -253,7 +253,21 @@ const REGULARS = [
   { n: "tofu", r: 1185, k: 610, i: 4, wait: 52, go: .06, lead: .78, off: 12, duck: .05, get: .6, grab: .05, hop: .01, rash: .001 },
   { n: "Orbit", r: 1215, k: 307, i: 1, wait: 60, go: .062, lead: .85, off: 11.5, duck: .07, get: .7, grab: .02, hop: .006, rash: 0, think: 1 },
   { n: "pepperjack", r: 1400, k: 906, i: 5, wait: 34, go: .1, lead: .9, off: 11.5, duck: .06, get: .75, grab: .03, hop: .012, rash: 0, think: 1 },
-  { n: "Vanta", r: 1425, k: 1000, i: 6, wait: 42, go: .085, lead: .95, off: 11, duck: .13, get: .85, grab: .07, hop: .003, rash: 0, think: 1 } ];
+  { n: "Vanta", r: 1425, k: 1000, i: 6, wait: 42, go: .085, lead: .95, off: 11, duck: .13, get: .85, grab: .07, hop: .003, rash: 0, think: 1 },
+  { n: "dustbunny", r: 840, k: 4, i: -1, wait: 86, go: .035, lead: .5, off: 16, duck: .018, get: .36, grab: 0, hop: .012, rash: .003 },
+  { n: "Gravel", r: 895, k: 109, i: 0, wait: 72, go: .045, lead: .4, off: 16.5, duck: .03, get: .38, grab: .002, hop: .002, rash: .006 },
+  { n: "toastghost", r: 1005, k: 407, i: 1, wait: 60, go: .05, lead: .5, off: 15.5, duck: .02, get: .44, grab: .003, hop: .02, rash: .005 },
+  { n: "Mango7", r: 1045, k: 205, i: -1, wait: 40, go: .07, lead: .42, off: 17, duck: .035, get: .42, grab: .004, hop: .026, rash: .01 },
+  { n: "slowpoke", r: 945, k: 510, i: 2, wait: 105, go: .06, lead: .78, off: 12.5, duck: .05, get: .46, grab: .008, hop: .001, rash: 0 },
+  { n: "Fern", r: 1020, k: 11, i: -1, wait: 66, go: .05, lead: .62, off: 14, duck: .055, get: .45, grab: .006, hop: .005, rash: .001 },
+  { n: "noodlearm", r: 1085, k: 306, i: 3, wait: 50, go: .058, lead: .6, off: 14, duck: .04, get: .55, grab: .01, hop: .014, rash: .003 },
+  { n: "Pixel9", r: 1105, k: 812, i: 1, wait: 56, go: .055, lead: .7, off: 13, duck: .045, get: .5, grab: .02, hop: .008, rash: 0 },
+  { n: "bootleg", r: 1190, k: 701, i: 0, wait: 30, go: .08, lead: .62, off: 14, duck: .045, get: .58, grab: .008, hop: .018, rash: .004 },
+  { n: "Juniper", r: 1100, k: 202, i: 4, wait: 64, go: .06, lead: .8, off: 12, duck: .08, get: .54, grab: .014, hop: .004, rash: 0 },
+  { n: "crumbs", r: 1170, k: 608, i: -1, wait: 48, go: .066, lead: .8, off: 12, duck: .06, get: .62, grab: .018, hop: .01, rash: .001 },
+  { n: "Havoc", r: 1260, k: 903, i: 5, wait: 22, go: .1, lead: .7, off: 13, duck: .05, get: .68, grab: .01, hop: .02, rash: .004 },
+  { n: "lowtide", r: 1270, k: 313, i: 2, wait: 46, go: .07, lead: .88, off: 11.5, duck: .09, get: .7, grab: .03, hop: .004, rash: 0, think: 1 },
+  { n: "Marrow", r: 1370, k: 1007, i: 6, wait: 38, go: .09, lead: .9, off: 11.5, duck: .09, get: .78, grab: .04, hop: .006, rash: 0, think: 1 } ];
 BOT.push(...REGULARS);
 const BLIND = 8; // of ten
 function ace(s, setup, n, i, m, C) { // Impossible: sees every sword coming and throws only what's hard to get away from
@@ -323,16 +337,20 @@ function rung(i, seed) {
   if (i < LADDER.length) return LADDER[i]; const s = new Float64Array(RNG + 1); s[RNG] = imul(seed + i * 7919, 2654435761) | 0; for (let k = 0; k < 3; k++) rnd(s); const pick = n => floor(rnd(s) * n), fix = []; for (let t = 0; t < 40 && fix.length < (i < 12 ? 1 : i < 16 ? 2 : 3); t++) { const c = 1 + pick(CARDS.length - 1); if (c !== 10 && !fix.some(k => CARDS[k].k === CARDS[c].k)) fix.push(c); }
   return { n: ["Rook", "Vex", "Mallow", "Dart", "Ember", "Quill", "Bishop", "Tumble"][pick(8)], f: pick(15), b: pick(11), lv: 3, map: pick(MAPS.length), fix, to: 4 };
 }
+// where the rating of regular i stands at this moment: r, going up and down over hours and days and by a few points every couple of minutes, the same on every screen
+const dice = (a, b, c) => { let h = imul(a + 1, 374761393) ^ imul(b + 7, 668265263) ^ imul(c + 3, 2147483587 | 0); h = imul(h ^ (h >>> 15), 2246822519); h = imul(h ^ (h >>> 13), 3266489917); return ((h ^ (h >>> 16)) >>> 0) / 4294967296 * 2 - 1; };
+function form(i, ms) { const step = 420000 + i * 11000, k = floor(ms / step), t = k * step; let v = dice(i, k, 0) * 9; for (const [j, span, size] of [[1, 5400000, 14], [2, 32400000, 20], [3, 259200000, 26]]) { const q = floor(t / span), f = t / span - q; v += size * (dice(i, q, j) * (1 - f) + dice(i, q + 1, j) * f); } return floor(REGULARS[i].r + v + .5); }
 // ===== the regulars among themselves. Worked out from the clock, so every screen has the same matches going on without a word to the server. Block k = BLOCK ms of time; gives { id, a, b (levels), seed, t0, end (frames) } one after the other, and null whenever the page may take a breath =====
 const BLOCK = 300000;
 function* tables(k) {
-  const s = new Float64Array(RNG + 1); s[RNG] = imul(k + VER * 7919, 2654435761) | 0; for (let i = 0; i < 3; i++) rnd(s); const n = REGULARS.length, free = REGULARS.map(() => rnd(s) * 30), last = Array(n).fill(-1); // free: the second from which everybody would play again
+  const s = new Float64Array(RNG + 1); s[RNG] = imul(k + VER * 7919, 2654435761) | 0; for (let i = 0; i < 3; i++) rnd(s); const n = REGULARS.length, free = REGULARS.map(() => rnd(s) * 30), luck = REGULARS.map(() => rnd(s)), last = Array(n).fill(-1); // free: the second from which everybody would play again
+  [...luck.keys()].sort((a, b) => luck[a] - luck[b]).slice(12).forEach(i => { free[i] = 1e9; }); // twelve of them are around in any five minutes
   for (let j = 0; j < 40; j++) {
     const by = [...free.keys()].sort((a, b) => free[a] - free[b] || a - b), a = by[0], near = by.slice(1, 5).filter(x => x !== last[a]), b = near[floor(rnd(s) * rnd(s) * near.length)], at = max(free[a], free[b]) + 3 + rnd(s) * 6; if (at > BLOCK / 1000 - 70) return;
     const seed = floor(rnd(s) * 2147483647), M = new Match(seed, { n: 2, bots: [5 + a, 5 + b] }); while (M.s[PH] !== 3) { M.to(M.frame + 240); M.saves.length = 1; yield null; } let end = M.frame; const back = at + end / 60; // (the end is a bit late: up to 4 seconds)
     for (const x of [a, b]) free[x] = back + 6 + rnd(s) * 30 + (rnd(s) < .2 ? 80 : 0); last[a] = b; last[b] = a; yield { id: `b${k}-${j}`, a: 5 + a, b: 5 + b, seed, t0: k * BLOCK + at * 1000, end };
   }
 }
-root.DUEL = { tables, BLOCK, VER, LADDER, rung, W, H, MAPS, CARDS, LATE, SIZE, CAP, arena, standing, BOT, REGULARS, THROW, FALL, create, step, Match, clean, names, card, goal, readyTime, aim, path, add, size, GRAB, COOL, held, ventOn, moveAt, sn, cs,
+root.DUEL = { tables, form, BLOCK, VER, LADDER, rung, W, H, MAPS, CARDS, LATE, SIZE, CAP, arena, standing, BOT, REGULARS, THROW, FALL, create, step, Match, clean, names, card, goal, readyTime, aim, path, add, size, GRAB, COOL, held, ventOn, moveAt, sn, cs,
   K: { F, PH, T, MAP, M1, M2, M3, WIND, LAST, WINNER, HX, HY, SC, ROUND, N_THROW, N_JUMP, N_HIT, N_STICK, N_PICK, N_CLASH, N_POP, N_BNC, N_BOOM, N_CATCH, N_TRY, VICT, WON, P, PN, S, SN, X, Y, VX, VY, D, G, AJ, AP, AL, INV, SQ, SH, SD, HT, WL, DT, BO, PA, ST, OW, SX, SY, SVX, SVY, AGE, BL, ON, SKIN, SP } };
 })(typeof window === "undefined" ? module.exports : window);

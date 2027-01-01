@@ -31,14 +31,14 @@ window.novaRace = function (N, o) {
   function ranked(won, theirs) { const S = R.S; if (won) S.w++; else S.l++; const line = R.shift(32 * ((won ? 1 : 0) - 1 / (1 + Math.pow(10, (theirs - S.r) / 400)))); N.xp(won ? 80 : 30, won ? "Ranked win" : "Ranked match"); return line; }
 
   // ===== leaderboards =====
-  // R.table(box, path, { by: child, low: smallest first, show: v => text, click: (uid, v) => {}, empty: text })
+  // R.table(box, path, { by: child, low: smallest first, show: v => text, click: (uid, v) => {}, empty: text, more: () => [v, ...] rows that don't come from the database (only for highest first; they never push anybody off the list) })
   let look = 0;
   R.table = async (box, path, q) => {
     const my = ++look, say = t => { if (my === look) box.replaceChildren(el("p", "muted", t)); };
     if (!N.db) return say("Leaderboards need a connection."); say("Loading…");
     try {
       const ref = N.db.ref(K + path).orderByChild(q.by), snap = await (q.low ? ref.limitToFirst(30) : ref.limitToLast(30)).get(), rows = [];
-      snap.forEach(s => { rows.push([s.key, s.val()]); }); if (!q.low) rows.reverse(); if (my !== look) return; if (!rows.length) return say(q.empty || "Nobody yet. Be the first.");
+      snap.forEach(s => { rows.push([s.key, s.val()]); }); if (!q.low) rows.reverse(); if (q.more && !q.low) { const names = new Set(rows.map(([u, v]) => N.nameOf(u, v.n).toLowerCase())); rows.push(...q.more().filter(v => !names.has(v.n.toLowerCase())).map(v => ["", v])); rows.sort((a, b) => b[1][q.by] - a[1][q.by]); } if (my !== look) return; if (!rows.length) return say(q.empty || "Nobody yet. Be the first.");
       box.replaceChildren(...rows.map(([u, v], i) => {
         const d = el(q.click ? "button" : "div", "row" + (u === N.uid() ? " me" : "")); d.append(el("span", "no", i + 1), el("b", "", N.iconOf(v.i ?? v.ic) + N.nameOf(u, v.n)), el("span", "", q.show(v)));
         if (q.click) d.onclick = () => q.click(u, v); return d; }));
