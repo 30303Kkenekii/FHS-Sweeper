@@ -211,8 +211,10 @@ window.novaKit = function (gameTitle, hub) { // hub: the Nova page itself, which
   const music = NOVA_MUSIC(HUB ? "sv" : GAME, () => audio()); // quiet on the Nova page: its mood stays at -1
   const tune = el("button", "nv-talk nv-tune", "🎵"), tunes = el("div", "nv-mpop"); tunes.append(music.slider()); tune.setAttribute("aria-expanded", "false");
   music.draw = () => { const on = music.on(); tune.classList.toggle("off", !on); tune.title = `Music: ${on ? "on" : "off"}`; tune.setAttribute("aria-label", "Music"); }; music.draw();
+  let gearFn = null; // a game with its own settings (Duel): the gear takes the place of the note, and the music is in there
+  function gear(f) { gearFn = f; tune.classList.remove("off"); music.draw = () => {}; tune.title = "Settings"; tune.setAttribute("aria-label", "Settings"); tune.removeAttribute("aria-expanded"); tune.innerHTML = '<svg viewBox="0 0 11 11" width="22" height="22" fill="currentColor" fill-rule="evenodd" shape-rendering="crispEdges" aria-hidden="true"><path d="M4 0h3v2h1V1h2v2H9v1h2v3H9v1h1v2H8V9H7v2H4V9H3v1H1V8h1V7H0V4h2V3H1V1h2v1h1zM4 4v3h3V4z"/></svg>'; }
   const tuneSet = open => { if (open) { const r = tune.getBoundingClientRect(); tunes.style.top = r.bottom + 6 + "px"; tunes.style.right = Math.max(8, Math.min(innerWidth - 300, innerWidth - r.right)) + "px"; } tunes.classList.toggle("open", open); tune.setAttribute("aria-expanded", String(open)); };
-  tune.onclick = () => { if (!tunes.isConnected) { document.body.append(tunes); tunes.offsetWidth; } tuneSet(!tunes.classList.contains("open")); };
+  tune.onclick = () => { if (gearFn) return gearFn(); if (!tunes.isConnected) { document.body.append(tunes); tunes.offsetWidth; } tuneSet(!tunes.classList.contains("open")); };
   document.addEventListener("pointerdown", e => { if (tunes.classList.contains("open") && !tunes.contains(e.target) && !tune.contains(e.target)) tuneSet(false); }, true);
   addEventListener("keydown", e => { if (e.key === "Escape" && tunes.classList.contains("open")) { tuneSet(false); tune.focus(); } }); addEventListener("resize", () => tuneSet(false));
   if (APP) { back.hidden = fb.hidden = true; bar.classList.add("app"); tune.innerHTML = '<svg viewBox="0 0 11 12" width="22" height="24" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M4 0h7v9h-1v1H7V9H6V7h1V6h2V3H6v8H5v1H1v-1H0V9h1V8h3z"/></svg>'; }
@@ -468,7 +470,7 @@ window.novaKit = function (gameTitle, hub) { // hub: the Nova page itself, which
   if (document.body) mount(); else addEventListener("DOMContentLoaded", mount); // after everything it puts on the page exists
 
   return {
-    status, player2, signIn, login, buzz, canBuzz, APP, ping, nameOf, couch, stage, chat, talk: { open: talkOpen, close: talkClose }, admin, setIcon, CONFIG, banned: () => banned, nv: () => NV, bad: t => NOVA_SHARE.isBad(t, badWords), err: () => lastErr,
+    status, player2, signIn, login, buzz, canBuzz, APP, ping, gear, nameOf, couch, stage, chat, talk: { open: talkOpen, close: talkClose }, admin, setIcon, CONFIG, banned: () => banned, nv: () => NV, bad: t => NOVA_SHARE.isBad(t, badWords), err: () => lastErr,
     db, auth, TS, now, today, load, store, el, $, REDUCE, dark,
     user: () => user, uid: () => (user ? user.uid : ""), name: () => name, online: () => !!(db && user && !banned),
     onUser, xp, did, level, iconOf, myIcon, toast, celebrate, fest: f => { fest = f; }, xpMark, xpBar, roll, ratingLine, beep, synth, audio, music,

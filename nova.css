@@ -1,6 +1,8 @@
 /* Shared look for the Nova page and its games. Sweepverse has its own styles. */
 :root{--ease-out:cubic-bezier(.23,1,.32,1);--bg:#222;--panel:#333;--text:#eee;--edge:#555;--shade:#111;--accent:#6ea8ff;--hid:#444;--open:#2b2b2b}
 *{box-sizing:border-box}
+/* in a game holding a finger on words (or next to them) never selects them or opens the Copy bubble. Fields still work */
+@media (pointer:coarse){html.at-game body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}html.at-game :is(input,textarea){-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}}
 /* phones: two quick taps, two thumbs at once or typing in a field never zoom the page (js: noZoom in shared.js), and holding a button never selects its text. The Nova page itself can still be pinched bigger */
 html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}html.at-game,html.at-game body{touch-action:pan-x pan-y}
 button,a,label,summary,select,[role=button],[role=tab]{touch-action:manipulation;-webkit-touch-callout:none}button,summary,[role=button],[role=tab]{-webkit-user-select:none;user-select:none}

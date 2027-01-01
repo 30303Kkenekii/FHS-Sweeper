@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="nova-build" content="7bbbacef4a5f">
+<meta name="nova-build" content="c4d39afcdb4e">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Duel · Nova</title>
 <meta name="description" content="Duel: one button, one sword each. Throw it, hit, or go and get it back. Ranked, rooms for four, bots and seventeen arenas, on Nova.">
@@ -12,8 +12,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Duel">
 <meta name="theme-color" content="#17131f">
-<link rel="stylesheet" href="nova.css?b=7bbbacef4a5f">
-<link rel="stylesheet" href="play.css?b=7bbbacef4a5f">
+<link rel="stylesheet" href="nova.css?b=c4d39afcdb4e">
+<link rel="stylesheet" href="play.css?b=c4d39afcdb4e">
 <style>
 @font-face{font-family:"Jersey 10";font-display:swap;src:url(fonts/jersey-10-latin-400-normal.woff2) format("woff2")}
 @font-face{font-family:"Onest";font-weight:100 900;font-display:swap;src:url(fonts/onest-latin-wght-normal.woff2) format("woff2")}
@@ -58,7 +58,7 @@ body.stage #game{background:#17131f;gap:6px}body.stage.wide #view{clip-path:none
 body.stage.wide #bar{position:absolute;inset:0;width:auto;max-width:none;z-index:2;pointer-events:none;display:block}
 body.stage.wide #bar .pl{position:absolute;top:0;bottom:0;left:0;width:var(--side);clip-path:none;flex-direction:column;gap:2px;padding:12px 4px;min-height:0;text-align:center}body.stage.wide #bar .pl:nth-child(2){left:auto;right:0}
 body.stage .pl kbd{display:none}body.stage.wide #bar .pl b{flex:none;font-size:14px;letter-spacing:-.3px;max-width:100%}body.stage.wide #bar .pl .sc{font-size:46px}
-#bar .nv-ping{flex:none;order:1;font-size:12px;padding:2px 6px}#bar.two .pl:nth-child(2) .nv-ping{order:0}@media (max-width:560px){#bar:not(.two) .nv-ping span{display:none}}body.stage #bar:not(.two) .nv-ping span{display:none}body.stage.wide #bar .nv-ping{gap:5px;padding:2px 5px}
+#bar .nv-ping{flex:none;order:1;font-size:12px;padding:2px 6px}@media (max-width:560px){#bar:not(.two) .nv-ping span{display:none}}body.stage #bar:not(.two) .nv-ping span{display:none}body.stage.wide #bar .nv-ping{gap:5px;padding:2px 5px}
 body.stage.wide #bar:not(.two){display:flex;justify-content:center;gap:6px;inset:0 var(--side) auto}body.stage.wide #bar:not(.two) .pl{position:static;width:auto;flex:1;flex-direction:row;padding:3px 8px}body.stage.wide #bar:not(.two) .pl .sc{font-size:22px}
 body.stage.wide .pad{position:absolute;inset:0;width:auto;max-width:none;gap:0;z-index:3}
 body.stage.wide .pad button{flex:1;min-height:0;height:100%;background:none;box-shadow:none;clip-path:none;border:0;display:flex;align-items:flex-end;justify-content:flex-start;padding:0 0 18px;font-size:22px;opacity:1}
@@ -71,7 +71,7 @@ body.stage.wide #bar:not(.two)~#foot,body.stage.wide .slim~#foot{top:4px;right:4
 body.stage.wide #bar.two.slim{display:flex;justify-content:space-between}body.stage.wide #bar.two.slim .pl{position:static;width:auto;min-width:112px;max-width:42%;flex-direction:row;gap:8px;padding:3px 10px;min-height:38px;clip-path:var(--notch)}body.stage.wide #bar.two.slim .pl:last-child{flex-direction:row-reverse}body.stage.wide #bar.two.slim .pl .sc{font-size:30px}body.stage.wide #bar.two.slim .pl b{font-size:16px}
 body.stage.wide .pad button span{transition:background-color 90ms}body.stage.wide #bar:not(.two):not(.slim)~.pad span{width:max(var(--side),96px)}body.stage.wide .slim~.pad button{padding:0}body.stage.wide .slim~.pad button span{width:112px;min-height:64px;background:#17131f70;box-shadow:inset 0 4px 0 #ffffff30}
 /* the pause menu */
-#pause{position:fixed;inset:0;z-index:16;display:grid;place-items:center;padding:12px;background:var(--veil);overflow:auto;animation:fade 140ms}#pause .panel{width:min(420px,100%);display:grid;gap:10px;animation:pop 200ms var(--ease-out)}#pause h2{margin:0;font-size:40px;text-align:center}#pause .go{min-height:54px;font-size:30px}#pause .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}#pause .two button:only-child{grid-column:1/-1}#pause p{margin:0;text-align:center}
+#pause{position:fixed;inset:0;z-index:16;display:grid;place-items:center;padding:12px;background:var(--veil);overflow:auto;animation:fade 140ms}#pause .panel{width:min(420px,100%);display:grid;gap:10px;animation:pop 200ms var(--ease-out)}#pause h2{margin:0;font-size:40px;text-align:center}#pause .go{min-height:54px;font-size:30px}#pause .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}#pause .two button:only-child,#pause .two:has([hidden]) button{grid-column:1/-1}#pause p{margin:0;text-align:center}
 body.stage.wide #pause .panel{gap:7px;padding:10px 16px}body.stage.wide #pause h2{font-size:30px}body.stage.wide #pause .go{min-height:46px;font-size:26px}
 @media (prefers-reduced-motion:reduce){#pause .panel{animation-name:fade}}
 body.stage.tall #game{padding:8px;justify-content:flex-start}body.stage.tall .pad{flex:1;min-height:0}body.stage.tall .pad button{height:100%}body.stage.tall #hint{color:#f6ecd6}
@@ -124,26 +124,26 @@ body.stage.tall #game{padding:8px;justify-content:flex-start}body.stage.tall .pa
   <section id="room" class="screen panel" hidden></section>
   <section id="game" class="screen" hidden><div id="bar"></div><div id="view"><canvas id="cv"></canvas></div><div class="pad" id="pad"></div><p id="side-ways">Turn your phone sideways for a bigger picture.</p><div id="foot"><span id="hint"></span><button id="quit">Quit</button></div></section>
 </main>
-<div id="pause" hidden><div class="panel" role="dialog" aria-labelledby="ps-h"><h2 id="ps-h">Paused</h2><p id="ps-t"></p><button class="go" id="ps-go">Keep playing</button><div id="ps-m"></div><div class="two"><button id="ps-snd"></button><button id="ps-bz"></button></div><div class="two"><button id="ps-up"></button><button id="ps-q"></button></div></div></div>
+<div id="pause" hidden><div class="panel" role="dialog" aria-labelledby="ps-h"><h2 id="ps-h">Paused</h2><p id="ps-t"></p><button class="go" id="ps-go">Keep playing</button><div id="ps-m"></div><div class="two"><button id="ps-bg"></button><button id="ps-ln"></button></div><div class="two"><button id="ps-snd"></button><button id="ps-bz"></button></div><div class="two"><button id="ps-up"></button><button id="ps-q"></button></div></div></div>
 <div id="end" hidden><div class="panel" role="dialog" aria-labelledby="end-h" tabindex="-1" style="outline:0"><h2 id="end-h"></h2><p id="end-s"></p><div id="stand"></div><p id="end-r"></p><div id="end-xp"></div><div class="tabs"><button id="end-again" class="go"></button><button id="end-home">Home</button></div></div></div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
-<script src="shared.js?b=7bbbacef4a5f"></script>
-<script src="music.js?b=7bbbacef4a5f"></script>
-<script src="nova.js?b=7bbbacef4a5f"></script>
-<script src="party.js?b=7bbbacef4a5f"></script>
-<script src="race.js?b=7bbbacef4a5f"></script>
-<script src="duel.js?b=7bbbacef4a5f"></script>
-<script src="duelart.js?b=7bbbacef4a5f"></script>
+<script src="shared.js?b=c4d39afcdb4e"></script>
+<script src="music.js?b=c4d39afcdb4e"></script>
+<script src="nova.js?b=c4d39afcdb4e"></script>
+<script src="party.js?b=c4d39afcdb4e"></script>
+<script src="race.js?b=c4d39afcdb4e"></script>
+<script src="duel.js?b=c4d39afcdb4e"></script>
+<script src="duelart.js?b=c4d39afcdb4e"></script>
 <script>
 (function () {
 "use strict";
 const N = novaKit("Duel"), { $, el, load, store } = N, D = DUEL, K = D.K, A = DUELART, { DUELISTS, BLADES } = NOVA_SHARE, LV = ["", "Easy", "Normal", "Hard"], MODS = ["On", "Off", "Chaos"], PAIR_DAY = 5;
 if (N.stage.phone) document.querySelector("[data-m=local]").innerHTML = "Same phone<small>Two people, half the screen each</small>"; // no keyboard here
 for (const k of ["bg", "panel", "text", "edge", "shade", "accent", "hid", "open"]) document.documentElement.style.removeProperty("--" + k); // Duel looks the same in every Nova theme
-const LQ = () => load("msLQ", false), CALM = () => N.REDUCE.matches, clip = t => String(t == null ? "" : t).slice(0, 16), SEAT = A.SEATS.map(c => c[0]), INK = "#17131f", BONE = "#fdf6e3";
+const LQ = () => load("msLQ", false), CALM = () => N.REDUCE.matches, clip = t => String(t == null ? "" : t).slice(0, 16), SEAT = A.SEATS.map(c => c[0]), colors = me => { A.colors(me); SEAT.splice(0, 4, ...A.SEATS.map(c => c[0])); }, BG = () => load("duBg", 1), LINE = () => load("duLine", 0), INK = "#17131f", BONE = "#fdf6e3";
 let VW = D.W, VH = D.H, screen = "home", G = null, again = null, P2 = null;
 const wins = () => R.S.w + R.S.bw + R.S.fw, kOf = (f, b) => b * 100 + f, look = k => ({ f: DUELISTS[k % 100] ? k % 100 : 0, b: BLADES[Math.floor(k / 100)] ? Math.floor(k / 100) : 0 });
 // a room's settings as one number: arena + 1 (0 = a new one every point) + 100 * modifiers (0 off, 1 on, 2 chaos) + 1000 * level of the bots that fill the empty seats (0 none) + 10000 if every hit counts instead of last one standing
@@ -156,7 +156,7 @@ N.fest({ cols: [...SEAT, BONE, "#ffd23f"], kind: "paper" });
 
 function show(s) {
   if (s !== "game") N.stage.close(); $("pause").hidden = true; if (s !== "home" && N.stage.phone) pick("");
-  screen = s; for (const x of ["home", "wait", "room", "game"]) $(x).hidden = x !== s; const r = R.m && !R.m.done && R.m.others[0];
+  if (s !== "game") colors(-1); screen = s; for (const x of ["home", "wait", "room", "game"]) $(x).hidden = x !== s; const r = R.m && !R.m.done && R.m.others[0];
   N.status(s === "wait" ? "q" : s === "room" ? "r" : s === "game" && G ? (G.kind === "bots" || G.kind === "gaunt" ? "b" : G.kind === "local" || G.kind === "lrank" ? "l" : G.kind === "ranked" ? "m" : "t") : "h", s === "game" && G && G.kind === "ranked" && r ? { w: r.name } : {});
   if (s === "home") { homeDraw(); demoRun(); } scrollTo(0, 0);
 }
@@ -164,6 +164,7 @@ function show(s) {
 // ===== drawing. Everything goes on a small picture of 256 x 144 first, then it is blown up in whole steps =====
 const low = document.createElement("canvas"); low.width = VW; low.height = VH; const lc = low.getContext("2d"), dark = document.createElement("canvas"); dark.width = VW; dark.height = VH; const dc = dark.getContext("2d");
 function paper(m) { if (low.width !== m.w) { low.width = dark.width = VW = m.w; low.height = dark.height = VH = m.h; } } // the arena is bigger with more people
+const halo = document.createElement("canvas"); halo.width = halo.height = 80; const hc = halo.getContext("2d");
 const newView = () => ({ t: 0, seen: null, bits: [], shake: 0, off: [0, 0, 0, 0].map(() => [0, 0]), last: null, rew: 0, walk: [0, 0, 0, 0], press: [], cam: null, said: 0, pts: 0, pop: [], flash: 0 });
 const rot = (s, q) => (s[q + K.ST] === 1 ? s[q + K.SP] * (s[q + K.SVX] < 0 ? -1 : 1) + Math.atan2(s[q + K.SVY], s[q + K.SVX]) : s[q + K.ST] === 3 ? s[q + K.SP] : Math.atan2(s[q + K.SVY], s[q + K.SVX]));
 function bits(v, x, y, n, cols, p = 2, up = 1) { if (CALM()) n = Math.min(n, 4); if (LQ()) n >>= 1; for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, z = Math.random() * p; v.bits.push({ x, y, vx: Math.cos(a) * z, vy: Math.sin(a) * z - up, n: 16 + Math.random() * 22, c: cols[i % cols.length], s: 1 + (Math.random() * 2 | 0) }); } }
@@ -179,7 +180,7 @@ function notice(s, v, who, quiet) {
 function scene(s, v, folk, o = {}) { // folk[i] = { f, b } per player
   const n = folk.length, m = D.arena(s[K.MAP], n), C = D.card(s), c = lc, z = C.sz || 1, big = C.big || 1, f = s[K.F]; paper(m); v.t++; c.setTransform(1, 0, 0, 1, 0, 0);
   if (m.bouncy) m.bouncy.forEach((r, i) => { v.press[i] = (v.press[i] || 0) * .82; for (let k = 0; k < n; k++) { const p = K.P + k * K.PN; if (Math.abs(s[p + K.X] - r[0] - r[2] / 2) < r[2] / 2 + 5 && Math.abs(s[p + K.Y] - r[1]) < 7) v.press[i] = 1; } });
-  A.behind(c, s[K.MAP], m, CALM() || LQ() ? 0 : f, { movers: (m.move || []).map(r => D.moveAt(r, f)), vents: (m.vent || []).map((_, i) => D.ventOn(s, i)), press: v.press });
+  A.behind(c, s[K.MAP], m, CALM() || LQ() ? 0 : f, { movers: (m.move || []).map(r => D.moveAt(r, f)), vents: (m.vent || []).map((_, i) => D.ventOn(s, i)), press: v.press, bg: o.bg });
   if (s[K.WIND]) for (let i = 0; i < 16; i++) { const d = s[K.WIND] > 0 ? 1 : -1, x = ((A.hash(i, 1) * VW + d * f * (2 + A.hash(i, 3) * 2)) % (VW + 30) + VW + 30) % (VW + 30) - 15; A.R(c, "#ffffff70", Math.floor(x), Math.floor(8 + A.hash(i, 2) * (VH - 32)), 14, 1); }
   // where online corrections moved somebody, slide there instead of jumping
   if (o.rew !== v.rew) { if (v.last) for (let i = 0; i < n; i++) { const p = K.P + i * K.PN, dx = v.last[i][0] - s[p + K.X], dy = v.last[i][1] - s[p + K.Y]; if (Math.abs(dx) + Math.abs(dy) < 60) v.off[i] = [dx, dy]; } v.rew = o.rew; }
@@ -193,15 +194,17 @@ function scene(s, v, folk, o = {}) { // folk[i] = { f, b } per player
   for (let i = 0; i < n; i++) {
     const p = K.P + i * K.PN, [x, y] = at(i), alive = s[p + K.AL] > 0, vx = s[p + K.VX], j = D.held(s, i), a = D.aim(s, i), won = o.win === i, lost = o.win >= 0 && !won; if (Math.abs(vx) > .12) v.walk[i] += Math.abs(vx) * .042;
     const Y = won && !CALM() ? y - Math.abs(Math.sin(v.t * .12)) * 14 : y; if (s[p + K.INV] > 0 && s[K.PH] === 1 && alive && Math.floor(f / 4) & 1) continue; // flickers while nothing can hit it
-    A.fighter(c, x, Y, { f: folk[i].f, seat: i, d: s[p + K.D], walk: v.walk[i], air: s[p + K.G] < 1 || !alive, sq: s[p + K.SQ], z, b: alive && j >= 0 ? (s[K.PH] === 1 || won ? folk[s[K.S + j * K.SN + K.SKIN]].b : folk[i].b) : -1, a: won ? -1.57 : s[K.PH] === 0 ? (s[p + K.D] > 0 ? -.7 : -2.44) : -a, rot: alive ? 0 : (s[p + K.VX] < 0 ? -1 : 1) * Math.min(1.57, s[p + K.DT] * .16), arms: won || s[p + K.PA] > D.COOL });
+    const who = { f: folk[i].f, seat: i, d: s[p + K.D], walk: v.walk[i], air: s[p + K.G] < 1 || !alive, sq: s[p + K.SQ], z, b: alive && j >= 0 ? (s[K.PH] === 1 || won ? folk[s[K.S + j * K.SN + K.SKIN]].b : folk[i].b) : -1, a: won ? -1.57 : s[K.PH] === 0 ? (s[p + K.D] > 0 ? -.7 : -2.44) : -a, rot: alive ? 0 : (s[p + K.VX] < 0 ? -1 : 1) * Math.min(1.57, s[p + K.DT] * .16), arms: won || s[p + K.PA] > D.COOL };
+    if (o.me === i) { hc.globalCompositeOperation = "source-over"; hc.clearRect(0, 0, 80, 80); A.fighter(hc, 40, 54, { ...who, b: -1 }); hc.globalCompositeOperation = "source-in"; hc.fillStyle = "#fff"; hc.fillRect(0, 0, 80, 80); for (const [a, b] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) c.drawImage(halo, Math.round(x) - 40 + a, Math.round(Y) - 54 + b); } // you: a white edge around your player
+    A.fighter(c, x, Y, who);
     if (alive && s[p + K.PA] > D.COOL) { for (let k = 0; k < 22; k++) { const q = k / 22 * 6.283; A.R(c, k & 1 ? "#fff" : SEAT[i], Math.round(x + Math.cos(q) * 13 * z), Math.round(y - 9 * z + Math.sin(q) * 13 * z), 2, 2); } } // hands up: this is the moment it can be caught
     else if (alive && s[p + K.PA] > 0) for (let k = 0; k < 3; k++) { const q = (CALM() ? 0 : v.t * .16) + k * 2.09; A.R(c, INK, Math.round(x + Math.cos(q) * 8) - 1, Math.round(y - 23 * z + Math.sin(q) * 2.5) - 1, 4, 4); A.R(c, "#ffd23f", Math.round(x + Math.cos(q) * 8), Math.round(y - 23 * z + Math.sin(q) * 2.5), 2, 2); } // caught nothing: dizzy for a moment
     if (alive && s[p + K.SH]) { c.strokeStyle = "#dff6ff"; c.lineWidth = 1; c.beginPath(); for (let k = 0; k < 14; k++) { const q = k / 14 * 6.283 + v.t * .02; c.rect(Math.round(x + Math.cos(q) * 13 * z), Math.round(y - 9 * z + Math.sin(q) * 13 * z), 1, 1); } c.stroke(); }
     if (alive && j >= 0 && s[K.PH] === 1 && !(s[p + K.PA] > 0)) { // the arrow that swings around sits on the curve the sword would take, and for your own player dots show that curve all the way to where it lands
       const cx = x, cy = y - 10 * z, r = 23 * z, V = D.THROW * (C.sv || 1), g = D.FALL * (C.sg === undefined ? 1 : C.sg) * (m.g || 1) * (C.g || 1) * (C.sv ? C.sv * C.sv : 1), t = (r - 7) / V, ax = cx + Math.cos(a) * r + s[K.WIND] * t * t / 2, ay = cy - Math.sin(a) * r + g * t * t / 2, lean = Math.atan2(-Math.sin(a) * V + g * t, Math.cos(a) * V + s[K.WIND] * t), col = SEAT[i], hot = o.mine && o.mine(i);
-      if (hot) { const way = D.path(s, o.setup, i), X = x - s[p + K.X], Y = y - s[p + K.Y], end = way.length - 2; let gone = 0, next = r + 1, nr = 0; for (let k = 2; k <= end; k += 2) { const d = Math.hypot(way[k] - way[k - 2], way[k + 1] - way[k - 1]); if (d > 40) continue; /* one dot every 5 pixels all the way, every third one bigger */ for (; next <= gone + d; next += 5, nr++) { const q = (next - gone) / (d || 1), u = Math.round(way[k - 2] + (way[k] - way[k - 2]) * q + X), w = Math.round(way[k - 1] + (way[k + 1] - way[k - 1]) * q + Y), b = nr % 3 ? 2 : 3; c.globalAlpha = Math.max(.75, 1 - next / 900); A.R(c, INK, u + 1, w + 1, b, b); A.R(c, "#ffffff", u, w, b, b); } gone += d; }
-        if (end > 8) { const u = Math.round(way[end] + X), w = Math.round(way[end + 1] + Y); c.globalAlpha = .9; A.R(c, INK, u - 3, w - 2, 7, 4); A.R(c, "#ffd23f", u - 2, w - 1, 5, 2); } c.globalAlpha = 1; }
-      c.save(); c.translate(Math.round(ax), Math.round(ay)); c.rotate(lean); for (const [q, w] of [[INK, 1], [hot ? BONE : col, 0]]) { c.fillStyle = q; c.beginPath(); c.moveTo(6 + w * 2, 0); c.lineTo(-3 - w, -5 - w * 1.6); c.lineTo(-3 - w, 5 + w * 1.6); c.fill(); } c.restore();
+      if (hot && o.line !== 3) { const full = o.line === 1, gap = full ? 5 : 6, far = o.line === 2 ? 62 : 1e9, way = D.path(s, o.setup, i), X = x - s[p + K.X], Y = y - s[p + K.Y], end = way.length - 2; let gone = 0, next = r + 1, nr = 0; for (let k = 2; k <= end; k += 2) { const d = Math.hypot(way[k] - way[k - 2], way[k + 1] - way[k - 1]); if (d > 40) continue; /* one dot every 5 pixels all the way, every third one bigger */ for (; next <= gone + d && next < far; next += gap, nr++) { const q = (next - gone) / (d || 1), u = Math.round(way[k - 2] + (way[k] - way[k - 2]) * q + X), w = Math.round(way[k - 1] + (way[k + 1] - way[k - 1]) * q + Y), b = !full || nr % 3 ? 2 : 3; c.globalAlpha = full ? Math.max(.75, 1 - next / 900) : Math.max(.2, .95 - (next - r) / 130); /* soft: strong at the sword and fading on the way, so that the far end doesn't sweep over the whole screen */ A.R(c, INK, u + 1, w + 1, b, b); A.R(c, "#ffffff", u, w, b, b); } gone += d; }
+        if (end > 8 && far > 999) { const u = Math.round(way[end] + X), w = Math.round(way[end + 1] + Y); c.globalAlpha = full ? .9 : .6; A.R(c, INK, u - 3, w - 2, 7, 4); A.R(c, "#ffd23f", u - 2, w - 1, 5, 2); } c.globalAlpha = 1; }
+      c.save(); if (o.me >= 0 && !hot) c.globalAlpha = .7; c.translate(Math.round(ax), Math.round(ay)); c.rotate(lean); for (const [q, w] of [[INK, 1], [hot ? BONE : col, 0]]) { c.fillStyle = q; c.beginPath(); c.moveTo(6 + w * 2, 0); c.lineTo(-3 - w, -5 - w * 1.6); c.lineTo(-3 - w, 5 + w * 1.6); c.fill(); } c.restore();
       if (C.hot) { const left = 1 - s[p + K.HT] / C.hot; A.R(c, INK, Math.round(x) - 9, Math.round(y - 27 * z), 18, 4); A.R(c, left < .35 ? "#ff5a3c" : "#ffd23f", Math.round(x) - 8, Math.round(y - 27 * z) + 1, Math.round(16 * left), 2); }
     }
     if (lost && alive) A.R(c, "#9fe8ff", Math.round(x + 7), Math.round(y - 15 + (v.t % 30) / 5), 1, 2);
@@ -244,8 +247,8 @@ function sfx(k, quiet) {
 // G = { kind: bots | local | lrank | ranked | room, m, folk: look per player, names, bots, me: which one you are (-1 several people), who: { key: player } }
 const SOLO = ["Space", "KeyW", "ArrowUp"];
 function begin(o) {
-  const n = o.folk.length; G = Object.assign({ m: new D.Match(o.seed ?? Math.floor(Math.random() * 2147483647), { n, bots: [0, 1, 2, 3].map(i => o.bots[i] || 0), map: o.map ?? -1, mods: o.mods ?? 1, mode: o.mode ? 1 : 0, pool: o.pool, fix: o.fix, to: o.to }), n, v: newView(), f: 0, t: performance.now(), online: false, over: 0, done: false, shown: [], win: -1, label: "" }, o); const g = G;
-  $("bar").className = n === 2 ? "two" : ""; $("bar").replaceChildren(...g.names.map((x, i) => { const p = el("div", "pl"), key = g.caps && g.caps[i], b = el("b"); if (key) b.append(el("kbd", "", key), " "); b.append(x + (i === g.me ? " (you)" : "")); p.style.setProperty("--c", A.SEATS[i][1]); p.append(b, el("span", "sc", "0")); if (g.online && i === g.me) p.append(N.ping()); return p; }));
+  const n = o.folk.length; colors(o.me); G = Object.assign({ m: new D.Match(o.seed ?? Math.floor(Math.random() * 2147483647), { n, bots: [0, 1, 2, 3].map(i => o.bots[i] || 0), map: o.map ?? -1, mods: o.mods ?? 1, mode: o.mode ? 1 : 0, pool: o.pool, fix: o.fix, to: o.to }), n, v: newView(), f: 0, t: performance.now(), online: false, over: 0, done: false, shown: [], win: -1, label: "" }, o); const g = G;
+  $("bar").className = n === 2 ? "two" : ""; g.cells = g.names.map((x, i) => { const p = el("div", "pl"), key = g.caps && g.caps[i], b = el("b"); if (key) b.append(el("kbd", "", key), " "); b.append(x + (i === g.me ? " (you)" : "")); p.style.setProperty("--c", A.SEATS[i][1]); p.append(b, el("span", "sc", "0")); if (g.online && i === g.me) p.append(N.ping()); return p; }); $("bar").replaceChildren(...g.cells.filter((_, i) => i === g.me), ...g.cells.filter((_, i) => i !== g.me)); // you come first, whichever seat you have
   $("bar").classList.toggle("slim", false); const mine = g.names.map((_, i) => i).filter(i => !g.bots[i] && (g.me < 0 || g.me === i)); $("pad").className = "pad" + (mine.length < 2 ? " one" : "");
   $("pad").replaceChildren(...mine.map(i => { const b = el("button", (mine.length > 1 ? i === mine[1] : i > 0 || g.n > 2) ? "r" : ""); b.append(el("span", "", "Throw")); if (mine.length < 2) b.append(el("span", "", "Throw")); /* one for each thumb: both at once catches */ b.style.setProperty("--c", SEAT[i]); b.dataset.i = i; b.tabIndex = -1; b.onpointerdown = e => { e.preventDefault(); e.stopPropagation(); b.classList.add("dn"); press(i, e.pointerId); }; b.onpointerup = b.onpointercancel = b.onpointerleave = e => { let_go(e.pointerId); b.classList.remove("dn"); }; return b; }));
   { const k = load("duTip", 0); g.tip = k < 4; if (g.tip) store("duTip", k + 1); } $("end").hidden = true; N.xpMark(); paper(D.arena(0, n)); show("game"); N.stage.open(g.me < 0 || !upright()); fit(); $("quit").textContent = N.stage.on ? "II" : g.kind === "ranked" ? "Resign" : "Quit"; $("quit").setAttribute("aria-label", N.stage.on ? "Pause" : $("quit").textContent); if (document.activeElement) document.activeElement.blur(); // so Space never presses a button
@@ -263,17 +266,19 @@ function advance(g, t) {
   if (g.over && !g.done && (!g.online || g.m.frame - g.over > D.LATE + 30)) { if (g.kind !== "ranked") finish(g.m.s[K.WINNER]); else if (g.m.s[K.WINNER] === g.me) R.m.won(); } // online: wait until no late press can change the result. Ranked: the server says who won
 }
 function frame(g, t) {
-  if ((document.hidden || g.paused || t < g.wait) && !g.online) { g.t = t; return; } advance(g, t); if (G !== g) return; const s = g.m.s, v = g.v, cv = $("cv"), c = cv.getContext("2d"), q = cv.width / VW, ph = s[K.PH], ready = D.readyTime(s) - s[K.T];
+  if ((document.hidden || g.paused || t < g.wait) && !g.online) { g.t = t; if (!g.still) return; g.still = false; } else advance(g, t); if (G !== g) return; const s = g.m.s, v = g.v, cv = $("cv"), c = cv.getContext("2d"), q = cv.width / VW, ph = s[K.PH], ready = D.readyTime(s) - s[K.T];
   const now = g.f; if (v.f === Math.floor(now) && !g.done && !(g.online && now <= 0)) return; v.f = Math.floor(now); // fast screens don't need the same picture twice
   notice(s, v, g); hitFx(g, s, g.online ? 7 : 0); if (g.over && !g.done && g.win < 0 && (!g.online || g.m.frame - g.over > 20)) g.win = s[K.WINNER];
   if (ph === 0 && v.round !== s[K.ROUND]) { v.round = s[K.ROUND]; v.bits = []; v.off = v.off.map(() => [0, 0]); sfx("round"); } if (ph === 1 && v.went !== s[K.ROUND]) { v.went = s[K.ROUND]; sfx("go"); }
-  scene(s, v, g.folk, { setup: g.m.setup, mine: i => !g.bots[i] && (g.me < 0 || g.me === i), rew: g.m.rewinds, win: g.win }); if (ph === 0) wipe(lc, ready / 24, INK); if (ph === 2 && s[K.T] < 14) wipe(lc, 1 - (14 - s[K.T]) / 13, INK);
+  scene(s, v, g.folk, { setup: g.m.setup, mine: i => !g.bots[i] && (g.me < 0 || g.me === i), rew: g.m.rewinds, win: g.win, me: g.me, bg: BG(), line: LINE() });
+  if (ph === 0 && g.me >= 0 && ready < 54 && now > 0) { const p = K.P + g.me * K.PN, r = CALM() ? 18 : 16 + Math.max(0, ready - 14) * 1.1; for (let i = 0; i < 36; i++) A.R(lc, i % 2 ? "#fff" : SEAT[g.me], Math.round(s[p + K.X] + Math.cos(i * .1745) * r) - 1, Math.round(s[p + K.Y] - 9 + Math.sin(i * .1745) * r) - 1, 2, 2); } // before every round a ring closes in on your player
+  if (ph === 0) wipe(lc, ready / 24, INK); if (ph === 2 && s[K.T] < 14) wipe(lc, 1 - (14 - s[K.T]) / 13, INK);
   if (v.flash > 0) { v.flash--; if (!CALM()) { lc.globalAlpha = v.flash * .09; A.R(lc, "#fff", 0, 0, VW, VH); lc.globalAlpha = 1; } }
   // on a small screen the camera moves in on the people who are playing
   let z = 1, x = VW / 2, y = VH / 2; if (cv.clientWidth < 450) { let a = 1e9, b = -1e9, d = 1e9, e = -1e9; for (let i = 0; i < g.n; i++) { const p = K.P + i * K.PN; if (out(g, i)) continue; a = Math.min(a, s[p + K.X]); b = Math.max(b, s[p + K.X]); d = Math.min(d, s[p + K.Y] - 24); e = Math.max(e, s[p + K.Y]); } if (b > 0) { z = Math.max(1, Math.min(1.35 * VW / D.W, VW / (b - a + 80), VH / (e - d + 50))); x = (a + b) / 2; y = (d + e) / 2; } }
   const m = v.cam = v.cam || [VW / 2, VH / 2, 1]; m[2] += (z - m[2]) * .06; m[0] += (x - m[0]) * .09; m[1] += (y - m[1]) * .09; const w = VW / m[2], h = VH / m[2]; v.shake *= .86; const sh = v.shake > .5 ? Math.round((Math.random() - .5) * v.shake) : 0, X = Math.max(0, Math.min(VW - w, m[0] - w / 2 + sh)), Y = Math.max(0, Math.min(VH - h, m[1] - h / 2));
   c.setTransform(1, 0, 0, 1, 0, 0); c.imageSmoothingEnabled = false; c.drawImage(low, X, Y, w, h, 0, 0, cv.width, cv.height); const S = cv.width / 384, edge = (t, a, size) => { c.font = `400 ${size}px "Jersey 10",monospace`; const h = c.measureText(t).width / 2 + 3 * S; return Math.max(h, Math.min(cv.width - h, a)); }, px = (a, b) => [(a - X) * m[2] * q, (b - Y) * m[2] * q], small = cv.clientWidth < 620 ? 1.45 : 1; g.heads = g.uids ? [] : null; // where everybody's head is, for the messages above them
-  for (const i of g.names.map((_, k) => k).sort((a, b) => (a === g.me) - (b === g.me))) { const p = K.P + i * K.PN; if (s[p + K.AL] <= 0 || (g.n < 3 && s[K.F] > 260 && ph !== 0) || (D.card(s).dark && ph === 1 && g.me !== i && g.me >= 0)) continue; const [a, b] = px(s[p + K.X], s[p + K.Y] - 25 * D.size(s) - (ph === 1 && D.held(s, i) >= 0 ? 14 : 0)); if (g.heads) g.heads[i] = [a / cv.width, (b - Math.round(9 * S * small)) / cv.height]; { const t = g.me === i ? "YOU" : clip(g.names[i]).slice(0, 12), z = Math.round(9 * S * small); word(c, t, edge(t, a, z), b, z, SEAT[i]); } }
+  for (const i of g.names.map((_, k) => k).sort((a, b) => (a === g.me) - (b === g.me))) { const p = K.P + i * K.PN; if (s[p + K.AL] <= 0 || (g.n < 3 && s[K.F] > 260 && ph !== 0 && g.me >= 0 && g.me !== i) || (D.card(s).dark && ph === 1 && g.me !== i && g.me >= 0)) continue; const [a, b] = px(s[p + K.X], s[p + K.Y] - 25 * D.size(s) - (ph === 1 && D.held(s, i) >= 0 ? 14 : 0)); if (g.heads) g.heads[i] = [a / cv.width, (b - Math.round(9 * S * small)) / cv.height]; { const t = g.me === i ? "YOU" : clip(g.names[i]).slice(0, 12), z = Math.round((g.me === i ? 12 : 9) * S * small); word(c, t, edge(t, a, z), b, z, SEAT[i]); } }
   for (const o of v.pop) { o.n--; const [a, b] = px(o.x, o.y - (CALM() ? 0 : (o.big ? 52 - o.n : 34 - o.n) * .35)); word(c, o.t, a, b, Math.round((o.big ? 22 : 13) * S * small), o.c, o.big); } v.pop = v.pop.filter(o => o.n > 0);
   const C = D.names(s), M = D.MAPS[s[K.MAP]]; if (C.length && ph === 1) word(c, C.map(k => k.n).join("  +  "), cv.width / 2, 15 * S * small, Math.round(12 * S * small), "#ffd23f");
   if (g.online && now <= 0) { word(c, "GET READY", cv.width / 2, 92 * S, Math.round(44 * S), BONE, 1); word(c, `Starts in ${Math.max(1, Math.ceil((g.t0 - N.now()) / 1000))}`, cv.width / 2, 116 * S, Math.round(20 * S), "#ffd23f"); }
@@ -282,7 +287,7 @@ function frame(g, t) {
   if (ph === 1 && s[K.F] > 60 && v.went === s[K.ROUND]) { v.goT = v.goR === s[K.ROUND] ? v.goT + 1 : 0; v.goR = s[K.ROUND]; if (v.goT < 34) word(c, "FIGHT", cv.width / 2, 92 * S, Math.round(46 * S), BONE, 1); }
   if (ph === 2 && D.standing(g.m.setup) && s[K.T] < 72 && s[K.T] > 12) { const w = s[K.WON]; word(c, w < 0 ? "NOBODY LEFT" : g.me === w ? "YOU" : clip(g.names[w]).toUpperCase(), cv.width / 2, 58 * S, Math.round(40 * S), w < 0 ? BONE : SEAT[w], 1); word(c, w < 0 ? "No point this round" : "Last one standing", cv.width / 2, 76 * S, Math.round(17 * S * (small > 1 ? 1.15 : 1)), BONE); }
   if (ph === 3 && g.win >= 0) word(c, `${g.me === g.win ? "YOU WIN" : g.names[g.win].toUpperCase() + " WINS"}`, cv.width / 2, 78 * S, Math.round((g.names[g.win].length > 9 ? 32 : 46) * S), SEAT[g.win], 1);
-  for (let i = 0; i < g.n; i++) { const now = v.pts < sum(s) ? g.shown[i] : s[K.SC + i], dead = out(g, i) && v.said === s[K.N_HIT]; $("bar").children[i].classList.toggle("dead", dead); if (g.shown[i] !== now && now !== undefined) { const e = $("bar").children[i].querySelector(".sc"); e.textContent = now; if (g.shown[i] !== undefined && !CALM()) e.animate([{ transform: "scale(1.7)" }, { transform: "none" }], { duration: 240, easing: "cubic-bezier(.23,1,.32,1)" }); g.shown[i] = now; } }
+  for (let i = 0; i < g.n; i++) { const now = v.pts < sum(s) ? g.shown[i] : s[K.SC + i], dead = out(g, i) && v.said === s[K.N_HIT]; g.cells[i].classList.toggle("dead", dead); if (g.shown[i] !== now && now !== undefined) { const e = g.cells[i].querySelector(".sc"); e.textContent = now; if (g.shown[i] !== undefined && !CALM()) e.animate([{ transform: "scale(1.7)" }, { transform: "none" }], { duration: 240, easing: "cubic-bezier(.23,1,.32,1)" }); g.shown[i] = now; } }
   if (!g.done) { const last = g.shown.some(x => x >= D.goal(g.m.setup) - 1); if (last !== g.tense) { g.tense = last; N.music.mood(last ? 2 : 1); } } // somebody is one point away: the music picks up
   for (const b of $("pad").children) { const T = out(g, +b.dataset.i) ? "Out" : D.held(s, +b.dataset.i) >= 0 ? "Throw" : "Jump"; if (b.firstChild.textContent !== T) for (const x of b.children) x.textContent = T; }
   const L = g.me >= 0 ? (out(g, g.me) ? "out" : D.held(s, g.me) >= 0 ? "throw" : "jump") : "both"; if (g.label !== L) { g.label = L; $("hint").replaceChildren(...(L === "out" ? [g.online ? "You're out. The last one standing gets the point." : "You're out. Fast forward to the end of the round."] : matchMedia("(pointer:coarse)").matches && L !== "both" ? [L === "throw" ? "Tap to throw where the arrow points. Both thumbs: catch." : "Tap to jump. Both thumbs at once: catch a sword."] : L === "both" ? [`${D.standing(g.m.setup) ? "Last one standing gets the point, first to 5" : `First to ${D.goal(g.m.setup)}`}. Sword in hand: throw. No sword: jump.`] : [el("kbd", "", "Space"), L === "throw" ? " or click: throw where the arrow points." : " or click: jump. Grab a sword!", " ", el("kbd", "", "S"), " or right click: catch."])); }
@@ -298,7 +303,7 @@ function press(k, id, both) {
 addEventListener("keydown", e => { if (!G || screen !== "game" || /^(INPUT|TEXTAREA)$/.test(e.target.tagName) || !(e.code in G.who || e.code in G.grab) || !$("end").hidden) return; e.preventDefault(); if (!e.repeat) { if (e.code in G.grab) press(G.grab[e.code], undefined, true); else press(G.who[e.code], e.code); } });
 addEventListener("keyup", e => let_go(e.code)); addEventListener("blur", () => { for (const k in downs) delete downs[k]; }); for (const t of ["pointerup", "pointercancel"]) addEventListener(t, e => let_go(e.pointerId));
 $("view").addEventListener("pointerdown", e => { if (!G || (e.button > 0 && (e.button !== 2 || G.me < 0))) return; e.preventDefault(); const b = $("view").getBoundingClientRect(); press(G.zone(N.stage.on ? N.stage.at(e)[0] : (e.clientX - b.left) / b.width), e.pointerId, e.button === 2); });
-$("game").addEventListener("contextmenu", e => e.preventDefault());
+$("game").addEventListener("contextmenu", e => e.preventDefault()); $("game").addEventListener("touchstart", e => { if (e.cancelable && (e.target.closest("#pad") || !e.target.closest("button,input,a"))) e.preventDefault(); }, { passive: false }); // no magnifying glass and no Copy bubble when a thumb stays down
 const solo = me => ({ me, who: Object.fromEntries(SOLO.map(c => [c, me])), grab: { KeyS: me, ArrowDown: me, ShiftLeft: me, ShiftRight: me }, zone: () => me }), mine = () => ({ f: R.S.f, b: R.S.b });
 const strangers = (n, not) => { const f = [...DUELISTS.keys()].filter(i => !not.includes(i)).sort(() => Math.random() - .5); return Array.from({ length: n }, (_, i) => ({ f: f[i], b: Math.floor(Math.random() * BLADES.length) })); };
 
@@ -308,21 +313,24 @@ function netBegin(m) {
   again = null; if (m.kind === "ranked") NOVA_SHARE.hold(true);
   const free = [...DUELISTS.keys()].filter(f => !here.some(i => look(m.seats[i].k).f === f)); // the bots look the same on every screen
   begin({ kind: m.kind === "ranked" ? "ranked" : "room", online: true, seed: m.seed, t0: m.t0, map: set.map, mods: set.mods, mode: set.mode, folk: order.map(i => (m.seats[i] ? look(m.seats[i].k) : { f: free.splice(Math.floor(r() * free.length), 1)[0], b: Math.floor(r() * BLADES.length) })), names: order.map(i => (m.seats[i] ? N.iconOf(m.seats[i].ic) + m.seats[i].name : LV[set.fill] + " bot")), bots: order.map(i => (m.seats[i] ? 0 : set.fill)), seat: m.i, ...solo(order.indexOf(m.i)), real: here.length });
-  const g = G; g.uids = order.map(i => (m.seats[i] ? m.seats[i].uid : "")); N.talk.open("du-" + m.id, { btn: $("foot"), at: u => { const i = g.uids.indexOf(u), h = g.heads && g.heads[i]; return i < 0 ? null : h ? [$("cv"), ...h] : $("bar").children[i] ? [$("bar").children[i], .5, 1, 1] : null; } });
+  const g = G; g.uids = order.map(i => (m.seats[i] ? m.seats[i].uid : "")); N.talk.open("du-" + m.id, { btn: $("foot"), at: u => { const i = g.uids.indexOf(u), h = g.heads && g.heads[i]; return i < 0 ? null : h ? [$("cv"), ...h] : g.cells[i] ? [g.cells[i], .5, 1, 1] : null; } });
   order.forEach((seat, k) => { if (!m.seats[seat]) return; const raw = {}, got = q => { raw[q.key] = q.val(); g.m.replace(k, D.clean(Object.keys(raw).sort().map(x => raw[x]).filter(e => e && Number.isFinite(e.f) && Number.isFinite(e.t)), g.t0)); }; m.on("ev/" + seat, "child_added", got); m.on("ev/" + seat, "child_changed", got); });
-  m.on("out", "value", q => { const o = q.val() || {}; for (const j in o) { const k = order.indexOf(+j); if (k < 0 || g.m.setup.out[k] < 1e9) continue; const f = Math.max(0, Math.floor((Number(o[j]) - g.t0) * .06) + 60); g.m.back(f); g.m.setup.out[k] = f; if (k !== g.me) { N.toast(`${g.names[k]} left. A bot takes over.`); $("bar").children[k].classList.add("out"); } } });
+  m.on("out", "value", q => { const o = q.val() || {}; for (const j in o) { const k = order.indexOf(+j); if (k < 0 || g.m.setup.out[k] < 1e9) continue; const f = Math.max(0, Math.floor((Number(o[j]) - g.t0) * .06) + 60); g.m.back(f); g.m.setup.out[k] = f; if (k !== g.me) { N.toast(`${g.names[k]} left. A bot takes over.`); G.cells[k].classList.add("out"); } } });
   const beat = setInterval(() => { if (G !== g || g.done || m.done) return clearInterval(beat); if (document.hidden) advance(g, performance.now()); if (g.kind === "room" && !g.over) m.others.forEach(s => { if (m.gone(s.i) && g.m.setup.out[order.indexOf(s.i)] >= 1e9) m.at.child("out/" + s.i).set(N.TS()).catch(() => {}); }); }, 1000); // also while the tab is hidden
 }
 function netOver(m, w, why, line) { if (G && G.online) finish(G.kind === "ranked" ? w : G.m.s[K.WINNER], why, line); }
 // ===== the pause menu on a phone. Against bots the fight really stops, online it goes on =====
-function pause(on) {
-  const g = G; if (!g || g.done || !N.stage.on) return; if (!on) { $("pause").hidden = true; if (g.paused) { g.paused = false; g.wait = performance.now() + 650; } return; } // a moment to get the thumbs back
-  g.paused = !g.online; $("ps-h").textContent = g.online ? "Menu" : "Paused"; $("ps-t").textContent = g.online ? "The match goes on." : ""; $("ps-q").textContent = g.kind === "ranked" ? "Resign" : g.kind === "gaunt" ? "Give up" : "Quit"; $("ps-m").replaceChildren(N.music.slider()); pauseDraw(); $("pause").hidden = false;
+// The same box is the settings: from the home page and, on a computer, from the gear in the top bar
+function pause(on, gear) {
+  const g = screen === "game" ? G : null; if (on && !gear && (!g || g.done || !N.stage.on)) return; if (!on) { $("pause").hidden = true; if (g && g.paused) { g.paused = false; g.wait = performance.now() + 650; } return; } // a moment to get the thumbs back
+  if (g && g.done) return; if (g) g.paused = !g.online; $("ps-h").textContent = !g ? "Settings" : g.online ? "Menu" : "Paused"; $("ps-t").textContent = g && g.online ? "The match goes on." : ""; $("ps-t").hidden = !$("ps-t").textContent; $("ps-go").textContent = g ? "Keep playing" : "Done"; $("ps-q").hidden = !g; if (g) $("ps-q").textContent = g.kind === "ranked" ? "Resign" : g.kind === "gaunt" ? "Give up" : "Quit"; $("ps-m").replaceChildren(N.music.slider()); pauseDraw(); $("pause").hidden = false;
 }
-function pauseDraw() { $("ps-snd").textContent = `Sound: ${load("msMuted", false) ? "off" : "on"}`; $("ps-bz").hidden = !N.canBuzz(); $("ps-bz").textContent = `Buzz: ${load("msBuzz", true) ? "on" : "off"}`; $("ps-up").hidden = G && G.me < 0; $("ps-up").textContent = upright() ? "Hold sideways" : "Hold upright"; }
+function pauseDraw() { $("ps-snd").textContent = `Sound: ${load("msMuted", false) ? "off" : "on"}`; $("ps-bz").hidden = !N.canBuzz(); $("ps-bz").textContent = `Buzz: ${load("msBuzz", true) ? "on" : "off"}`; $("ps-up").hidden = !N.stage.phone || (screen === "game" && G && G.me < 0); $("ps-bg").textContent = `Background: ${["full", "calm", "plain"][BG()] || "calm"}`; $("ps-ln").textContent = `Aim line: ${["soft", "full", "short", "off"][LINE()] || "soft"}`; $("ps-up").textContent = upright() ? "Hold sideways" : "Hold upright"; }
 $("ps-go").onclick = () => pause(false); $("pause").onpointerdown = e => { if (e.target === $("pause")) { e.preventDefault(); pause(false); } };
 $("ps-snd").onclick = () => { store("msMuted", !load("msMuted", false)); N.music.mood(1); $("ps-m").replaceChildren(N.music.slider()); pauseDraw(); }; $("ps-bz").onclick = () => { store("msBuzz", !load("msBuzz", true)); pauseDraw(); N.buzz(2); };
-$("ps-up").onclick = () => { store("duUp", !upright()); N.stage.close(); N.stage.open(!upright()); fit(); pauseDraw(); }; $("ps-q").onclick = () => quit();
+$("ps-up").onclick = () => { store("duUp", !upright()); if (screen === "game") { N.stage.close(); N.stage.open(!upright()); fit(); } pauseDraw(); }; $("ps-bg").onclick = () => { store("duBg", (BG() + 2) % 3); pauseDraw(); look1(); }; $("ps-ln").onclick = () => { store("duLine", (LINE() + 1) % 4); pauseDraw(); look1(); };
+const look1 = () => { if (G && screen === "game" && G.paused) { G.v.f = -1; G.still = true; } }; // show the change right away, also while the fight waits
+N.gear(() => pause($("pause").hidden, true)); addEventListener("keydown", e => { if (e.key === "Escape" && !$("pause").hidden) pause(false); }); $("ps-q").onclick = () => quit();
 document.addEventListener("visibilitychange", () => { if (document.hidden && G && !G.online && !G.done && $("end").hidden) pause(true); }); // a phone call, another app
 $("quit").onclick = () => (N.stage.on && G && !G.done ? pause(true) : quit());
 function quit() {

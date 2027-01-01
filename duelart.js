@@ -39,7 +39,9 @@ window.DUELART = (() => {
     ["................", "...Grrrrrrrrrrr.", "GgGGwwwwwwwwwwwr", "...Grrrrrrrrrrr.", "................"],
     ["....y....y......", "...yywwwwywww...", "nnyyywwwwwwwwwyy", "...yywwwwywww...", "....y....y......"],
   ];
-  const cache = {};
+  const cache = {}, BASE = SEATS.slice();
+  // your own player is blue on your screen wherever you start: you and the first seat trade colors. me = -1: everybody has their own
+  function colors(me) { SEATS.splice(0, 4, ...BASE); if (me > 0) { SEATS[0] = BASE[me]; SEATS[me] = BASE[0]; } for (const k in cache) if (k[0] === "h") delete cache[k]; }
   function sprite(rows, seat, key) { // the picture of one text sprite
     const k = key + "." + seat; if (cache[k]) return cache[k];
     const cv = document.createElement("canvas"); cv.width = rows[0].length; cv.height = rows.length; const c = cv.getContext("2d");
@@ -227,9 +229,10 @@ window.DUELART = (() => {
   function paint(i, m) { // the parts of an arena that never move, painted once. m = what DUEL.arena(i, people) gives
     const key = i + "_" + m.w; if (still[key]) return still[key]; const a = A[i], at = spots(i, m); return (still[key] = { at, back: make(c => c.drawImage(make(a.back), -at[0][0], -at[0][1]), m.w, m.h), front: make(c => { (m.rock || []).forEach(r => rock(c, r, a.p, a.look, m)); m.solid.forEach(r => block(c, r, a.p, a.look, m.w, m.h)); m.plat.forEach(r => plank(c, r, a.pl, a.plook)); if (a.top) a.top(c, m); }, m.w, m.h) });
   }
-  // behind(c, i, m, t, moving) and front: everything around the fighters. x = { movers: [[x, y]], vents: [on], press: how squashed each toadstool is }
+  const mean = s => { if (!s.mean) { const q = make(c => { c.imageSmoothingEnabled = true; c.drawImage(s.back, 0, 0, 8, 8); }, 8, 8).getContext("2d").getImageData(0, 0, 8, 8).data, a = [0, 0, 0]; for (let k = 0; k < 256; k++) if (k % 4 < 3) a[k % 4] += q[k] / 64; s.mean = `rgb(${a.map(v => Math.round(v * .78)).join()})`; } return s.mean; }; // what color a background is, all in all
+  // behind(c, i, m, t, moving) and front: everything around the fighters. x.bg: 0 the full picture, 1 calm (half as strong, half as fast, so that people and swords stand out), 2 one color. x = { movers: [[x, y]], vents: [on], press: how squashed each toadstool is }
   function behind(c, i, m, t, x) {
-    const a = A[i], s = paint(i, m); c.drawImage(s.back, 0, 0); if (a.mid) cutout(c, s.at[1], () => a.mid(c, t, m.fl + s.at[1][1], m, x.movers.map(q => [q[0] + s.at[1][0], q[1] + s.at[1][1]]))); c.drawImage(s.front, 0, 0);
+    const a = A[i], s = paint(i, m); if (x.bg === 2) R(c, mean(s), 0, 0, m.w, m.h); else c.drawImage(s.back, 0, 0); if (a.mid && x.bg !== 2) cutout(c, s.at[1], () => a.mid(c, x.bg ? t * .5 : t, m.fl + s.at[1][1], m, x.movers.map(q => [q[0] + s.at[1][0], q[1] + s.at[1][1]]))); if (x.bg === 1) { c.globalAlpha = .56; R(c, mean(s), 0, 0, m.w, m.h); c.globalAlpha = 1; } c.drawImage(s.front, 0, 0);
     if (m.move) m.move.forEach((r, k) => { const [X, Y] = x.movers[k]; R(c, "#17121d", round(X + r[2] / 2) - 1, 0, 2, r[4] && !r[7] ? round(Y) : 0); plank(c, [round(X), round(Y), r[2]], a.pl, a.plook); });
     if (m.bouncy) m.bouncy.forEach((r, k) => toad(c, r, x.press ? x.press[k] || 0 : 0, m.fl));
     if (m.vent) m.vent.forEach(([X, w], k) => { const on = x.vents[k]; for (let j = 0; j < (on ? 26 : 3); j++) { const v = (t * (on ? 2.6 : .6) + j * 47 % 84) % (on ? 84 : 14), z = on ? 2 + (j % 3) + floor(v / 40) : 2; c.globalAlpha = on ? .75 * (1 - v / 100) : .3; R(c, "#fbeedd", floor(X + hash(j, 2) * (w - 4) + sin(v * .1 + j) * 2), floor(m.fl - 4 - v), z, z); } c.globalAlpha = 1; });
@@ -243,5 +246,5 @@ window.DUELART = (() => {
   }
   const over = (c, i, t, m) => { if (A[i].over) cutout(c, A[i].flat ? [0, 0] : paint(i, m).at[2], () => A[i].over(c, t, m)); };
   const backdrop = i => make(A[i].back), ground = (c, i, r) => block(c, r, A[i].p, A[i].look);
-  return { W, H, SEATS, backdrop, ground, PAL, HEADS, SWORDS, R, head, blade, sword, fighter, behind, over, wardrobe, hash, disc, line };
+  return { W, H, SEATS, colors, backdrop, ground, PAL, HEADS, SWORDS, R, head, blade, sword, fighter, behind, over, wardrobe, hash, disc, line };
 })();
