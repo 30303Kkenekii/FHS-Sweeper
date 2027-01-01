@@ -2491,6 +2491,13 @@
           }
         }
       },
+      "live": {
+        ".read": "auth != null",
+        "$mid": {
+          ".write": "auth != null && !root.child('banned').child(auth.uid).exists() && (root.child('du/m/'+$mid+'/s/0/u').val() === auth.uid || root.child('du/m/'+$mid+'/s/1/u').val() === auth.uid || root.child('du/m/'+$mid+'/s/2/u').val() === auth.uid || root.child('du/m/'+$mid+'/s/3/u').val() === auth.uid || (!newData.exists() && data.val() < now - 600000))",
+          ".validate": "newData.val() === now"
+        }
+      },
       "open": {
         ".read": "auth != null",
         ".write": "auth != null && !root.child('banned').child(auth.uid).exists() && ((!newData.exists() && data.child('u').val() === auth.uid) || newData.child('u').val() === auth.uid)",

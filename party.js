@@ -1,5 +1,6 @@
 // Finding people to play with, for Quicksand and Depth: a ranked queue (one waiting slot) and rooms with a 4-letter code.
 // Optional: fill(settings, k) = what sits in the k-th empty seat, solo(settings) = an open room may start with one person after 20 s
+// Optional: late() = nobody came for about half a minute and the search stops here (Duel has somebody for that). Real people always come first
 // novaParty(N, { key, ver, max, seat: () => ({ k, r, x }), onMatch: id => {}, onRoom: room or null, onWait: seconds or -1, onErr: text })
 // Database: <key>/wait, /p/<uid> = match id, /m/<id>, /r/<code> = { h host, t, q open to anyone, o settings number, go match id, s/<seat> }, /open
 window.novaParty = function (N, o) {
@@ -9,12 +10,13 @@ window.novaParty = function (N, o) {
   const seed = () => Math.floor(Math.random() * 2147483647), at = p => N.db.ref(K + p);
 
   // ===== ranked =====
-  let searching = false, wait = null, ptr = null, beat = 0, clock = 0;
+  let searching = false, wait = null, ptr = null, beat = 0, clock = 0, run = 0;
   const entry = () => ({ ...seat(), v: o.ver, t: N.now() });
   async function find() {
     if (!N.online()) return o.onErr("Log in on the Nova page to play ranked.");
     const me = N.uid(), t0 = Date.now(); searching = true; o.onWait(0);
-    clearInterval(clock); clock = setInterval(() => (searching ? o.onWait(Math.floor((Date.now() - t0) / 1000)) : clearInterval(clock)), 1000);
+    const my = ++run, lateAt = 28 + Math.random() * 8; let late = !o.late;
+    clearInterval(clock); clock = setInterval(() => { if (!searching) return clearInterval(clock); const s = (Date.now() - t0) / 1000; o.onWait(Math.floor(s)); if (!late && s >= lateAt) { late = true; give(my); } }, 1000);
     wait = at("wait"); wait.on("value", () => {}); // keeps the slot cached, so the transactions see its real value
     try { await at("p/" + me).remove(); } catch (e) {}
     let partner = null;
@@ -31,6 +33,11 @@ window.novaParty = function (N, o) {
     ptr = at("p/" + me);
     ptr.on("value", s => { const id = s.val(); if (!searching || typeof id !== "string") return; stop(true); at("p/" + me).remove().catch(() => {}); o.onMatch(id); });
     beat = setInterval(() => wait && wait.transaction(cur => (cur && cur.u === me ? entry() : undefined)).catch(() => {}), 12000);
+  }
+  async function give(my) { // gives the waiting slot back first. Is it gone already, then somebody has just taken you: that match counts
+    const me = N.uid(), here = () => searching && run === my; let mine = false; try { mine = (await at("wait").transaction(cur => (cur && cur.u === me ? null : undefined))).committed; } catch (e) {}
+    if (!here()) return; if (!mine) { await new Promise(r => setTimeout(r, 4000)); if (!here()) return; const w = (await at("wait").get().catch(() => null)), v = w && w.val(); if (!here()) return; if (v && v.u !== me && v.v === o.ver && N.now() - v.t < 40000) { stop(true); return find(); } } // somebody else waits there: play them
+    stop(true); at("p/" + me).remove().catch(() => {}); o.late();
   }
   function stop(found) {
     searching = false; clearInterval(beat); clearInterval(clock);

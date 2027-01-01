@@ -27,6 +27,7 @@ window.novaRace = function (N, o) {
     if (S.r > was && tierOf(S.r)[1] !== tier) setTimeout(() => N.toast(`New tier: ${tierOf(S.r)[1]}`), 1200);
     return `${S.r >= was ? "+" : ""}${S.r - was} → ${S.r}`;
   };
+  R.settle = (id, won, theirs) => settle(id, won, theirs);
   function ranked(won, theirs) { const S = R.S; if (won) S.w++; else S.l++; const line = R.shift(32 * ((won ? 1 : 0) - 1 / (1 + Math.pow(10, (theirs - S.r) / 400)))); N.xp(won ? 80 : 30, won ? "Ranked win" : "Ranked match"); return line; }
 
   // ===== leaderboards =====
@@ -50,6 +51,11 @@ window.novaRace = function (N, o) {
   let refs = [], beat = 0, lastPost = 0, postT = 0;
   function off() { refs.forEach(([r, ev, f]) => r.off(ev, f)); refs = []; clearInterval(beat); clearTimeout(postT); postT = 0; store(o.key + "Cur", ""); }
   const person = (s, j) => ({ i: j, uid: s.u, name: N.nameOf(s.u, s.n), k: int(s.k, 0), r: Number(s.r) || 1000, ic: s.i, x: String(s.x || "") });
+  // R.peek(id): a match of other people, to watch it. on(path, event, f) listens, off() stops. Matches going on are in <key>/live/<id> = server time of the last sign of life (only with o.live)
+  R.peek = async id => {
+    const at = N.db.ref(K + "m/" + id), at1 = p => at.child(p).get().then(s => s.val()), [k, v, x, set, t, s] = await Promise.all(["k", "v", "x", "o", "t", "s"].map(at1)); if (!s || v !== o.ver || (await at1("end"))) return null; const mine = [];
+    return { id, at, kind: k === 1 ? "ranked" : "friends", seed: x | 0, o: set | 0, t0: (Number(t) || 0) + 4000, seats: [0, 1, 2, 3].map(j => s[j] && person(s[j], j)), on: (p, ev, f) => { const r = at.child(p), cb = r.on(ev, f, () => {}); mine.push([r, ev, cb]); }, off: () => { mine.forEach(([r, ev, f]) => r.off(ev, f)); mine.length = 0; } };
+  };
   // R.enter(id, seat): sit down in a match between friends that has already started. False when it is full or over
   R.enter = async (id, mine) => {
     const at = N.db.ref(K + "m/" + id); let v = null; try { v = (await at.get()).val(); } catch (e) {} if (!v || v.end || v.k !== 2 || v.v !== o.ver) return false; const s = v.s || {};
@@ -77,7 +83,9 @@ window.novaRace = function (N, o) {
     m.quit = () => { if (m.done) return; if (m.kind === "ranked") return finish({ w: 1 - i, why: "resign", t: N.TS() }).catch(() => {}); m.done = true; off(); };
     m.close = () => { if (m.done) return; m.post(true).then(() => finish({ w: i, why: "goal", t: N.TS() })).catch(() => {}); m.done = true; off(); NOVA_SHARE.hold(false); }; // a shared board is full: every screen knows by itself, this only marks the match as over
     m.gone = j => (m.hb[j] ? N.now() - m.hb[j] > 16000 : N.now() - m.t > 20000);
-    o.begin(m); here();
+    const open = m.kind === "ranked" || !!(R.party.room && R.party.room.v && R.party.room.v.q), lead = () => m.seats.find(s => s && (s.i === i || !m.gone(s.i))).i === i, sign = o.live && open ? N.db.ref(K + "live/" + id) : null; // other people can watch it, but never a private room
+    const alive = () => { if (sign && lead()) sign.set(N.TS()).catch(() => {}); }; m.dark = () => { if (sign) sign.remove().catch(() => {}); };
+    o.begin(m); here(); alive();
     const watch = s => {
       m.on("hb/" + s.i, "value", q => { m.hb[s.i] = Number(q.val()) || 0; });
       m.on("b/" + s.i, "value", q => { const b = q.val(); if (b) o.foe(s.i, b); });
@@ -88,12 +96,12 @@ window.novaRace = function (N, o) {
       const j = Number(q.key), v = q.val(); if (m.done || !v || m.seats[j]) return; const s = m.seats[j] = person(v, j); m.others.push(s); watch(s); if (o.joined) o.joined(m, s); });
     m.on("end", "value", q => { const e = q.val(); if (e && !m.done) end(m, e); });
     let n = 0; beat = setInterval(() => {
-      if (R.m !== m || m.done) return; if (++n % 4 === 0) here();
+      if (R.m !== m || m.done) return; if (++n % 4 === 0) here(); if (n % 10 === 0) alive();
       if (m.kind === "ranked" && m.gone(1 - i)) finish({ w: i, why: m.hb[1 - i] ? "left" : "noshow", t: N.TS() }).catch(() => {});
     }, 1000);
   };
   function end(m, e) {
-    m.done = true; off(); NOVA_SHARE.hold(false); const won = e.w === m.i; let line = "";
+    m.done = true; off(); m.dark(); NOVA_SHARE.hold(false); const won = e.w === m.i; let line = "";
     if (m.kind === "ranked") { if (e.why === "noshow") line = "Your opponent never connected. No rating change."; else line = settle(m.id, won, m.seats[1 - m.i].r); }
     o.over(m, e.w, e.why, line);
   }
@@ -111,7 +119,7 @@ window.novaRace = function (N, o) {
   };
 
   // ===== finding people (party.js) =====
-  R.party = novaParty(N, { key: o.key, ver: o.ver, max: o.max || 2, go: o.go, alone: o.alone, settings: o.settings, playing: () => (!!R.m && !R.m.done) || !!(o.busy && o.busy()),
+  R.party = novaParty(N, { key: o.key, ver: o.ver, max: o.max || 2, go: o.go, alone: o.alone, late: o.late, settings: o.settings, playing: () => (!!R.m && !R.m.done) || !!(o.busy && o.busy()),
     seat: () => ({ r: R.S.r, ...o.seat() }), onMatch: id => R.join(id), onRoom: (room, why) => o.room(room, why), onWait: s => o.wait(s), onErr: t => o.err(t) });
   R.link = () => { // from a queue notification or an invite link
     if (location.hash === "#ranked") { history.replaceState(null, "", location.pathname); R.party.find(); return true; }

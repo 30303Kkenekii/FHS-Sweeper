@@ -12,8 +12,8 @@ final class Game: UIViewController, WKNavigationDelegate, WKUIDelegate, WKScript
     private var web: WKWebView!
     private let tap = UIImpactFeedbackGenerator(style: .light), hit = UIImpactFeedbackGenerator(style: .medium), out = UIImpactFeedbackGenerator(style: .heavy)
 
-    override var preferredStatusBarStyle: UIStatusBarStyle { .lightContent }
-    override var prefersHomeIndicatorAutoHidden: Bool { false }
+    override var prefersStatusBarHidden: Bool { true } // the game has the whole screen: no clock, no battery
+    override var prefersHomeIndicatorAutoHidden: Bool { false } // the bar at the bottom only dims: hiding it would switch off the next line
     override var preferredScreenEdgesDeferringSystemGestures: UIRectEdge { .all } // a thumb near the edge plays, it doesn't leave the game
     override var supportedInterfaceOrientations: UIInterfaceOrientationMask { .allButUpsideDown }
 
@@ -38,8 +38,8 @@ final class Game: UIViewController, WKNavigationDelegate, WKUIDelegate, WKScript
         web.uiDelegate = self
         web.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(web)
-        let safe = view.safeAreaLayoutGuide // never under the notch or the home bar
-        NSLayoutConstraint.activate([web.topAnchor.constraint(equalTo: safe.topAnchor), web.bottomAnchor.constraint(equalTo: safe.bottomAnchor), web.leadingAnchor.constraint(equalTo: safe.leadingAnchor), web.trailingAnchor.constraint(equalTo: safe.trailingAnchor)])
+        // the page reaches every edge. It keeps its buttons clear of the notch and the home bar by itself (viewport-fit=cover in duel.html)
+        NSLayoutConstraint.activate([web.topAnchor.constraint(equalTo: view.topAnchor), web.bottomAnchor.constraint(equalTo: view.bottomAnchor), web.leadingAnchor.constraint(equalTo: view.leadingAnchor), web.trailingAnchor.constraint(equalTo: view.trailingAnchor)])
         start()
     }
 
