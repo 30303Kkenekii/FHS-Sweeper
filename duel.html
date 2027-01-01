@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="nova-build" content="8fe367233f7f">
+<meta name="nova-build" content="a95a644193f9">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Duel · Nova</title>
 <meta name="description" content="Duel: one button, one sword each. Throw it, hit, or go and get it back. Ranked, rooms for four, bots and seventeen arenas, on Nova.">
@@ -13,8 +13,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Duel">
 <meta name="theme-color" content="#17131f">
-<link rel="stylesheet" href="nova.css?b=8fe367233f7f">
-<link rel="stylesheet" href="play.css?b=8fe367233f7f">
+<link rel="stylesheet" href="nova.css?b=a95a644193f9">
+<link rel="stylesheet" href="play.css?b=a95a644193f9">
 <style>
 @font-face{font-family:"Jersey 10";font-display:swap;src:url(fonts/jersey-10-latin-400-normal.woff2) format("woff2")}
 @font-face{font-family:"Onest";font-weight:100 900;font-display:swap;src:url(fonts/onest-latin-wght-normal.woff2) format("woff2")}
@@ -71,7 +71,7 @@ body.stage.wide #bar{inset:calc(4px + var(--st)) calc(60px + var(--sr)) auto cal
 body.stage.wide #bar.two{display:flex;justify-content:space-between}body.stage.wide #bar.two .pl{position:static;width:auto;min-width:112px;max-width:42%;flex-direction:row;gap:8px;padding:3px 10px;min-height:38px;clip-path:var(--notch)}body.stage.wide #bar.two .pl:last-child{flex-direction:row-reverse}body.stage.wide #bar.two .pl .sc{font-size:30px}body.stage.wide #bar.two .pl b{font-size:16px}
 body.stage.wide .pad button span{transition:background-color 90ms}body.stage.tall #game{padding-top:calc(8px + var(--st));padding-bottom:calc(8px + var(--sb))}body.stage #pause,body.stage #end{padding:calc(8px + var(--st)) calc(8px + var(--sr)) calc(8px + var(--sb)) calc(8px + var(--sl))!important}
 /* the page goes under the notch and the home bar (viewport-fit=cover), what's on it doesn't */
-html body .nv-top{padding-top:calc(5px + env(safe-area-inset-top));padding-left:max(10px,env(safe-area-inset-left));padding-right:max(10px,env(safe-area-inset-right))}html body .wrap{padding-left:max(10px,env(safe-area-inset-left));padding-right:max(10px,env(safe-area-inset-right));padding-bottom:calc(20px + env(safe-area-inset-bottom))}#pause{padding-top:calc(12px + env(safe-area-inset-top));padding-bottom:calc(12px + env(safe-area-inset-bottom))}
+html body .nv-top.nv-top{padding-top:calc(5px + env(safe-area-inset-top));padding-left:max(10px,env(safe-area-inset-left));padding-right:max(10px,env(safe-area-inset-right))}html body .wrap{padding-left:max(10px,env(safe-area-inset-left));padding-right:max(10px,env(safe-area-inset-right));padding-bottom:calc(20px + env(safe-area-inset-bottom))}#pause{padding-top:calc(12px + env(safe-area-inset-top));padding-bottom:calc(12px + env(safe-area-inset-bottom))}
 #nv-toasts{top:calc(58px + env(safe-area-inset-top))}
 /* matches that are going on right now: on the home page, and while you wait for an opponent */
 #live h3{margin:0 0 8px;display:flex;align-items:center;gap:8px}#live h3::before{content:"";width:10px;height:10px;background:#e5483b}#lv-rows{display:grid;gap:5px}.lv{display:grid;grid-template-columns:34px minmax(0,1fr) auto minmax(0,1fr) 34px 52px;align-items:center;gap:7px;width:100%;min-height:48px;padding:3px 10px 3px 6px;text-align:left;font:400 21px/1 var(--head)}.lv canvas{width:34px;height:34px}.lv b{font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-block:2px}.lv b+small+b{text-align:right}.lv small{opacity:.7;font:600 12px/1 var(--body)}.lv time{font:600 13px/1 var(--body);text-align:right;font-variant-numeric:tabular-nums}
@@ -137,13 +137,13 @@ body.stage.tall #game{padding:8px;justify-content:flex-start}body.stage.tall .pa
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
-<script src="shared.js?b=8fe367233f7f"></script>
-<script src="music.js?b=8fe367233f7f"></script>
-<script src="nova.js?b=8fe367233f7f"></script>
-<script src="party.js?b=8fe367233f7f"></script>
-<script src="race.js?b=8fe367233f7f"></script>
-<script src="duel.js?b=8fe367233f7f"></script>
-<script src="duelart.js?b=8fe367233f7f"></script>
+<script src="shared.js?b=a95a644193f9"></script>
+<script src="music.js?b=a95a644193f9"></script>
+<script src="nova.js?b=a95a644193f9"></script>
+<script src="party.js?b=a95a644193f9"></script>
+<script src="race.js?b=a95a644193f9"></script>
+<script src="duel.js?b=a95a644193f9"></script>
+<script src="duelart.js?b=a95a644193f9"></script>
 <script>
 (function () {
 "use strict";
