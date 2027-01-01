@@ -27,7 +27,7 @@ window.novaRace = function (N, o) {
     if (S.r > was && tierOf(S.r)[1] !== tier) setTimeout(() => N.toast(`New tier: ${tierOf(S.r)[1]}`), 1200);
     return `${S.r >= was ? "+" : ""}${S.r - was} → ${S.r}`;
   };
-  function ranked(won, theirs) { const S = R.S; if (won) S.w++; else S.l++; const line = R.shift(32 * ((won ? 1 : 0) - 1 / (1 + Math.pow(10, (theirs - S.r) / 400)))); N.xp(won ? 80 : 30, won ? "Ranked win" : "Ranked race"); return line; }
+  function ranked(won, theirs) { const S = R.S; if (won) S.w++; else S.l++; const line = R.shift(32 * ((won ? 1 : 0) - 1 / (1 + Math.pow(10, (theirs - S.r) / 400)))); N.xp(won ? 80 : 30, won ? "Ranked win" : "Ranked match"); return line; }
 
   // ===== leaderboards =====
   // R.table(box, path, { by: child, low: smallest first, show: v => text, click: (uid, v) => {}, empty: text })

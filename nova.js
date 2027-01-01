@@ -13,6 +13,7 @@ window.novaKit = function (gameTitle, hub) { // hub: the Nova page itself, which
     messagingSenderId: "1046052052827",
     appId: "1:1046052052827:web:8ffbbfba9543ca81f1847e",
   };
+  const APP = window.NOVA_APP === true; // one game as an app on a phone (app/): there is no Nova page to go back to
   const ICONS = NOVA_SHARE.ICONS, info = NOVA_SHARE.info, HUB = !!hub;
   const $ = id => document.getElementById(id);
   const load = (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } };
@@ -118,7 +119,7 @@ window.novaKit = function (gameTitle, hub) { // hub: the Nova page itself, which
     ready = true; chip();
     if (banned) toast("This account was removed by the admin.", "#ef4444");
     if (u && db && !banned) NOVA_SHARE.trio.link(db, u.uid, TS());
-    if (u && db && !banned) { presenceStart(); chatStart(); bell.hidden = false; NOVA_SHARE.queue.start({ db, uid: u.uid, now, name: nameOf, beep: () => beep("grab"), quiet: () => ["q", "m", "r", "t"].includes(doing.st), playing: () => doing.st !== "h" }); }
+    if (u && db && !banned) { presenceStart(); if (!APP) chatStart(); bell.hidden = APP; if (!APP) NOVA_SHARE.queue.start({ db, uid: u.uid, now, name: nameOf, beep: () => beep("grab"), quiet: () => ["q", "m", "r", "t"].includes(doing.st), playing: () => doing.st !== "h" }); }
     waiters.forEach(f => f(user));
   }
   // a second person signs in on this computer (ranked on one keyboard). It's a separate connection that only this page holds:
@@ -148,6 +149,39 @@ window.novaKit = function (gameTitle, hub) { // hub: the Nova page itself, which
     };
     return { uid: u.uid, name: nm, db: d, out, xp: n => give(n).catch(e => console.error(e)) };
   }
+  // logging in and new accounts. Firebase wants an email, so every username gets a made-up one
+  const email = n => n.toLowerCase() + "@sweeper.example";
+  async function signIn(nm, pass, make, again) {
+    if (!/^[A-Za-z0-9_]{3,16}$/.test(nm)) throw new Error("Use 3-16 letters, numbers or _ (no spaces).");
+    if (pass.length < 6) throw new Error("Password needs at least 6 characters.");
+    const bad = x => NOVA_SHARE.isBad(x, badWords); if (make && (bad(nm) || bad(nm.replace(/_/g, " ")))) throw new Error("Pick a different username.");
+    if (make && pass !== again) throw new Error("The passwords don't match.");
+    let u;
+    try { u = (make ? await auth.createUserWithEmailAndPassword(email(nm), pass) : await auth.signInWithEmailAndPassword(email(nm), pass)).user; } catch (e) {
+      throw new Error({ "auth/email-already-in-use": "That username is taken.", "auth/invalid-credential": "Wrong username or password.", "auth/invalid-login-credentials": "Wrong username or password.", "auth/user-not-found": "Wrong username or password.", "auth/wrong-password": "Wrong username or password.", "auth/too-many-requests": "Too many tries. Wait a bit and try again.", "auth/network-request-failed": "No connection." }[e.code] || e.message);
+    }
+    if ((await db.ref("banned/" + u.uid).get()).val()) { await auth.signOut(); throw new Error("This account was removed by the admin."); }
+    let saved = ""; try { saved = (await db.ref("board2/players/" + u.uid + "/name").get()).val() || ""; } catch (e) {}
+    store("msMe", { ...load("msMe", {}), name: saved || nm });
+  }
+  // the login window of the games, so nobody has to leave for the Nova page and come back. In the app it's also where you log out
+  let logBox = null;
+  function login() {
+    if (logBox) return; const from = document.activeElement, veil = logBox = el("div", "nv-login"), box = el("div", "nv-lbox"), close = () => { veil.remove(); logBox = null; if (from && from.focus) from.focus(); }, x = el("button", "", "✕"), h = el("b", "", user ? name : "Your Nova account"), top = el("div", "nv-ltop"), err = el("p", "nv-lerr"); x.setAttribute("aria-label", "Close"); x.onclick = close; top.append(h, x); err.setAttribute("role", "alert"); box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true"); box.setAttribute("aria-label", "Your Nova account");
+    veil.onpointerdown = e => { if (e.target === veil) { e.preventDefault(); close(); } }; veil.onkeydown = e => { e.stopPropagation(); if (e.key === "Escape") close(); };
+    if (user) { const out = el("button", "", "Log out"); out.onclick = async () => { out.disabled = true; await auth.signOut().catch(() => {}); location.reload(); }; box.append(top, el("p", "", `Nova Level ${level()}. Your wins and rating are saved to this account.`), out); }
+    else {
+      const nm = el("input"), pw = el("input"), pw2 = el("input"), go = el("button", "go"), a = el("button", "", "Log in"), b = el("button", "", "New account"), two = el("div", "tabs"), warn = el("small", "", "Use your first name or a nickname. Do not use your school email, and don't reuse your school password."); let make = false, busy = false;
+      nm.placeholder = "Username"; nm.maxLength = 16; nm.autocomplete = "username"; nm.autocapitalize = "none"; nm.spellcheck = false; nm.value = (load("msMe", {}) || {}).name || ""; pw.type = pw2.type = "password"; pw.placeholder = "Password"; pw2.placeholder = "Password again"; pw2.autocomplete = "new-password"; for (const i of [nm, pw, pw2]) i.setAttribute("aria-label", i.placeholder);
+      const mode = yes => { make = yes; a.className = yes ? "" : "on"; b.className = yes ? "on" : ""; a.setAttribute("aria-pressed", String(!yes)); b.setAttribute("aria-pressed", String(yes)); pw2.hidden = warn.hidden = !yes; go.textContent = yes ? "Create account" : "Log in"; pw.autocomplete = yes ? "new-password" : "current-password"; err.textContent = ""; }; a.onclick = () => mode(false); b.onclick = () => mode(true); two.append(a, b);
+      go.onclick = async () => { if (busy) return; busy = go.disabled = true; err.textContent = ""; try { await signIn(nm.value.trim(), pw.value, make, pw2.value); location.reload(); } catch (e) { err.textContent = e.message; busy = go.disabled = false; } }; // the page starts again as you
+      for (const i of [nm, pw, pw2]) i.onkeydown = e => { if (e.key === "Enter") go.click(); }; mode(false); box.append(top, two, nm, pw, pw2, warn, go, err);
+    }
+    veil.append(box); document.body.append(veil); x.focus({ preventScroll: true });
+  }
+  // a short buzz in the hand: Android phones can do it from a page, iPhones only in the app. n: 1 a tap, 2 a hit, 3 something big
+  const canBuzz = () => !!(window.webkit && webkit.messageHandlers && webkit.messageHandlers.buzz) || (!!navigator.vibrate && matchMedia("(pointer:coarse)").matches);
+  function buzz(n) { if (!canBuzz() || load("msBuzz", true) === false) return; try { if (window.webkit && webkit.messageHandlers && webkit.messageHandlers.buzz) webkit.messageHandlers.buzz.postMessage(n); else navigator.vibrate([0, 9, 22, 45][n] || 9); } catch (e) {} }
   if (auth) auth.onAuthStateChanged(u => { gotUser(u); });
   else setTimeout(() => gotUser(null));
 
@@ -171,10 +205,10 @@ window.novaKit = function (gameTitle, hub) { // hub: the Nova page itself, which
   tune.onclick = () => { if (!tunes.isConnected) { document.body.append(tunes); tunes.offsetWidth; } tuneSet(!tunes.classList.contains("open")); };
   document.addEventListener("pointerdown", e => { if (tunes.classList.contains("open") && !tunes.contains(e.target) && !tune.contains(e.target)) tuneSet(false); }, true);
   addEventListener("keydown", e => { if (e.key === "Escape" && tunes.classList.contains("open")) { tuneSet(false); tune.focus(); } }); addEventListener("resize", () => tuneSet(false));
-  bar.append(back, title, tune, fb, bell, talk, who); if (!HUB) music.mood(0);
+  if (APP) { back.hidden = fb.hidden = true; bar.classList.add("app"); } bar.append(back, title, tune, fb, bell, talk, who); if (!HUB) music.mood(0);
   function chip() {
-    if (auth && !user) { who.textContent = "🔑 Log in"; who.href = "index.html"; who.title = "Log in on the Nova page"; return; }
-    who.removeAttribute("href");
+    if (auth && !user) { who.textContent = "🔑 Log in"; who.title = "Log in or make an account"; who.setAttribute("role", "button"); who.tabIndex = 0; who.onclick = login; who.onkeydown = e => { if (e.key === "Enter") login(); }; return; }
+    who.onclick = APP ? login : null;
     who.textContent = `${iconOf(myIcon()) || "👤 "}${name} · ✦ ${level()}`;
     who.title = auth ? "Your Nova account" : "Playing offline";
   }
@@ -423,7 +457,7 @@ window.novaKit = function (gameTitle, hub) { // hub: the Nova page itself, which
   if (document.body) mount(); else addEventListener("DOMContentLoaded", mount); // after everything it puts on the page exists
 
   return {
-    status, player2, nameOf, couch, stage, chat, talk: { open: talkOpen, close: talkClose }, admin, setIcon, CONFIG, banned: () => banned, nv: () => NV, bad: t => NOVA_SHARE.isBad(t, badWords), err: () => lastErr,
+    status, player2, signIn, login, buzz, canBuzz, APP, nameOf, couch, stage, chat, talk: { open: talkOpen, close: talkClose }, admin, setIcon, CONFIG, banned: () => banned, nv: () => NV, bad: t => NOVA_SHARE.isBad(t, badWords), err: () => lastErr,
     db, auth, TS, now, today, load, store, el, $, REDUCE, dark,
     user: () => user, uid: () => (user ? user.uid : ""), name: () => name, online: () => !!(db && user && !banned),
     onUser, xp, did, level, iconOf, myIcon, toast, celebrate, fest: f => { fest = f; }, xpMark, xpBar, roll, ratingLine, beep, synth, audio, music,

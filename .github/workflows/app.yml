@@ -1,0 +1,49 @@
+name: Build the Duel app for iPhone
+# Makes Duel.ipa (not signed: a sideloading app signs it with your own Apple ID) and tries the same app on a simulated iPhone first.
+# It ends up in a draft release, which only people who can change this repository see.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, 'claude/**']
+    paths: ['app/**', 'duel.html', 'duel.js', 'duelart.js', 'nova.js', 'nova.css', 'party.js', 'race.js', '.github/workflows/app.yml']
+concurrency: { group: 'duel-app-${{ github.ref }}', cancel-in-progress: true }
+permissions: { contents: write }
+jobs:
+  ios:
+    runs-on: macos-15
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pack the game into one page
+        run: |
+          mkdir fb && cd fb && npm pack firebase@10.12.5 --silent && tar xzf *.tgz && cd ..
+          python3 app/build.py fb/package build/duel.html
+      - name: Build it for the iPhone and for the simulator
+        run: |
+          build() { # sdk, target, folder
+            D="build/$3/Payload/Duel.app"; mkdir -p "$D"
+            # swiftWebKit only exists in newer versions of iOS. An app that asks for it doesn't open on older ones
+            xcrun -sdk "$1" swiftc -O -target "$2" -Xfrontend -disable-autolink-library -Xfrontend swiftWebKit app/ios/main.swift -o "$D/Duel"
+            otool -L "$D/Duel"; ! otool -L "$D/Duel" | grep -q swiftWebKit
+            cp build/duel.html "$D/"; cp app/ios/Info.plist "$D/"; printf 'APPL????' > "$D/PkgInfo"
+            /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $GITHUB_RUN_NUMBER" -c "Add :DTPlatformName string $1" -c "Add :CFBundleSupportedPlatforms array" -c "Add :CFBundleSupportedPlatforms:0 string $4" "$D/Info.plist"
+            xcrun actool build/Icons.xcassets --compile "$D" --platform "$1" --minimum-deployment-target 15.0 --app-icon AppIcon --output-partial-info-plist "build/$3/icon.plist" > /dev/null
+            /usr/libexec/PlistBuddy -c "Merge build/$3/icon.plist" "$D/Info.plist"
+            codesign --force --sign - "$D"
+          }
+          I=build/Icons.xcassets/AppIcon.appiconset; mkdir -p $I; cp app/icon-1024.png $I/
+          echo '{"images":[{"filename":"icon-1024.png","idiom":"universal","platform":"ios","size":"1024x1024"}],"info":{"author":"xcode","version":1}}' > $I/Contents.json
+          echo '{"info":{"author":"xcode","version":1}}' > build/Icons.xcassets/Contents.json
+          build iphoneos arm64-apple-ios15.0 phone iPhoneOS
+          build iphonesimulator arm64-apple-ios15.0-simulator sim iPhoneSimulator
+          (cd build/phone && zip -qry ../Duel.ipa Payload)
+          ls -l build/Duel.ipa build/phone/Payload/Duel.app; plutil -p build/phone/Payload/Duel.app/Info.plist; file build/phone/Payload/Duel.app/Duel
+      - name: Try it on a simulated iPhone
+        run: bash app/ios/try.sh
+      - name: Keep it in a draft release
+        if: always()
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          [ -f build/Duel.ipa ] || exit 1
+          for id in $(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[] | select(.draft and .tag_name == "duel-app") | .id'); do gh api -X DELETE "repos/$GITHUB_REPOSITORY/releases/$id"; done
+          gh release create duel-app --draft --title "Duel for iPhone (test build $GITHUB_RUN_NUMBER)" --notes "Private test build. Not signed: install it with a sideloading app." build/Duel.ipa $(ls build/shots/* 2>/dev/null)
