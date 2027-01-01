@@ -111,5 +111,16 @@ body.stage.turned .nv-says{left:var(--sh);width:var(--sw);height:var(--sh);trans
 body.stage{overflow:hidden;overscroll-behavior:none;position:fixed;inset:0;touch-action:none}
 body.stage .nv-top,body.stage #side-ways,body.stage #turn{display:none!important}
 body.stage #game{position:fixed;left:0;top:0;width:var(--sw);height:var(--sh);min-height:0;margin:0;z-index:15;overflow:hidden;touch-action:none;-webkit-touch-callout:none;animation:none}
-body.stage.turned #game,body.stage.turned #end{inset:auto;left:var(--sh);top:0;width:var(--sw);height:var(--sh);transform-origin:0 0;transform:rotate(90deg)}
+body.stage.turned #game,body.stage.turned #end,body.stage.turned #pause{inset:auto;left:var(--sh);top:0;width:var(--sw);height:var(--sh);transform-origin:0 0;transform:rotate(90deg)}
+/* messages: in the lower corner, turned with the picture */
+body.stage.wide #nv-toasts{top:auto;bottom:8px;left:8px;transform:none;align-items:flex-start;max-width:44vw}body.stage.wide .nv-toast{font-size:12.5px;padding:6px 10px}body.stage.turned #nv-toasts{left:0;bottom:auto;top:8px;max-width:44vh;transform-origin:0 0;transform:translateX(8px) rotate(90deg) translateY(-100%)}
 body.stage.wide #end{padding:8px;overflow:auto}body.stage.wide #end .panel{padding:12px 18px;max-height:none}body.stage.wide #end h2{font-size:38px}body.stage.wide #end p{margin:4px 0}
+
+/* logging in without leaving a game (nova.js, login) */
+.nv-chip[role=button]{cursor:pointer}
+.nv-login{position:fixed;inset:0;z-index:35;display:grid;place-items:start center;padding:max(10px,9vh) 14px 14px;background:#0009;overflow:auto;animation:nv-fade 160ms}
+.nv-lbox{width:min(360px,100%);display:grid;gap:9px;padding:14px 16px 16px;background:var(--panel);color:var(--text);box-shadow:0 12px 34px #0007;animation:nv-lbox 200ms var(--ease-out)}
+@keyframes nv-lbox{from{opacity:0;transform:translateY(10px)}}
+.nv-ltop{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:20px}.nv-ltop button{min-width:44px}
+.nv-lbox input{width:100%;min-height:46px;padding:9px 12px;font:16px Tahoma,sans-serif;background:var(--field,#fff);color:#111;border:2px solid #8887;border-radius:0}.nv-lbox p{margin:0}.nv-lbox small{line-height:1.4}.nv-lerr{font-weight:bold;color:var(--bad,#ef4444)}.nv-lerr:empty{display:none}
+@media (prefers-reduced-motion:reduce){.nv-lbox{animation-name:nv-fade}}

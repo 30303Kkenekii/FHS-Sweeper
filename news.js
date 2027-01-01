@@ -3,8 +3,20 @@
 // g: which game it's about (nova, sv, bx, gp, sk, qs, fa, c9, du or dw; left out = Sweepverse). One box per game per day: merge new lines into that day's entry.
 window.NOVA_NEWS = (() => {
 // Every update gets a real name (never "New moves" or "Fixes"): one per day, shown on its tab. Add a line here with each new date.
-const DAY_NAMES = { "Dec 30, 2026": "Rock Bottom", "Dec 29, 2026": "All Hands", "Dec 28, 2026": "Lights Out", "Dec 27, 2026": "The Grand Tour", "Dec 26, 2026": "Safe Harbor", "Dec 25, 2026": "Last Well Standing", "Dec 24, 2026": "Sand and Swarm", "Dec 22, 2026": "Nova Rising" };
+const DAY_NAMES = { "Dec 31, 2026": "Pocket Duel", "Dec 30, 2026": "Rock Bottom", "Dec 29, 2026": "All Hands", "Dec 28, 2026": "Lights Out", "Dec 27, 2026": "The Grand Tour", "Dec 26, 2026": "Safe Harbor", "Dec 25, 2026": "Last Well Standing", "Dec 24, 2026": "Sand and Swarm", "Dec 22, 2026": "Nova Rising" };
 const LIST = [
+  { tab: "Pocket Duel", g: "du", date: "Dec 31, 2026", title: "Duel fits your phone", items: [
+    "The dots now follow your sword the whole way: up, over and down to the gold mark where it lands. They know about wind, bouncy blades and low gravity too.",
+    "On a phone the fight is turned sideways and fills the screen, about twice as big as before. Rather hold it upright? That's in the pause menu.",
+    "There is a pause button now. Against bots the fight waits for you, also when somebody calls.",
+    "Settings slide up from the bottom, with Start always under your thumb.",
+    "Android phones buzz when you throw, hit or get hit.",
+    "Use Add to Home Screen in your browser's menu and Duel opens like an app.",
+  ] },
+  { tab: "Pocket Duel", g: "nova", date: "Dec 31, 2026", title: "Log in from any game", items: [
+    "Log in at the top of a game opens right there now. You don't have to go to the Nova page and back.",
+    "On a phone, inviting somebody to a room opens your messages with the link in it.",
+  ] },
   { tab: "Rock Bottom", g: "bx", date: "Dec 30, 2026", title: "A table for four", items: [
     "Boxed In isn't only for two any more. Press Play with friends, make a room and send the code or the link: 2 to 4 people on one board, everyone with a pen color of their own.",
     "Short a player? Put up to three bots in the empty places. Play with anyone opens your table to everybody on Nova.",

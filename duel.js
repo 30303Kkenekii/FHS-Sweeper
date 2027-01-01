@@ -190,6 +190,14 @@ function fly(s, setup, j, m, C) {
     s[q + SY] = f[0]; if (s[q + ST] === 3) { s[q + SVX] *= .2; s[q + SVY] = 2; } const live = s[q + ST] === 1; stick(s, q, f[1] >= 2 ? f[1] - 1 : 0, m); if (C.boom && live) blast(s, setup, q, C.boom); return;
   }
 }
+// The way the sword goes if this player throws it right now: x, y for every frame until it lands. It runs walk() and fly() themselves on a copy, so the dots on the screen are right about wind, vents, bouncy blades and every other rule.
+// It doesn't know about people: nobody is in its way and nothing pulls it toward them. A boomerang ends where it turns around
+const ghost = new Float64Array(SIZE);
+function path(s, setup, i, far = 160) {
+  const out = [], j = held(s, i), q = S + j * SN; if (j < 0) return out; const m = arena(s[MAP], setup.n), C = card(s); ghost.set(s); for (let o = 0; o < 4; o++) if (o !== i) ghost[P + o * PN + AL] = 0;
+  for (let t = 0; t < far; t++) { ghost[F]++; if (!t) walk(ghost, setup, i, m, C, 1); fly(ghost, setup, j, m, C); out.push(ghost[q + SX], ghost[q + SY]); if (ghost[q + ST] !== 1 || (C.back && ghost[q + AGE] > 33)) break; }
+  return out;
+}
 function blast(s, setup, q, far) { // Blast blades: everybody near the spot is hit, except whoever threw it
   s[N_BOOM]++; s[HX] = s[q + SX]; s[HY] = s[q + SY]; const x = s[q + SX], y = s[q + SY], by = s[q + OW]; if (s[PH] !== 1) return;
   for (let o = 0; o < setup.n; o++) { const p = P + o * PN; if (o === by || s[p + AL] <= 0 || s[p + INV] > 0) continue; const dx = s[p + X] - x, dy = s[p + Y] - 8 - y; if (dx * dx + dy * dy > far * far) continue; if (s[p + SH]) { s[p + SH] = 0; s[p + INV] = 40; s[N_POP]++; } else hit(s, setup, by, o, q); }
@@ -261,6 +269,6 @@ function rung(i, seed) {
   if (i < LADDER.length) return LADDER[i]; const s = new Float64Array(RNG + 1); s[RNG] = imul(seed + i * 7919, 2654435761) | 0; for (let k = 0; k < 3; k++) rnd(s); const pick = n => floor(rnd(s) * n), fix = []; for (let t = 0; t < 40 && fix.length < (i < 12 ? 1 : i < 16 ? 2 : 3); t++) { const c = 1 + pick(CARDS.length - 1); if (c !== 10 && !fix.some(k => CARDS[k].k === CARDS[c].k)) fix.push(c); }
   return { n: ["Rook", "Vex", "Mallow", "Dart", "Ember", "Quill", "Bishop", "Tumble"][pick(8)], f: pick(15), b: pick(11), lv: 3, map: pick(MAPS.length), fix, to: 4 };
 }
-root.DUEL = { VER, LADDER, rung, W, H, MAPS, CARDS, LATE, SIZE, CAP, arena, standing, BOT, THROW, FALL, create, step, Match, clean, names, card, goal, readyTime, aim, size, held, ventOn, moveAt, sn, cs,
+root.DUEL = { VER, LADDER, rung, W, H, MAPS, CARDS, LATE, SIZE, CAP, arena, standing, BOT, THROW, FALL, create, step, Match, clean, names, card, goal, readyTime, aim, path, size, held, ventOn, moveAt, sn, cs,
   K: { F, PH, T, MAP, M1, M2, M3, WIND, LAST, WINNER, HX, HY, SC, ROUND, N_THROW, N_JUMP, N_HIT, N_STICK, N_PICK, N_CLASH, N_POP, N_BNC, N_BOOM, VICT, WON, P, PN, S, SN, X, Y, VX, VY, D, G, AJ, AP, AL, INV, SQ, SH, SD, HT, WL, DT, BO, ST, OW, SX, SY, SVX, SVY, AGE, BL, ON, SKIN, SP } };
 })(typeof window === "undefined" ? module.exports : window);
