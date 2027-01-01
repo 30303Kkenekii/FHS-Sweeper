@@ -38,12 +38,17 @@ jobs:
           build iphonesimulator arm64-apple-ios15.0-simulator sim iPhoneSimulator
           (cd build/phone && zip -qry ../Duel.ipa Payload)
           ls -l build/Duel.ipa build/phone/Payload/Duel.app; plutil -p build/phone/Payload/Duel.app/Info.plist; file build/phone/Payload/Duel.app/Duel
+      - name: Keep it in a draft release
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          for id in $(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[] | select(.draft and .tag_name == "duel-app") | .id'); do gh api -X DELETE "repos/$GITHUB_REPOSITORY/releases/$id"; done
+          gh release create duel-app --draft --title "Duel for iPhone (test build $GITHUB_RUN_NUMBER)" --notes "Private test build. Not signed: install it with a sideloading app." build/Duel.ipa
       - name: Try it on a simulated iPhone
         run: bash app/ios/try.sh
-      - name: Keep it in a draft release
+      - name: Add the pictures to the draft release
         if: always()
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
-          [ -f build/Duel.ipa ] || exit 1
-          for id in $(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[] | select(.draft and .tag_name == "duel-app") | .id'); do gh api -X DELETE "repos/$GITHUB_REPOSITORY/releases/$id"; done
-          gh release create duel-app --draft --title "Duel for iPhone (test build $GITHUB_RUN_NUMBER)" --notes "Private test build. Not signed: install it with a sideloading app." build/Duel.ipa $(ls build/shots/* 2>/dev/null)
+          ls build/shots/* || exit 0
+          id=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq ".[] | select(.draft and .name == \"Duel for iPhone (test build $GITHUB_RUN_NUMBER)\") | .id" | head -1); [ -n "$id" ] || exit 0
+          for f in build/shots/*; do curl -sf -X POST -H "Authorization: Bearer $GH_TOKEN" -H "Content-Type: application/octet-stream" --data-binary @"$f" "https://uploads.github.com/repos/$GITHUB_REPOSITORY/releases/$id/assets?name=$(basename "$f")" > /dev/null || echo "not uploaded: $f"; done
