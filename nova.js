@@ -185,6 +185,16 @@ window.novaKit = function (gameTitle, hub) { // hub: the Nova page itself, which
   if (auth) auth.onAuthStateChanged(u => { gotUser(u); });
   else setTimeout(() => gotUser(null));
 
+  // ===== ping: how long the way to the server and back takes =====
+  // N.ping() makes a small sign (three bars and a number) to put anywhere. All signs share one measurement: every 4 s a question with an empty answer, only while a sign can be seen.
+  const ping = (() => { const signs = new Set(), last = []; let timer = 0, link = false, was = 0, busy = false;
+    const draw = () => { const ms = last.length ? last.slice().sort((a, b) => a - b)[last.length >> 1] : 0, off = !db || (!link && Date.now() - was > 4000), lv = off ? "off" : !ms ? "wait" : ms < 90 ? "good" : ms < 180 ? "fair" : "bad"; // the middle one of the last three, so one slow answer doesn't make it jump
+      for (const s of signs) { s.dataset.lv = lv; s.lastChild.textContent = off ? "Offline" : ms ? (ms > 999 ? "999+" : Math.round(ms)) + " ms" : "... ms"; s.title = off ? "No connection to the server" : "Ping: the time to the server and back. Under 90 ms is good."; s.setAttribute("aria-label", off ? "Offline" : ms ? `Ping ${Math.round(ms)} milliseconds` : "Measuring ping"); } };
+    const ask = async () => { for (const s of signs) if (!s.isConnected) signs.delete(s); if (!signs.size) { clearInterval(timer); timer = 0; return; } if (busy || document.hidden || ![...signs].some(s => s.offsetParent || s.getClientRects().length)) return; if (!link) return draw();
+      busy = true; const t = performance.now(); try { await Promise.race([db.ref("acct/-").get(), new Promise(r => setTimeout(r, 3000))]); if (link) { last.push(performance.now() - t); if (last.length > 3) last.shift(); } } catch (e) {} busy = false; draw(); };
+    if (db) db.ref(".info/connected").on("value", s => { link = !!s.val(); was = Date.now(); if (link) ask(); else { last.length = 0; setTimeout(draw, 4100); } });
+    return () => { const s = el("span", "nv-ping"), b = el("i"); b.append(el("u"), el("u"), el("u")); s.append(b, el("span")); s.setAttribute("role", "img"); signs.add(s); draw(); if (!timer) timer = setInterval(ask, 4000); setTimeout(ask, 50); return s; }; })();
+
   // ===== the top bar =====
   let lastErr = ""; // goes with a bug report
   addEventListener("error", e => { lastErr = String(e.message || "").slice(0, 300); }); addEventListener("unhandledrejection", e => { const r = e.reason; lastErr = String((r && r.message) || r || "").slice(0, 300); });
@@ -205,9 +215,10 @@ window.novaKit = function (gameTitle, hub) { // hub: the Nova page itself, which
   tune.onclick = () => { if (!tunes.isConnected) { document.body.append(tunes); tunes.offsetWidth; } tuneSet(!tunes.classList.contains("open")); };
   document.addEventListener("pointerdown", e => { if (tunes.classList.contains("open") && !tunes.contains(e.target) && !tune.contains(e.target)) tuneSet(false); }, true);
   addEventListener("keydown", e => { if (e.key === "Escape" && tunes.classList.contains("open")) { tuneSet(false); tune.focus(); } }); addEventListener("resize", () => tuneSet(false));
-  if (APP) { back.hidden = fb.hidden = true; bar.classList.add("app"); } bar.append(back, title, tune, fb, bell, talk, who); if (!HUB) music.mood(0);
+  if (APP) { back.hidden = fb.hidden = true; bar.classList.add("app"); tune.innerHTML = '<svg viewBox="0 0 11 12" width="22" height="24" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M4 0h7v9h-1v1H7V9H6V7h1V6h2V3H6v8H5v1H1v-1H0V9h1V8h3z"/></svg>'; }
+  if (APP) bar.append(who, ping(), tune); /* the app has no Nova page to go back to and its name is right below: your account on the left, the connection and the music on the right */ else bar.append(back, title, tune, fb, bell, talk, who); if (!HUB) music.mood(0);
   function chip() {
-    if (auth && !user) { who.textContent = "🔑 Log in"; who.title = "Log in or make an account"; who.setAttribute("role", "button"); who.tabIndex = 0; who.onclick = login; who.onkeydown = e => { if (e.key === "Enter") login(); }; return; }
+    if (auth && !user) { who.textContent = APP ? "Log in" : "🔑 Log in"; who.title = "Log in or make an account"; who.setAttribute("role", "button"); who.tabIndex = 0; who.onclick = login; who.onkeydown = e => { if (e.key === "Enter") login(); }; return; }
     who.onclick = APP ? login : null;
     who.textContent = `${iconOf(myIcon()) || "👤 "}${name} · ✦ ${level()}`;
     who.title = auth ? "Your Nova account" : "Playing offline";
@@ -457,7 +468,7 @@ window.novaKit = function (gameTitle, hub) { // hub: the Nova page itself, which
   if (document.body) mount(); else addEventListener("DOMContentLoaded", mount); // after everything it puts on the page exists
 
   return {
-    status, player2, signIn, login, buzz, canBuzz, APP, nameOf, couch, stage, chat, talk: { open: talkOpen, close: talkClose }, admin, setIcon, CONFIG, banned: () => banned, nv: () => NV, bad: t => NOVA_SHARE.isBad(t, badWords), err: () => lastErr,
+    status, player2, signIn, login, buzz, canBuzz, APP, ping, nameOf, couch, stage, chat, talk: { open: talkOpen, close: talkClose }, admin, setIcon, CONFIG, banned: () => banned, nv: () => NV, bad: t => NOVA_SHARE.isBad(t, badWords), err: () => lastErr,
     db, auth, TS, now, today, load, store, el, $, REDUCE, dark,
     user: () => user, uid: () => (user ? user.uid : ""), name: () => name, online: () => !!(db && user && !banned),
     onUser, xp, did, level, iconOf, myIcon, toast, celebrate, fest: f => { fest = f; }, xpMark, xpBar, roll, ratingLine, beep, synth, audio, music,

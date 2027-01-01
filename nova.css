@@ -22,6 +22,9 @@ button.go{background:var(--accent);color:var(--on,#0b1526)}
 .nv-top>a{font-weight:bold;text-decoration:none;padding:6px 4px;white-space:nowrap}
 .nv-top .t{flex:1;font:bold 20px "Courier New",monospace;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .nv-chip{font-size:13px;white-space:nowrap;text-decoration:none}
+.nv-ping{display:inline-flex;align-items:center;gap:7px;padding:3px 8px;background:#0c0a1499;color:#f6ecd6;font:600 13px/1.3 var(--body,sans-serif);font-variant-numeric:tabular-nums;white-space:nowrap;--p:#5fd970}.nv-ping i{display:flex;align-items:flex-end;gap:2px;height:13px}.nv-ping u{width:4px;height:13px;background:var(--p)}.nv-ping u:first-child{height:5px}.nv-ping u:nth-child(2){height:9px}
+.nv-ping[data-lv=fair]{--p:#ffd23f}.nv-ping[data-lv=bad],.nv-ping[data-lv=off]{--p:#ff7563}.nv-ping[data-lv=fair] u:last-child,.nv-ping[data-lv=bad] u+u,.nv-ping:is([data-lv=off],[data-lv=wait]) u{background:#ffffff3d}
+html .nv-top.app{gap:8px;padding:6px 12px;min-height:54px}html .nv-top.app .nv-chip{flex:0 1 auto;min-width:0;margin-right:auto;overflow:hidden;text-overflow:ellipsis;font-size:15px;padding:0 14px;background:#ffffff1c;display:block;line-height:42px}html .nv-top.app :is(.nv-ping,.nv-tune){height:42px;flex:none}html .nv-top.app :is(.nv-chip,.nv-ping){clip-path:var(--notch)}html .nv-top.app .nv-ping{padding:0 10px;background:#ffffff1c}html .nv-top.app .nv-tune{width:46px;padding:0;background:#ffffff1c}.nv-top.app .nv-tune.off{color:inherit;text-shadow:none}.nv-top.app .nv-tune.off svg{opacity:.45}
 .nv-bar{height:10px;background:color-mix(in srgb,var(--text) 14%,var(--panel));border:2px solid;border-color:var(--shade) var(--edge) var(--edge) var(--shade);overflow:hidden}
 .nv-bar i{display:block;height:100%;background:var(--accent);transform-origin:left;transition:transform 260ms var(--ease-out)}
 .tabs{display:flex;gap:4px;flex-wrap:wrap}
