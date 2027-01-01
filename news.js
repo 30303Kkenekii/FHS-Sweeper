@@ -3,8 +3,15 @@
 // g: which game it's about (nova, sv, bx, gp, sk, qs, fa, c9, du or dw; left out = Sweepverse). One box per game per day: merge new lines into that day's entry.
 window.NOVA_NEWS = (() => {
 // Every update gets a real name (never "New moves" or "Fixes"): one per day, shown on its tab. Add a line here with each new date.
-const DAY_NAMES = { "Dec 31, 2026": "Pocket Duel", "Dec 30, 2026": "Rock Bottom", "Dec 29, 2026": "All Hands", "Dec 28, 2026": "Lights Out", "Dec 27, 2026": "The Grand Tour", "Dec 26, 2026": "Safe Harbor", "Dec 25, 2026": "Last Well Standing", "Dec 24, 2026": "Sand and Swarm", "Dec 22, 2026": "Nova Rising" };
+const DAY_NAMES = { "Jan 1, 2027": "Ringside", "Dec 31, 2026": "Pocket Duel", "Dec 30, 2026": "Rock Bottom", "Dec 29, 2026": "All Hands", "Dec 28, 2026": "Lights Out", "Dec 27, 2026": "The Grand Tour", "Dec 26, 2026": "Safe Harbor", "Dec 25, 2026": "Last Well Standing", "Dec 24, 2026": "Sand and Swarm", "Dec 22, 2026": "Nova Rising" };
 const LIST = [
+  { tab: "Ringside", g: "du", date: "Jan 1, 2027", title: "Watch, and get beaten by a machine", items: [
+    "LIVE NOW: see which fights are going on and watch them, from the Duel page or while you wait for your own opponent. Private rooms stay private.",
+    "IMPOSSIBLE: a fourth level of bots. It jumps over your swords, catches them, and hardly ever misses. If you win even one match against it, tell everybody.",
+    "No more endless waiting in ranked: you have a match after about half a minute.",
+    "WHOLE SCREEN: on a phone held sideways the fight now goes all the way to every edge, and the scores are small signs on top.",
+    "AIM LINE: pick short, medium, full or off behind the gear. Short is the one you start with.",
+  ] },
   { tab: "Pocket Duel", g: "du", date: "Dec 31, 2026", title: "Duel fits your phone", items: [
     "CATCH IT: press with both thumbs at once right before a sword hits you, and it's yours. On a computer: S, ↓ or a right click. You get less than a tenth of a second, and if nothing comes you stand there dizzy, so don't just mash it. Hard bots can do it too, once in a while.",
     "EASIER ON THE EYES: backgrounds are calmer during a fight, and the aim line fades out instead of sweeping across the whole screen. Like it how it was? Press the gear: background full, calm or plain, aim line soft, full, short or off.",

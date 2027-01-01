@@ -117,7 +117,7 @@ const aim = (s, i) => TAU / 4 + ARC * sn(s[P + i * PN + AP]) * -s[P + i * PN + S
 const size = s => card(s).sz || 1;
 const held = (s, i) => { for (let j = 0; j < 8; j++) if (s[S + j * SN + ST] === 0 && s[S + j * SN + OW] === i) return j; return -1; };
 
-// setup: { n players 2 to 4, mode, bots [0 a person, 1..3], out [frame a bot takes over], map -1 a new one every round or a number, mods 0 on, 1 off, 2 chaos, pool [cards] or nothing, fix [cards] always exactly these, to: points to win }
+// setup: { n players 2 to 4, mode, bots [0 a person, 1..4, 5 and up = REGULARS], out [frame a bot takes over], map -1 a new one every round or a number, mods 0 on, 1 off, 2 chaos, pool [cards] or nothing, fix [cards] always exactly these, to: points to win }
 function create(seed, setup) {
   const s = new Float64Array(SIZE); s[RNG] = seed | 0; s[MAP] = -1; s[LAST] = -1; s[WINNER] = -1; s[VICT] = -1; s[WON] = -1; round(s, setup, true); return s;
 }
@@ -230,22 +230,54 @@ function sure(s, n, i) { // plays the next moment ahead in its head: would this 
   dream.set(s); ALONE.n = n; const go = [0, 0, 0, 0]; go[i] = 1; const was = s[SC + i]; for (let t = 0; t < 62; t++) { step(dream, ALONE, t ? IDLE : go); if (dream[SC + i] > was) return true; if (dream[PH] !== 1) return false; } return false;
 }
 function fetch(s, n, i, first, twice) { // plays the next moment ahead: 2 = this brings a sword into the hand, 1 = it ends on something higher
-  dream.set(s); ALONE.n = n; const go = [0, 0, 0, 0], p = P + i * PN, y = s[p + Y]; for (let t = 0; t < 64; t++) { go[i] = (t === 0 && first) || (t === 17 && twice) ? 1 : 0; step(dream, ALONE, go); if (dream[PH] !== 1 || dream[p + AL] <= 0) return 0; if (held(dream, i) >= 0) return 2; if (t > 18 && dream[p + G] > 0) return dream[p + Y] < y - 14 ? 1 : 0; } return 0;
+  dream.set(s); ALONE.n = n; const go = [0, 0, 0, 0], p = P + i * PN, y = s[p + Y]; for (let t = 0; t < 64; t++) { go[i] = (t === 0 && first) || (twice && t === twice) ? 1 : 0; step(dream, ALONE, go); if (dream[PH] !== 1 || dream[p + AL] <= 0) return 0; if (held(dream, i) >= 0) return 2; if (t > 18 && dream[p + G] > 0) return dream[p + Y] < y - 14 ? 1 : 0; } return 0;
 }
-// by level (Easy, Normal, Hard). wait: frames with a sword before the first throw, go: chance per frame to take a chance it sees, lead: how well it sees where you'll be, off: how sloppy it aims, duck: jumps over a sword that's coming, get: looks for the way to a sword, grab: catches one that's about to hit (chance per frame, for about 6 frames)
-const BOT = { wait: [0, 90, 60, 49], go: [0, .03, .05, .068], lead: [0, .35, .68, .9], off: [0, 17, 12.5, 11.5], duck: [0, .015, .042, .085], get: [0, .27, .5, .72], grab: [0, 0, .008, .024] };
+function fate(s, n, i, act, when) { // plays the next moment ahead: after how many frames is this player hit if they do act (0 nothing, 1 press, 2 both thumbs) at frame when? 99 = not at all
+  dream.set(s); ALONE.n = n; const go = [0, 0, 0, 0], p = P + i * PN; for (let t = 0; t < 46; t++) { go[i] = t === when ? act : 0; step(dream, ALONE, go); if (dream[p + AL] <= 0) return t; if (dream[PH] !== 1) return 99; } return 99;
+}
+function lands(s, n, i, hop) { // a throw right now, while everybody else jumps at frame hop (-1: nobody does): after how many frames does it hit? 99 = it misses
+  dream.set(s); ALONE.n = n; const go = [0, 0, 0, 0], was = s[SC + i]; for (let t = 0; t < 62; t++) { for (let k = 0; k < n; k++) go[k] = k === i ? (t ? 0 : 1) : t === hop && held(dream, k) < 0 ? 1 : 0; step(dream, ALONE, go); if (dream[SC + i] > was) return t; if (dream[PH] !== 1) return 99; } return 99;
+}
+// by level: 1 Easy, 2 Normal, 3 Hard, 4 Impossible (ace() below), from 5 on the REGULARS. wait: frames with a sword before the first throw, go: chance per frame to take a chance it sees, lead: how well it sees where you'll be, off: how sloppy it aims, duck: jumps over a sword that's coming, get: looks for the way to a sword, grab: catches one that's about to hit (chance per frame, for about 6 frames), think: checks a throw in its head first
+// only the regulars: hop: jumps around for no reason, rash: throws without a good chance. They also play every round a bit differently, now patient, now in a hurry
+const BOT = [null,
+  { wait: 90, go: .03, lead: .35, off: 17, duck: .015, get: .27, grab: 0 }, { wait: 60, go: .05, lead: .68, off: 12.5, duck: .042, get: .5, grab: .008 }, { wait: 49, go: .068, lead: .9, off: 11.5, duck: .085, get: .72, grab: .024, think: 1 }, { ace: 1 } ];
+// ten regulars with their own way of playing. n name, r rating, k look (blade * 100 + fighter), i Nova icon
+const REGULARS = [
+  { n: "mossy", r: 870, k: 704, i: 0, wait: 80, go: .04, lead: .45, off: 15.5, duck: .02, get: .4, grab: 0, hop: .006, rash: .004 },
+  { n: "Kiwi42", r: 960, k: 509, i: 1, wait: 45, go: .06, lead: .35, off: 18, duck: .03, get: .35, grab: .004, hop: .03, rash: .012 },
+  { n: "wafflez", r: 985, k: 405, i: -1, wait: 68, go: .046, lead: .6, off: 14, duck: .03, get: .48, grab: .004, hop: .004, rash: .002 },
+  { n: "Bramble", r: 1015, k: 2, i: 2, wait: 84, go: .07, lead: .82, off: 11.5, duck: .04, get: .55, grab: .01, hop: .002, rash: 0 },
+  { n: "zippo", r: 1195, k: 812, i: 3, wait: 26, go: .09, lead: .55, off: 15, duck: .04, get: .62, grab: .006, hop: .022, rash: .006 },
+  { n: "nightowl", r: 1085, k: 103, i: -1, wait: 62, go: .058, lead: .76, off: 12.5, duck: .1, get: .5, grab: .016, hop: .003, rash: 0 },
+  { n: "tofu", r: 1185, k: 610, i: 4, wait: 52, go: .06, lead: .78, off: 12, duck: .05, get: .6, grab: .05, hop: .01, rash: .001 },
+  { n: "Orbit", r: 1215, k: 307, i: 1, wait: 60, go: .062, lead: .85, off: 11.5, duck: .07, get: .7, grab: .02, hop: .006, rash: 0, think: 1 },
+  { n: "pepperjack", r: 1400, k: 906, i: 5, wait: 34, go: .1, lead: .9, off: 11.5, duck: .06, get: .75, grab: .03, hop: .012, rash: 0, think: 1 },
+  { n: "Vanta", r: 1425, k: 1000, i: 6, wait: 42, go: .085, lead: .95, off: 11, duck: .13, get: .85, grab: .07, hop: .003, rash: 0, think: 1 } ];
+BOT.push(...REGULARS);
+function ace(s, n, i, m, C) { // Impossible: sees every sword coming and throws only what's hard to get away from
+  const p = P + i * PN, sw = held(s, i), mood = s[p + BM]; let fly = false; for (let k = 0; k < 8; k++) if (s[S + k * SN + ST] === 1 && s[S + k * SN + OW] !== i) fly = true;
+  if (fly && s[p + INV] < 40) { const t = fate(s, n, i, 0, 99); if (t < 99) { // this one would hit
+    if (t < GRAB && rnd(s) < (mood < .8 ? .55 : .3) && fate(s, n, i, 2, 0) === 99) return 2; // right before it does: caught
+    if ((sw < 0 || t < 3) && (mood >= .55 || t < 3) && fate(s, n, i, 1, 0) === 99 && (t < 8 || fate(s, n, i, 1, 5) < 99)) return 1; // or jumped over, at the last moment that still works
+    return 0; } }
+  if (sw >= 0) { if (s[p + HT] < 24) return 0; const t = lands(s, n, i, -1); if (t === 99) return 0; if (t < 15) return 1; let ok = 0; for (const h of [5, 12, 20]) if (lands(s, n, i, h) < 99) ok++; return ok >= (s[p + HT] < 170 ? 3 : s[p + HT] < 330 ? 2 : 0) ? 1 : 0; }
+  if (!s[p + G] && s[p + AJ] >= (C.dj || 1)) return 0; if (fetch(s, n, i, 0, 0) === 2) return 0; if (fetch(s, n, i, 1, 0) === 2 || (s[p + G] > 0 && (fetch(s, n, i, 1, 10) === 2 || fetch(s, n, i, 1, 17) === 2 || fetch(s, n, i, 1, 25) === 2))) return 1;
+  return s[p + G] > 0 && s[F] % 6 === 0 && s[p + WL] > 90 && fetch(s, n, i, 1, 17) === 1 ? 1 : 0; // nothing in reach: up somewhere
+}
 function bot(s, setup, i, lv, m, C) {
-  const p = P + i * PN; if (s[p + AL] <= 0 || s[PH] !== 1 || s[p + PA] > 0) return 0;
-  if (BOT.grab[lv] && s[p + INV] <= 0) for (let k = 0; k < 8; k++) { const q = S + k * SN; if (s[q + ST] !== 1 || s[q + OW] === i) continue; const dx = s[p + X] + s[p + VX] * 3 - s[q + SX], dy = s[p + Y] - 8 - s[q + SY] - s[q + SVY] * 3; if (abs(dx) < 10 + abs(s[q + SVX]) * 5 && dx * s[q + SVX] >= 0 && abs(dy) < 11 && rnd(s) < BOT.grab[lv]) return 2; }
-  if (s[p + BW] > 0) { s[p + BW]--; return 0; } const z = C.sz || 1, n = setup.n;
+  const p = P + i * PN; if (s[p + AL] <= 0 || s[PH] !== 1 || s[p + PA] > 0) return 0; const B = BOT[lv]; if (B.ace) return ace(s, setup.n, i, m, C);
+  if (B.grab && s[p + INV] <= 0) for (let k = 0; k < 8; k++) { const q = S + k * SN; if (s[q + ST] !== 1 || s[q + OW] === i) continue; const dx = s[p + X] + s[p + VX] * 3 - s[q + SX], dy = s[p + Y] - 8 - s[q + SY] - s[q + SVY] * 3; if (abs(dx) < 10 + abs(s[q + SVX]) * 5 && dx * s[q + SVX] >= 0 && abs(dy) < 11 && rnd(s) < B.grab) return 2; }
+  if (s[p + BW] > 0) { s[p + BW]--; return 0; } const z = C.sz || 1, n = setup.n, mood = lv > 4 ? s[p + BM] : 0;
   if (held(s, i) >= 0) { // would a throw right now hit somebody?
-    if (s[p + HT] < BOT.wait[lv]) return 0; const a = aim(s, i), v = THROW * (C.sv || 1), lead = BOT.lead[lv], tired = max(0, s[p + HT] - 220) * .16, tol = BOT.off[lv] + tired; let x = s[p + X] + cs(a) * 7, y = s[p + Y] - HAND * z - sn(a) * 7, vx = cs(a) * v, vy = -sn(a) * v; const fall = FALL * (C.sg === undefined ? 1 : C.sg) * (m.g || 1) * (C.g || 1) * (C.sv ? C.sv * C.sv : 1);
+    if (s[p + HT] < (lv > 4 ? B.wait * (.5 + mood) : B.wait)) return 0; const a = aim(s, i), v = THROW * (C.sv || 1), lead = B.lead, tired = max(0, s[p + HT] - 220) * .16, tol = B.off + tired; let x = s[p + X] + cs(a) * 7, y = s[p + Y] - HAND * z - sn(a) * 7, vx = cs(a) * v, vy = -sn(a) * v; const fall = FALL * (C.sg === undefined ? 1 : C.sg) * (m.g || 1) * (C.g || 1) * (C.sv ? C.sv * C.sv : 1);
     for (let t = 1; t < 90; t++) { const y0 = y; vy += fall; vx += s[WIND]; x += vx; y += vy; if (x < 3 || x > m.w - 3 || (vy > 0 && floorAt(s, m, x - .5, x + .5, y0, y)[1])) break;
-      for (let k = 1; k < n; k++) { const e = P + (i + k) % n * PN; if (s[e + AL] <= 0 || s[e + INV] > t) continue; let ex = s[e + X] + s[e + VX] * t * lead; if (ex < 7) ex = 14 - ex; else if (ex > m.w - 7) ex = 2 * m.w - 14 - ex; const ey = s[e + Y] - 8 * z + (s[e + G] > 0 ? 0 : min(20, (s[e + VY] * t + GRAV * t * t / 2) * lead)); if (abs(x - ex) < tol + 2 && abs(y - ey) < tol + 3) { if (rnd(s) >= BOT.go[lv]) return 0; return lv < 3 || tired > 25 || sure(s, n, i) ? 1 : 0; } } }
-    return lv === 1 && s[p + HT] > 80 && rnd(s) < .006 ? 1 : 0; }
-  for (let k = 0; k < 8; k++) { const q = S + k * SN; if (s[q + ST] !== 1 || s[q + OW] === i) continue; const dx = s[p + X] - s[q + SX], dy = s[p + Y] - 8 - s[q + SY]; if (abs(dx) < 50 && dx * s[q + SVX] > 0 && abs(dy + (abs(dx) / (abs(s[q + SVX]) + .5)) * -s[q + SVY]) < 18 && s[p + G] > 0 && rnd(s) < BOT.duck[lv]) return 1; } // jump over the one that's coming
-  if ((s[F] + i) % 4 || (!s[p + G] && s[p + AJ] >= (C.dj || 1))) return 0; if (rnd(s) >= BOT.get[lv]) return 0; let up = 0, any = 0; for (let k = 0; k < 8; k++) { const o = S + k * SN; if (s[o + ST] > 1) { any = 1; if (s[o + SY] < s[p + Y] - 20) up = 1; } } if (!any || fetch(s, n, i, 0, 0) === 2) return 0; // walking gets there by itself
-  let k = fetch(s, n, i, 1, 0); if (k < 2 && s[p + G] > 0) k = max(k, fetch(s, n, i, 1, 1)); return k === 2 || (k === 1 && up && rnd(s) < .7) ? 1 : 0;
+      for (let k = 1; k < n; k++) { const e = P + (i + k) % n * PN; if (s[e + AL] <= 0 || s[e + INV] > t) continue; let ex = s[e + X] + s[e + VX] * t * lead; if (ex < 7) ex = 14 - ex; else if (ex > m.w - 7) ex = 2 * m.w - 14 - ex; const ey = s[e + Y] - 8 * z + (s[e + G] > 0 ? 0 : min(20, (s[e + VY] * t + GRAV * t * t / 2) * lead)); if (abs(x - ex) < tol + 2 && abs(y - ey) < tol + 3) { if (rnd(s) >= (lv > 4 ? B.go * (1.4 - mood * .8) : B.go)) return 0; return !B.think || tired > 25 || sure(s, n, i) ? 1 : 0; } } }
+    return (lv === 1 && s[p + HT] > 80 && rnd(s) < .006) || (B.rash && rnd(s) < B.rash) ? 1 : 0; }
+  for (let k = 0; k < 8; k++) { const q = S + k * SN; if (s[q + ST] !== 1 || s[q + OW] === i) continue; const dx = s[p + X] - s[q + SX], dy = s[p + Y] - 8 - s[q + SY]; if (abs(dx) < 50 && dx * s[q + SVX] > 0 && abs(dy + (abs(dx) / (abs(s[q + SVX]) + .5)) * -s[q + SVY]) < 18 && s[p + G] > 0 && rnd(s) < B.duck) return 1; } // jump over the one that's coming
+  if (B.hop && s[p + G] > 0 && rnd(s) < B.hop) return 1;
+  if ((s[F] + i) % 4 || (!s[p + G] && s[p + AJ] >= (C.dj || 1))) return 0; if (rnd(s) >= B.get) return 0; let up = 0, any = 0; for (let k = 0; k < 8; k++) { const o = S + k * SN; if (s[o + ST] > 1) { any = 1; if (s[o + SY] < s[p + Y] - 20) up = 1; } } if (!any || fetch(s, n, i, 0, 0) === 2) return 0; // walking gets there by itself
+  let k = fetch(s, n, i, 1, 0); if (k < 2 && s[p + G] > 0) k = max(k, fetch(s, n, i, 1, 17)); return k === 2 || (k === 1 && up && rnd(s) < .7) ? 1 : 0;
 }
 
 // ===== one frame =====
@@ -276,7 +308,7 @@ class Match {
 // Puts one more press at the end of a list. The two thumbs never land on the same frame: the first one already threw or jumped, so the second one takes that back and turns it into a catch
 function add(list, f, both) { const e = list.length ? list[list.length - 1] : -1, last = floor(e); if (both && list.length && e === last && f - last <= TWIN) list[list.length - 1] = last + .5; else list.push(max(f, last + 1) + (both ? .5 : 0)); return list; }
 // Online: turns raw presses into the same list on every screen. A press counts at the frame it was made, but never more than LATE frames before the server got it.
-const LATE = 60, VER = 7; // VER goes up whenever the rules of the game change (a new map or modifier too): people on different versions can't play each other
+const LATE = 60, VER = 8; // VER goes up whenever the rules of the game change (a new map or modifier too): people on different versions can't play each other
 function clean(list, t0) { const out = []; for (const m of list) { const got = floor((m.t - t0) * .06), f = max(floor(m.f) || 0, got - LATE); if (f > got + 120) continue; add(out, f, m.f % 1 > 0); } return out; }
 // ===== the Gauntlet: one opponent after the other. f, b = look (positions in NOVA_SHARE.DUELISTS and BLADES), lv = bot, map, fix = modifiers, to = points to win =====
 const LADDER = [
@@ -288,6 +320,16 @@ function rung(i, seed) {
   if (i < LADDER.length) return LADDER[i]; const s = new Float64Array(RNG + 1); s[RNG] = imul(seed + i * 7919, 2654435761) | 0; for (let k = 0; k < 3; k++) rnd(s); const pick = n => floor(rnd(s) * n), fix = []; for (let t = 0; t < 40 && fix.length < (i < 12 ? 1 : i < 16 ? 2 : 3); t++) { const c = 1 + pick(CARDS.length - 1); if (c !== 10 && !fix.some(k => CARDS[k].k === CARDS[c].k)) fix.push(c); }
   return { n: ["Rook", "Vex", "Mallow", "Dart", "Ember", "Quill", "Bishop", "Tumble"][pick(8)], f: pick(15), b: pick(11), lv: 3, map: pick(MAPS.length), fix, to: 4 };
 }
-root.DUEL = { VER, LADDER, rung, W, H, MAPS, CARDS, LATE, SIZE, CAP, arena, standing, BOT, THROW, FALL, create, step, Match, clean, names, card, goal, readyTime, aim, path, add, size, GRAB, COOL, held, ventOn, moveAt, sn, cs,
+// ===== the regulars among themselves. Worked out from the clock, so every screen has the same matches going on without a word to the server. Block k = BLOCK ms of time; gives { id, a, b (levels), seed, t0, end (frames) } one after the other, and null whenever the page may take a breath =====
+const BLOCK = 300000;
+function* tables(k) {
+  const s = new Float64Array(RNG + 1); s[RNG] = imul(k + VER * 7919, 2654435761) | 0; for (let i = 0; i < 3; i++) rnd(s); const n = REGULARS.length, free = REGULARS.map(() => rnd(s) * 30), last = Array(n).fill(-1); // free: the second from which everybody would play again
+  for (let j = 0; j < 40; j++) {
+    const by = [...free.keys()].sort((a, b) => free[a] - free[b] || a - b), a = by[0], near = by.slice(1, 5).filter(x => x !== last[a]), b = near[floor(rnd(s) * rnd(s) * near.length)], at = max(free[a], free[b]) + 3 + rnd(s) * 6; if (at > BLOCK / 1000 - 70) return;
+    const seed = floor(rnd(s) * 2147483647), M = new Match(seed, { n: 2, bots: [5 + a, 5 + b] }); while (M.s[PH] !== 3) { M.to(M.frame + 240); M.saves.length = 1; yield null; } let end = M.frame; const back = at + end / 60; // (the end is a bit late: up to 4 seconds)
+    for (const x of [a, b]) free[x] = back + 6 + rnd(s) * 30 + (rnd(s) < .2 ? 80 : 0); last[a] = b; last[b] = a; yield { id: `b${k}-${j}`, a: 5 + a, b: 5 + b, seed, t0: k * BLOCK + at * 1000, end };
+  }
+}
+root.DUEL = { tables, BLOCK, VER, LADDER, rung, W, H, MAPS, CARDS, LATE, SIZE, CAP, arena, standing, BOT, REGULARS, THROW, FALL, create, step, Match, clean, names, card, goal, readyTime, aim, path, add, size, GRAB, COOL, held, ventOn, moveAt, sn, cs,
   K: { F, PH, T, MAP, M1, M2, M3, WIND, LAST, WINNER, HX, HY, SC, ROUND, N_THROW, N_JUMP, N_HIT, N_STICK, N_PICK, N_CLASH, N_POP, N_BNC, N_BOOM, N_CATCH, N_TRY, VICT, WON, P, PN, S, SN, X, Y, VX, VY, D, G, AJ, AP, AL, INV, SQ, SH, SD, HT, WL, DT, BO, PA, ST, OW, SX, SY, SVX, SVY, AGE, BL, ON, SKIN, SP } };
 })(typeof window === "undefined" ? module.exports : window);

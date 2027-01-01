@@ -2,18 +2,19 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="nova-build" content="c4d39afcdb4e">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="nova-build" content="8fe367233f7f">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Duel · Nova</title>
 <meta name="description" content="Duel: one button, one sword each. Throw it, hit, or go and get it back. Ranked, rooms for four, bots and seventeen arenas, on Nova.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E⚔️%3C/text%3E%3C/svg%3E">
 <link rel="manifest" href="app/duel.webmanifest">
 <link rel="apple-touch-icon" href="app/icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Duel">
 <meta name="theme-color" content="#17131f">
-<link rel="stylesheet" href="nova.css?b=c4d39afcdb4e">
-<link rel="stylesheet" href="play.css?b=c4d39afcdb4e">
+<link rel="stylesheet" href="nova.css?b=8fe367233f7f">
+<link rel="stylesheet" href="play.css?b=8fe367233f7f">
 <style>
 @font-face{font-family:"Jersey 10";font-display:swap;src:url(fonts/jersey-10-latin-400-normal.woff2) format("woff2")}
 @font-face{font-family:"Onest";font-weight:100 900;font-display:swap;src:url(fonts/onest-latin-wght-normal.woff2) format("woff2")}
@@ -53,23 +54,28 @@ canvas{image-rendering:pixelated}
 #end .panel{padding:22px 20px}#end h2{font-size:64px;color:var(--c,#1a1723);text-shadow:3px 3px 0 #17131f33}#end-s{font:400 28px/1.1 var(--head)}#end-r{font-weight:700}#stand{display:grid;gap:5px;margin:10px 0}#stand div{display:flex;gap:10px;align-items:center;background:var(--c);color:#fff;padding:5px 12px;clip-path:var(--notch);font:400 23px/1 var(--head);text-shadow:2px 2px 0 #17131f88}#stand b{flex:1;font-weight:400;text-align:left}
 #room select{font:600 15px var(--body);padding:11px;border:2px solid var(--line);background:var(--field);color:var(--text);border-radius:0;min-height:44px}.rs{display:grid;gap:8px;text-align:left;margin-bottom:12px}.rs label{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:600}
 #side-ways{display:none}
-/* on a phone (body.stage). Sideways: the picture in the middle, each player's color down their own edge, and that whole half of the screen is their button */
-body.stage #game{background:#17131f;gap:6px}body.stage.wide #view{clip-path:none;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
+/* on a phone (body.stage). Sideways: the picture is the whole screen, the scores are small signs on top of it, and each half of the screen is a button. --sl --sr --st --sb = the notch and the home bar */
+body.stage #game{background:#17131f;gap:6px}body.stage.wide #view{clip-path:none;position:absolute;inset:0;width:auto;max-width:none;aspect-ratio:auto}
 body.stage.wide #bar{position:absolute;inset:0;width:auto;max-width:none;z-index:2;pointer-events:none;display:block}
-body.stage.wide #bar .pl{position:absolute;top:0;bottom:0;left:0;width:var(--side);clip-path:none;flex-direction:column;gap:2px;padding:12px 4px;min-height:0;text-align:center}body.stage.wide #bar .pl:nth-child(2){left:auto;right:0}
-body.stage .pl kbd{display:none}body.stage.wide #bar .pl b{flex:none;font-size:14px;letter-spacing:-.3px;max-width:100%}body.stage.wide #bar .pl .sc{font-size:46px}
+body.stage .pl kbd{display:none}
 #bar .nv-ping{flex:none;order:1;font-size:12px;padding:2px 6px}@media (max-width:560px){#bar:not(.two) .nv-ping span{display:none}}body.stage #bar:not(.two) .nv-ping span{display:none}body.stage.wide #bar .nv-ping{gap:5px;padding:2px 5px}
-body.stage.wide #bar:not(.two){display:flex;justify-content:center;gap:6px;inset:0 var(--side) auto}body.stage.wide #bar:not(.two) .pl{position:static;width:auto;flex:1;flex-direction:row;padding:3px 8px}body.stage.wide #bar:not(.two) .pl .sc{font-size:22px}
+body.stage.wide #bar:not(.two){display:flex;justify-content:center;gap:6px}body.stage.wide #bar:not(.two) .pl{position:static;width:auto;flex:1;flex-direction:row;padding:3px 8px}body.stage.wide #bar:not(.two) .pl .sc{font-size:22px}
 body.stage.wide .pad{position:absolute;inset:0;width:auto;max-width:none;gap:0;z-index:3}
-body.stage.wide .pad button{flex:1;min-height:0;height:100%;background:none;box-shadow:none;clip-path:none;border:0;display:flex;align-items:flex-end;justify-content:flex-start;padding:0 0 18px;font-size:22px;opacity:1}
-body.stage.wide .pad button span{width:var(--side);min-height:84px;display:grid;place-items:center;background:linear-gradient(#ffffff2e,#ffffff14);box-shadow:inset 0 4px 0 #ffffff40}body.stage.wide .pad button.dn span{background:#fff;color:#17131f;text-shadow:none}
-body.stage.wide .pad button.r{justify-content:flex-end}.pad.one span+span{border-left:4px solid #17131f30}.pad.one button{display:flex;align-items:center;padding:0}.pad.one span{flex:1}body.stage.wide .pad.one button{justify-content:space-between;align-items:flex-end;padding:0 0 18px}body.stage.wide .pad.one span{flex:none;border:0}body.stage.wide .pad.one span+span{background:color-mix(in srgb,var(--c) 70%,transparent)}body.stage.wide #bar:not(.two)~.pad span{background:color-mix(in srgb,var(--c) 55%,transparent);min-height:62px}
-/* the pause button sits at the top right, far from where thumbs rest. Sideways with room at the edges it's under the other player's score, otherwise (.slim) the scores are two small signs on top of the picture */
-body.stage #hint:empty{display:block}body.stage.wide #foot{position:absolute;top:92px;right:0;width:var(--side);min-height:0;z-index:4;flex-direction:column;gap:8px}body.stage.wide #hint{display:none}
+body.stage.wide .pad button{flex:1;min-height:0;height:100%;background:none;box-shadow:none;clip-path:none;border:0;display:flex;align-items:flex-end;justify-content:flex-start;padding:0 var(--sr) var(--sb) var(--sl);font-size:22px;opacity:1}
+body.stage.wide .pad button span{width:112px;min-height:52px;display:grid;place-items:center;background:#17131f59;box-shadow:inset 0 3px 0 #ffffff26}body.stage.wide .pad button.dn span{background:#fff;color:#17131f;text-shadow:none}
+body.stage.wide .pad button.r{justify-content:flex-end}.pad.one span+span{border-left:4px solid #17131f30}.pad.one button{display:flex;align-items:center;padding:0}.pad.one span{flex:1}body.stage.wide .pad.one button{justify-content:space-between;align-items:flex-end;padding:0 var(--sr) var(--sb) var(--sl)}body.stage.wide .pad.one span{flex:none;border:0}
+/* the pause button sits at the top right, far from where thumbs rest. The scores are signs next to it */
+body.stage #hint:empty{display:block}body.stage.wide #foot{position:absolute;top:calc(4px + var(--st));right:calc(4px + var(--sr));width:auto;min-height:0;z-index:4;flex-direction:row-reverse;gap:8px}body.stage.wide #hint{display:none}
 body.stage #quit{min-width:48px;min-height:44px;padding:0;font:400 26px/1 var(--head);letter-spacing:2px;background:#17131fb0;color:#f6ecd6}body.stage #foot .nv-say{min-height:40px;min-width:48px;padding:4px;background:#17131fb0;color:#f6ecd6}
-body.stage.wide #bar:not(.two)~#foot,body.stage.wide .slim~#foot{top:4px;right:4px;width:auto;flex-direction:row-reverse}body.stage.wide #bar.slim,body.stage.wide #bar:not(.two){inset:4px 60px auto 6px}body.stage.wide #game:has(.nv-say) :is(#bar.slim,#bar:not(.two)){right:112px}body.stage.wide #bar:not(.two) .pl b{flex:1;text-align:left}
-body.stage.wide #bar.two.slim{display:flex;justify-content:space-between}body.stage.wide #bar.two.slim .pl{position:static;width:auto;min-width:112px;max-width:42%;flex-direction:row;gap:8px;padding:3px 10px;min-height:38px;clip-path:var(--notch)}body.stage.wide #bar.two.slim .pl:last-child{flex-direction:row-reverse}body.stage.wide #bar.two.slim .pl .sc{font-size:30px}body.stage.wide #bar.two.slim .pl b{font-size:16px}
-body.stage.wide .pad button span{transition:background-color 90ms}body.stage.wide #bar:not(.two):not(.slim)~.pad span{width:max(var(--side),96px)}body.stage.wide .slim~.pad button{padding:0}body.stage.wide .slim~.pad button span{width:112px;min-height:64px;background:#17131f70;box-shadow:inset 0 4px 0 #ffffff30}
+body.stage.wide #bar{inset:calc(4px + var(--st)) calc(60px + var(--sr)) auto calc(6px + var(--sl))}body.stage.wide #game:has(.nv-say) #bar{right:calc(112px + var(--sr))}body.stage.wide #bar:not(.two) .pl b{flex:1;text-align:left}
+body.stage.wide #bar.two{display:flex;justify-content:space-between}body.stage.wide #bar.two .pl{position:static;width:auto;min-width:112px;max-width:42%;flex-direction:row;gap:8px;padding:3px 10px;min-height:38px;clip-path:var(--notch)}body.stage.wide #bar.two .pl:last-child{flex-direction:row-reverse}body.stage.wide #bar.two .pl .sc{font-size:30px}body.stage.wide #bar.two .pl b{font-size:16px}
+body.stage.wide .pad button span{transition:background-color 90ms}body.stage.tall #game{padding-top:calc(8px + var(--st));padding-bottom:calc(8px + var(--sb))}body.stage #pause,body.stage #end{padding:calc(8px + var(--st)) calc(8px + var(--sr)) calc(8px + var(--sb)) calc(8px + var(--sl))!important}
+/* the page goes under the notch and the home bar (viewport-fit=cover), what's on it doesn't */
+html body .nv-top{padding-top:calc(5px + env(safe-area-inset-top));padding-left:max(10px,env(safe-area-inset-left));padding-right:max(10px,env(safe-area-inset-right))}html body .wrap{padding-left:max(10px,env(safe-area-inset-left));padding-right:max(10px,env(safe-area-inset-right));padding-bottom:calc(20px + env(safe-area-inset-bottom))}#pause{padding-top:calc(12px + env(safe-area-inset-top));padding-bottom:calc(12px + env(safe-area-inset-bottom))}
+#nv-toasts{top:calc(58px + env(safe-area-inset-top))}
+/* matches that are going on right now: on the home page, and while you wait for an opponent */
+#live h3{margin:0 0 8px;display:flex;align-items:center;gap:8px}#live h3::before{content:"";width:10px;height:10px;background:#e5483b}#lv-rows{display:grid;gap:5px}.lv{display:grid;grid-template-columns:34px minmax(0,1fr) auto minmax(0,1fr) 34px 52px;align-items:center;gap:7px;width:100%;min-height:48px;padding:3px 10px 3px 6px;text-align:left;font:400 21px/1 var(--head)}.lv canvas{width:34px;height:34px}.lv b{font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-block:2px}.lv b+small+b{text-align:right}.lv small{opacity:.7;font:600 12px/1 var(--body)}.lv time{font:600 13px/1 var(--body);text-align:right;font-variant-numeric:tabular-nums}
+#wait #live{margin-top:18px;text-align:left;background:none;padding:0;clip-path:none}
 /* the pause menu */
 #pause{position:fixed;inset:0;z-index:16;display:grid;place-items:center;padding:12px;background:var(--veil);overflow:auto;animation:fade 140ms}#pause .panel{width:min(420px,100%);display:grid;gap:10px;animation:pop 200ms var(--ease-out)}#pause h2{margin:0;font-size:40px;text-align:center}#pause .go{min-height:54px;font-size:30px}#pause .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}#pause .two button:only-child,#pause .two:has([hidden]) button{grid-column:1/-1}#pause p{margin:0;text-align:center}
 body.stage.wide #pause .panel{gap:7px;padding:10px 16px}body.stage.wide #pause h2{font-size:30px}body.stage.wide #pause .go{min-height:46px;font-size:26px}
@@ -115,6 +121,7 @@ body.stage.tall #game{padding:8px;justify-content:flex-start}body.stage.tall .pa
         <p class="err panel" id="o-err" aria-live="polite" style="grid-column:1/-1;margin:0"></p>
       </div>
       <div id="right">
+        <div class="panel" id="live" hidden><h3>Live now</h3><div id="lv-rows"></div></div>
         <div class="panel" id="me"><canvas id="me-cv" width="32" height="32" aria-hidden="true"></canvas><div class="grow"><b id="me-n"></b><div id="me-t"></div><div class="nv-bar" style="margin:7px 0 4px"><i id="me-f"></i></div><small id="me-s"></small></div></div>
         <div class="panel"><div class="tabs" id="lbs"><button data-v="look">Fighter</button><button data-v="pl">Ranked</button><button data-v="gt">Gauntlet</button><button data-v="how">How to play</button></div><div id="lb" class="rows"></div></div>
       </div>
@@ -130,40 +137,40 @@ body.stage.tall #game{padding:8px;justify-content:flex-start}body.stage.tall .pa
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
-<script src="shared.js?b=c4d39afcdb4e"></script>
-<script src="music.js?b=c4d39afcdb4e"></script>
-<script src="nova.js?b=c4d39afcdb4e"></script>
-<script src="party.js?b=c4d39afcdb4e"></script>
-<script src="race.js?b=c4d39afcdb4e"></script>
-<script src="duel.js?b=c4d39afcdb4e"></script>
-<script src="duelart.js?b=c4d39afcdb4e"></script>
+<script src="shared.js?b=8fe367233f7f"></script>
+<script src="music.js?b=8fe367233f7f"></script>
+<script src="nova.js?b=8fe367233f7f"></script>
+<script src="party.js?b=8fe367233f7f"></script>
+<script src="race.js?b=8fe367233f7f"></script>
+<script src="duel.js?b=8fe367233f7f"></script>
+<script src="duelart.js?b=8fe367233f7f"></script>
 <script>
 (function () {
 "use strict";
-const N = novaKit("Duel"), { $, el, load, store } = N, D = DUEL, K = D.K, A = DUELART, { DUELISTS, BLADES } = NOVA_SHARE, LV = ["", "Easy", "Normal", "Hard"], MODS = ["On", "Off", "Chaos"], PAIR_DAY = 5;
+const N = novaKit("Duel"), { $, el, load, store } = N, D = DUEL, K = D.K, A = DUELART, { DUELISTS, BLADES } = NOVA_SHARE, LV = ["", "Easy", "Normal", "Hard", "Impossible"], MODS = ["On", "Off", "Chaos"], PAIR_DAY = 5;
 if (N.stage.phone) document.querySelector("[data-m=local]").innerHTML = "Same phone<small>Two people, half the screen each</small>"; // no keyboard here
 for (const k of ["bg", "panel", "text", "edge", "shade", "accent", "hid", "open"]) document.documentElement.style.removeProperty("--" + k); // Duel looks the same in every Nova theme
-const LQ = () => load("msLQ", false), CALM = () => N.REDUCE.matches, clip = t => String(t == null ? "" : t).slice(0, 16), SEAT = A.SEATS.map(c => c[0]), colors = me => { A.colors(me); SEAT.splice(0, 4, ...A.SEATS.map(c => c[0])); }, BG = () => load("duBg", 1), LINE = () => load("duLine", 0), INK = "#17131f", BONE = "#fdf6e3";
+const LQ = () => load("msLQ", false), CALM = () => N.REDUCE.matches, clip = t => String(t == null ? "" : t).slice(0, 16), SEAT = A.SEATS.map(c => c[0]), colors = me => { A.colors(me); SEAT.splice(0, 4, ...A.SEATS.map(c => c[0])); }, BG = () => load("duBg", 1), LINE = () => load("duLn", load("duLine", 0) === 3 ? 3 : 0), INK = "#17131f", BONE = "#fdf6e3";
 let VW = D.W, VH = D.H, screen = "home", G = null, again = null, P2 = null;
 const wins = () => R.S.w + R.S.bw + R.S.fw, kOf = (f, b) => b * 100 + f, look = k => ({ f: DUELISTS[k % 100] ? k % 100 : 0, b: BLADES[Math.floor(k / 100)] ? Math.floor(k / 100) : 0 });
 // a room's settings as one number: arena + 1 (0 = a new one every point) + 100 * modifiers (0 off, 1 on, 2 chaos) + 1000 * level of the bots that fill the empty seats (0 none) + 10000 if every hit counts instead of last one standing
-const unpack = o => ({ map: Math.min(D.MAPS.length, o % 100) - 1, mods: [1, 0, 2][Math.floor(o / 100) % 10] ?? 1, fill: Math.min(3, Math.floor(o / 1000) % 10), mode: Math.floor(o / 10000) % 10 ? 1 : 0 });
-const R = novaRace(N, { key: "du", ver: D.VER, max: 4, go: "Fight", alone: o => Math.floor(o / 1000) % 10 > 0, settings: roomSet, busy: () => screen === "game", stats: { f: 0, b: 0, bw: 0, fw: 0, pairs: {}, gt: { r: 0, h: 3, s: 1 }, gb: 0 },
+const unpack = o => ({ map: Math.min(D.MAPS.length, o % 100) - 1, mods: [1, 0, 2][Math.floor(o / 100) % 10] ?? 1, fill: Math.min(4, Math.floor(o / 1000) % 10), mode: Math.floor(o / 10000) % 10 ? 1 : 0 });
+const R = novaRace(N, { key: "du", ver: D.VER, max: 4, go: "Fight", alone: o => Math.floor(o / 1000) % 10 > 0, settings: roomSet, busy: () => screen === "game" && !(G && G.kind === "watch"), live: true, late, stats: { f: 0, b: 0, bw: 0, fw: 0, pairs: {}, gt: { r: 0, h: 3, s: 1 }, gb: 0 },
   seat: () => ({ k: kOf(R.S.f, R.S.b) }), begin: netBegin, state: () => ({ g: "0", p: G && G.m.s[K.PH] === 3 && G.m.s[K.WINNER] === G.me ? 100 : 0 }), foe: () => {}, over: netOver, home: () => show(R.party.room ? "room" : "home"),
   room: (r, why) => { if (!r) { if (why) N.toast(why); if (screen === "room") show("home"); return; } if (screen !== "game" && $("end").hidden) { show("room"); R.party.draw($("room")); } },
-  wait: s => { if (s < 0) return show("home"); if (screen !== "wait") show("wait"); $("wait-t").textContent = R.clock(s * 1000); }, err: t => { if (screen !== "home") show("home"); $("o-err").textContent = t; if (t && N.stage.phone) N.toast(t, "#e5483b"); } });
+  wait: s => { R.party.seek = s; if (s < 0) { unwatch(); G = null; return show("home"); } if (G && G.kind === "watch" && screen === "game") return; if (screen !== "wait") show("wait"); $("wait-t").textContent = R.clock(s * 1000); }, err: t => { if (screen !== "home") show("home"); $("o-err").textContent = t; if (t && N.stage.phone) N.toast(t, "#e5483b"); } });
 N.fest({ cols: [...SEAT, BONE, "#ffd23f"], kind: "paper" });
 
 function show(s) {
   if (s !== "game") N.stage.close(); $("pause").hidden = true; if (s !== "home" && N.stage.phone) pick("");
   if (s !== "game") colors(-1); screen = s; for (const x of ["home", "wait", "room", "game"]) $(x).hidden = x !== s; const r = R.m && !R.m.done && R.m.others[0];
-  N.status(s === "wait" ? "q" : s === "room" ? "r" : s === "game" && G ? (G.kind === "bots" || G.kind === "gaunt" ? "b" : G.kind === "local" || G.kind === "lrank" ? "l" : G.kind === "ranked" ? "m" : "t") : "h", s === "game" && G && G.kind === "ranked" && r ? { w: r.name } : {});
+  if (s !== "game") { unwatch(); setTimeout(liveDraw); } N.status(s === "wait" || (s === "game" && G && G.kind === "watch" && R.party.seek >= 0) ? "q" : s === "game" && G && G.kind === "watch" ? "h" : s === "room" ? "r" : s === "game" && G ? (G.kind === "bots" || G.kind === "gaunt" ? "b" : G.kind === "local" || G.kind === "lrank" ? "l" : G.kind === "ranked" ? "m" : "t") : "h", s === "game" && G && G.kind === "ranked" && (r || G.rival) ? { w: G.rival || r.name } : {});
   if (s === "home") { homeDraw(); demoRun(); } scrollTo(0, 0);
 }
 
 // ===== drawing. Everything goes on a small picture of 256 x 144 first, then it is blown up in whole steps =====
-const low = document.createElement("canvas"); low.width = VW; low.height = VH; const lc = low.getContext("2d"), dark = document.createElement("canvas"); dark.width = VW; dark.height = VH; const dc = dark.getContext("2d");
-function paper(m) { if (low.width !== m.w) { low.width = dark.width = VW = m.w; low.height = dark.height = VH = m.h; } } // the arena is bigger with more people
+const low = document.createElement("canvas"); low.width = VW; low.height = VH; const lc = low.getContext("2d"), dark = document.createElement("canvas"); dark.width = VW; dark.height = VH; const dc = dark.getContext("2d"), back = document.createElement("canvas"), bc = back.getContext("2d"); // back: the scenery without people, for the strips next to the arena on a wide phone
+function paper(m) { if (low.width !== m.w) { low.width = dark.width = back.width = VW = m.w; low.height = dark.height = back.height = VH = m.h; } } // the arena is bigger with more people
 const halo = document.createElement("canvas"); halo.width = halo.height = 80; const hc = halo.getContext("2d");
 const newView = () => ({ t: 0, seen: null, bits: [], shake: 0, off: [0, 0, 0, 0].map(() => [0, 0]), last: null, rew: 0, walk: [0, 0, 0, 0], press: [], cam: null, said: 0, pts: 0, pop: [], flash: 0 });
 const rot = (s, q) => (s[q + K.ST] === 1 ? s[q + K.SP] * (s[q + K.SVX] < 0 ? -1 : 1) + Math.atan2(s[q + K.SVY], s[q + K.SVX]) : s[q + K.ST] === 3 ? s[q + K.SP] : Math.atan2(s[q + K.SVY], s[q + K.SVX]));
@@ -180,7 +187,7 @@ function notice(s, v, who, quiet) {
 function scene(s, v, folk, o = {}) { // folk[i] = { f, b } per player
   const n = folk.length, m = D.arena(s[K.MAP], n), C = D.card(s), c = lc, z = C.sz || 1, big = C.big || 1, f = s[K.F]; paper(m); v.t++; c.setTransform(1, 0, 0, 1, 0, 0);
   if (m.bouncy) m.bouncy.forEach((r, i) => { v.press[i] = (v.press[i] || 0) * .82; for (let k = 0; k < n; k++) { const p = K.P + k * K.PN; if (Math.abs(s[p + K.X] - r[0] - r[2] / 2) < r[2] / 2 + 5 && Math.abs(s[p + K.Y] - r[1]) < 7) v.press[i] = 1; } });
-  A.behind(c, s[K.MAP], m, CALM() || LQ() ? 0 : f, { movers: (m.move || []).map(r => D.moveAt(r, f)), vents: (m.vent || []).map((_, i) => D.ventOn(s, i)), press: v.press, bg: o.bg });
+  A.behind(c, s[K.MAP], m, CALM() || LQ() ? 0 : f, { movers: (m.move || []).map(r => D.moveAt(r, f)), vents: (m.vent || []).map((_, i) => D.ventOn(s, i)), press: v.press, bg: o.bg }); if (o.wide) { if (back.width !== VW) { back.width = VW; back.height = VH; } bc.globalAlpha = 1; bc.drawImage(low, 0, 0); if (C.dark && s[K.PH] === 1) A.R(bc, "#07060df2", 0, 0, VW, VH); }
   if (s[K.WIND]) for (let i = 0; i < 16; i++) { const d = s[K.WIND] > 0 ? 1 : -1, x = ((A.hash(i, 1) * VW + d * f * (2 + A.hash(i, 3) * 2)) % (VW + 30) + VW + 30) % (VW + 30) - 15; A.R(c, "#ffffff70", Math.floor(x), Math.floor(8 + A.hash(i, 2) * (VH - 32)), 14, 1); }
   // where online corrections moved somebody, slide there instead of jumping
   if (o.rew !== v.rew) { if (v.last) for (let i = 0; i < n; i++) { const p = K.P + i * K.PN, dx = v.last[i][0] - s[p + K.X], dy = v.last[i][1] - s[p + K.Y]; if (Math.abs(dx) + Math.abs(dy) < 60) v.off[i] = [dx, dy]; } v.rew = o.rew; }
@@ -202,8 +209,10 @@ function scene(s, v, folk, o = {}) { // folk[i] = { f, b } per player
     if (alive && s[p + K.SH]) { c.strokeStyle = "#dff6ff"; c.lineWidth = 1; c.beginPath(); for (let k = 0; k < 14; k++) { const q = k / 14 * 6.283 + v.t * .02; c.rect(Math.round(x + Math.cos(q) * 13 * z), Math.round(y - 9 * z + Math.sin(q) * 13 * z), 1, 1); } c.stroke(); }
     if (alive && j >= 0 && s[K.PH] === 1 && !(s[p + K.PA] > 0)) { // the arrow that swings around sits on the curve the sword would take, and for your own player dots show that curve all the way to where it lands
       const cx = x, cy = y - 10 * z, r = 23 * z, V = D.THROW * (C.sv || 1), g = D.FALL * (C.sg === undefined ? 1 : C.sg) * (m.g || 1) * (C.g || 1) * (C.sv ? C.sv * C.sv : 1), t = (r - 7) / V, ax = cx + Math.cos(a) * r + s[K.WIND] * t * t / 2, ay = cy - Math.sin(a) * r + g * t * t / 2, lean = Math.atan2(-Math.sin(a) * V + g * t, Math.cos(a) * V + s[K.WIND] * t), col = SEAT[i], hot = o.mine && o.mine(i);
-      if (hot && o.line !== 3) { const full = o.line === 1, gap = full ? 5 : 6, far = o.line === 2 ? 62 : 1e9, way = D.path(s, o.setup, i), X = x - s[p + K.X], Y = y - s[p + K.Y], end = way.length - 2; let gone = 0, next = r + 1, nr = 0; for (let k = 2; k <= end; k += 2) { const d = Math.hypot(way[k] - way[k - 2], way[k + 1] - way[k - 1]); if (d > 40) continue; /* one dot every 5 pixels all the way, every third one bigger */ for (; next <= gone + d && next < far; next += gap, nr++) { const q = (next - gone) / (d || 1), u = Math.round(way[k - 2] + (way[k] - way[k - 2]) * q + X), w = Math.round(way[k - 1] + (way[k + 1] - way[k - 1]) * q + Y), b = !full || nr % 3 ? 2 : 3; c.globalAlpha = full ? Math.max(.75, 1 - next / 900) : Math.max(.2, .95 - (next - r) / 130); /* soft: strong at the sword and fading on the way, so that the far end doesn't sweep over the whole screen */ A.R(c, INK, u + 1, w + 1, b, b); A.R(c, "#ffffff", u, w, b, b); } gone += d; }
-        if (end > 8 && far > 999) { const u = Math.round(way[end] + X), w = Math.round(way[end + 1] + Y); c.globalAlpha = full ? .9 : .6; A.R(c, INK, u - 3, w - 2, 7, 4); A.R(c, "#ffd23f", u - 2, w - 1, 5, 2); } c.globalAlpha = 1; }
+      if (hot && o.line !== 3) { // short: three dots, medium: about half the way, full: all the way to where it lands, fading so that the far end doesn't sweep over the screen
+        const L = o.line | 0, gap = [11, 9, 6][L], far = [60, 140, 1e9][L], way = D.path(s, o.setup, i), X = x - s[p + K.X], Y = y - s[p + K.Y], end = way.length - 2; let gone = 0, next = L ? r + 1 : 34;
+        for (let k = 2; k <= end; k += 2) { const d = Math.hypot(way[k] - way[k - 2], way[k + 1] - way[k - 1]); if (d > 40) continue; for (; next <= gone + d && next < far; next += gap) { const q = (next - gone) / (d || 1), u = Math.round(way[k - 2] + (way[k] - way[k - 2]) * q + X), w = Math.round(way[k - 1] + (way[k + 1] - way[k - 1]) * q + Y); if (L < 2) { c.globalAlpha = L ? Math.max(.3, 1.15 - next / 150) : 1; A.R(c, INK, u - 1, w - 1, 4, 4); A.R(c, BONE, u, w, 2, 2); } else { c.globalAlpha = Math.max(.2, .95 - (next - r) / 130); A.R(c, INK, u + 1, w + 1, 2, 2); A.R(c, "#ffffff", u, w, 2, 2); } } gone += d; }
+        if (end > 8 && L === 2) { const u = Math.round(way[end] + X), w = Math.round(way[end + 1] + Y); c.globalAlpha = .6; A.R(c, INK, u - 3, w - 2, 7, 4); A.R(c, "#ffd23f", u - 2, w - 1, 5, 2); } c.globalAlpha = 1; }
       c.save(); if (o.me >= 0 && !hot) c.globalAlpha = .7; c.translate(Math.round(ax), Math.round(ay)); c.rotate(lean); for (const [q, w] of [[INK, 1], [hot ? BONE : col, 0]]) { c.fillStyle = q; c.beginPath(); c.moveTo(6 + w * 2, 0); c.lineTo(-3 - w, -5 - w * 1.6); c.lineTo(-3 - w, 5 + w * 1.6); c.fill(); } c.restore();
       if (C.hot) { const left = 1 - s[p + K.HT] / C.hot; A.R(c, INK, Math.round(x) - 9, Math.round(y - 27 * z), 18, 4); A.R(c, left < .35 ? "#ff5a3c" : "#ffd23f", Math.round(x) - 8, Math.round(y - 27 * z) + 1, Math.round(16 * left), 2); }
     }
@@ -247,40 +256,47 @@ function sfx(k, quiet) {
 // G = { kind: bots | local | lrank | ranked | room, m, folk: look per player, names, bots, me: which one you are (-1 several people), who: { key: player } }
 const SOLO = ["Space", "KeyW", "ArrowUp"];
 function begin(o) {
-  const n = o.folk.length; colors(o.me); G = Object.assign({ m: new D.Match(o.seed ?? Math.floor(Math.random() * 2147483647), { n, bots: [0, 1, 2, 3].map(i => o.bots[i] || 0), map: o.map ?? -1, mods: o.mods ?? 1, mode: o.mode ? 1 : 0, pool: o.pool, fix: o.fix, to: o.to }), n, v: newView(), f: 0, t: performance.now(), online: false, over: 0, done: false, shown: [], win: -1, label: "" }, o); const g = G;
+  unwatch(); if (o.kind !== "watch") R.party.seek = -1; const n = o.folk.length; colors(o.me); G = Object.assign({ m: new D.Match(o.seed ?? Math.floor(Math.random() * 2147483647), { n, bots: [0, 1, 2, 3].map(i => (o.play || o.bots)[i] || 0), map: o.map ?? -1, mods: o.mods ?? 1, mode: o.mode ? 1 : 0, pool: o.pool, fix: o.fix, to: o.to }), n, v: newView(), f: 0, t: performance.now(), online: false, over: 0, done: false, shown: [], win: -1, label: "" }, o); const g = G;
   $("bar").className = n === 2 ? "two" : ""; g.cells = g.names.map((x, i) => { const p = el("div", "pl"), key = g.caps && g.caps[i], b = el("b"); if (key) b.append(el("kbd", "", key), " "); b.append(x + (i === g.me ? " (you)" : "")); p.style.setProperty("--c", A.SEATS[i][1]); p.append(b, el("span", "sc", "0")); if (g.online && i === g.me) p.append(N.ping()); return p; }); $("bar").replaceChildren(...g.cells.filter((_, i) => i === g.me), ...g.cells.filter((_, i) => i !== g.me)); // you come first, whichever seat you have
   $("bar").classList.toggle("slim", false); const mine = g.names.map((_, i) => i).filter(i => !g.bots[i] && (g.me < 0 || g.me === i)); $("pad").className = "pad" + (mine.length < 2 ? " one" : "");
   $("pad").replaceChildren(...mine.map(i => { const b = el("button", (mine.length > 1 ? i === mine[1] : i > 0 || g.n > 2) ? "r" : ""); b.append(el("span", "", "Throw")); if (mine.length < 2) b.append(el("span", "", "Throw")); /* one for each thumb: both at once catches */ b.style.setProperty("--c", SEAT[i]); b.dataset.i = i; b.tabIndex = -1; b.onpointerdown = e => { e.preventDefault(); e.stopPropagation(); b.classList.add("dn"); press(i, e.pointerId); }; b.onpointerup = b.onpointercancel = b.onpointerleave = e => { let_go(e.pointerId); b.classList.remove("dn"); }; return b; }));
-  { const k = load("duTip", 0); g.tip = k < 4; if (g.tip) store("duTip", k + 1); } $("end").hidden = true; N.xpMark(); paper(D.arena(0, n)); show("game"); N.stage.open(g.me < 0 || !upright()); fit(); $("quit").textContent = N.stage.on ? "II" : g.kind === "ranked" ? "Resign" : "Quit"; $("quit").setAttribute("aria-label", N.stage.on ? "Pause" : $("quit").textContent); if (document.activeElement) document.activeElement.blur(); // so Space never presses a button
+  { const k = load("duTip", 0); g.tip = k < 4 && g.kind !== "watch"; if (g.tip) store("duTip", k + 1); } $("end").hidden = true; N.xpMark(); paper(D.arena(0, n)); show("game"); N.stage.open(g.me === -1 || !upright()); fit(); $("quit").textContent = N.stage.on ? "II" : g.kind === "ranked" ? "Resign" : g.kind === "watch" ? "Stop watching" : "Quit"; if (g.kind === "watch" && N.stage.on) $("quit").textContent = "✕"; $("quit").setAttribute("aria-label", N.stage.on && g.kind !== "watch" ? "Pause" : "Quit"); if (document.activeElement) document.activeElement.blur(); // so Space never presses a button
   requestAnimationFrame(function loop(t) { if (G !== g) return; frame(g, t); requestAnimationFrame(loop); });
 }
 const upright = () => load("duUp", false) === true; // on a phone the fight is turned sideways, because that makes the picture twice as big. Whoever wants to hold the phone upright picks it in the pause menu
-function fit() { if (screen !== "game") return; const T = N.stage, coarse = matchMedia("(pointer:coarse)").matches, wide = T.on && T.W > T.H, slim = wide && T.W - T.H * 16 / 9 < 148; $("bar").classList.toggle("slim", slim); // slim: no room for the scores at the edges, so the picture gets all of it
-  const w = Math.floor(!T.on ? Math.max(280, Math.min($("game").clientWidth, 1240, (innerHeight - (coarse ? 330 : 192)) * 16 / 9)) : wide ? Math.min(T.W, T.H * 16 / 9) : T.W - 16), side = T.on ? Math.floor((T.W - w) / 2) : 0, k = Math.max(1, Math.min(9, Math.ceil(w * Math.min(2, devicePixelRatio || 1) / VW))), cv = $("cv"); $("game").style.setProperty("--cw", w + "px"); $("game").style.setProperty("--side", side + "px"); if (cv.width !== VW * k) { cv.width = VW * k; cv.height = VH * k; } }
+// How much of the world the picture shows: box = { w, h in the game's own pixels, k how many real ones each of them gets, x, y where the arena starts }. A phone held sideways shows the picture on the whole screen: the arena stays clear of the notch, the scenery goes on next to it
+let box = { w: VW, h: VH, k: 1, full: false };
+function fit() { if (screen !== "game") return; const T = N.stage, coarse = matchMedia("(pointer:coarse)").matches, full = T.on && T.W > T.H, cv = $("cv"), px = Math.min(2, devicePixelRatio || 1), q = T.safe;
+  if (full) { const room = T.W - q.l - q.r, z = Math.min(room / VW, T.H / VH * 1.09), k = Math.max(1, Math.min(9, Math.ceil(z * px))); box = { full, k, w: T.W / z, h: T.H / z, x: (q.l + (room - VW * z) / 2) / z }; }
+  else { const w = Math.floor(T.on ? T.W - 16 : Math.max(280, Math.min($("game").clientWidth, 1240, (innerHeight - (coarse ? 330 : 192)) * 16 / 9))); $("game").style.setProperty("--cw", w + "px"); box = { full, k: Math.max(1, Math.min(9, Math.ceil(w * px / VW))), w: VW, h: VH, x: 0 }; }
+  const w = Math.round(box.w * box.k), h = Math.round(box.h * box.k); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; } }
 addEventListener("resize", fit);
 const out = (g, i) => D.standing(g.m.setup) && g.m.s[K.PH] > 0 && g.m.s[K.P + i * K.PN + K.AL] <= 0;
 const watching = g => !g.online && g.m.s[K.PH] === 1 && g.names.every((_, i) => g.bots[i] || out(g, i)); // only bots left: play the rest of the round faster
 function advance(g, t) {
   if (g.online) g.f = Math.max(0, (N.now() - g.t0) * .06); else g.f += Math.min(100, Math.max(0, t - g.t)) * (watching(g) ? .15 : .06); g.t = t; const f = Math.floor(g.f); if (g.m.frame < f) g.m.to(f); // online: the clock of the server decides which frame it is
   if (g.m.s[K.PH] === 3) { if (!g.over) g.over = g.m.frame; } else g.over = 0;
-  if (g.over && !g.done && (!g.online || g.m.frame - g.over > D.LATE + 30)) { if (g.kind !== "ranked") finish(g.m.s[K.WINNER]); else if (g.m.s[K.WINNER] === g.me) R.m.won(); } // online: wait until no late press can change the result. Ranked: the server says who won
+  if (g.over && !g.done && (!g.online || g.m.frame - g.over > D.LATE + 30)) { if (g.kind === "watch") over(g, g.m.s[K.WINNER]); else if (g.ghost) gone(g.m.s[K.WINNER], "goal"); else if (g.kind !== "ranked") finish(g.m.s[K.WINNER]); else if (g.m.s[K.WINNER] === g.me) R.m.won(); } // online: wait until no late press can change the result. Ranked: the server says who won
 }
 function frame(g, t) {
-  if ((document.hidden || g.paused || t < g.wait) && !g.online) { g.t = t; if (!g.still) return; g.still = false; } else advance(g, t); if (G !== g) return; const s = g.m.s, v = g.v, cv = $("cv"), c = cv.getContext("2d"), q = cv.width / VW, ph = s[K.PH], ready = D.readyTime(s) - s[K.T];
+  if ((document.hidden || g.paused || t < g.wait) && !g.online) { g.t = t; if (!g.still) return; g.still = false; } else advance(g, t); if (G !== g) return; const s = g.m.s, v = g.v, cv = $("cv"), c = cv.getContext("2d"), q = box.k, full = box.full, ph = s[K.PH], ready = D.readyTime(s) - s[K.T];
   const now = g.f; if (v.f === Math.floor(now) && !g.done && !(g.online && now <= 0)) return; v.f = Math.floor(now); // fast screens don't need the same picture twice
   notice(s, v, g); hitFx(g, s, g.online ? 7 : 0); if (g.over && !g.done && g.win < 0 && (!g.online || g.m.frame - g.over > 20)) g.win = s[K.WINNER];
   if (ph === 0 && v.round !== s[K.ROUND]) { v.round = s[K.ROUND]; v.bits = []; v.off = v.off.map(() => [0, 0]); sfx("round"); } if (ph === 1 && v.went !== s[K.ROUND]) { v.went = s[K.ROUND]; sfx("go"); }
-  scene(s, v, g.folk, { setup: g.m.setup, mine: i => !g.bots[i] && (g.me < 0 || g.me === i), rew: g.m.rewinds, win: g.win, me: g.me, bg: BG(), line: LINE() });
+  scene(s, v, g.folk, { setup: g.m.setup, mine: g.kind === "watch" ? null : i => !g.bots[i] && (g.me < 0 || g.me === i), rew: g.m.rewinds, win: g.win, me: g.me, bg: BG(), line: LINE(), wide: full }); const both = f => { f(lc); if (full) f(bc); };
   if (ph === 0 && g.me >= 0 && ready < 54 && now > 0) { const p = K.P + g.me * K.PN, r = CALM() ? 18 : 16 + Math.max(0, ready - 14) * 1.1; for (let i = 0; i < 36; i++) A.R(lc, i % 2 ? "#fff" : SEAT[g.me], Math.round(s[p + K.X] + Math.cos(i * .1745) * r) - 1, Math.round(s[p + K.Y] - 9 + Math.sin(i * .1745) * r) - 1, 2, 2); } // before every round a ring closes in on your player
-  if (ph === 0) wipe(lc, ready / 24, INK); if (ph === 2 && s[K.T] < 14) wipe(lc, 1 - (14 - s[K.T]) / 13, INK);
-  if (v.flash > 0) { v.flash--; if (!CALM()) { lc.globalAlpha = v.flash * .09; A.R(lc, "#fff", 0, 0, VW, VH); lc.globalAlpha = 1; } }
+  if (ph === 0) both(c => wipe(c, ready / 24, INK)); if (ph === 2 && s[K.T] < 14) both(c => wipe(c, 1 - (14 - s[K.T]) / 13, INK));
+  if (v.flash > 0) { v.flash--; if (!CALM()) both(c => { c.globalAlpha = v.flash * .09; A.R(c, "#fff", 0, 0, VW, VH); c.globalAlpha = 1; }); }
   // on a small screen the camera moves in on the people who are playing
-  let z = 1, x = VW / 2, y = VH / 2; if (cv.clientWidth < 450) { let a = 1e9, b = -1e9, d = 1e9, e = -1e9; for (let i = 0; i < g.n; i++) { const p = K.P + i * K.PN; if (out(g, i)) continue; a = Math.min(a, s[p + K.X]); b = Math.max(b, s[p + K.X]); d = Math.min(d, s[p + K.Y] - 24); e = Math.max(e, s[p + K.Y]); } if (b > 0) { z = Math.max(1, Math.min(1.35 * VW / D.W, VW / (b - a + 80), VH / (e - d + 50))); x = (a + b) / 2; y = (d + e) / 2; } }
-  const m = v.cam = v.cam || [VW / 2, VH / 2, 1]; m[2] += (z - m[2]) * .06; m[0] += (x - m[0]) * .09; m[1] += (y - m[1]) * .09; const w = VW / m[2], h = VH / m[2]; v.shake *= .86; const sh = v.shake > .5 ? Math.round((Math.random() - .5) * v.shake) : 0, X = Math.max(0, Math.min(VW - w, m[0] - w / 2 + sh)), Y = Math.max(0, Math.min(VH - h, m[1] - h / 2));
-  c.setTransform(1, 0, 0, 1, 0, 0); c.imageSmoothingEnabled = false; c.drawImage(low, X, Y, w, h, 0, 0, cv.width, cv.height); const S = cv.width / 384, edge = (t, a, size) => { c.font = `400 ${size}px "Jersey 10",monospace`; const h = c.measureText(t).width / 2 + 3 * S; return Math.max(h, Math.min(cv.width - h, a)); }, px = (a, b) => [(a - X) * m[2] * q, (b - Y) * m[2] * q], small = cv.clientWidth < 620 ? 1.45 : 1; g.heads = g.uids ? [] : null; // where everybody's head is, for the messages above them
+  let z = 1, x = VW / 2, y = VH / 2; if (!full && cv.clientWidth < 450) { let a = 1e9, b = -1e9, d = 1e9, e = -1e9; for (let i = 0; i < g.n; i++) { const p = K.P + i * K.PN; if (out(g, i)) continue; a = Math.min(a, s[p + K.X]); b = Math.max(b, s[p + K.X]); d = Math.min(d, s[p + K.Y] - 24); e = Math.max(e, s[p + K.Y]); } if (b > 0) { z = Math.max(1, Math.min(1.35 * VW / D.W, VW / (b - a + 80), VH / (e - d + 50))); x = (a + b) / 2; y = (d + e) / 2; } }
+  const m = v.cam = v.cam || [VW / 2, VH / 2, 1]; m[2] += (z - m[2]) * .06; m[0] += (x - m[0]) * .09; m[1] += (y - m[1]) * .09; const w = box.w / m[2], h = box.h / m[2]; v.shake *= .86; const sh = v.shake > .5 ? Math.round((Math.random() - .5) * v.shake) : 0, X = full ? -box.x + sh : Math.max(0, Math.min(VW - w, m[0] - w / 2 + sh)), Y = h > VH ? (VH - h) / 2 : Math.max(0, Math.min(VH - h, m[1] - h / 2)), mq = m[2] * q, x0 = Math.round(-X * mq), y0 = Math.round(-Y * mq);
+  c.setTransform(1, 0, 0, 1, 0, 0); c.imageSmoothingEnabled = false; if (full) { const W = Math.round(VW * mq), H = Math.round(VH * mq), strip = (n, at, from) => { if (n < 1) return; const a = Math.min(VW, Math.ceil(n / mq)), b = Math.round(a * mq); c.save(); c.translate(at, 0); c.scale(-1, 1); c.drawImage(back, from ? VW - a : 0, 0, a, VH, from ? -b : 0, y0, b, H); c.restore(); }; // the scenery mirrored at the edge, a bit darker: there is the wall
+    if (H < cv.height) { c.drawImage(back, 0, 0, VW, 1, 0, 0, cv.width, y0 + 1); c.drawImage(back, 0, VH - 1, VW, 1, 0, y0 + H - 1, cv.width, cv.height - y0 - H + 1); } strip(x0, x0, false); strip(cv.width - x0 - W, x0 + W, true); c.fillStyle = "#0b091259"; c.fillRect(0, 0, x0, cv.height); c.fillRect(x0 + W, 0, cv.width, cv.height); c.drawImage(low, x0, y0, W, H); }
+  else c.drawImage(low, X, Y, w, h, 0, 0, cv.width, cv.height); const S = VW * q / 384, edge = (t, a, size) => { c.font = `400 ${size}px "Jersey 10",monospace`; const h = c.measureText(t).width / 2 + 3 * S; return Math.max(h, Math.min(cv.width - h, a)); }, px = (a, b) => [(a - X) * m[2] * q, (b - Y) * m[2] * q], small = cv.clientWidth < 620 ? 1.45 : 1; g.heads = g.uids ? [] : null; // where everybody's head is, for the messages above them
   for (const i of g.names.map((_, k) => k).sort((a, b) => (a === g.me) - (b === g.me))) { const p = K.P + i * K.PN; if (s[p + K.AL] <= 0 || (g.n < 3 && s[K.F] > 260 && ph !== 0 && g.me >= 0 && g.me !== i) || (D.card(s).dark && ph === 1 && g.me !== i && g.me >= 0)) continue; const [a, b] = px(s[p + K.X], s[p + K.Y] - 25 * D.size(s) - (ph === 1 && D.held(s, i) >= 0 ? 14 : 0)); if (g.heads) g.heads[i] = [a / cv.width, (b - Math.round(9 * S * small)) / cv.height]; { const t = g.me === i ? "YOU" : clip(g.names[i]).slice(0, 12), z = Math.round((g.me === i ? 12 : 9) * S * small); word(c, t, edge(t, a, z), b, z, SEAT[i]); } }
   for (const o of v.pop) { o.n--; const [a, b] = px(o.x, o.y - (CALM() ? 0 : (o.big ? 52 - o.n : 34 - o.n) * .35)); word(c, o.t, a, b, Math.round((o.big ? 22 : 13) * S * small), o.c, o.big); } v.pop = v.pop.filter(o => o.n > 0);
   const C = D.names(s), M = D.MAPS[s[K.MAP]]; if (C.length && ph === 1) word(c, C.map(k => k.n).join("  +  "), cv.width / 2, 15 * S * small, Math.round(12 * S * small), "#ffd23f");
+  if (g.kind === "watch" && R.party.seek >= 0) word(c, "Still looking for an opponent  " + R.clock(R.party.seek * 1000), cv.width / 2, 204 * S, Math.round(13 * S * small), BONE);
   if (g.online && now <= 0) { word(c, "GET READY", cv.width / 2, 92 * S, Math.round(44 * S), BONE, 1); word(c, `Starts in ${Math.max(1, Math.ceil((g.t0 - N.now()) / 1000))}`, cv.width / 2, 116 * S, Math.round(20 * S), "#ffd23f"); }
   else if (ph === 0) { if (g.map < 0 || s[K.ROUND] === 1) word(c, M.n, cv.width / 2, (C.length ? 42 : 86) * S, Math.round(36 * S), BONE, 1); C.forEach((k, i) => { if (ready > 14 + i * 22) { word(c, k.n, cv.width / 2, (74 + i * 38) * S, Math.round(25 * S), "#ffd23f", 1); word(c, k.d, cv.width / 2, (88 + i * 38) * S, Math.round(13 * S * (small > 1 ? 1.15 : 1)), BONE); } }); }
   if (ph === 0 && g.tip && !C.length && now > 0) { const t = matchMedia("(pointer:coarse)").matches ? "Both thumbs at once" : g.me < 0 ? "S and ↓" : "S or right click"; word(c, t + ": catch a sword", cv.width / 2, 112 * S, Math.round(15 * S * (small > 1 ? 1.1 : 1)), "#ffd23f"); word(c, "Right before it hits you, not earlier", cv.width / 2, 126 * S, Math.round(12 * S * (small > 1 ? 1.1 : 1)), BONE); }
@@ -290,7 +306,7 @@ function frame(g, t) {
   for (let i = 0; i < g.n; i++) { const now = v.pts < sum(s) ? g.shown[i] : s[K.SC + i], dead = out(g, i) && v.said === s[K.N_HIT]; g.cells[i].classList.toggle("dead", dead); if (g.shown[i] !== now && now !== undefined) { const e = g.cells[i].querySelector(".sc"); e.textContent = now; if (g.shown[i] !== undefined && !CALM()) e.animate([{ transform: "scale(1.7)" }, { transform: "none" }], { duration: 240, easing: "cubic-bezier(.23,1,.32,1)" }); g.shown[i] = now; } }
   if (!g.done) { const last = g.shown.some(x => x >= D.goal(g.m.setup) - 1); if (last !== g.tense) { g.tense = last; N.music.mood(last ? 2 : 1); } } // somebody is one point away: the music picks up
   for (const b of $("pad").children) { const T = out(g, +b.dataset.i) ? "Out" : D.held(s, +b.dataset.i) >= 0 ? "Throw" : "Jump"; if (b.firstChild.textContent !== T) for (const x of b.children) x.textContent = T; }
-  const L = g.me >= 0 ? (out(g, g.me) ? "out" : D.held(s, g.me) >= 0 ? "throw" : "jump") : "both"; if (g.label !== L) { g.label = L; $("hint").replaceChildren(...(L === "out" ? [g.online ? "You're out. The last one standing gets the point." : "You're out. Fast forward to the end of the round."] : matchMedia("(pointer:coarse)").matches && L !== "both" ? [L === "throw" ? "Tap to throw where the arrow points. Both thumbs: catch." : "Tap to jump. Both thumbs at once: catch a sword."] : L === "both" ? [`${D.standing(g.m.setup) ? "Last one standing gets the point, first to 5" : `First to ${D.goal(g.m.setup)}`}. Sword in hand: throw. No sword: jump.`] : [el("kbd", "", "Space"), L === "throw" ? " or click: throw where the arrow points." : " or click: jump. Grab a sword!", " ", el("kbd", "", "S"), " or right click: catch."])); }
+  const L = g.kind === "watch" ? "watch" : g.me >= 0 ? (out(g, g.me) ? "out" : D.held(s, g.me) >= 0 ? "throw" : "jump") : "both"; if (g.label !== L) { g.label = L; $("hint").replaceChildren(...(L === "watch" ? ["You're watching."] : L === "out" ? [g.online ? "You're out. The last one standing gets the point." : "You're out. Fast forward to the end of the round."] : matchMedia("(pointer:coarse)").matches && L !== "both" ? [L === "throw" ? "Tap to throw where the arrow points. Both thumbs: catch." : "Tap to jump. Both thumbs at once: catch a sword."] : L === "both" ? [`${D.standing(g.m.setup) ? "Last one standing gets the point, first to 5" : `First to ${D.goal(g.m.setup)}`}. Sword in hand: throw. No sword: jump.`] : [el("kbd", "", "Space"), L === "throw" ? " or click: throw where the arrow points." : " or click: jump. Grab a sword!", " ", el("kbd", "", "S"), " or right click: catch."])); }
 }
 
 // ===== pressing. Both thumbs at once (two fingers, or two keys) = hands up, to catch a sword. The first thumb has already thrown or jumped then: D.add takes that back =====
@@ -298,7 +314,7 @@ const downs = {}; // what each player is holding down: { id of the finger or key
 function let_go(id) { for (const k in downs) if (downs[k].id === id) delete downs[k]; }
 function press(k, id, both) {
   const g = G; if (!g || g.done || g.paused || k == null || g.bots[k] || out(g, k) || !$("end").hidden) return; const now = performance.now(), was = downs[k]; both = both || !!(was && was.id !== id && now - was.t < 120); if (id !== undefined) downs[k] = { id, t: now }; if (g.m.s[K.PH] === 1) N.buzz(1); const e = g.m.ev[k], f = Math.max(g.m.frame, e.length ? Math.floor(e[e.length - 1]) + 1 : 0);
-  if (g.online) { if (g.f > 0 && R.m && !R.m.done) R.m.at.child("ev/" + g.seat).push({ f: both ? f + .5 : f, t: N.TS() }).catch(x => console.error(x)); } else g.m.press(k, f, both); // online it comes back through the listener at once, before the server answers
+  if (g.ghost) { if (g.f > 0) { g.m.press(k, f, both); store("duGhost", { ...g.ghost, ev: g.m.ev[k] }); } } else if (g.online) { if (g.f > 0 && R.m && !R.m.done) R.m.at.child("ev/" + g.seat).push({ f: both ? f + .5 : f, t: N.TS() }).catch(x => console.error(x)); } else g.m.press(k, f, both); // online it comes back through the listener at once, before the server answers
 }
 addEventListener("keydown", e => { if (!G || screen !== "game" || /^(INPUT|TEXTAREA)$/.test(e.target.tagName) || !(e.code in G.who || e.code in G.grab) || !$("end").hidden) return; e.preventDefault(); if (!e.repeat) { if (e.code in G.grab) press(G.grab[e.code], undefined, true); else press(G.who[e.code], e.code); } });
 addEventListener("keyup", e => let_go(e.code)); addEventListener("blur", () => { for (const k in downs) delete downs[k]; }); for (const t of ["pointerup", "pointercancel"]) addEventListener(t, e => let_go(e.pointerId));
@@ -308,34 +324,89 @@ const solo = me => ({ me, who: Object.fromEntries(SOLO.map(c => [c, me])), grab:
 const strangers = (n, not) => { const f = [...DUELISTS.keys()].filter(i => !not.includes(i)).sort(() => Math.random() - .5); return Array.from({ length: n }, (_, i) => ({ f: f[i], b: Math.floor(Math.random() * BLADES.length) })); };
 
 // ===== online =====
-function netBegin(m) {
+// a match from the server as begin() wants it: who sits where, how they look, the bots in the empty seats
+function cast(m) {
   const set = m.kind === "ranked" ? { map: -1, mods: 1, fill: 0, mode: 0 } : unpack(m.o), here = m.seats.map((s, i) => (s ? i : -1)).filter(i => i >= 0), order = set.fill ? [0, 1, 2, 3] : here, r = (i => () => ((i = (i * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff))(m.seed);
-  again = null; if (m.kind === "ranked") NOVA_SHARE.hold(true);
   const free = [...DUELISTS.keys()].filter(f => !here.some(i => look(m.seats[i].k).f === f)); // the bots look the same on every screen
-  begin({ kind: m.kind === "ranked" ? "ranked" : "room", online: true, seed: m.seed, t0: m.t0, map: set.map, mods: set.mods, mode: set.mode, folk: order.map(i => (m.seats[i] ? look(m.seats[i].k) : { f: free.splice(Math.floor(r() * free.length), 1)[0], b: Math.floor(r() * BLADES.length) })), names: order.map(i => (m.seats[i] ? N.iconOf(m.seats[i].ic) + m.seats[i].name : LV[set.fill] + " bot")), bots: order.map(i => (m.seats[i] ? 0 : set.fill)), seat: m.i, ...solo(order.indexOf(m.i)), real: here.length });
-  const g = G; g.uids = order.map(i => (m.seats[i] ? m.seats[i].uid : "")); N.talk.open("du-" + m.id, { btn: $("foot"), at: u => { const i = g.uids.indexOf(u), h = g.heads && g.heads[i]; return i < 0 ? null : h ? [$("cv"), ...h] : g.cells[i] ? [g.cells[i], .5, 1, 1] : null; } });
+  return [order, { online: true, seed: m.seed, t0: m.t0, map: set.map, mods: set.mods, mode: set.mode, folk: order.map(i => (m.seats[i] ? look(m.seats[i].k) : { f: free.splice(Math.floor(r() * free.length), 1)[0], b: Math.floor(r() * BLADES.length) })), names: order.map(i => (m.seats[i] ? N.iconOf(m.seats[i].ic) + m.seats[i].name : LV[set.fill] + " bot")), bots: order.map(i => (m.seats[i] ? 0 : set.fill)), real: here.length }];
+}
+function feed(g, m, order) { // everybody's presses, and who left
   order.forEach((seat, k) => { if (!m.seats[seat]) return; const raw = {}, got = q => { raw[q.key] = q.val(); g.m.replace(k, D.clean(Object.keys(raw).sort().map(x => raw[x]).filter(e => e && Number.isFinite(e.f) && Number.isFinite(e.t)), g.t0)); }; m.on("ev/" + seat, "child_added", got); m.on("ev/" + seat, "child_changed", got); });
-  m.on("out", "value", q => { const o = q.val() || {}; for (const j in o) { const k = order.indexOf(+j); if (k < 0 || g.m.setup.out[k] < 1e9) continue; const f = Math.max(0, Math.floor((Number(o[j]) - g.t0) * .06) + 60); g.m.back(f); g.m.setup.out[k] = f; if (k !== g.me) { N.toast(`${g.names[k]} left. A bot takes over.`); G.cells[k].classList.add("out"); } } });
+  m.on("out", "value", q => { const o = q.val() || {}; for (const j in o) { const k = order.indexOf(+j); if (k < 0 || g.m.setup.out[k] < 1e9) continue; const f = Math.max(0, Math.floor((Number(o[j]) - g.t0) * .06) + 60); g.m.back(f); g.m.setup.out[k] = f; if (k !== g.me) { N.toast(`${g.names[k]} left. A bot takes over.`); g.cells[k].classList.add("out"); } } });
+}
+function netBegin(m) {
+  const [order, q] = cast(m); again = null; if (m.kind === "ranked") NOVA_SHARE.hold(true);
+  begin({ kind: m.kind === "ranked" ? "ranked" : "room", ...q, seat: m.i, ...solo(order.indexOf(m.i)) });
+  const g = G; g.uids = order.map(i => (m.seats[i] ? m.seats[i].uid : "")); N.talk.open("du-" + m.id, { btn: $("foot"), at: u => { const i = g.uids.indexOf(u), h = g.heads && g.heads[i]; return i < 0 ? null : h ? [$("cv"), ...h] : g.cells[i] ? [g.cells[i], .5, 1, 1] : null; } });
+  feed(g, m, order);
   const beat = setInterval(() => { if (G !== g || g.done || m.done) return clearInterval(beat); if (document.hidden) advance(g, performance.now()); if (g.kind === "room" && !g.over) m.others.forEach(s => { if (m.gone(s.i) && g.m.setup.out[order.indexOf(s.i)] >= 1e9) m.at.child("out/" + s.i).set(N.TS()).catch(() => {}); }); }, 1000); // also while the tab is hidden
 }
-function netOver(m, w, why, line) { if (G && G.online) finish(G.kind === "ranked" ? w : G.m.s[K.WINNER], why, line); }
+function netOver(m, w, why, line) { if (G && G.online && G.kind !== "watch" && !G.ghost) finish(G.kind === "ranked" ? w : G.m.s[K.WINNER], why, line); }
+// ===== ranked, when nobody came: one of the regulars (REGULARS in duel.js), closest to your rating. It runs on this screen only, by the same clock as a match online, and a reload goes back into it =====
+function late() {
+  const now = N.now(), busy = new Set(tables.filter(x => x.t0 < now + 20000 && x.t0 + x.end / .06 > now).flatMap(x => [x.a, x.b])), last = load("duMet", []), r = R.S.r;
+  const to = D.REGULARS.map((q, i) => [Math.abs(q.r - r) + Math.random() * 150 + (last.includes(i) ? 400 : 0), i]).filter(x => !busy.has(5 + x[1])).sort((a, b) => a[0] - b[0])[0], i = to ? to[1] : Math.floor(Math.random() * D.REGULARS.length); store("duMet", [i, ...last].slice(0, 3));
+  ghost({ u: N.uid(), id: "r" + Math.floor(now), x: Math.floor(Math.random() * 2147483647), t0: now + 4000, q: i, me: Math.random() < .5 ? 0 : 1, ev: [] });
+}
+function ghost(o) {
+  const q = D.REGULARS[o.q], seats = [0, 1].map(i => i === o.me), them = look(q.k); again = null; NOVA_SHARE.hold(true); store("duGhost", o);
+  begin({ kind: "ranked", online: true, ghost: o, rival: q.n, seed: o.x, t0: o.t0, map: -1, mods: 1, folk: seats.map(me => (me ? mine() : them)), names: seats.map(me => (me ? N.iconOf(N.myIcon()) + N.name() : N.iconOf(q.i) + q.n)), bots: seats.map(me => (me ? 0 : 5 + o.q)), ...solo(o.me) });
+  const g = G; if (o.ev.length) g.m.replace(o.me, o.ev); g.uids = seats.map(me => (me ? N.uid() : "")); N.talk.open("du-" + o.id, { btn: $("foot"), at: u => { const h = u === N.uid() && g.heads && g.heads[o.me]; return h ? [$("cv"), ...h] : null; } });
+  const beat = setInterval(() => { if (G !== g || g.done) return clearInterval(beat); if (document.hidden) advance(g, performance.now()); }, 1000);
+}
+function gone(w, why) { const g = G, o = g.ghost; store("duGhost", ""); finish(w, why, R.settle(o.id, w === g.me, D.REGULARS[o.q].r)); }
+// ===== watching. Matches of other people come from du/live, and the regulars play each other all day (D.tables) =====
+let live = {}, liveRef = null, tables = [], tabK = -1, tabG = null, lvKey = "";
+function tablesRun() { // works the matches of these five minutes out, a little at a time
+  const k = Math.floor(N.now() / D.BLOCK); if (k !== tabK) { tables = tables.filter(x => x.t0 + x.end / .06 > N.now()); tabK = k; tabG = D.tables(k); } if (!tabG) return;
+  const t = performance.now(); while (performance.now() - t < 5) { const r = tabG.next(); if (r.done) { tabG = null; return; } if (r.value) tables.push(r.value); } setTimeout(tablesRun, 30);
+}
+function liveOn(on) { // listens only while the list can be seen
+  if (!on || !N.online()) { if (liveRef) { liveRef.off(); liveRef = null; } return; } if (liveRef) return; liveRef = N.db.ref("du/live");
+  const see = s => { const id = s.key, t = Number(s.val()); if (live[id]) { live[id].seen = t; return; } if (N.now() - t > 600000) return void s.ref.remove().catch(() => {}); if (N.now() - t > 40000) return; const x = live[id] = { id, seen: t }; R.peek(id).then(m => { if (!m || m.seats.some(q => q && q.uid === N.uid())) { x.no = true; return; } const [, q] = cast(m); Object.assign(x, { t0: m.t0, names: q.names, folk: q.folk, m }); liveDraw(); }).catch(() => { x.no = true; }); };
+  liveRef.on("child_added", see, () => {}); liveRef.on("child_changed", see); liveRef.on("child_removed", s => { delete live[s.key]; liveDraw(); });
+}
+function playing() { // what can be watched at this moment, people first
+  const now = N.now(), used = new Set(), them = Object.values(live).filter(x => x.names && !x.no && now - x.seen < 40000).sort((a, b) => b.t0 - a.t0);
+  return [...them, ...tables.filter(x => x.t0 < now && x.t0 + (x.end - 90) / .06 > now).sort((a, b) => a.t0 - b.t0).filter(x => !used.has(x.a) && !used.has(x.b) && used.add(x.a).add(x.b)).map(x => { const q = [D.BOT[x.a], D.BOT[x.b]]; return { ...x, names: q.map(r => N.iconOf(r.i) + r.n), folk: q.map(r => look(r.k)) }; })];
+}
+function liveDraw() {
+  const on = (screen === "home" || screen === "wait") && N.online(); liveOn(on); if (!on) { $("live").hidden = true; lvKey = ""; return; } if (!tabG || tabK !== Math.floor(N.now() / D.BLOCK)) tablesRun(); const at = screen === "wait" ? $("wait") : $("right"); if ($("live").parentNode !== at) { if (screen === "wait") at.append($("live")); else at.prepend($("live")); }
+  const list = playing().slice(0, 4), key = list.map(x => x.id).join(); $("live").hidden = !list.length;
+  if (key !== lvKey) { lvKey = key; $("lv-rows").replaceChildren(...list.map(x => { const b = el("button", "lv"), two = x.names.length === 2; b.append(face(x.folk[0].f, x.folk[0].b), el("b", "", clip(x.names[0])), el("small", "", "vs"), el("b", "", two ? clip(x.names[1]) : `${x.names.length - 1} others`), face(x.folk[1].f, x.folk[1].b, -1), el("time")); b.title = "Watch"; b.setAttribute("aria-label", `Watch ${x.names.join(" against ")}`); b.onclick = () => watch(x); return b; })); }
+  [...$("lv-rows").children].forEach((b, i) => { b.lastChild.textContent = N.now() < list[i].t0 ? "Starts" : R.clock(N.now() - list[i].t0); });
+}
+setInterval(() => { if (!document.hidden && (screen === "home" || screen === "wait")) liveDraw(); }, 1000);
+let seeing = null; function unwatch() { if (seeing) { seeing.off(); seeing = null; } }
+async function watch(x) {
+  const m = x.m || null, quiet = { me: -2, who: {}, grab: {}, zone: () => null }; if (m) { m.off(); const [order, q] = cast(m); begin({ kind: "watch", x, ...q, play: q.bots, bots: q.bots.map(() => 1), ...quiet }); const g = G; seeing = m; feed(g, m, order);
+    m.on("end", "value", s => { const e = s.val(); if (e && G === g && !g.done && e.why !== "goal") over(g, order.indexOf(e.w), e.why); }); }
+  else { begin({ kind: "watch", x, online: true, seed: x.seed, t0: x.t0, map: -1, mods: 1, folk: x.folk, names: x.names, play: [x.a, x.b], bots: [1, 1], ...quiet }); }
+  const g = G, f = Math.max(0, Math.floor((N.now() - g.t0) * .06)); g.m.to(f); g.v.said = g.m.s[K.N_HIT]; g.v.pts = sum(g.m.s);
+  const beat = setInterval(() => { if (G !== g || g.done) return clearInterval(beat); if (m && !g.over && N.now() - (live[x.id] || x).seen > 45000) { clearInterval(beat); N.toast("That match stopped."); quit(); } }, 2000); // the people in it are gone
+  if (m) { const r = N.db.ref("du/live/" + x.id), h = r.on("value", s => { if (s.exists()) x.seen = Number(s.val()); }, () => {}), off = m.off; m.off = () => { r.off("value", h); m.off = off; off(); }; }
+}
+function over(g, w, why = "goal") { // a match you watched ended
+  if (g.done) return; g.done = true; g.win = w; unwatch(); const sc = g.names.map((_, i) => g.m.s[K.SC + i]), end = $("end");
+  setTimeout(() => { if (G !== g) return; if (R.party.seek >= 0) { G = null; return show("wait"); } end.style.setProperty("--c", A.SEATS[w][1]); $("end-h").textContent = `${g.names[w]} wins`; $("end-s").textContent = why === "resign" ? "The other one gave up." : why === "goal" ? [...sc].sort((a, b) => b - a).join(" to ") : "The other one left."; $("stand").replaceChildren(); $("end-r").textContent = ""; $("end-xp").replaceChildren(); $("end-again").textContent = "Watch another"; $("end-again").hidden = !playing().some(x => x.id !== g.x.id); end.hidden = false; end.firstElementChild.focus(); }, 2000);
+}
 // ===== the pause menu on a phone. Against bots the fight really stops, online it goes on =====
 // The same box is the settings: from the home page and, on a computer, from the gear in the top bar
 function pause(on, gear) {
-  const g = screen === "game" ? G : null; if (on && !gear && (!g || g.done || !N.stage.on)) return; if (!on) { $("pause").hidden = true; if (g && g.paused) { g.paused = false; g.wait = performance.now() + 650; } return; } // a moment to get the thumbs back
+  const g = screen === "game" ? G : null; if (on && !gear && (!g || g.done || g.kind === "watch" || !N.stage.on)) return; if (!on) { $("pause").hidden = true; if (g && g.paused) { g.paused = false; g.wait = performance.now() + 650; } return; } // a moment to get the thumbs back
   if (g && g.done) return; if (g) g.paused = !g.online; $("ps-h").textContent = !g ? "Settings" : g.online ? "Menu" : "Paused"; $("ps-t").textContent = g && g.online ? "The match goes on." : ""; $("ps-t").hidden = !$("ps-t").textContent; $("ps-go").textContent = g ? "Keep playing" : "Done"; $("ps-q").hidden = !g; if (g) $("ps-q").textContent = g.kind === "ranked" ? "Resign" : g.kind === "gaunt" ? "Give up" : "Quit"; $("ps-m").replaceChildren(N.music.slider()); pauseDraw(); $("pause").hidden = false;
 }
-function pauseDraw() { $("ps-snd").textContent = `Sound: ${load("msMuted", false) ? "off" : "on"}`; $("ps-bz").hidden = !N.canBuzz(); $("ps-bz").textContent = `Buzz: ${load("msBuzz", true) ? "on" : "off"}`; $("ps-up").hidden = !N.stage.phone || (screen === "game" && G && G.me < 0); $("ps-bg").textContent = `Background: ${["full", "calm", "plain"][BG()] || "calm"}`; $("ps-ln").textContent = `Aim line: ${["soft", "full", "short", "off"][LINE()] || "soft"}`; $("ps-up").textContent = upright() ? "Hold sideways" : "Hold upright"; }
+function pauseDraw() { $("ps-snd").textContent = `Sound: ${load("msMuted", false) ? "off" : "on"}`; $("ps-bz").hidden = !N.canBuzz(); $("ps-bz").textContent = `Buzz: ${load("msBuzz", true) ? "on" : "off"}`; $("ps-up").hidden = !N.stage.phone || (screen === "game" && G && G.me < 0); $("ps-bg").textContent = `Background: ${["full", "calm", "plain"][BG()] || "calm"}`; $("ps-ln").textContent = `Aim line: ${["short", "medium", "full", "off"][LINE()] || "short"}`; $("ps-up").textContent = upright() ? "Hold sideways" : "Hold upright"; }
 $("ps-go").onclick = () => pause(false); $("pause").onpointerdown = e => { if (e.target === $("pause")) { e.preventDefault(); pause(false); } };
 $("ps-snd").onclick = () => { store("msMuted", !load("msMuted", false)); N.music.mood(1); $("ps-m").replaceChildren(N.music.slider()); pauseDraw(); }; $("ps-bz").onclick = () => { store("msBuzz", !load("msBuzz", true)); pauseDraw(); N.buzz(2); };
-$("ps-up").onclick = () => { store("duUp", !upright()); if (screen === "game") { N.stage.close(); N.stage.open(!upright()); fit(); } pauseDraw(); }; $("ps-bg").onclick = () => { store("duBg", (BG() + 2) % 3); pauseDraw(); look1(); }; $("ps-ln").onclick = () => { store("duLine", (LINE() + 1) % 4); pauseDraw(); look1(); };
+$("ps-up").onclick = () => { store("duUp", !upright()); if (screen === "game") { N.stage.close(); N.stage.open(!upright()); fit(); } pauseDraw(); }; $("ps-bg").onclick = () => { store("duBg", (BG() + 2) % 3); pauseDraw(); look1(); }; $("ps-ln").onclick = () => { store("duLn", (LINE() + 1) % 4); pauseDraw(); look1(); };
 const look1 = () => { if (G && screen === "game" && G.paused) { G.v.f = -1; G.still = true; } }; // show the change right away, also while the fight waits
 N.gear(() => pause($("pause").hidden, true)); addEventListener("keydown", e => { if (e.key === "Escape" && !$("pause").hidden) pause(false); }); $("ps-q").onclick = () => quit();
 document.addEventListener("visibilitychange", () => { if (document.hidden && G && !G.online && !G.done && $("end").hidden) pause(true); }); // a phone call, another app
-$("quit").onclick = () => (N.stage.on && G && !G.done ? pause(true) : quit());
+$("quit").onclick = () => (N.stage.on && G && !G.done && G.kind !== "watch" ? pause(true) : quit());
 function quit() {
   const g = G; if (!g) return show("home"); if (g.done) return;
-  if (g.kind === "ranked") { if (confirm("Resign this match? It counts as a loss.")) R.m.quit(); return; } if (g.kind === "lrank" && !confirm("Stop this ranked match? It won't count for either of you.")) return;
+  if (g.kind === "watch") { unwatch(); G = null; return show(R.party.seek >= 0 ? "wait" : "home"); } if (g.kind === "ranked") { if (confirm("Resign this match? It counts as a loss.")) { if (G !== g || g.done) return; if (g.ghost) gone(1 - g.me, "resign"); else R.m.quit(); } return; } if (g.kind === "lrank" && !confirm("Stop this ranked match? It won't count for either of you.")) return;
   if (g.kind === "room") { if (g.real > 1 && !confirm("Leave the match? A bot takes your place.")) return; if (R.m) R.m.at.child("out/" + g.seat).set(N.TS()).catch(() => {}); R.stop(); R.party.leave(); } if (g.kind === "gaunt") { if (!confirm("Give up this fight? It costs a heart.")) return; gtLeft(); } NOVA_SHARE.hold(false); G = null; show("home");
 }
 
@@ -343,9 +414,9 @@ function quit() {
 const elo = (a, b, won) => Math.max(100, Math.min(4000, Math.round(a + 32 * ((won ? 1 : 0) - 1 / (1 + Math.pow(10, (b - a) / 400))))));
 function finish(w, why = "goal", line = "") {
   const g = G; if (!g || g.done) return; g.done = true; g.paused = false; $("pause").hidden = true; g.win = w; const S = R.S, had = wins(), won = g.me === w, sc = g.names.map((_, i) => g.m.s[K.SC + i]), shared = g.me < 0; NOVA_SHARE.hold(false); if (won) { N.did("du.win"); if (g.kind === "gaunt") N.did("du.gt"); }
-  if (g.kind === "bots") { if (won && g.lv > 1) S.bw++; if (!R.xp(won ? [0, 15, 30, 50][g.lv] : 10, won ? "Bots beaten" : "Good match")) line = "Today's Nova XP from bots and rooms is used up."; }
+  if (g.kind === "bots") { if (won && g.lv > 1) S.bw++; if (!R.xp(won ? [0, 15, 30, 50, 120][g.lv] : 10, won ? "Bots beaten" : "Good match")) line = "Today's Nova XP from bots and rooms is used up."; }
   else if (g.kind === "gaunt") { const q = S.gt; q.on = 0; if (won) { if (g.q.lv > 1) S.bw++; q.r++; if (q.r > (S.gb | 0)) { S.gb = q.r; pushGt(); } } else q.h--; if (!R.xp(won ? 15 + Math.min(45, q.r * 5) : 8, won ? `${g.q.n} beaten` : "Good fight")) line = "Today's Nova XP from bots and rooms is used up."; }
-  else if (g.kind === "room") { if (won && g.real > 1) S.fw++; R.xp(won ? (g.real > 1 ? 60 : 20) : 20, won ? "Duel won" : "Good match"); R.stop(); }
+  else if (g.kind === "room") { if (R.m) R.m.dark(); if (won && g.real > 1) S.fw++; R.xp(won ? (g.real > 1 ? 60 : 20) : 20, won ? "Duel won" : "Good match"); R.stop(); }
   else if (g.kind === "lrank") { const key = pairKey(), p = g.p2, my = S.r, was = p.r, a = w === 0; S.pairs = { ...Object.fromEntries(Object.entries(S.pairs).filter(([k]) => k.startsWith(N.today()))), [key]: (S.pairs[key] | 0) + 1 }; if (a) S.w++; else S.l++; line = `${N.name()} ${R.shift(elo(my, was, a) - my)}`; N.xp(a ? 80 : 30, a ? "Ranked win" : "Ranked match");
     p.r = elo(was, my, !a); if (a) p.l++; else p.w++; p.db.ref("du/pl/" + p.uid).set({ n: clip(p.name), r: p.r, w: p.w, l: p.l, k: p.k, i: p.i, t: N.TS() }).catch(e => { console.error(e); N.toast(`Couldn't save ${p.name}'s rating.`, "#e5483b"); }); p.xp(a ? 30 : 80); line += ` · ${p.name} ${p.r >= was ? "+" : ""}${p.r - was} → ${p.r} (match ${S.pairs[key]} of ${PAIR_DAY} today)`; }
   R.save(); const got = [...DUELISTS, ...BLADES].filter(x => x[1] > had && x[1] <= wins()).map(x => x[0]); if (got.length) setTimeout(() => N.toast(`Unlocked: ${got.join(", ")}`, "#3fb868"), 1500);
@@ -357,7 +428,7 @@ function finish(w, why = "goal", line = "") {
     $("end-again").textContent = g.kind === "gaunt" ? (won ? "Next fight" : S.gt.h > 0 ? "Try again" : "New run") : g.kind === "ranked" ? "Find another" : g.kind === "room" ? "Back to the room" : "Play again"; $("end-again").hidden = g.kind === "room" && !R.party.room; $("end").hidden = false; $("end").firstElementChild.focus(); // not a button: someone still pressing Space would skip the result
   }, won || shared ? 1900 : 1100);
 }
-$("end-again").onclick = () => { const k = G && G.kind; $("end").hidden = true; G = null; if (k === "room") { show("room"); R.party.draw($("room")); } else if (k === "ranked") { R.stop(); R.party.find(); } else again(); };
+$("end-again").onclick = () => { const k = G && G.kind, was = G && G.x && G.x.id; $("end").hidden = true; G = null; if (k === "watch") { const x = playing().find(x => x.id !== was); if (x) return void watch(x); show("home"); } else if (k === "room") { show("room"); R.party.draw($("room")); } else if (k === "ranked") { R.stop(); R.party.find(); } else again(); };
 $("end-home").onclick = () => { $("end").hidden = true; G = null; R.stop(); R.party.leave(); show("home"); };
 
 // ===== the home page =====
@@ -370,7 +441,7 @@ const pairKey = () => N.today() + ":" + P2.uid;
 const thumbs = {}; function thumb(i) { if (thumbs[i]) return thumbs[i]; const cv = el("canvas"); const W = (cv.width = D.W), H = (cv.height = D.H), c = cv.getContext("2d"); if (i >= 0) A.behind(c, i, D.arena(i, 2), 0, { movers: (D.MAPS[i].move || []).map(m => D.moveAt(m, 0)), vents: [true, false] }); else for (let k = 0; k < 4; k++) c.drawImage(thumb([0, 5, 4, 8][k]), k % 2 * W / 2, (k >> 1) * H / 2, W / 2, H / 2); cv.setAttribute("aria-hidden", "true"); return (thumbs[i] = cv); }
 function optDraw() {
   $("s-bots").hidden = mode !== "bots"; $("s-local").hidden = mode !== "local"; const rank = mode === "local" && couch.ranked; $("s-opt").hidden = rank; $("p-ln").hidden = rank; $("p-ln").previousElementSibling.hidden = rank;
-  tabs($("p-n"), [[1, "One"], [2, "Two"], [3, "Three"]], opt.n, v => { opt.n = v; }); tabs($("p-lv"), [1, 2, 3].map(l => [l, LV[l]]), opt.lv, v => { opt.lv = v; }); tabs($("p-ln"), [[0, "None"], [1, "One"], [2, "Two"]], opt.ln, v => { opt.ln = v; });
+  tabs($("p-n"), [[1, "One"], [2, "Two"], [3, "Three"]], opt.n, v => { opt.n = v; }); tabs($("p-lv"), [1, 2, 3, 4].map(l => [l, LV[l]]), opt.lv, v => { opt.lv = v; }); tabs($("p-ln"), [[0, "None"], [1, "One"], [2, "Two"]], opt.ln, v => { opt.ln = v; });
   $("p-map").replaceChildren(...[-1, ...D.MAPS.keys()].map(i => { const b = el("button", opt.map === i ? "on" : ""); b.append(thumb(i), el("span", "", i < 0 ? "All of them" : D.MAPS[i].n)); b.setAttribute("aria-pressed", String(opt.map === i)); b.onclick = () => { opt.map = i; save(); optDraw(); }; return b; }));
   $("s-mode").hidden = !(mode === "bots" ? opt.n > 1 : opt.ln > 0); tabs($("p-mode"), [[0, "Last one standing"], [1, "Every hit"]], opt.mode, v => { opt.mode = v; }); $("p-mode-t").textContent = opt.mode ? "Every hit is a point and you come back. First to 12." : "One hit and you're out. Whoever is left gets the point. First to 5.";
   tabs($("p-mod"), [[1, "Off"], [0, "On"], [2, "Chaos"]], opt.mods, v => { opt.mods = v; });
@@ -402,7 +473,7 @@ function pick(m) { // opens what belongs to a way to play. On a phone it slides 
 $("s-go").onclick = () => (mode === "local" ? startLocal() : startBots()); $("wait-cancel").onclick = () => R.party.cancel(); $("o-make").onclick = () => { $("o-err").textContent = ""; R.party.make(false, 0); }; $("o-join").onclick = () => { $("o-err").textContent = ""; R.party.join($("o-code").value); }; $("o-code").onkeydown = e => { if (e.key === "Enter") $("o-join").click(); };
 function roomSet(v, set) { // arena, modifiers and bots of a room. Only the host can change them
   const now = unpack(v), box = el("div", "rs"), row = (t, list, val, to) => { const l = el("label", "", t), s = el("select"); for (const [k, x] of list) { const o = el("option", "", x); o.value = k; o.selected = k === val; s.append(o); } s.disabled = !set; s.onchange = () => set(to(+s.value)); l.append(s); box.append(l); }, rest = [v % 100, Math.floor(v / 100) % 10, now.fill], pack = (a, b, c, d = now.mode) => a + b * 100 + c * 1000 + d * 10000;
-  row("Arena", [[0, "All of them"], ...D.MAPS.map((m, i) => [i + 1, m.n])], now.map + 1, x => pack(x, rest[1], rest[2])); row("Modifiers", [[0, "Off"], [1, "On"], [2, "Chaos"]], rest[1], x => pack(rest[0], x, rest[2])); row("Empty seats", [[0, "Stay empty"], [1, "Easy bots"], [2, "Normal bots"], [3, "Hard bots"]], rest[2], x => pack(rest[0], rest[1], x)); row("With 3 or 4 people", [[0, "Last one standing, first to 5"], [1, "Every hit counts, first to 12"]], now.mode, x => pack(rest[0], rest[1], rest[2], x)); return box;
+  row("Arena", [[0, "All of them"], ...D.MAPS.map((m, i) => [i + 1, m.n])], now.map + 1, x => pack(x, rest[1], rest[2])); row("Modifiers", [[0, "Off"], [1, "On"], [2, "Chaos"]], rest[1], x => pack(rest[0], x, rest[2])); row("Empty seats", [[0, "Stay empty"], [1, "Easy bots"], [2, "Normal bots"], [3, "Hard bots"], [4, "Impossible bots"]], rest[2], x => pack(rest[0], rest[1], x)); row("With 3 or 4 people", [[0, "Last one standing, first to 5"], [1, "Every hit counts, first to 12"]], now.mode, x => pack(rest[0], rest[1], rest[2], x)); return box;
 }
 function homeDraw() {
   const S = R.S, r = Math.round(S.r), t = R.tierOf(r), nx = R.nextTier(r), c = $("me-cv").getContext("2d"); c.clearRect(0, 0, 32, 32); c.fillStyle = "#6f9fb0"; c.fillRect(0, 27, 32, 5); A.fighter(c, 14, 27, { ...mine(), seat: 0, d: 1, walk: .1, a: -.7 });
@@ -418,7 +489,7 @@ function lbDraw(v = lbNow) {
 }
 $("lbs").querySelectorAll("button").forEach(b => { b.onclick = () => lbDraw(b.dataset.v); });
 show("home");
-N.onUser(async () => { await R.open(); if (gtLeft()) N.toast("You left a Gauntlet fight. One heart lost."); if (screen === "home") homeDraw(); if (!N.online()) return; if (await R.resume()) return; R.link(); });
+N.onUser(async () => { await R.open(); if (gtLeft()) N.toast("You left a Gauntlet fight. One heart lost."); if (screen === "home") homeDraw(); if (!N.online()) return; if (await R.resume()) return; const o = load("duGhost", ""); if (o && o.u === N.uid() && D.REGULARS[o.q]) { if (N.now() - o.t0 < 600000) return ghost(o); store("duGhost", ""); const line = R.settle(o.id, false, D.REGULARS[o.q].r); if (line) N.toast(`Your last match ended while you were away. ${line}`); } R.link(); });
 })();
 </script>
 </body>
