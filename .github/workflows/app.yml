@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main, 'claude/**']
-    paths: ['app/**', 'duel.html', 'duel.js', 'duelart.js', '.github/workflows/app.yml']
+    paths: ['app/**', 'duel.html', 'duel.js', 'duelart.js', 'nova.js', 'nova.css', 'party.js', 'race.js', '.github/workflows/app.yml']
 concurrency: { group: duel-app, cancel-in-progress: true }
 permissions: { contents: write }
 jobs:
@@ -22,7 +22,9 @@ jobs:
         run: |
           build() { # sdk, target, folder
             D="build/$3/Payload/Duel.app"; mkdir -p "$D"
-            xcrun -sdk "$1" swiftc -O -g -target "$2" app/ios/main.swift -o "$D/Duel"
+            # swiftWebKit only exists in newer versions of iOS. An app that asks for it doesn't open on older ones
+            xcrun -sdk "$1" swiftc -O -target "$2" -Xfrontend -disable-autolink-library -Xfrontend swiftWebKit app/ios/main.swift -o "$D/Duel"
+            otool -L "$D/Duel"; ! otool -L "$D/Duel" | grep -q swiftWebKit
             cp build/duel.html "$D/"; cp app/ios/Info.plist "$D/"; printf 'APPL????' > "$D/PkgInfo"
             /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $GITHUB_RUN_NUMBER" -c "Add :DTPlatformName string $1" -c "Add :CFBundleSupportedPlatforms array" -c "Add :CFBundleSupportedPlatforms:0 string $4" "$D/Info.plist"
             xcrun actool build/Icons.xcassets --compile "$D" --platform "$1" --minimum-deployment-target 15.0 --app-icon AppIcon --output-partial-info-plist "build/$3/icon.plist" > /dev/null
