@@ -6,7 +6,7 @@ on:
   push:
     branches: [main, 'claude/**']
     paths: ['app/**', 'duel.html', 'duel.js', 'duelart.js', 'nova.js', 'nova.css', 'party.js', 'race.js', '.github/workflows/app.yml']
-concurrency: { group: duel-app, cancel-in-progress: true }
+concurrency: { group: 'duel-app-${{ github.ref }}', cancel-in-progress: true }
 permissions: { contents: write }
 jobs:
   ios:
