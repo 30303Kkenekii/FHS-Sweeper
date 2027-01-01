@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="nova-build" content="4ef587766930">
+<meta name="nova-build" content="7bbbacef4a5f">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Duel · Nova</title>
 <meta name="description" content="Duel: one button, one sword each. Throw it, hit, or go and get it back. Ranked, rooms for four, bots and seventeen arenas, on Nova.">
@@ -12,8 +12,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Duel">
 <meta name="theme-color" content="#17131f">
-<link rel="stylesheet" href="nova.css?b=4ef587766930">
-<link rel="stylesheet" href="play.css?b=4ef587766930">
+<link rel="stylesheet" href="nova.css?b=7bbbacef4a5f">
+<link rel="stylesheet" href="play.css?b=7bbbacef4a5f">
 <style>
 @font-face{font-family:"Jersey 10";font-display:swap;src:url(fonts/jersey-10-latin-400-normal.woff2) format("woff2")}
 @font-face{font-family:"Onest";font-weight:100 900;font-display:swap;src:url(fonts/onest-latin-wght-normal.woff2) format("woff2")}
@@ -58,6 +58,7 @@ body.stage #game{background:#17131f;gap:6px}body.stage.wide #view{clip-path:none
 body.stage.wide #bar{position:absolute;inset:0;width:auto;max-width:none;z-index:2;pointer-events:none;display:block}
 body.stage.wide #bar .pl{position:absolute;top:0;bottom:0;left:0;width:var(--side);clip-path:none;flex-direction:column;gap:2px;padding:12px 4px;min-height:0;text-align:center}body.stage.wide #bar .pl:nth-child(2){left:auto;right:0}
 body.stage .pl kbd{display:none}body.stage.wide #bar .pl b{flex:none;font-size:14px;letter-spacing:-.3px;max-width:100%}body.stage.wide #bar .pl .sc{font-size:46px}
+#bar .nv-ping{flex:none;order:1;font-size:12px;padding:2px 6px}#bar.two .pl:nth-child(2) .nv-ping{order:0}@media (max-width:560px){#bar:not(.two) .nv-ping span{display:none}}body.stage #bar:not(.two) .nv-ping span{display:none}body.stage.wide #bar .nv-ping{gap:5px;padding:2px 5px}
 body.stage.wide #bar:not(.two){display:flex;justify-content:center;gap:6px;inset:0 var(--side) auto}body.stage.wide #bar:not(.two) .pl{position:static;width:auto;flex:1;flex-direction:row;padding:3px 8px}body.stage.wide #bar:not(.two) .pl .sc{font-size:22px}
 body.stage.wide .pad{position:absolute;inset:0;width:auto;max-width:none;gap:0;z-index:3}
 body.stage.wide .pad button{flex:1;min-height:0;height:100%;background:none;box-shadow:none;clip-path:none;border:0;display:flex;align-items:flex-end;justify-content:flex-start;padding:0 0 18px;font-size:22px;opacity:1}
@@ -129,13 +130,13 @@ body.stage.tall #game{padding:8px;justify-content:flex-start}body.stage.tall .pa
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
-<script src="shared.js?b=4ef587766930"></script>
-<script src="music.js?b=4ef587766930"></script>
-<script src="nova.js?b=4ef587766930"></script>
-<script src="party.js?b=4ef587766930"></script>
-<script src="race.js?b=4ef587766930"></script>
-<script src="duel.js?b=4ef587766930"></script>
-<script src="duelart.js?b=4ef587766930"></script>
+<script src="shared.js?b=7bbbacef4a5f"></script>
+<script src="music.js?b=7bbbacef4a5f"></script>
+<script src="nova.js?b=7bbbacef4a5f"></script>
+<script src="party.js?b=7bbbacef4a5f"></script>
+<script src="race.js?b=7bbbacef4a5f"></script>
+<script src="duel.js?b=7bbbacef4a5f"></script>
+<script src="duelart.js?b=7bbbacef4a5f"></script>
 <script>
 (function () {
 "use strict";
@@ -244,7 +245,7 @@ function sfx(k, quiet) {
 const SOLO = ["Space", "KeyW", "ArrowUp"];
 function begin(o) {
   const n = o.folk.length; G = Object.assign({ m: new D.Match(o.seed ?? Math.floor(Math.random() * 2147483647), { n, bots: [0, 1, 2, 3].map(i => o.bots[i] || 0), map: o.map ?? -1, mods: o.mods ?? 1, mode: o.mode ? 1 : 0, pool: o.pool, fix: o.fix, to: o.to }), n, v: newView(), f: 0, t: performance.now(), online: false, over: 0, done: false, shown: [], win: -1, label: "" }, o); const g = G;
-  $("bar").className = n === 2 ? "two" : ""; $("bar").replaceChildren(...g.names.map((x, i) => { const p = el("div", "pl"), key = g.caps && g.caps[i], b = el("b"); if (key) b.append(el("kbd", "", key), " "); b.append(x + (i === g.me ? " (you)" : "")); p.style.setProperty("--c", A.SEATS[i][1]); p.append(b, el("span", "sc", "0")); return p; }));
+  $("bar").className = n === 2 ? "two" : ""; $("bar").replaceChildren(...g.names.map((x, i) => { const p = el("div", "pl"), key = g.caps && g.caps[i], b = el("b"); if (key) b.append(el("kbd", "", key), " "); b.append(x + (i === g.me ? " (you)" : "")); p.style.setProperty("--c", A.SEATS[i][1]); p.append(b, el("span", "sc", "0")); if (g.online && i === g.me) p.append(N.ping()); return p; }));
   $("bar").classList.toggle("slim", false); const mine = g.names.map((_, i) => i).filter(i => !g.bots[i] && (g.me < 0 || g.me === i)); $("pad").className = "pad" + (mine.length < 2 ? " one" : "");
   $("pad").replaceChildren(...mine.map(i => { const b = el("button", (mine.length > 1 ? i === mine[1] : i > 0 || g.n > 2) ? "r" : ""); b.append(el("span", "", "Throw")); if (mine.length < 2) b.append(el("span", "", "Throw")); /* one for each thumb: both at once catches */ b.style.setProperty("--c", SEAT[i]); b.dataset.i = i; b.tabIndex = -1; b.onpointerdown = e => { e.preventDefault(); e.stopPropagation(); b.classList.add("dn"); press(i, e.pointerId); }; b.onpointerup = b.onpointercancel = b.onpointerleave = e => { let_go(e.pointerId); b.classList.remove("dn"); }; return b; }));
   { const k = load("duTip", 0); g.tip = k < 4; if (g.tip) store("duTip", k + 1); } $("end").hidden = true; N.xpMark(); paper(D.arena(0, n)); show("game"); N.stage.open(g.me < 0 || !upright()); fit(); $("quit").textContent = N.stage.on ? "II" : g.kind === "ranked" ? "Resign" : "Quit"; $("quit").setAttribute("aria-label", N.stage.on ? "Pause" : $("quit").textContent); if (document.activeElement) document.activeElement.blur(); // so Space never presses a button

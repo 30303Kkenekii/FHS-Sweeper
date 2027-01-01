@@ -7,6 +7,7 @@ const DAY_NAMES = { "Dec 31, 2026": "Pocket Duel", "Dec 30, 2026": "Rock Bottom"
 const LIST = [
   { tab: "Pocket Duel", g: "du", date: "Dec 31, 2026", title: "Duel fits your phone", items: [
     "CATCH IT: press with both thumbs at once right before a sword hits you, and it's yours. On a computer: S, ↓ or a right click. You get less than a tenth of a second, and if nothing comes you stand there dizzy, so don't just mash it. Hard bots can do it too, once in a while.",
+    "PING: online fights show how good your connection is, right next to your score. Green is good, red means your throws arrive late.",
     "SIX NEW ARENAS: a Ferris wheel you can ride, a graveyard, a treehouse, hot springs with three geysers, a library and an arcade. All of them for two, three and four people.",
     "The dots now follow your sword the whole way: up, over and down to the gold mark where it lands. They know about wind, bouncy blades and low gravity too.",
     "On a phone the fight is turned sideways and fills the screen, about twice as big as before. Rather hold it upright? That's in the pause menu.",
